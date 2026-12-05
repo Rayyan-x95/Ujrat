@@ -1,0 +1,109 @@
+name: Docker
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker/**
+      - docker-compose.yml
+      - frontend/**
+      - packages/**
+      - scripts/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/docker.yml
+  pull_request:
+    branches: [master, main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - docker/**
+      - docker-compose.yml
+      - frontend/**
+      - packages/**
+      - scripts/**
+      - package.json
+      - package-lock.json
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Build + load locally so the runtime config gets smoke-tested before
+      # anything is published. VITE_* values come from repo variables
+      # (Settings → Secrets and variables → Actions → Variables); empty
+      # values still build, they just leave auth routes unconfigured.
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          push: false
+          tags: ujrat:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
+            VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
+            VITE_APP_URL=${{ vars.VITE_APP_URL }}
+
+      - name: Smoke test container
+        shell: bash
+        run: |
+          set -e
+          docker run -d --name ujrat -p 8080:80 ujrat:ci
+          cleanup() { docker logs ujrat || true; docker rm -f ujrat || true; }
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8080/ -o /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8080/ -o /dev/null
+          curl -fsS http://127.0.0.1:8080/pricing | grep -q "Free Pricing"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/login)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/no-such-page)" = "404"
+          cleanup
+
+      # Publish only from master/main pushes, and only when the image would
+      # actually be configured (repo variable set) — never push an
+      # unconfigured image.
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') && vars.VITE_SUPABASE_URL != ''
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push GHCR image
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') && vars.VITE_SUPABASE_URL != ''
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/rayyan-x95/ujrat:latest
+            ghcr.io/rayyan-x95/ujrat:sha-${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
+            VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
+            VITE_APP_URL=${{ vars.VITE_APP_URL }}

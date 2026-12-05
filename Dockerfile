@@ -1,0 +1,47 @@
+# syntax=docker/dockerfile:1
+
+# ---- Build stage ------------------------------------------------------------
+# glibc (slim) rather than alpine: Vite/Rolldown ship glibc-first native
+# bindings, and this stage is discarded — final image size is unaffected.
+FROM node:20-slim AS build
+WORKDIR /app
+
+# Workspace manifests first so the install layer caches across source changes.
+# (Root npm workspaces: frontend + packages/*, incl. @ujrat/shared-types.)
+COPY package.json package-lock.json ./
+COPY frontend/package.json frontend/package.json
+COPY packages/shared-types/package.json packages/shared-types/package.json
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+
+COPY frontend ./frontend
+COPY packages ./packages
+COPY scripts ./scripts
+# Only backend file the frontend build touches: tsconfig/vite alias
+# @/supabase -> ../backend/supabase, used by the stripe-signature test
+# included in `tsc -b` (src/__tests__).
+COPY backend/supabase/functions/_shared/stripe.ts backend/supabase/functions/_shared/stripe.ts
+
+# Public Vite config baked into the bundle (anon key is public; never put
+# service-role keys or other secrets here).
+ARG VITE_SUPABASE_URL=""
+ARG VITE_SUPABASE_ANON_KEY=""
+ARG VITE_APP_URL=""
+ARG VITE_STRIPE_ENABLED=""
+ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
+    VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY \
+    VITE_APP_URL=$VITE_APP_URL \
+    VITE_STRIPE_ENABLED=$VITE_STRIPE_ENABLED
+
+RUN npm run build
+
+# ---- Runtime stage ----------------------------------------------------------
+# Static prerendered dist only; no Node, no source, no dev dependencies.
+# Standard nginx image pattern: master process root, workers run as the
+# unprivileged `nginx` user (main nginx.conf `user` directive).
+FROM nginx:1.27-alpine AS runtime
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY --from=build /app/frontend/dist /usr/share/nginx/html
+EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=3s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1/ || exit 1

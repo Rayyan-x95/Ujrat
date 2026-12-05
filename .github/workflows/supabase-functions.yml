@@ -1,0 +1,53 @@
+name: Deploy Edge Functions (manual)
+
+# Manual redeploy of the Supabase edge functions from this repo.
+# Prerequisite: repo secret SUPABASE_ACCESS_TOKEN (personal access token).
+# Production frontend deploys stay on Vercel (git-triggered); this workflow
+# only covers the functions under backend/supabase/functions.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which function(s) to deploy
+        type: choice
+        default: all
+        options:
+          - all
+          - create-signed-url
+          - payment-webhook
+          - stripe-checkout
+          - stripe-webhook
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check access token
+        shell: bash
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "::error::SUPABASE_ACCESS_TOKEN secret is not set (Settings → Secrets and variables → Actions)"
+            exit 1
+          fi
+
+      - name: Link project and deploy
+        shell: bash
+        working-directory: backend
+        run: |
+          set -e
+          npx -y supabase@3.0.0 link --project-ref ipibagojxiwunazkfkdx
+          case "${{ inputs.target }}" in
+            all)
+              for f in create-signed-url payment-webhook stripe-checkout stripe-webhook; do
+                npx -y supabase@3.0.0 functions deploy "$f" --no-verify-jwt --yes
+              done
+              ;;
+            *)
+              npx -y supabase@3.0.0 functions deploy "${{ inputs.target }}" --no-verify-jwt --yes
+              ;;
+          esac
