@@ -42,7 +42,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode; activePath: string }> 
           <div className="col-span-2 space-y-4">
             <UjratLogo size={38} showText={true} />
             <p className="text-small text-muted-foreground leading-relaxed max-w-xs">
-              Ujrat is the modern freelance workflow engine and GST invoicing portal for Indian freelancers. 100% free and open-source.
+              Ujrat is the modern freelance workflow engine and GST invoicing portal for Indian freelancers. 100% free.
             </p>
             <p className="text-[11px] text-muted-foreground/60">
               © {new Date().getFullYear()} Ujrat. All rights reserved.
@@ -146,9 +146,9 @@ export const TermsPage: React.FC = () => (
       <p className="text-muted-foreground text-small">Last updated: November 7, 2026</p>
 
       <section className="space-y-3">
-        <h2 className="text-title font-semibold text-foreground">1. Open-Source Platform Usage</h2>
+        <h2 className="text-title font-semibold text-foreground">1. Proprietary Platform Use</h2>
         <p className="text-body text-muted-foreground leading-relaxed">
-          Ujrat is provided as open-source software under the permissive MIT License. You are free to use, inspect, customize, and self-host the application for commercial or personal freelance operations.
+          Ujrat is a proprietary software product. The hosted platform is provided as a managed service. You are granted a limited, revocable license to use the platform for your freelance operations under the terms of this agreement.
         </p>
       </section>
 
@@ -219,7 +219,7 @@ export const PricingPage: React.FC = () => (
           </div>
           <div className="text-right">
             <span className="font-display text-4xl font-black text-foreground">₹0</span>
-            <span className="block text-[11px] text-primary font-semibold">Free Forever (MIT)</span>
+            <span className="block text-[11px] text-primary font-semibold">Free Forever</span>
           </div>
         </div>
         <ul className="space-y-3 text-small text-muted-foreground">
@@ -228,7 +228,6 @@ export const PricingPage: React.FC = () => (
           <li className="flex items-center gap-2.5"><Check className="h-4 w-4 text-primary shrink-0" /> <span><strong>0% Commission Direct UPI Payouts</strong> — Keep 100% of your earnings</span></li>
           <li className="flex items-center gap-2.5"><Check className="h-4 w-4 text-primary shrink-0" /> <span><strong>Digital Contracts with Audit Trail</strong> — Signed acceptance record, not a CA-backed e-sign</span></li>
           <li className="flex items-center gap-2.5"><Check className="h-4 w-4 text-primary shrink-0" /> <span><strong>Deliverables Escrow Vault</strong> — Protect work until payment clears</span></li>
-          <li className="flex items-center gap-2.5"><Check className="h-4 w-4 text-primary shrink-0" /> <span><strong>Self-Hosting Enabled</strong> — MIT-licensed source on GitHub</span></li>
         </ul>
       </div>
 
@@ -534,27 +533,27 @@ export const ContractsPage: React.FC = () => (
 export const DocsPage: React.FC = () => (
   <PublicLayout activePath="/docs">
     <SEOMeta 
-      title="Setup & Self-Hosting Guide | Ujrat" 
-      description="Setup instructions, Supabase database schemas, Row-Level Security policies, and self-hosting notes for Ujrat." 
+      title="Developer Documentation | Ujrat" 
+      description="Technical implementation guide for the Ujrat platform: React 19, Vercel, Supabase, and Row-Level Security." 
       canonicalPath="/docs" 
     />
     <JSONLD schema={[
       getOrganizationSchema(),
       getTechArticleSchema(
-        'Ujrat Developer Documentation and Self-Hosting Architecture',
+        'Ujrat Developer Documentation',
         'Technical implementation guide for deploying Ujrat on Vercel and Supabase with Row-Level Security.',
         '/docs'
       )
     ]} />
     <article className="space-y-6">
-      <h1 className="font-display text-3xl font-bold text-foreground">Developer Documentation & Self-Hosting</h1>
+      <h1 className="font-display text-3xl font-bold text-foreground">Developer Documentation</h1>
       <p className="text-body text-muted-foreground leading-relaxed">
-        Ujrat is built on modern web standards with React 19, Vite, Tailwind CSS v4, and Supabase. You can use the hosted cloud platform or self-host your own private instance on your own infrastructure.
+        Ujrat is built on modern web standards with React 19, Vite, Tailwind CSS v4, and Supabase. The hosted cloud platform is the supported deployment path.
       </p>
       <div className="p-6 border border-border bg-card rounded-lg space-y-3">
-        <h2 className="text-title font-bold text-foreground">Quickstart: Self-Host with Supabase & Vercel</h2>
+        <h2 className="text-title font-bold text-foreground">Quickstart: Deploy on Vercel & Supabase</h2>
         <ol className="list-decimal pl-5 space-y-2 text-small text-muted-foreground">
-          <li>Clone the repository: <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">git clone https://github.com/Rayyan-x95/Ujrat.git</code></li>
+          <li>Access the platform source and deployment configuration from the Ujrat team.</li>
           <li>Install dependencies: <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">npm install</code></li>
           <li>Apply database migrations from <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">/supabase/migrations</code> to your Supabase project.</li>
           <li>Configure your environment variables in <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">.env</code> (<code className="text-primary text-[11px]">VITE_SUPABASE_URL</code> and <code className="text-primary text-[11px]">VITE_SUPABASE_ANON_KEY</code>).</li>
@@ -570,13 +569,13 @@ export const ContactPage: React.FC = () => (
   <PublicLayout activePath="/contact">
     <SEOMeta 
       title="Contact & Community Support | Ujrat" 
-      description="Connect with the Ujrat team for assistance, developer feedback, and open-source contributions." 
+      description="Connect with the Ujrat team for assistance, developer feedback, and product support." 
       canonicalPath="/contact" 
     />
     <JSONLD schema={[getOrganizationSchema()]} />
     <article className="space-y-6 text-center max-w-lg mx-auto">
       <h1 className="font-display text-3xl font-bold text-foreground">Get in Touch</h1>
-      <p className="text-body text-muted-foreground">Have questions about GST invoicing, UPI integration, or self-hosting? We are here to help.</p>
+      <p className="text-body text-muted-foreground">Have questions about GST invoicing, UPI integration, or platform features? We are here to help.</p>
       <div className="p-6 border border-border bg-card rounded-lg flex flex-col items-center gap-4">
         <Mail className="h-8 w-8 text-primary" />
         <p className="text-small font-semibold text-foreground">support@ninety5.in</p>
@@ -609,7 +608,7 @@ export const FAQPage: React.FC = () => {
   const faqData = [
     {
       q: 'Is Ujrat really 100% free with no hidden charges?',
-      a: 'Yes. Ujrat is completely free and open-source under the MIT license. There are zero monthly subscription charges, zero feature paywalls, and zero transaction processing fees on UPI payouts.'
+      a: 'Yes. Ujrat is completely free. There are zero monthly subscription charges, zero feature paywalls, and zero transaction processing fees on UPI payouts.'
     },
     {
       q: 'How does zero-fee UPI payout differ from standard payment gateways?',
@@ -628,8 +627,8 @@ export const FAQPage: React.FC = () => {
       a: 'Uploaded project deliverables are stored in private encrypted storage buckets. The client portal allows clients to preview file metadata, but access to download source files remains locked until the associated invoice status is verified as paid.'
     },
     {
-      q: 'Can I self-host Ujrat on my own infrastructure?',
-      a: 'Yes! Ujrat is open-source under the MIT license. You can clone the repository from GitHub and deploy it directly on your own Vercel account and Supabase database using our included database migrations.'
+      q: 'Can I deploy Ujrat on my own infrastructure?',
+      a: 'Yes! You can deploy your own private instance using the included database schemas and migration SQL files on your own Vercel account and Supabase database.'
     }
   ];
 

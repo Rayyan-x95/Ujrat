@@ -18,8 +18,8 @@ const EXPECTED: Array<[string, string]> = [
   ['/gst', 'Indian GST Invoicing for Freelancers — CGST, SGST, IGST & SAC 998314 | Ujrat'],
   ['/upi', 'Zero-Fee UPI QR & Intent Payment Invoicing for Freelancers | Ujrat'],
   ['/contracts', 'Freelance Contracts & Signature Audit Trails | Ujrat'],
-  ['/docs', 'Setup & Self-Hosting Guide | Ujrat'],
-  ['/contact', 'Contact & Community Support | Ujrat'],
+  ['/docs', 'Developer Documentation | Ujrat'],
+  ['/contact', 'Contact & Support | Ujrat'],
   ['/status', 'System Status & Service Health | Ujrat'],
   ['/faq', 'Freelance Invoicing & Tax FAQs — GST, UPI, Contracts | Ujrat'],
 ];

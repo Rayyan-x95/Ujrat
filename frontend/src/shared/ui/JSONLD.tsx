@@ -35,9 +35,7 @@ export const getOrganizationSchema = () => ({
   'name': 'Ujrat',
   'url': 'https://ujrat.ninety5.in',
   'logo': 'https://ujrat.ninety5.in/favicon-transparent.png',
-  'sameAs': [
-    'https://github.com/Rayyan-x95/Ujrat'
-  ],
+  // Proprietary product: no public organization sameAs maintained.
   'description': 'Ujrat is the free freelance workflow and GST invoicing portal for Indian freelancers, offering dynamic UPI payouts and secure digital contracts.',
   'address': {
     '@type': 'PostalAddress',

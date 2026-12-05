@@ -17,7 +17,6 @@ import {
   ChevronRight, 
   ArrowRight, 
   Check, 
-  ExternalLink,
   DollarSign,
   Workflow,
   Lock,
@@ -30,20 +29,13 @@ import {
   Settings
 } from 'lucide-react';
 
-// Custom inline Github SVG to avoid version mismatch in lucide-react exports
-const GithubIcon: React.FC<{ className?: string }> = ({ className = 'h-4 w-4' }) => (
-  <svg className={className} fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-    <path fillRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clipRule="evenodd" />
-  </svg>
-);
-
 // ─── Static module-level data — never recreated on render ───────────────────────
 // Note: workflowSteps/features still use JSX icons so they stay inside the component.
 // faqs and schemaList are pure data and are hoisted here.
 const FAQS = [
   {
     q: 'Is Ujrat completely free to use?',
-    a: 'Yes, Ujrat is 100% free and open-source under the MIT license. There are no pricing tiers, no monthly subscriptions, no payment processing commissions, and no user limits. You get access to all features—including client CRM, proposal templates, contract signatures, GST invoicing, UPI QR codes, and file hosting—completely free.'
+    a: 'Yes, Ujrat is completely free. There are no pricing tiers, no monthly subscriptions, no payment processing commissions, and no user limits. You get access to all features—including client CRM, proposal templates, contract signatures, GST invoicing, UPI QR codes, and file hosting—completely free.'
   },
   {
     q: 'How does Ujrat charge zero fees for payments?',
@@ -62,8 +54,8 @@ const FAQS = [
     a: 'When you upload files for a project, Ujrat stores them securely in a private Supabase Storage bucket. The client can view the files\' metadata (name, size, type) on their portal, but download links are restricted. Once the invoice status changes to "Paid" (either manually marked by you or verified via payment transaction), the system enables access, allowing the client to download the final deliverables.'
   },
   {
-    q: 'Can I self-host Ujrat on my own server?',
-    a: 'Absolutely! Since Ujrat is open-source, you can clone the repository from GitHub and deploy it on your own Vercel account and Supabase project. We provide complete setup schemas and database migration SQL files in the repository to make self-hosting straightforward.'
+    q: 'Can I deploy Ujrat on my own infrastructure?',
+    a: 'Yes! You can deploy your own private instance using the included database schemas and migration SQL files on your own Vercel account and Supabase project. The hosted Ujrat platform is the supported offering.'
   },
   {
     q: 'How is my database security and privacy handled?',
@@ -798,7 +790,7 @@ export const LandingPage: React.FC = () => {
       <section id="pricing" className="py-20 bg-surface/30 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-2xl text-center mb-16">
-            <h2 className="text-label tracking-widest text-primary font-bold">100% Free & Open Source</h2>
+            <h2 className="text-label tracking-widest text-primary font-bold">100% Free & No Commission</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               No subscription tiers. No commissions.
             </p>
@@ -809,7 +801,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="max-w-3xl mx-auto border border-primary/40 bg-card rounded-2xl p-8 md:p-10 shadow-lg relative overflow-hidden flex flex-col md:flex-row items-center gap-8 justify-between">
             <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold tracking-wider px-3 py-1 rounded-bl-lg uppercase">
-              MIT Licensed
+              Proprietary
             </div>
             
             <div className="space-y-4 max-w-lg">
@@ -829,10 +821,6 @@ export const LandingPage: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-primary" />
                   <span>0% Payment Commissions</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-primary" />
-                  <span>Self-Hosting Enabled</span>
                 </div>
               </div>
             </div>
@@ -904,15 +892,6 @@ export const LandingPage: React.FC = () => {
               >
                 Get Started for Free
               </Button>
-              <Button 
-                variant="outline" 
-                size="lg" 
-                onClick={() => window.open('https://github.com/Rayyan-x95/Ujrat', '_blank')}
-                className="w-full sm:w-auto"
-                icon={<GithubIcon className="h-4 w-4" />}
-              >
-                Explore Repository
-              </Button>
             </div>
           </div>
         </div>
@@ -949,7 +928,6 @@ export const LandingPage: React.FC = () => {
           <div>
             <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Resources</h3>
             <ul className="space-y-2.5">
-              <li><a href="https://github.com/Rayyan-x95/Ujrat" className="hover:text-foreground transition-colors inline-flex items-center gap-1">GitHub <ExternalLink className="h-3 w-3" /></a></li>
               <li><Link to="/docs" className="hover:text-foreground transition-colors">Documentation</Link></li>
               <li><Link to="/faq" className="hover:text-foreground transition-colors">FAQs</Link></li>
               <li><Link to="/status" className="hover:text-foreground transition-colors">Status</Link></li>
