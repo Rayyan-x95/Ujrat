@@ -21,7 +21,8 @@ import {
   ArrowLeft, 
   Activity,
   Mail,
-  Sparkles
+  Sparkles,
+  ChevronRight
 } from 'lucide-react';
 
 // Common Public Shell Layout
@@ -82,6 +83,19 @@ const PublicLayout: React.FC<{ children: React.ReactNode; activePath: string }> 
   );
 };
 
+// Shared public-page header: eyebrow + display title + lead, hairline below.
+const PublicHeader: React.FC<{ eyebrow?: string; title: string; description?: string }> = ({ eyebrow, title, description }) => (
+  <div className="space-y-3 border-b border-border-subtle pb-6">
+    {eyebrow && (
+      <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">{eyebrow}</p>
+    )}
+    <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">{title}</h1>
+    {description && (
+      <p className="text-body text-muted-foreground leading-relaxed max-w-2xl">{description}</p>
+    )}
+  </div>
+);
+
 // 1. Privacy Policy Page
 export const PrivacyPage: React.FC = () => (
   <PublicLayout activePath="/privacy">
@@ -95,8 +109,7 @@ export const PrivacyPage: React.FC = () => (
       )
     ]} />
     <article className="space-y-6">
-      <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Privacy Policy</h1>
-      <p className="text-muted-foreground text-small">Last updated: November 7, 2026</p>
+      <PublicHeader eyebrow="Legal" title="Privacy Policy" description="Last updated: November 7, 2026" />
       
       <section className="space-y-3">
         <h2 className="text-title font-semibold text-foreground">1. Commitment to Data Privacy & DPDP Alignment</h2>
@@ -142,8 +155,7 @@ export const TermsPage: React.FC = () => (
       )
     ]} />
     <article className="space-y-6">
-      <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Terms of Service</h1>
-      <p className="text-muted-foreground text-small">Last updated: November 7, 2026</p>
+      <PublicHeader eyebrow="Legal" title="Terms of Service" description="Last updated: November 7, 2026" />
 
       <section className="space-y-3">
         <h2 className="text-title font-semibold text-foreground">1. Proprietary Platform Use</h2>
@@ -175,23 +187,20 @@ export const SecurityPage: React.FC = () => (
     <SEOMeta title="Security & Isolation Architecture" description="Ujrat security model: PostgreSQL Row-Level Security, private storage escrow, and tamper-evident audit logs." canonicalPath="/security" />
     <JSONLD schema={[getOrganizationSchema(), getTechArticleSchema('Security & Isolation Architecture', 'Data isolation, private file escrow, and tamper-evident audit logs for Indian freelancers', '/security')]} />
     <article className="space-y-8">
-      <div>
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Security & Isolation Architecture</h1>
-        <p className="text-muted-foreground text-body mt-2">Database-level data isolation, private file escrow, and tamper-evident audit logs for freelancers.</p>
-      </div>
+      <PublicHeader eyebrow="Security" title="Security & Isolation Architecture" description="Database-level data isolation, private file escrow, and tamper-evident audit logs for freelancers." />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <ShieldCheck className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Row-Level Security (RLS)</h2>
           <p className="text-small text-muted-foreground leading-relaxed">PostgreSQL database policies strictly enforce tenant boundaries at the SQL execution layer, preventing any cross-workspace leakage.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <Lock className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Escrow Deliverable Storage</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Source code and creative assets are locked in private storage buckets with automated download gating until invoice payments clear.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <FileSignature className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Tamper-Evident Audit Trails</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Signature acceptances record the signer email hash, IP address, and UTC timestamp in an append-only table.</p>
@@ -206,23 +215,22 @@ export const PricingPage: React.FC = () => (
   <PublicLayout activePath="/pricing">
     <SEOMeta title="Free Pricing — No Subscription, No Commission" description="Ujrat is free to use. No monthly subscription, 0% payment gateway commission, and no client limits for Indian freelancers." canonicalPath="/pricing" />
     <JSONLD schema={[getOrganizationSchema(), getPricingOfferSchema()]} />
-    <article className="space-y-8 text-center max-w-2xl mx-auto">
-      <h1 className="font-display text-4xl font-bold tracking-tight text-foreground">Free — no subscription, no commission</h1>
-      <p className="text-body text-muted-foreground">No hidden commissions. No tiered paywalls. Every freelancer gets the full workspace and GST invoicing.</p>
+    <article className="space-y-8">
+      <PublicHeader eyebrow="Pricing" title="Free — no subscription, no commission" description="No hidden commissions. No tiered paywalls. Every freelancer gets the full workspace and GST invoicing." />
       
       {/* Pricing Comparison Card */}
-      <div className="p-8 border border-primary/40 bg-card rounded-2xl shadow-md text-left space-y-6 relative overflow-hidden">
-        <div className="flex justify-between items-center border-b border-border pb-4">
+      <div className="p-8 bg-foreground text-background rounded-2xl shadow-xl text-left space-y-6 relative overflow-hidden">
+        <div className="flex justify-between items-center border-b border-background/15 pb-4">
           <div>
-            <h2 className="font-display text-2xl font-bold text-foreground">Core Workspace</h2>
-            <p className="text-small text-muted-foreground">Full feature access forever</p>
+            <h2 className="font-display text-2xl font-bold text-background">Core Workspace</h2>
+            <p className="text-small text-background/70">Full feature access forever</p>
           </div>
           <div className="text-right">
-            <span className="font-display text-4xl font-black text-foreground">₹0</span>
-            <span className="block text-[11px] text-primary font-semibold">Free Forever</span>
+            <span className="font-display text-4xl font-black text-background">₹0</span>
+            <span className="block text-[11px] text-background/70 font-semibold">Free Forever</span>
           </div>
         </div>
-        <ul className="space-y-3 text-small text-muted-foreground">
+        <ul className="space-y-3 text-small text-background/80">
           <li className="flex items-center gap-2.5"><Check className="h-4 w-4 text-primary shrink-0" /> <span><strong>Unlimited Clients & Projects</strong> — No limits or quotas</span></li>
           <li className="flex items-center gap-2.5"><Check className="h-4 w-4 text-primary shrink-0" /> <span><strong>Indian GST Invoicing Engine</strong> — CGST, SGST, IGST & SAC 998314</span></li>
           <li className="flex items-center gap-2.5"><Check className="h-4 w-4 text-primary shrink-0" /> <span><strong>0% Commission Direct UPI Payouts</strong> — Keep 100% of your earnings</span></li>
@@ -261,41 +269,38 @@ export const FeaturesPage: React.FC = () => (
       )
     ]} />
     <article className="space-y-10">
-      <div className="text-center space-y-2">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">The Complete Freelancer Operating System</h1>
-        <p className="text-body text-muted-foreground max-w-2xl mx-auto">From initial client lead to final zero-fee UPI bank settlement, Ujrat unifies your entire freelance lifecycle into one sequential pipeline.</p>
-      </div>
+      <PublicHeader eyebrow="Features" title="The Complete Freelancer Operating System" description="From initial client lead to final zero-fee UPI bank settlement, Ujrat unifies your entire freelance lifecycle into one sequential pipeline." />
 
       {/* Passage-level AI Definition Block */}
       <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl space-y-3">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-primary">What is Ujrat?</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">What is Ujrat?</span>
         <p className="text-body text-foreground leading-relaxed">
           Ujrat is a unified freelance workspace designed for Indian independent developers, designers, writers, and consultants. It replaces fragmented spreadsheets by combining client CRM, proposal creation, digital contracts with a documented acceptance trail, automated intra-state (CGST + SGST) and inter-state (IGST) taxation, direct zero-fee UPI payments, and payment-gated file delivery in a single workflow.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Client CRM & Lead Pipeline</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Centralize client contacts, project history, billing velocity, and workspace notes in one structured database. Track lifetime value (LTV) and on-time payment speed across every account.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Indian GST Invoicing Engine</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Automatic intra-state (CGST 9% + SGST 9%) vs. inter-state (IGST 18%) tax determination with integer paise rounding accuracy, custom SAC/HSN codes (998314), and statutory declarations.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Zero-Fee Direct UPI Payouts</h2>
           <p className="text-small text-muted-foreground leading-relaxed">NPCI-compliant dynamic UPI intent links and QR codes compatible with Google Pay, PhonePe, Paytm, and BHIM. 100% direct bank-to-bank settlement with 0% gateway commission fees.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Digital Contracts with Audit Trail</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Freelance agreements with a tamper-evident acceptance record: signer name and email, UTC timestamp, IP address, and browser user agent in an append-only table.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Escrow Deliverable File Lock</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Protect your work with encrypted Supabase storage buckets. Client access to final deliverables remains restricted until invoice payment is verified and cleared.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Dedicated Client Portal</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Share a frictionless, token-authenticated project portal with clients to review proposals, sign contracts, pay via UPI, and download assets without creating an account.</p>
         </div>
@@ -336,16 +341,11 @@ export const GSTPage: React.FC = () => (
       )
     ]} />
     <article className="space-y-8">
-      <div className="space-y-3">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Automated Indian GST Invoicing Engine</h1>
-        <p className="text-body text-muted-foreground leading-relaxed">
-          Built specifically for Indian freelance developers, designers, and consultants navigating the Goods and Services Tax (GST) regime.
-        </p>
-      </div>
+      <PublicHeader eyebrow="GST Engine" title="Automated Indian GST Invoicing Engine" description="Built specifically for Indian freelance developers, designers, and consultants navigating the Goods and Services Tax (GST) regime." />
 
       {/* Citable Passage: 139 Words (GEO Optimal) */}
       <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl space-y-3">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Place of Supply Rules for Indian Freelancers</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Place of Supply Rules for Indian Freelancers</span>
         <p className="text-body text-foreground leading-relaxed">
           Under Indian GST law, freelance service taxation depends strictly on the Place of Supply relative to the freelancer's registered state. For intra-state transactions (where the freelancer and client reside in the same state), tax is split equally into 9% Central GST (CGST) and 9% State GST (SGST), totaling 18%. For inter-state transactions (where the client is in a different state), an 18% Integrated GST (IGST) applies. For IT services, consulting, and web development, services fall under SAC Code 998314 or 998313. If exporting services to international clients, transactions qualify as zero-rated supply under a Letter of Undertaking (LUT) with 0% tax liability. Ujrat calculates these place-of-supply rules automatically using integer paise precision rounding to prevent rounding discrepancies in GSTR-1 and GSTR-3B filings.
         </p>
@@ -360,13 +360,13 @@ export const GSTPage: React.FC = () => (
           <table className="w-full text-small text-left border-collapse">
             <thead>
               <tr className="border-b border-border">
-                <th className="py-2.5 px-3 font-semibold text-foreground">Transaction Type</th>
-                <th className="py-2.5 px-3 font-semibold text-foreground">Location Rule</th>
-                <th className="py-2.5 px-3 font-semibold text-foreground">Tax Applied</th>
-                <th className="py-2.5 px-3 font-semibold text-foreground">Standard Rate</th>
+                <th className="py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Transaction Type</th>
+                <th className="py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Location Rule</th>
+                <th className="py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Tax Applied</th>
+                <th className="py-2.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Standard Rate</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border-subtle text-muted-foreground">
+            <tbody className="divide-y divide-border-subtle text-muted-foreground [&>tr:hover]:bg-surface/60">
               <tr>
                 <td className="py-2.5 px-3 font-medium text-foreground">Intra-State</td>
                 <td className="py-2.5 px-3">Same Indian State</td>
@@ -391,11 +391,11 @@ export const GSTPage: React.FC = () => (
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="p-6 border border-border bg-card rounded-lg space-y-2">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-2 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h3 className="text-title font-semibold text-foreground">HSN & SAC Code 998314 Support</h3>
           <p className="text-small text-muted-foreground leading-relaxed">Pre-configured with official SAC code 998314 (Information technology design and development services) and 998313 (IT consulting) for error-free GSTR-1 return filing.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-2">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-2 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h3 className="text-title font-semibold text-foreground">Integer Paise Precision Rounding</h3>
           <p className="text-small text-muted-foreground leading-relaxed">All monetary calculations are computed using exact integer paise arithmetic, eliminating JavaScript IEEE 754 floating-point inaccuracies on tax totals.</p>
         </div>
@@ -431,16 +431,11 @@ export const UPIPage: React.FC = () => (
       )
     ]} />
     <article className="space-y-8">
-      <div className="space-y-3">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Zero-Commission Direct UPI Freelance Invoicing</h1>
-        <p className="text-body text-muted-foreground leading-relaxed">
-          Stop losing 2% to 4% of every freelance invoice to third-party payment gateways. Collect payments directly to your bank account via NPCI UPI rails.
-        </p>
-      </div>
+      <PublicHeader eyebrow="UPI Payments" title="Zero-Commission Direct UPI Freelance Invoicing" description="Stop losing 2% to 4% of every freelance invoice to third-party payment gateways. Collect payments directly to your bank account via NPCI UPI rails." />
 
       {/* Citable Passage: 135 Words (GEO Optimal) */}
       <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl space-y-3">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-primary">How Zero-Fee UPI Invoicing Works</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">How Zero-Fee UPI Invoicing Works</span>
         <p className="text-body text-foreground leading-relaxed">
           Traditional payment gateways in India charge 2% to 3% plus 18% GST on processing fees, holding settlement funds for 2 to 3 business days. Ujrat circumvents intermediary gateway commissions by generating dynamic NPCI-compliant Unified Payments Interface (UPI) URI links and high-resolution QR codes. When a freelance client reviews an invoice on the client portal, the system embeds the exact invoice total, currency code, and freelancer Virtual Payment Address (VPA). On mobile devices, clients initiate 1-click payment via Google Pay, PhonePe, Paytm, CRED, or BHIM. On desktop, clients scan the dynamic QR code directly. Funds settle peer-to-peer (P2P/P2M) directly into the freelancer's linked Indian bank account in real-time with ₹0 gateway commissions deducted.
         </p>
@@ -493,33 +488,28 @@ export const ContractsPage: React.FC = () => (
       )
     ]} />
     <article className="space-y-8">
-      <div className="space-y-3">
-        <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Freelance Contracts with a Documented Acceptance Trail</h1>
-        <p className="text-body text-muted-foreground leading-relaxed">
-          Protect your freelance work, intellectual property (IP), milestone timelines, and payment schedules before starting production.
-        </p>
-      </div>
+      <PublicHeader eyebrow="Contracts" title="Freelance Contracts with a Documented Acceptance Trail" description="Protect your freelance work, intellectual property (IP), milestone timelines, and payment schedules before starting production." />
 
       {/* Citable passage */}
       <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl space-y-3">
-        <span className="text-[10px] font-bold uppercase tracking-widest text-primary">What Ujrat records</span>
+        <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">What Ujrat records</span>
         <p className="text-body text-foreground leading-relaxed">
           Section 10A of the Information Technology Act, 2000 recognises contracts formed through electronic records in India. Ujrat supports that by recording a signature acceptance trail for each agreement: the signer's name and email, a UTC timestamp, the IP address of the signing session, and the browser user agent. The record is written to an append-only table so it cannot be edited from the application afterwards. This is evidence of who accepted which terms and when. It is not a certifying-authority digital signature (Aadhaar eSign or DSC), and enforceability of any individual agreement still depends on its terms, stamp duty, and the facts of the dispute.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <FileSignature className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Documented Acceptance</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Each acceptance captures who signed, when, and from which session, giving both sides the same record.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <Lock className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Append-Only Audit Trail</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Every signature event logs the signer's name, email, IP address, user agent, and timestamp into append-only PostgreSQL tables.</p>
         </div>
-        <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+        <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <ShieldCheck className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Scope Creep Defense</h2>
           <p className="text-small text-muted-foreground leading-relaxed">Clearly defined milestones, revision limits, and kill-fees ensure you get paid fairly for all billable engineering and design revisions.</p>
@@ -546,11 +536,8 @@ export const DocsPage: React.FC = () => (
       )
     ]} />
     <article className="space-y-6">
-      <h1 className="font-display text-3xl font-bold text-foreground">Developer Documentation</h1>
-      <p className="text-body text-muted-foreground leading-relaxed">
-        Ujrat is built on modern web standards with React 19, Vite, Tailwind CSS v4, and Supabase. The hosted cloud platform is the supported deployment path.
-      </p>
-      <div className="p-6 border border-border bg-card rounded-lg space-y-3">
+      <PublicHeader eyebrow="Documentation" title="Developer Documentation" description="Ujrat is built on modern web standards with React 19, Vite, Tailwind CSS v4, and Supabase. The hosted cloud platform is the supported deployment path." />
+      <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
         <h2 className="text-title font-bold text-foreground">Quickstart: Deploy on Vercel & Supabase</h2>
         <ol className="list-decimal pl-5 space-y-2 text-small text-muted-foreground">
           <li>Access the platform source and deployment configuration from the Ujrat team.</li>
@@ -573,12 +560,11 @@ export const ContactPage: React.FC = () => (
       canonicalPath="/contact" 
     />
     <JSONLD schema={[getOrganizationSchema()]} />
-    <article className="space-y-6 text-center max-w-lg mx-auto">
-      <h1 className="font-display text-3xl font-bold text-foreground">Get in Touch</h1>
-      <p className="text-body text-muted-foreground">Have questions about GST invoicing, UPI integration, or platform features? We are here to help.</p>
-      <div className="p-6 border border-border bg-card rounded-lg flex flex-col items-center gap-4">
+    <article className="space-y-8 max-w-2xl">
+      <PublicHeader eyebrow="Support" title="Get in Touch" description="Have questions about GST invoicing, UPI integration, or platform features? We are here to help." />
+      <div className="p-6 border border-border bg-card rounded-xl shadow-xs flex flex-col items-center gap-4">
         <Mail className="h-8 w-8 text-primary" />
-        <p className="text-small font-semibold text-foreground">support@ninety5.in</p>
+        <a href="mailto:support@ninety5.in" className="text-small font-semibold text-primary hover:underline underline-offset-4">support@ninety5.in</a>
       </div>
     </article>
   </PublicLayout>
@@ -594,8 +580,8 @@ export const StatusPage: React.FC = () => (
     />
     <JSONLD schema={[getOrganizationSchema()]} />
     <article className="space-y-6">
-      <h1 className="font-display text-3xl font-bold text-foreground">System Status & Service Health</h1>
-      <div className="p-4 border border-success/30 bg-success/5 rounded-lg flex items-center gap-3">
+      <PublicHeader eyebrow="Status" title="System Status & Service Health" />
+      <div className="p-4 border border-success/30 bg-success/5 rounded-xl flex items-center gap-3">
         <Activity className="h-5 w-5 text-success" />
         <span className="text-small font-semibold text-success">All Systems Operational — 100% Cloud Uptime</span>
       </div>
@@ -641,16 +627,18 @@ export const FAQPage: React.FC = () => {
       />
       <JSONLD schema={[getOrganizationSchema(), getFAQSchema(faqData)]} />
       <article className="space-y-6">
-        <div className="space-y-2">
-          <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-foreground">Frequently Asked Questions</h1>
-          <p className="text-body text-muted-foreground">Everything you need to know about Ujrat's free freelance invoicing, GST compliance, and zero-fee UPI payouts.</p>
-        </div>
+        <PublicHeader eyebrow="FAQ" title="Frequently Asked Questions" description="Everything you need to know about Ujrat's free freelance invoicing, GST compliance, and zero-fee UPI payouts." />
         <div className="space-y-4">
           {faqData.map((faq, idx) => (
-            <div key={idx} className="p-5 border border-border bg-card rounded-lg space-y-2 shadow-2xs">
-              <h2 className="text-title font-semibold text-foreground">{faq.q}</h2>
-              <p className="text-small text-muted-foreground leading-relaxed">{faq.a}</p>
-            </div>
+            <details key={idx} className="group border border-border bg-card rounded-xl shadow-xs overflow-hidden [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex items-center justify-between gap-4 p-5 text-title font-medium text-foreground cursor-pointer select-none focus-visible:outline-none">
+                <span>{faq.q}</span>
+                <span className="transition-transform group-open:rotate-180">
+                  <ChevronRight className="h-4 w-4 text-muted-foreground rotate-90 shrink-0" />
+                </span>
+              </summary>
+              <p className="p-5 pt-0 border-t border-border-subtle/50 text-small text-muted-foreground leading-relaxed">{faq.a}</p>
+            </details>
           ))}
         </div>
       </article>
