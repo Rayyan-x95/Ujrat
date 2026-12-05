@@ -27,10 +27,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
     signIn,
     resetPassword,
     updatePassword,
-    authLoading,
-    setAuthLoading,
     fetchSession,
   } = useAuth();
+
+  // Local submit state: driving the button from the global authLoading flag
+  // unmounts the whole form (guestOnly route guard shows a blank loader).
+  const [authLoading, setAuthLoading] = useState(false);
 
   // Auth form states
   const [authEmail, setAuthEmail] = useState(() => {

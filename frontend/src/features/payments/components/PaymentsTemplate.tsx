@@ -7,7 +7,7 @@ import type { ColumnDef } from '@/shared/ui/Table';
 import Table from '@/shared/ui/Table';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { Check, Search, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
+import { Check, Search, ChevronLeft, ChevronRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { formatCurrency } from '@/shared/utils/currency';
 
 interface PaymentsTemplateProps {
@@ -26,7 +26,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed' | 'failed'>('all');
   const [paymentToConfirm, setPaymentToConfirm] = useState<any | null>(null);
 
-  const { paymentsResult, isLoading } = usePayments(workspaceId, {
+  const { paymentsResult, isLoading, error, refetch } = usePayments(workspaceId, {
     page,
     search,
     filter: {
@@ -126,6 +126,29 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
       ),
     },
   ], []);
+
+  if (error && !isLoading) {
+    return (
+      <div className="space-y-6.5 animate-slide-up">
+        <PageHeader
+          title="Payments Ledger"
+          description="Payment records could not be loaded."
+        />
+        <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4">
+          <div className="p-3 bg-destructive/10 rounded-full text-destructive">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-body font-bold text-foreground">Failed to Load Payments</h3>
+            <p className="text-small text-muted-foreground max-w-md">
+              {error instanceof Error ? error.message : 'An error occurred while fetching your payment records. Please try again.'}
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => refetch?.()}>Retry Loading</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6.5 animate-slide-up">

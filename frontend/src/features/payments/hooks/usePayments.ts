@@ -17,6 +17,7 @@ export function usePayments(workspaceId: string, options: QueryOptions = {}) {
     paymentsResult: query.data || null,
     isLoading: query.isLoading,
     error: query.error,
+    refetch: query.refetch,
   };
 }
 

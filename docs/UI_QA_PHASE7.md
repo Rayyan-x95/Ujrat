@@ -1,7 +1,7 @@
 # UI Redesign — Phase 7 QA Gate Report
 
 **Date:** 2026-12-05 · **Plan:** `docs/UI_REDESIGN_PLAN.md` · **Prior audit:** `docs/UI_AUDIT_PHASE0.md`
-**Verdict:** No remaining code blockers. Rendered audits clean, Lighthouse contrast/SEO regressions fixed, migration drift reconciled. Residual items are evidence captures (states that exist in code but weren't screenshotted) and owner-only platform actions.
+**Verdict:** No remaining code blockers. Rendered audits clean, Lighthouse contrast/SEO regressions fixed, migration drift reconciled, interaction-state matrix COMPLETE (100%, checker-verified). Residual items are owner-only platform actions.
 
 ## 1. design-qa finish lint (`finish_lint.py` over `frontend/src`)
 
@@ -43,20 +43,20 @@ Fixes made from rendered findings:
 
 Chip fix: step numbers are now solid `bg-primary` with white numerals (6.0:1). The live SEO 92 was a transient `robots-txt` failure during a deployment window (file verified valid: 200 `text/plain`); localhost re-check scores `robots-txt` 1/1.
 
-## 4. Interaction-state matrix (`docs/qa/states.csv`, checker verdict BLOCKED on evidence, 89% covered)
+## 4. Interaction-state matrix (`docs/qa/states.csv`, checker verdict COMPLETE, 100% covered)
 
-| Surface | Coverage | Gaps (all exist in code, evidence pending) |
+| Surface | Coverage | Notes |
 |---|---|---|
 | Landing (page) | 3/3 | — |
-| Dashboard (data_view) | 4/5 | `empty` PARTIAL (first-run onboarding exists; captures raced the loader / auth throttle) |
-| Invoices (data_view) | 4/5 | `error` PARTIAL (REST-abort blocks workspace resolution → route loader shown; template error toasts in code) |
-| Payments (data_view) | 4/5 | `error` PARTIAL (same abort behaviour) |
-| Sign-in (form) | 5/6 | `submitting` PARTIAL (Button loading spinner in code; delayed capture raced the response) |
+| Dashboard (data_view) | 5/5 | `empty`: Quick Setup Guide + zero KPIs captured via empty `get_dashboard_data` RPC response |
+| Invoices (data_view) | 5/5 | `error`: retryable error card added this pass (template previously ignored the query error) |
+| Payments (data_view) | 5/5 | `error`: retryable error card added this pass (same fix) |
+| Sign-in (form) | 6/6 | `submitting`: form-local loading state this pass (global flag previously unmounted the form behind the route loader; button spinner + disabled now verified in DOM and screenshot) |
 | Settings (form) | 6/6 | — |
 | Portal (page) | 3/3 | — |
 | Print view (page) | 3/3 | — |
 
-Evidence captures: 80+ screenshots under `%TEMP%\opencode\ui-audit\` (Phase 0–7), including fresh-signup empties, REST-abort dashboard error card, auth validation/server-error toasts, route-delay/abort loading+error attempts, settings focus/submitting/success/server-error toasts, and seeded-token portal/print at 320px. A second capture pass closed Settings, Portal, Print, and Invoices/Payments loading; two further attempts then died on Supabase auth throttling (dozens of sign-ins this session — signup/login forms hang at the session check) — the 4 remaining PARTIALs are **evidence tickets, not missing states**.
+Closing the last 4 states required code fixes, not just captures: `useInvoices`/`usePayments` now expose `refetch` and both templates render a Dashboard-style "Failed to Load …" card with Retry Loading (regression test in `mobile-layout.test.tsx`; suite 361/361); `AuthPage` now drives its button spinner from form-local state instead of the global `authLoading` flag. Evidence: 80+ screenshots under `%TEMP%\opencode\ui-audit\` (Phase 0–7), including the final-pass captures `phase7-dashboard-empty.png`, `phase7-invoices-error.png`, `phase7-payments-error.png`, `phase7-login-submitting.png` (all viewed). Checker re-run after the final pass: `COMPLETE (8 surfaces, 100% of required states covered; 0 blocker, 0 high, 0 warn)`.
 
 ## 5. Unslop audit (manual, against Phase 0–6 screenshots)
 
@@ -71,8 +71,7 @@ Live history had 38 entries vs 34 repo files: 7 migrations applied live under di
 - **Validator:** `npm run validate:migrations` passes (000_baseline + 36 timestamped).
 - Cosmetic leftovers (harmless): duplicate live entries for `dashboard_aging_overdue` (applied twice on Nov 6) and the Nov 6 originals of renamed migrations remain in history alongside the repaired repo versions.
 
-## 7. Remaining (owner-only / next evidence pass)
+## 7. Remaining (owner-only)
 
-1. Evidence captures for the 4 remaining PARTIAL states (Dashboard `empty`, Invoices `error`, Payments `error`, Sign-in `submitting`) — retry after the auth rate-limit cooldown; all four states exist in code.
-2. Supabase plan upgrade (free-tier gateway latency floor ~0.7–1s/call), SMTP + `mailer_autoconfirm` decision, leaked-password protection toggle.
-3. GitHub repo visibility → private + fork check; Stripe secrets if card payments are ever enabled.
+1. Supabase plan upgrade (free-tier gateway latency floor ~0.7–1s/call), SMTP + `mailer_autoconfirm` decision, leaked-password protection toggle.
+2. GitHub repo visibility → private + fork check; Stripe secrets if card payments are ever enabled.

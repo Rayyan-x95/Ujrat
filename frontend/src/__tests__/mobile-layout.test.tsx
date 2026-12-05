@@ -15,6 +15,8 @@ const testState = vi.hoisted(() => ({
   navigate: vi.fn(),
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   invoices: [] as any[],
+  invoicesError: null as Error | null,
+  invoicesRefetch: vi.fn(),
 }));
 
 vi.mock('react-router-dom', () => ({
@@ -52,7 +54,7 @@ vi.mock('@/features/projects', () => ({
 }));
 
 vi.mock('@/features/invoices', () => ({
-  useInvoices: () => ({ invoices: testState.invoices, isLoading: false, payInvoice: vi.fn() }),
+  useInvoices: () => ({ invoices: testState.invoices, isLoading: false, error: testState.invoicesError, refetch: testState.invoicesRefetch, payInvoice: vi.fn() }),
 }));
 
 function render(layout: React.ReactElement) {
@@ -364,6 +366,25 @@ describe('Track E: FAB hide-on-scroll + 44px touch targets', () => {
       }
     } finally {
       cleanup(inv.container, inv.root);
+    }
+  });
+
+  it('InvoicesTemplate shows a retryable error state when the query fails', () => {
+    testState.invoicesError = new Error('network down');
+    testState.invoicesRefetch.mockClear();
+    const { container, root } = render(
+      <InvoicesTemplate workspaceId="ws" profileId="p" onShowInvoiceDetail={() => {}} addToast={() => {}} />
+    );
+    try {
+      expect(container.textContent).toContain('Failed to Load Invoices');
+      expect(container.textContent).toContain('network down');
+      const retry = Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('Retry Loading'));
+      expect(retry).toBeDefined();
+      act(() => { retry?.click(); });
+      expect(testState.invoicesRefetch).toHaveBeenCalled();
+    } finally {
+      cleanup(container, root);
+      testState.invoicesError = null;
     }
   });
 });

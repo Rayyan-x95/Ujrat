@@ -37,7 +37,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000 });
-  const { invoices, isLoading, payInvoice, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails } = useInvoices(workspaceId, profileId);
+  const { invoices, isLoading, error, refetch, payInvoice, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails } = useInvoices(workspaceId, profileId);
   const { settings, isLoading: settingsLoading } = useWorkspaceSettings(workspaceId, profileId);
   const vpa = settings?.upi_id ?? null;
   const [invoiceToVerify, setInvoiceToVerify] = useState<Invoice | null>(null);
@@ -455,6 +455,29 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       )
     }
   ];
+
+  if (error && !isLoading) {
+    return (
+      <div className="space-y-6.5 animate-slide-up">
+        <PageHeader
+          title="Invoices"
+          description="Invoices could not be loaded."
+        />
+        <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4">
+          <div className="p-3 bg-destructive/10 rounded-full text-destructive">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-body font-bold text-foreground">Failed to Load Invoices</h3>
+            <p className="text-small text-muted-foreground max-w-md">
+              {error instanceof Error ? error.message : 'An error occurred while fetching your invoices. Please try again.'}
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => refetch?.()}>Retry Loading</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6.5 animate-slide-up">

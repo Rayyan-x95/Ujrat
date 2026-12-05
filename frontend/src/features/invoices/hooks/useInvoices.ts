@@ -146,6 +146,7 @@ export function useInvoices(workspaceId: string, profileId: string) {
     invoices: invoicesQuery.data?.data || [],
     isLoading: invoicesQuery.isLoading,
     error: invoicesQuery.error,
+    refetch: invoicesQuery.refetch,
     addInvoice: addInvoiceMutation.mutateAsync,
     issueInvoice: issueInvoiceMutation.mutateAsync,
     editInvoice: editInvoiceMutation.mutateAsync,
