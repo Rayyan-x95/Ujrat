@@ -43,20 +43,20 @@ Fixes made from rendered findings:
 
 Chip fix: step numbers are now solid `bg-primary` with white numerals (6.0:1). The live SEO 92 was a transient `robots-txt` failure during a deployment window (file verified valid: 200 `text/plain`); localhost re-check scores `robots-txt` 1/1.
 
-## 4. Interaction-state matrix (`docs/qa/states.csv`, checker verdict BLOCKED on evidence, 64% covered)
+## 4. Interaction-state matrix (`docs/qa/states.csv`, checker verdict BLOCKED on evidence, 89% covered)
 
 | Surface | Coverage | Gaps (all exist in code, evidence pending) |
 |---|---|---|
 | Landing (page) | 3/3 | — |
-| Dashboard (data_view) | 4/5 | `empty` PARTIAL (first-run onboarding exists; capture raced the loader) |
-| Invoices (data_view) | 3/5 | `loading`, `error` PARTIAL (skeleton rows + toast pattern in code) |
-| Payments (data_view) | 3/5 | `loading`, `error` PARTIAL (same) |
-| Sign-in (form) | 5/6 | `submitting` PARTIAL (Button loading spinner in code; delayed capture raced) |
-| Settings (form) | 1/6 | focus/validation/submitting/success/server_error PARTIAL (shared Input/Button states + zod toasts in code) |
-| Portal (page) | 2/3 | `narrow_320` PARTIAL (not captured) |
-| Print view (page) | 2/3 | `narrow_320` PARTIAL (fixed A4 sheet; not captured) |
+| Dashboard (data_view) | 4/5 | `empty` PARTIAL (first-run onboarding exists; captures raced the loader / auth throttle) |
+| Invoices (data_view) | 4/5 | `error` PARTIAL (REST-abort blocks workspace resolution → route loader shown; template error toasts in code) |
+| Payments (data_view) | 4/5 | `error` PARTIAL (same abort behaviour) |
+| Sign-in (form) | 5/6 | `submitting` PARTIAL (Button loading spinner in code; delayed capture raced the response) |
+| Settings (form) | 6/6 | — |
+| Portal (page) | 3/3 | — |
+| Print view (page) | 3/3 | — |
 
-Evidence captures: 64+ screenshots under `%TEMP%\opencode\ui-audit\` (Phase 0–7), including fresh-signup empties, REST-abort dashboard error card, and auth validation/server-error toasts. A second capture pass died on Supabase auth throttling after dozens of sign-ins this session — remaining PARTIALs are **evidence tickets, not missing states**.
+Evidence captures: 80+ screenshots under `%TEMP%\opencode\ui-audit\` (Phase 0–7), including fresh-signup empties, REST-abort dashboard error card, auth validation/server-error toasts, route-delay/abort loading+error attempts, settings focus/submitting/success/server-error toasts, and seeded-token portal/print at 320px. A second capture pass closed Settings, Portal, Print, and Invoices/Payments loading; two further attempts then died on Supabase auth throttling (dozens of sign-ins this session — signup/login forms hang at the session check) — the 4 remaining PARTIALs are **evidence tickets, not missing states**.
 
 ## 5. Unslop audit (manual, against Phase 0–6 screenshots)
 
@@ -73,6 +73,6 @@ Live history had 38 entries vs 34 repo files: 7 migrations applied live under di
 
 ## 7. Remaining (owner-only / next evidence pass)
 
-1. Evidence captures for PARTIAL states above (loading/error for invoices/payments, settings form states, portal/print at 320px) — retry after auth rate-limit cooldown.
+1. Evidence captures for the 4 remaining PARTIAL states (Dashboard `empty`, Invoices `error`, Payments `error`, Sign-in `submitting`) — retry after the auth rate-limit cooldown; all four states exist in code.
 2. Supabase plan upgrade (free-tier gateway latency floor ~0.7–1s/call), SMTP + `mailer_autoconfirm` decision, leaked-password protection toggle.
 3. GitHub repo visibility → private + fork check; Stripe secrets if card payments are ever enabled.
