@@ -16,10 +16,10 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY frontend ./frontend
 COPY packages ./packages
 COPY scripts ./scripts
-# Only backend file the frontend build touches: tsconfig/vite alias
-# @/supabase -> ../backend/supabase, used by the stripe-signature test
-# included in `tsc -b` (src/__tests__).
-COPY backend/supabase/functions/_shared/stripe.ts backend/supabase/functions/_shared/stripe.ts
+# Only backend files the frontend build touches: tsconfig/vite alias
+# @/supabase -> ../backend/supabase, and tests import _shared helpers
+# (stripe.ts, rate-limit.ts) — `tsc -b` includes src/__tests__.
+COPY backend/supabase/functions/_shared ./backend/supabase/functions/_shared
 
 # Public Vite config baked into the bundle (anon key is public; never put
 # service-role keys or other secrets here).
