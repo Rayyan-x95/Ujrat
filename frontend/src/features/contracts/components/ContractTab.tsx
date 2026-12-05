@@ -77,11 +77,11 @@ export const ContractTab: React.FC<ContractTabProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <div className="lg:col-span-2 space-y-6">
         <Card className="p-6 space-y-4 border border-border rounded-xl">
-          <div className="flex justify-between items-center">
+          <div className="flex flex-wrap justify-between items-center gap-2">
             <div className="flex items-center gap-2">
               <h3 className="text-base font-semibold">Contract Agreement Text</h3>
               {isDirty && !isContractSigned && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
                   <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
                   Unsaved terms
                 </span>
@@ -101,11 +101,11 @@ export const ContractTab: React.FC<ContractTabProps> = ({
             disabled={isContractSigned || !isProposalApproved}
             rows={14}
             className="font-mono text-xs leading-relaxed"
-            placeholder="Type or paste the legally binding service terms..."
+            placeholder="Type or paste the service agreement terms..."
           />
 
           {!isProposalApproved && (
-            <div className="p-3 bg-muted border border-border rounded-lg flex items-center justify-between text-xs text-muted-foreground">
+            <div className="p-3 bg-muted border border-border rounded-xl flex items-center justify-between gap-3 text-xs text-muted-foreground">
               <span>Proposal must be approved by the client before finalizing contract.</span>
               <Button variant="secondary" size="sm" onClick={onViewProposal}>View Proposal</Button>
             </div>
@@ -143,9 +143,9 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                 <Lock className="h-5 w-5 text-muted-foreground shrink-0" />
               )}
               <div>
-                <p className="text-xs font-medium m-0">E-Signature Verification</p>
+                <p className="text-xs font-medium m-0">Signature Audit Trail</p>
                 <p className="text-[11px] text-muted-foreground m-0">
-                  {isContractSigned ? 'Digitally signed via client portal' : 'Pending client electronic signature'}
+                  {isContractSigned ? 'Accepted via client portal — trail recorded' : 'Pending client acceptance in the portal'}
                 </p>
               </div>
             </div>
@@ -161,7 +161,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
             <div className="space-y-2 text-xs text-muted-foreground">
               <div className="flex justify-between">
                 <span>Contract ID:</span>
-                <span className="font-mono text-[10px] select-all">{contract.id?.slice(0, 8)}...</span>
+                <span className="font-mono text-[11px] select-all">{contract.id?.slice(0, 8)}...</span>
               </div>
               <div className="flex justify-between">
                 <span>Status:</span>
@@ -183,8 +183,8 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                 <div className="flex justify-between">
                   <span>Signer IP:</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[10px] bg-muted px-1.5 py-0.5 rounded text-foreground">{contract.signer_ip}</span>
-                    <span className="text-[9px] text-success font-medium">Verified</span>
+                    <span className="font-mono text-[11px] bg-muted px-1.5 py-0.5 rounded text-foreground">{contract.signer_ip}</span>
+                    <span className="text-[11px] text-success font-medium">Recorded</span>
                   </div>
                 </div>
               )}

@@ -261,7 +261,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         {activeTab === 'profile' && (
           <Section title="Profile Details" description="This information will appear on client proposals and agreements.">
             <div className="space-y-6 pt-1">
-              <div className="flex items-center gap-4 border border-border p-4 rounded-lg bg-surface/30">
+              <div className="flex items-center gap-4 border border-border p-4 rounded-xl bg-surface/60">
                 <Avatar name={fullName || 'Freelancer'} size="xl" />
                 <div className="min-w-0">
                   <p className="text-small font-bold text-foreground m-0">{fullName || 'Freelancer'}</p>
@@ -358,7 +358,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         {activeTab === 'data' && (
           <Section title="Data Portability & Workspace Backup" description="Export and own all your workspace records in standard open formats.">
             <div className="space-y-5 pt-1 animate-fade-in">
-              <div className="p-4.5 border border-border bg-surface/30 rounded-lg space-y-3">
+              <div className="p-4.5 border border-border bg-surface/60 rounded-xl space-y-3">
                 <div className="flex items-center gap-2 text-foreground font-semibold text-small">
                   <Database className="h-4.5 w-4.5 text-primary" />
                   <span>Full Workspace Archive (JSON)</span>

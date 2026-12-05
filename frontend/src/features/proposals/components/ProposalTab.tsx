@@ -122,7 +122,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
                   <FileEdit className="h-4.5 w-4.5 text-primary" />
                   <span>Create Proposal</span>
                   {isDirty && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
                       <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
                       Unsaved changes
                     </span>
@@ -159,9 +159,9 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
 
       <div className="space-y-4">
         {/* Proposal status tracker */}
-        <Card className="p-4.5 space-y-4 bg-surface/50 border border-border/60">
+        <Card className="p-4.5 space-y-4">
           <h3 className="text-[11px] font-bold text-foreground uppercase tracking-wider m-0 flex items-center gap-1.5 select-none">
-            <CheckSquare className="h-4 w-4 text-muted-foreground/60" />
+            <CheckSquare className="h-4 w-4 text-primary" />
             <span>Proposal Status</span>
           </h3>
           {proposal ? (
@@ -173,8 +173,8 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
                 </Badge>
               </div>
               {proposal.client_feedback && (
-                <div className="border border-warning/20 bg-warning/5 p-3.5 rounded-lg space-y-1.5">
-                  <span className="text-[10px] text-warning font-bold uppercase tracking-wider flex items-center gap-1">
+                <div className="border border-warning/20 bg-warning/5 p-3.5 rounded-xl space-y-1.5">
+                  <span className="text-[11px] text-warning font-bold uppercase tracking-wider flex items-center gap-1">
                     <MessageSquare className="h-3.5 w-3.5" />
                     <span>Client Feedback:</span>
                   </span>

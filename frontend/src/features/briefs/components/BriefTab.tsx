@@ -93,19 +93,19 @@ export const BriefTab: React.FC<BriefTabProps> = ({
       {/* Read-only metadata summary card */}
       <div className="space-y-4">
         <Section title="Project Metadata" description="Current active reference limits">
-          <div className="border border-border bg-card rounded-lg p-4.5 shadow-sm space-y-4">
+          <div className="border border-border bg-card rounded-xl p-4.5 shadow-xs space-y-4">
             <div className="flex items-start gap-3">
-              <IndianRupee className="h-4.5 w-4.5 text-muted-foreground/60 shrink-0 mt-0.5" />
+              <IndianRupee className="h-4.5 w-4.5 text-muted-foreground shrink-0 mt-0.5" />
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Budget</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Budget</span>
                 <p className="text-small font-semibold text-foreground mt-0.5 m-0">{formatCurrency(project.budget || 0)}</p>
               </div>
             </div>
 
             <div className="flex items-start gap-3">
-              <Calendar className="h-4.5 w-4.5 text-muted-foreground/60 shrink-0 mt-0.5" />
+              <Calendar className="h-4.5 w-4.5 text-muted-foreground shrink-0 mt-0.5" />
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Deadline</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Deadline</span>
                 <p className="text-small font-semibold text-foreground mt-0.5 m-0">
                   {project.timeline_end
                     ? new Date(project.timeline_end).toLocaleDateString('en-IN')
@@ -115,9 +115,9 @@ export const BriefTab: React.FC<BriefTabProps> = ({
             </div>
 
             <div className="flex items-start gap-3">
-              <User className="h-4.5 w-4.5 text-muted-foreground/60 shrink-0 mt-0.5" />
+              <User className="h-4.5 w-4.5 text-muted-foreground shrink-0 mt-0.5" />
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Linked Client</span>
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Linked Client</span>
                 <p className="text-small font-semibold text-foreground mt-0.5 m-0">
                   {project.clients?.name || 'Unknown Client'}
                 </p>
@@ -126,9 +126,9 @@ export const BriefTab: React.FC<BriefTabProps> = ({
 
             {briefData?.submitted_at && (
               <div className="flex items-start gap-3">
-                <FileText className="h-4.5 w-4.5 text-muted-foreground/60 shrink-0 mt-0.5" />
+                <FileText className="h-4.5 w-4.5 text-muted-foreground shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Last Submitted</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Last Submitted</span>
                   <p className="text-small font-semibold text-foreground mt-0.5 m-0">
                     {new Date(briefData.submitted_at).toLocaleDateString('en-IN')}
                   </p>
