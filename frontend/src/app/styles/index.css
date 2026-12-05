@@ -28,8 +28,9 @@
 
   /* ── Foreground ─────────────────────────────────────────────────────────── */
   --foreground:          220 13% 9%;   /* near-black, not blue-tinted           */
+  /* Foreground muted darkened (L 46% -> 40%) so secondary text clears WCAG AA. */
   --foreground-muted:    220 9% 38%;
-  --muted-foreground:    220 9% 46%;
+  --muted-foreground:    220 9% 40%;
 
   /* ── Brand ──────────────────────────────────────────────────────────────── */
   --primary:             221 83% 53%;
@@ -45,7 +46,8 @@
   --accent-foreground:   220 13% 9%;
 
   /* ── Semantic ────────────────────────────────────────────────────────────── */
-  --destructive:         0 72% 51%;
+  /* Destructive darkened (L 51% -> 42%) so small text clears WCAG AA on light surfaces. */
+  --destructive:         0 72% 42%;
   --destructive-foreground: 0 0% 100%;
   --success:             142 71% 26%;
   --success-foreground:  142 71% 96%;
