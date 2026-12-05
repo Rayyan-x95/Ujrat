@@ -106,9 +106,10 @@ try {
       await page.screenshot({ path: path.join(outDir, 'auth-attempt-failed.png') });
     } else {
       for (const route of APP_ROUTES) await shoot(page, route, VIEWPORTS[0]);
-      const mp = await browser.newPage({ viewport: { width: 390, height: 844 } });
-      for (const route of APP_ROUTES) await shoot(mp, route, VIEWPORTS[1]);
-      await mp.close();
+      // Same page + viewport resize: a fresh page is a fresh browser
+      // context, so the session (localStorage) would be lost -> login.
+      await page.setViewportSize({ width: 390, height: 844 });
+      for (const route of APP_ROUTES) await shoot(page, route, VIEWPORTS[1]);
     }
   } catch (e) {
     console.log('AUTH=ERROR ' + String(e).slice(0, 200));

@@ -47,3 +47,19 @@ Fallbacks used instead: 21st.dev searches (financial hero, minimal pricing — c
 2. Shared components restyle with full state sets: Button, Input, Card, Badge, Table, Dialog, Feedback (toast/spinner/skeleton/empty), PageHeader, Section, Containers — one accent, hairlines over shadows, radius from existing scale.
 3. Rules locked: icon tiles single neutral/blue treatment; uppercase eyebrow-only labels; 44px primary targets; focus-ring visibility.
 **Gate:** component screenshots + diff review before Phase 2.
+
+---
+
+## Appendix (added same day — deep-screen pass + corrections)
+
+**Correction:** the first harness run's *mobile app* screenshots were taken in a fresh browser context, so they captured the **login redirect**, not the app screens (desktop app shots were valid). The harness is fixed (same-page viewport resize, `scripts/visual-audit.mjs`), and the screens below were re-captured in a shared authenticated context.
+
+**Deep coverage added (all `scrollWidth == viewport`, 0 console errors except project-brief/mobile ×1):**
+- Project details — all 5 tabs (`?tab=brief|proposal|contract|deliverables|invoices`) desktop + default mobile, via a real project (API-resolved ID; project cards are clickable **divs, not anchors** — keyboard-accessibility finding for Phase 3).
+- Settings — all 5 tabs desktop (`profile, banking, branding, security, data`) + banking mobile.
+- Modals/menus — GST Tax Report modal, topbar Create menu.
+- Portal + invoice print: token-gated (E2E mints ephemeral tokens); audited by code inventory (`ClientPortalTemplate` 552 lines, `SignaturePad` 344, `PortalInvoiceTable` 85, `InvoicePrintView` 391) — screenshots deferred to Phase 5 with a seeded token.
+
+**Component/code inventory:** 44 UI files, **11,969 lines** (largest: LandingPage 882, DashboardTemplate 849, InvoicesTemplate 721, PublicPages 677, ClientPortalTemplate 552, ProjectDetailsTemplate 534). Shared `Button` variant usage across the app: primary ×52, outline ×36, ghost ×27, danger ×6, secondary ×3 (success/warning/destructive counts in source belong to Badge/other variant props).
+
+**Extra findings:** mobile dashboard KPI amounts/subtexts truncate at 390px (“₹3,00,000.00” touches card edge); milestone-invoice “View” button stretches full-width unlike its row siblings; settings is absent from the mobile bottom tab bar (reachable via header menu).
