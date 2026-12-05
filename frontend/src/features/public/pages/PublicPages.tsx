@@ -631,7 +631,7 @@ export const FAQPage: React.FC = () => {
         <div className="space-y-4">
           {faqData.map((faq, idx) => (
             <details key={idx} className="group border border-border bg-card rounded-xl shadow-xs overflow-hidden [&_summary::-webkit-details-marker]:hidden">
-              <summary className="flex items-center justify-between gap-4 p-5 text-title font-medium text-foreground cursor-pointer select-none focus-visible:outline-none">
+              <summary className="flex items-center justify-between gap-4 p-5 text-title font-medium text-foreground cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40">
                 <span>{faq.q}</span>
                 <span className="transition-transform group-open:rotate-180">
                   <ChevronRight className="h-4 w-4 text-muted-foreground rotate-90 shrink-0" />

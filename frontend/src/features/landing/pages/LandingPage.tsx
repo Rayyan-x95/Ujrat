@@ -259,7 +259,7 @@ export const LandingPage: React.FC = () => {
                     required
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
-                    className="h-10 w-full min-w-0 bg-transparent px-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none min-[480px]:w-auto min-[480px]:flex-1"
+                    className="h-10 w-full min-w-0 bg-transparent px-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 rounded-full min-[480px]:w-auto min-[480px]:flex-1"
                   />
                   <Button
                     type="submit"
@@ -440,7 +440,7 @@ export const LandingPage: React.FC = () => {
           {/* Interactive workflow panel */}
           <div className="mt-14 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
             {/* Left selector */}
-            <div className="lg:col-span-1 flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible gap-2 pb-4 lg:pb-0 border-b lg:border-b-0 border-border-subtle">
+            <div className="lg:col-span-1 flex flex-wrap lg:flex-col gap-2 pb-4 lg:pb-0 border-b lg:border-b-0 border-border-subtle">
               {workflowSteps.map((step, idx) => (
                 <button
                   key={idx}
@@ -631,7 +631,7 @@ export const LandingPage: React.FC = () => {
             ].map((item, i) => (
               <div key={i} className="relative flex flex-col justify-between p-6 sm:p-7 border border-border bg-card rounded-xl shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
                 <div>
-                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-mono text-sm font-bold text-primary">{item.step}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">{item.step}</span>
                   <h3 className="text-title font-semibold text-foreground mt-3">{item.title}</h3>
                   <p className="text-small text-muted-foreground mt-2 leading-relaxed">{item.desc}</p>
                 </div>
@@ -787,7 +787,7 @@ export const LandingPage: React.FC = () => {
                 key={idx} 
                 className="group border border-border rounded-xl bg-card shadow-xs overflow-hidden [&_summary::-webkit-details-marker]:hidden"
               >
-                <summary className="flex items-center justify-between gap-4 p-5 text-title font-medium text-foreground cursor-pointer select-none focus-visible:outline-none">
+                <summary className="flex items-center justify-between gap-4 p-5 text-title font-medium text-foreground cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40">
                   <span>{faq.q}</span>
                   <span className="transition-transform group-open:rotate-180">
                     <ChevronRight className="h-4 w-4 text-muted-foreground rotate-90" />

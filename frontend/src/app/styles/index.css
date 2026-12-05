@@ -198,6 +198,8 @@ html {
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  /* Keep keyboard-focused controls clear of the sticky app headers (WCAG 2.4.11). */
+  scroll-padding-top: 72px;
 }
 
 body {

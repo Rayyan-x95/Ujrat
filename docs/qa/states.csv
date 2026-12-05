@@ -1,0 +1,37 @@
+surface,kind,state,status,evidence,note
+Landing,page,wide_1440,DONE,home-desktop.png,
+Landing,page,narrow_320,DONE,snap-home-320.json,design-qa rendered capture at 320px (keyboard pass)
+Landing,page,long_content,DONE,home-desktop.png,full-page capture
+Dashboard,data_view,loading,DONE,phase2-dashboard.png,spinner captured during phase 2 shots
+Dashboard,data_view,populated,DONE,phase3-dashboard.png,
+Dashboard,data_view,empty,PARTIAL,,first-run onboarding + zero KPIs exist; capture raced the loader
+Dashboard,data_view,error,DONE,phase7-dashboard-error.png,REST-abort capture shows error card + retry
+Dashboard,data_view,long_content,NA,,fixed KPI layout; no long list surface
+Invoices,data_view,populated,DONE,phase3-invoices.png,
+Invoices,data_view,long_content,DONE,phase3-invoices.png,16-row list captured
+Invoices,data_view,empty,DONE,phase7-invoices-empty.png,fresh-workspace capture
+Invoices,data_view,loading,PARTIAL,,Table skeleton rows in code; not captured
+Invoices,data_view,error,PARTIAL,,toast pattern in code; abort capture blocked by auth rate-limit
+Payments,data_view,populated,DONE,phase4-payments.png,
+Payments,data_view,empty,DONE,phase7-payments-empty.png,fresh-workspace capture
+Payments,data_view,loading,PARTIAL,,Table skeleton rows in code; not captured
+Payments,data_view,error,PARTIAL,,toast pattern in code; not captured
+Payments,data_view,long_content,NA,,server-paginated at 10 per page by design
+Sign-in form,form,default,DONE,phase5-login-desktop.png,
+Sign-in form,form,focus_visible,DONE,snap-home-1440.json,keyboard pass from rendered audit (shared Input/Button rings)
+Sign-in form,form,validation_error,DONE,phase7-login-validation.png,empty-submit toast captured
+Sign-in form,form,submitting,PARTIAL,,Button loading spinner in code; delayed capture raced the response
+Sign-in form,form,success,DONE,phase3-dashboard.png,post-login landing captured across phases
+Sign-in form,form,server_error,DONE,phase7-login-submitting.png,file shows Authentication Failed toast stack (wrong-password attempt)
+Settings,form,default,DONE,phase4-settings-banking.png,
+Settings,form,focus_visible,PARTIAL,,shared Input ring applies; not screenshotted
+Settings,form,validation_error,PARTIAL,,zod validation toasts in code; not screenshotted
+Settings,form,submitting,PARTIAL,,Button loading state in code; not screenshotted
+Settings,form,success,PARTIAL,,save toasts in code; capture script hit auth rate-limit first
+Settings,form,server_error,PARTIAL,,error toasts in code; not screenshotted
+Portal,page,wide_1440,DONE,phase5-portal-overview.png,
+Portal,page,narrow_320,PARTIAL,,not captured this pass
+Portal,page,long_content,DONE,phase5-portal-overview.png,tabbed panels; overview captured full width
+Print view,page,wide_1440,DONE,phase5-invoice-print.png,
+Print view,page,narrow_320,PARTIAL,,fixed A4 sheet scales by print CSS; not captured
+Print view,page,long_content,DONE,phase5-invoice-print.png,full sheet in frame

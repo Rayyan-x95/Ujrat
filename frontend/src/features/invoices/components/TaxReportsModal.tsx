@@ -144,7 +144,7 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="GST and Tax Compliance Reports"
-        className="bg-white dark:bg-neutral-900 rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-6 outline-none"
+        className="bg-white dark:bg-neutral-900 rounded-2xl max-w-3xl w-full p-6 shadow-2xl border border-neutral-200 dark:border-neutral-800 space-y-6 outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}

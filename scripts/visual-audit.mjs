@@ -99,7 +99,7 @@ try {
     await page.fill('input[type="email"]', email);
     await page.fill('input[type="password"]', password);
     await page.getByRole('button', { name: /sign in|login/i }).first().click();
-    await page.waitForTimeout(4000);
+    try { await page.waitForURL(/\/dashboard/, { timeout: 25000 }); } catch { /* fall through */ }
     authed = page.url().includes('/dashboard');
     console.log('AUTH=' + (authed ? 'OK' : 'FAILED url=' + page.url()));
     if (!authed) {
