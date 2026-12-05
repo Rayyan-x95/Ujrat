@@ -11,7 +11,7 @@ import { PageHeader } from '@/shared/ui/PageHeader';
 import { useClients } from '@/features/clients';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import type { Client } from '@/shared/types';
-import { Plus, Mail, Building, Phone, Archive, Users, Pencil, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Mail, Building, Phone, Archive, Users, Pencil, ChevronLeft, ChevronRight, AlertCircle } from 'lucide-react';
 
 interface ClientsTemplateProps {
   workspaceId: string;
@@ -29,7 +29,7 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search);
   const [sort, setSort] = useState<{ key: string | null; dir: 'asc' | 'desc' | null }>({ key: null, dir: null });
-  const { clients, clientsResult, isLoading, addClient, editClient, removeClient } = useClients(workspaceId, profileId, {
+  const { clients, clientsResult, isLoading, error, refetch, addClient, editClient, removeClient } = useClients(workspaceId, profileId, {
     page,
     search: debouncedSearch,
     sortBy: sort.key ?? undefined,
@@ -240,6 +240,29 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
       ),
     },
   ], []);
+
+  if (error && !isLoading) {
+    return (
+      <div className="space-y-6.5 animate-slide-up">
+        <PageHeader
+          title="Clients"
+          description="Clients could not be loaded."
+        />
+        <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4">
+          <div className="p-3 bg-destructive/10 rounded-full text-destructive">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-body font-bold text-foreground">Failed to Load Clients</h3>
+            <p className="text-small text-muted-foreground max-w-md">
+              {error instanceof Error ? error.message : 'An error occurred while fetching your clients. Please try again.'}
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => refetch?.()}>Retry Loading</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6.5 animate-slide-up">

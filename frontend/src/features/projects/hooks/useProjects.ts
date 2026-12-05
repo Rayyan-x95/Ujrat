@@ -58,6 +58,7 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
     projectsResult: projectsQuery.data,
     isLoading: projectsQuery.isLoading,
     error: projectsQuery.error,
+    refetch: projectsQuery.refetch,
     addProject: addProjectMutation.mutateAsync,
     editProject: editProjectMutation.mutateAsync,
     removeProject: removeProjectMutation.mutateAsync,

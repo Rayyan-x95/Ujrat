@@ -55,6 +55,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
     clientsResult: clientsQuery.data,
     isLoading: clientsQuery.isLoading,
     error: clientsQuery.error,
+    refetch: clientsQuery.refetch,
     addClient: addClientMutation.mutateAsync,
     editClient: editClientMutation.mutateAsync,
     removeClient: removeClientMutation.mutateAsync,

@@ -36,7 +36,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebouncedValue(search);
   const [sort, setSort] = useState<{ key: string | null; dir: 'asc' | 'desc' | null }>({ key: null, dir: null });
-  const { projects, projectsResult, isLoading, addProject, editProject, removeProject } = useProjects(workspaceId, profileId, {
+  const { projects, projectsResult, isLoading, error, refetch, addProject, editProject, removeProject } = useProjects(workspaceId, profileId, {
     page,
     search: debouncedSearch,
     sortBy: sort.key ?? undefined,
@@ -254,6 +254,29 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
     { value: '', label: clients.length === 0 ? 'No clients found' : 'Select a linked client' },
     ...clients.map(c => ({ value: c.id, label: c.company ? `${c.name} (${c.company})` : c.name })),
   ], [clients]);
+
+  if (error && !isLoading) {
+    return (
+      <div className="space-y-6.5 animate-slide-up">
+        <PageHeader
+          title="Projects"
+          description="Projects could not be loaded."
+        />
+        <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4">
+          <div className="p-3 bg-destructive/10 rounded-full text-destructive">
+            <AlertCircle className="h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-body font-bold text-foreground">Failed to Load Projects</h3>
+            <p className="text-small text-muted-foreground max-w-md">
+              {error instanceof Error ? error.message : 'An error occurred while fetching your projects. Please try again.'}
+            </p>
+          </div>
+          <Button variant="outline" size="sm" onClick={() => refetch?.()}>Retry Loading</Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6.5 animate-slide-up">
