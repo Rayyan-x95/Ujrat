@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/(og-image.png|favicon.svg|favicon-transparent.png|site.webmanifest)",
+      "source": "/(og-image.png|og-image.jpg|favicon.svg|favicon-transparent.png|site.webmanifest)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=86400" }
       ]
