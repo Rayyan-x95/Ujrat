@@ -127,12 +127,12 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   return (
     <div className="flex flex-col min-h-screen min-h-[100dvh] bg-background text-foreground select-none md:hidden">
       {/* ─── Mobile Header ─────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 h-14 flex items-center justify-between px-4 bg-background/95 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top,0px)] shadow-xs">
+      <header className="sticky top-0 z-30 h-14 flex items-center justify-between px-4 bg-background/95 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top,0px)]">
         {/* Left: Brand & Menu Trigger */}
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={() => setDrawerOpen(true)}
-            className="p-2 -ml-1.5 rounded-lg hover:bg-surface text-muted-foreground active:scale-95 transition-transform cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center -ml-1.5 rounded-lg hover:bg-surface text-muted-foreground active:scale-95 transition-transform cursor-pointer"
             aria-label="Open navigation menu"
           >
             <Menu className="h-5.5 w-5.5 text-foreground" />
@@ -157,7 +157,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setCommandPaletteOpen(true)}
-            className="p-2 rounded-lg hover:bg-surface text-muted-foreground hover:text-foreground active:scale-95 transition-transform cursor-pointer"
+            className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-surface text-muted-foreground hover:text-foreground active:scale-95 transition-transform cursor-pointer"
             aria-label="Search workspace (Ctrl+K)"
             title="Search"
           >
@@ -188,14 +188,14 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
               onClick={() => handleQuickAction('project')}
               className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition-all cursor-pointer"
             >
-              <FolderPlus className="h-4 w-4 text-success" />
+              <FolderPlus className="h-4 w-4 text-primary" />
               <span>New Project</span>
             </button>
             <button
               onClick={() => handleQuickAction('invoice')}
               className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition-all cursor-pointer"
             >
-              <FilePlus className="h-4 w-4 text-warning" />
+              <FilePlus className="h-4 w-4 text-primary" />
               <span>New Invoice</span>
             </button>
           </div>
@@ -224,6 +224,8 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             <button
               key={item.id}
               onClick={() => handleNavClick(item.id)}
+              aria-label={item.name}
+              aria-current={isActive ? 'page' : undefined}
               className={`relative flex flex-1 flex-col items-center justify-center py-1 gap-1 transition-all duration-150 active:scale-90 cursor-pointer ${
                 isActive ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground'
               }`}
@@ -237,7 +239,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
                   </span>
                 )}
               </div>
-              <span className="hidden min-[360px]:block text-[10px] tracking-tight truncate max-w-[56px]">{item.name}</span>
+              <span className="hidden min-[360px]:block text-[11px] tracking-tight truncate max-w-[56px]">{item.name}</span>
               {isActive && (
                 <span className="absolute top-0 w-8 h-0.5 bg-primary rounded-full animate-fade-in" aria-hidden="true" />
               )}
@@ -275,7 +277,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             {/* Workspace & Navigation Links */}
             <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
               <div>
-                <p className="px-3 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                <p className="px-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                   Navigation
                 </p>
                 <nav className="space-y-1">

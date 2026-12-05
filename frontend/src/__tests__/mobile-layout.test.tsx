@@ -84,7 +84,7 @@ describe('MobileLayout 320px + drawer', () => {
     );
     try {
       const labels = Array.from(container.querySelectorAll('nav[aria-label="Mobile Bottom Navigation"] span')).filter(
-        el => el.className.includes('text-[10px]')
+        el => el.className.includes('text-[11px]')
       );
       expect(labels.length).toBeGreaterThan(0);
       for (const label of labels) {

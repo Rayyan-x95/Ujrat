@@ -236,10 +236,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         if (e.target === overlayRef.current) onClose();
       }}
     >
-      <div className="w-full max-w-[540px] bg-card border border-border shadow-lg rounded-lg flex flex-col max-h-[440px] overflow-hidden animate-scale-in">
+      <div className="w-full max-w-[540px] bg-card border border-border shadow-dialog rounded-xl flex flex-col max-h-[440px] overflow-hidden animate-scale-in">
         {/* Search header */}
         <div className="flex items-center px-3.5 border-b border-border-subtle shrink-0">
-          <svg className="h-4.5 w-4.5 text-muted-foreground/60 shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
+          <svg className="h-4.5 w-4.5 text-muted-foreground shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
           <input
@@ -251,9 +251,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               setSearch(e.target.value);
               setSelectedIndex(0);
             }}
-            className="w-full h-11 pl-2.5 pr-3 text-body bg-transparent text-foreground placeholder:text-muted-foreground/40 focus:outline-none"
+            className="w-full h-11 pl-2.5 pr-3 text-body bg-transparent text-foreground placeholder:text-muted-foreground/70 focus:outline-none"
           />
-          <span className="text-[10px] font-bold text-muted-foreground/50 border border-border px-1.5 py-0.5 rounded bg-surface uppercase select-none shrink-0 font-mono">
+          <span className="text-[10px] font-bold text-muted-foreground border border-border px-1.5 py-0.5 rounded bg-surface uppercase select-none shrink-0 font-mono">
             esc
           </span>
         </div>
@@ -276,16 +276,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               return (
                 <div key={item.id} className="flex flex-col">
                   {showCategory && (
-                    <div className="px-3.5 pt-2.5 pb-1 text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest select-none bg-surface/20">
+                    <div className="px-5 pt-3 pb-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider select-none">
                       {item.category}
                     </div>
                   )}
                   <div
                     onClick={() => item.action()}
-                    className={`flex items-center justify-between px-3.5 py-2.5 cursor-pointer select-none transition-colors ${
+                    className={`mx-2 flex items-center justify-between rounded-lg px-3 py-2.5 cursor-pointer select-none transition-colors ${
                       isSelected
-                        ? 'bg-primary-muted text-primary'
-                        : 'text-foreground hover:bg-surface/50'
+                        ? 'bg-primary/10 text-primary'
+                        : 'text-foreground hover:bg-surface'
                     }`}
                   >
                     <div className="min-w-0 pr-2">
@@ -313,7 +313,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="px-3.5 py-2.5 border-t border-border-subtle bg-surface/50 text-[10px] text-muted-foreground flex items-center justify-between shrink-0 select-none">
+        <div className="px-3.5 py-2.5 border-t border-border-subtle bg-surface/50 text-[11px] text-muted-foreground flex items-center justify-between shrink-0 select-none">
           <div className="flex items-center gap-3">
             <span>
               Use <kbd className="font-semibold font-mono">↑↓</kbd> to navigate

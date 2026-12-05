@@ -33,10 +33,11 @@ export const SettingsLayout: React.FC<SettingsLayoutProps> = ({
               <button
                 key={tab.id}
                 onClick={() => onTabChange(tab.id)}
-                className={`relative whitespace-nowrap rounded-md px-3 py-2 text-[13px] text-left w-full transition-colors ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative whitespace-nowrap rounded-lg px-3 py-2.5 text-[13px] text-left transition-colors lg:w-full ${
                   isActive
-                    ? 'text-foreground font-medium bg-surface'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-surface/60'
+                    ? 'bg-primary/10 text-primary font-semibold'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
                 }`}
               >
                 {/* Active left indicator — only on desktop */}

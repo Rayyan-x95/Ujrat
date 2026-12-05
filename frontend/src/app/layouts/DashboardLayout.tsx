@@ -50,7 +50,7 @@ const NavButton = memo(({ item, isActive, expanded, mobile = false, onViewChange
       onClick={() => { onViewChange(item.id); if (mobile && onMobileClose) onMobileClose(); }}
       title={expanded ? undefined : item.name}
       aria-current={isActive ? 'page' : undefined}
-      className={`group relative flex items-center rounded-xl text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
+      className={`group relative flex items-center rounded-lg text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
         expanded || mobile
           ? 'w-full justify-between px-3 py-2.5'
           : 'h-10 w-10 mx-auto justify-center'
@@ -60,6 +60,9 @@ const NavButton = memo(({ item, isActive, expanded, mobile = false, onViewChange
           : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
       }`}
     >
+      {isActive && (
+        <span className="absolute left-0 inset-y-2.5 w-[3px] rounded-r-full bg-primary" aria-hidden="true" />
+      )}
       <div className={`flex items-center min-w-0 ${expanded || mobile ? 'gap-3' : 'justify-center'}`}>
         <Icon
           className={`h-4.5 w-4.5 shrink-0 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
@@ -70,7 +73,7 @@ const NavButton = memo(({ item, isActive, expanded, mobile = false, onViewChange
         )}
       </div>
       {(expanded || mobile) && item.badge && (
-        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/15">
+        <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/15">
           {item.badge}
         </span>
       )}
@@ -164,12 +167,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     <div className="flex min-h-screen bg-background text-foreground font-sans">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden md:flex flex-col shrink-0 sticky top-0 h-screen z-30 bg-surface/90 backdrop-blur-md border-r border-border transition-all duration-200 ease-out select-none ${
+        className={`hidden md:flex flex-col shrink-0 sticky top-0 h-screen z-30 bg-surface border-r border-border transition-all duration-200 ease-out select-none ${
           expanded ? 'w-56' : 'w-16'
         }`}
       >
         {/* Sidebar Header - exactly h-14 to align with main header's bottom border */}
-        <div className={`flex h-14 items-center shrink-0 border-b border-border-subtle ${
+        <div className={`flex h-14 items-center shrink-0 border-b border-border ${
           expanded ? 'justify-between px-3.5' : 'justify-center px-0'
         }`}>
           <div className="flex items-center gap-2.5 min-w-0">
@@ -183,7 +186,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           {expanded && (
             <button
               onClick={handleCollapseSidebar}
-              className="h-6 w-6 flex items-center justify-center rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer transition-colors shrink-0"
+              className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground cursor-pointer transition-colors shrink-0"
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
             >
@@ -198,7 +201,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <div className="px-3">
               <button
                 onClick={handleOpenCommandPalette}
-                className="flex items-center justify-between w-full rounded-xl border border-border/80 bg-card hover:bg-surface px-3 py-2 text-left text-[12px] text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                className="flex h-10 items-center justify-between w-full rounded-lg border border-border bg-card hover:bg-surface px-3 text-left text-[13px] text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
               >
                 <div className="flex items-center gap-2">
                   <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" strokeWidth={2} />
@@ -215,7 +218,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 onClick={handleOpenCommandPalette}
                 title="Search (⌘K)"
                 aria-label="Search"
-                className="h-10 w-10 flex items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
+                className="h-10 w-10 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-colors cursor-pointer"
               >
                 <Search className="h-4.5 w-4.5 shrink-0" strokeWidth={1.75} />
               </button>
@@ -248,7 +251,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <div className="pt-2 border-t border-border-subtle mt-2 flex justify-center">
               <button
                 onClick={handleExpandSidebar}
-                className="h-10 w-10 flex items-center justify-center rounded-xl hover:bg-secondary/70 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
+                className="h-10 w-10 flex items-center justify-center rounded-lg hover:bg-secondary/70 text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                 title="Expand sidebar"
                 aria-label="Expand sidebar"
               >
@@ -259,9 +262,9 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </nav>
 
         {/* Sidebar Footer */}
-        <div className={`shrink-0 border-t border-border-subtle bg-surface ${expanded ? 'p-3' : 'p-2 flex flex-col items-center'}`}>
+        <div className={`shrink-0 border-t border-border bg-secondary/50 ${expanded ? 'p-3' : 'p-2 flex flex-col items-center'}`}>
           <div
-            className={`flex items-center rounded-xl transition-colors ${
+            className={`flex items-center rounded-lg transition-colors ${
               expanded
                 ? 'gap-2.5 p-1.5 hover:bg-secondary/60'
                 : 'h-10 w-10 justify-center hover:bg-secondary/60 cursor-pointer'
@@ -272,7 +275,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             {expanded && (
               <div className="min-w-0 animate-fade-in">
                 <p className="text-[12px] font-semibold text-foreground truncate m-0 leading-tight">{userName}</p>
-                <p className="text-[10px] text-muted-foreground truncate m-0 leading-tight mt-0.5 font-mono">{userEmail}</p>
+                <p className="text-[11px] text-muted-foreground truncate m-0 leading-tight mt-0.5 font-mono">{userEmail}</p>
               </div>
             )}
           </div>
@@ -282,7 +285,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       {/* Main content viewport column */}
       <div className="flex-1 flex flex-col min-w-0 transition-all duration-200">
         {/* Sticky Page Header */}
-        <header className="sticky top-0 z-20 h-14 flex items-center justify-between px-5 md:px-8 bg-background/80 backdrop-blur-md border-b border-border-subtle">
+        <header className="sticky top-0 z-20 h-14 flex items-center justify-between px-5 md:px-8 bg-background/80 backdrop-blur-md border-b border-border">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[13px] font-medium text-muted-foreground truncate">
               Ujrat
