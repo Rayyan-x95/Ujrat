@@ -98,9 +98,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, sub, icon: Icon, icon
           {trend.positive ? <TrendingUp className="h-2.5 w-2.5" /> : <TrendingDown className="h-2.5 w-2.5" />}
           <span>{trend.label}</span>
         </span>
-      ) : (
-        <div className="h-2 w-2 rounded-full bg-border" />
-      )}
+      ) : null}
     </div>
     <div className="mt-3">
       <p className="font-display text-2xl sm:text-3xl font-bold text-foreground tracking-tight tabular-nums m-0">
@@ -232,6 +230,9 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
     const prevM = (currentM - 1 + 12) % 12;
     const thisMonthRev = metrics?.earnedThisMonth || 0;
     const lastMonthRev = rev[prevM] || 0;
+    if (lastMonthRev > 0 && thisMonthRev === 0) {
+      return { hasComparison: false, isPositive: true, pctLabel: '—', diffLabel: 'No revenue recorded this month' };
+    }
     if (lastMonthRev > 0) {
       const diff = thisMonthRev - lastMonthRev;
       const pct = Math.round((diff / lastMonthRev) * 100);

@@ -13,7 +13,8 @@ import { AuthService, useAuth } from '@/features/auth';
 import { exportWorkspaceJson } from '@/shared/utils/csvExport';
 import { fetchAllPages, getListPage } from '@/shared/utils/repository';
 import { supabase } from '@/shared/lib/supabaseClient';
-import { Database, HardDriveDownload } from 'lucide-react';
+import { Database, HardDriveDownload, Sun, Moon } from 'lucide-react';
+import { applyTheme, getStoredTheme, systemTheme, type ThemeMode } from '@/shared/lib/theme';
 
 // One PostgREST request returns at most 1000 rows; a backup must be
 // complete, so page through until the server reports no more rows.
@@ -42,6 +43,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
 }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const [themeMode, setThemeMode] = useState<ThemeMode>(() => getStoredTheme() ?? systemTheme());
   const [saving, setSaving] = useState(false);
   const [exportingData, setExportingData] = useState(false);
   
@@ -283,6 +285,28 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
                   onChange={e => setProfileEmail(e.target.value)}
                   hint="Used for authentication, notifications, and client communication." 
                 />
+              </div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-border pt-5">
+                <div>
+                  <p className="text-[13px] font-semibold text-foreground m-0">Appearance</p>
+                  <p className="text-[12px] text-muted-foreground m-0 mt-0.5">Applies instantly; saved on this device.</p>
+                </div>
+                <div className="flex gap-1 p-1 bg-surface rounded-full border border-border w-max" role="group" aria-label="Theme">
+                  {(['light', 'dark'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      aria-pressed={themeMode === mode}
+                      onClick={() => { setThemeMode(mode); applyTheme(mode); }}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        themeMode === mode ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
+                      }`}
+                    >
+                      {mode === 'light' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+                      {mode === 'light' ? 'Light' : 'Dark'}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="flex justify-end pt-2 border-t border-border mt-4">
                 <Button variant="primary" onClick={saveProfile} loading={saving}>Save Changes</Button>

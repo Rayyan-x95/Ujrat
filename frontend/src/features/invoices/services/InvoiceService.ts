@@ -22,6 +22,17 @@ export class InvoiceService {
     }
   }
 
+  static async getMetrics(
+    workspaceId: string,
+  ): Promise<Result<{ totalInvoiced: number; totalGst: number; outstanding: number }>> {
+    try {
+      const data = await InvoiceRepository.getMetrics(workspaceId);
+      return { success: true, data };
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
+
   static async getInvoiceDetails(workspaceId: string, id: string): Promise<Result<InvoiceWithItems | null>> {
     try {
       const data = await InvoiceRepository.getById(workspaceId, id);

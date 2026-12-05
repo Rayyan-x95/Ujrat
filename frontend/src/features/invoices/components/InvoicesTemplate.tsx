@@ -8,11 +8,10 @@ import { Metric } from '@/shared/ui/Card';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Dialog } from '@/shared/ui/Dialog';
 import { useInvoices } from '@/features/invoices';
-import { ProjectService } from '@/features/projects/services/ProjectService';
+import { InvoiceService } from '@/features/invoices/services/InvoiceService';
 import { useWorkspaceSettings } from '@/features/settings';
-import { PaymentService } from '@/features/payments/services/PaymentService';
 import type { Invoice, InvoiceWithItems } from '@/shared/types';
-import { Printer, Check, Link, AlertCircle, Coins, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Printer, Check, Link, AlertCircle, Coins, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Input, Textarea, CurrencyInput } from '@/shared/ui/Input';
 import { useProjects } from '@/features/projects';
 import { exportGstr1Csv } from '@/shared/utils/csvExport';
@@ -20,6 +19,8 @@ import { generateInvoiceWhatsAppUrl } from '@/shared/utils/whatsappShare';
 import { formatIndianDate } from '@/shared/utils/date';
 import { formatCurrency } from '@/shared/utils/currency';
 import { TaxReportsModal } from './TaxReportsModal';
+import { OverflowMenu } from '@/shared/ui/Menu';
+import type { OverflowMenuItem } from '@/shared/ui/Menu';
 
 interface InvoicesTemplateProps {
   workspaceId: string;
@@ -37,7 +38,9 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000 });
-  const { invoices, isLoading, error, refetch, payInvoice, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails } = useInvoices(workspaceId, profileId);
+  const [page, setPage] = useState(1);
+  const [invoiceSearch, setInvoiceSearch] = useState('');
+  const { invoices, isLoading, error, refetch, metrics, total, totalPages, payInvoice, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: invoiceSearch });
   const { settings, isLoading: settingsLoading } = useWorkspaceSettings(workspaceId, profileId);
   const vpa = settings?.upi_id ?? null;
   const [invoiceToVerify, setInvoiceToVerify] = useState<Invoice | null>(null);
@@ -51,7 +54,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [deleting, setDeleting] = useState(false);
   const [invoiceToEdit, setInvoiceToEdit] = useState<InvoiceWithItems | null>(null);
   const [issuingId, setIssuingId] = useState<string | null>(null);
-  const [editLoading, setEditLoading] = useState(false);
+  const [, setEditLoading] = useState(false);
   const [editDate, setEditDate] = useState('');
   const [editDue, setEditDue] = useState('');
   const [editNotes, setEditNotes] = useState('');
@@ -73,7 +76,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     navigate(`/projects/${id}?tab=invoices&generate=true`);
   };
 
-  const { totalInvoiced, totalGst, outstanding } = useMemo(() => {
+  const fallbackMetrics = useMemo(() => {
     let invoiced = 0;
     let gst = 0;
     let out = 0;
@@ -82,12 +85,18 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       const tot = inv.total || 0;
       invoiced += tot;
       if (inv.status === 'paid') {
-        gst += (inv.cgst || 0) + (inv.sgst || 0) + (inv.igst || 0);
+        const splits = (inv.cgst || 0) + (inv.sgst || 0) + (inv.igst || 0);
+        // Legacy rows may carry the tax only inside total−subtotal.
+        gst += splits > 0 ? splits : Math.max(0, tot - (inv.subtotal ?? tot));
       }
       out += inv.outstanding_balance ?? tot;
     }
     return { totalInvoiced: invoiced, totalGst: gst, outstanding: out };
   }, [invoices]);
+
+  // RPC metrics are authoritative once loaded; the page-local sum is only a
+  // first-paint/test fallback (it can only see the current page).
+  const { totalInvoiced, totalGst, outstanding } = metrics ?? fallbackMetrics;
 
   const confirmVerification = async () => {
     if (!invoiceToVerify) return;
@@ -132,14 +141,18 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     }
   }, [issueInvoice, addToast]);
 
-  const handleExportCsv = () => {
-    if (invoices.length === 0) {
-      addToast('warning', 'No Invoices', 'There are no invoices available to export.');
-      return;
-    }
+  const handleExportCsv = async () => {
     try {
-      exportGstr1Csv(invoices);
-      addToast('success', 'GSTR-1 Export Generated', `Exported ${invoices.length} invoices to CSV.`);
+      // The table is server-paginated; GSTR-1 needs the full set, fetched on demand.
+      const res = await InvoiceService.listInvoices(workspaceId, { page: 1, pageSize: 1000 });
+      if (res.success === false) throw res.error;
+      const allInvoices = res.data.data;
+      if (allInvoices.length === 0) {
+        addToast('warning', 'No Invoices', 'There are no invoices available to export.');
+        return;
+      }
+      exportGstr1Csv(allInvoices);
+      addToast('success', 'GSTR-1 Export Generated', `Exported ${allInvoices.length} invoices to CSV.`);
     } catch (err: any) {
       addToast('error', 'Export Failed', err.message);
     }
@@ -151,7 +164,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     // the share (issue-and-copy; the previous link keeps a 30-day grace window).
     let portalUrl: string | undefined;
     try {
-      const tokenRes = await ProjectService.regeneratePortalToken(workspaceId, row.project_id);
+      const tokenRes = await regeneratePortalToken(row.project_id);
       if (tokenRes.success && tokenRes.data) {
         portalUrl = `${window.location.origin}/portal/${tokenRes.data}`;
       }
@@ -186,7 +199,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       return;
     }
     try {
-      const upiLink = PaymentService.generateUpiLink({
+      const upiLink = generateUpiLink({
         vpa,
         // What the client still owes, not the invoice total - a partly paid
         // invoice must not ask for the full amount again.
@@ -327,132 +340,48 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       key: 'actions', 
       header: 'Actions', 
       align: 'right',
-      render: row => (
-        <div className="flex min-w-max gap-1 justify-end">
-          <Button 
-            variant="outline" 
-            size="xs" 
-            className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-            onClick={() => void handleCopyUpiId()}
-            icon={<Copy className="h-3 w-3" />}
-            title="Copy UPI ID"
-          >
-            Copy ID
-          </Button>
-          <Button 
-            variant="outline" 
-            size="xs" 
-            className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-            onClick={() => void handleShareUpi(row)}
-            disabled={settingsLoading}
-            icon={<Share2 className="h-3 w-3" />}
-            title="Share payment link"
-          >
-            Share
-          </Button>
-          <Button 
-            variant="outline" 
-            size="xs" 
-            className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-            onClick={() => handleWhatsAppShare(row)}
-            icon={<MessageSquareShare className="h-3 w-3 text-success" />}
-            title="Share on WhatsApp"
-          >
-            WhatsApp
-          </Button>
-          <Button 
-            variant="outline" 
-            size="xs" 
-            className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-            onClick={() => onShowInvoiceDetail(row.id)}
-            icon={<Link className="h-3 w-3" />}
-          >
-            Details
-          </Button>
-          <Button 
-            variant="outline" 
-            size="xs" 
-            className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-            onClick={() => {
-              window.print();
-            }}
-            icon={<Printer className="h-3 w-3" />}
-          >
-            Print
-          </Button>
-          {row.status === 'draft' && (
-            <>
-              <Button
-                variant="primary"
-                size="sm"
-                className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-                onClick={() => void handleIssueInvoice(row)}
-                loading={issuingId === row.id}
-                icon={<Check className="h-3 w-3" />}
-                title="Issue to client (makes it visible and payable in the portal)"
-              >
+      render: row => {
+        const secondary: OverflowMenuItem[] = [
+          { label: 'Copy UPI ID', icon: <Copy className="h-3.5 w-3.5" />, onClick: () => void handleCopyUpiId() },
+          { label: 'Share payment link', icon: <Share2 className="h-3.5 w-3.5" />, disabled: settingsLoading, onClick: () => void handleShareUpi(row) },
+          { label: 'Share on WhatsApp', icon: <MessageSquareShare className="h-3.5 w-3.5 text-success" />, onClick: () => handleWhatsAppShare(row) },
+          { label: 'View details', icon: <Link className="h-3.5 w-3.5" />, onClick: () => onShowInvoiceDetail(row.id) },
+          { label: 'Print', icon: <Printer className="h-3.5 w-3.5" />, onClick: () => window.print() },
+        ];
+        if (row.status === 'draft') {
+          secondary.push(
+            { label: 'Mark paid', icon: <Check className="h-3.5 w-3.5" />, onClick: () => void handleMarkPaid(row) },
+            { label: 'Edit draft', icon: <Pencil className="h-3.5 w-3.5" />, onClick: () => void startEditInvoice(row) },
+            { label: 'Delete draft', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToDelete(row) },
+          );
+        }
+        if (row.status === 'pending_verification') {
+          secondary.push(
+            { label: 'Mark paid', icon: <Check className="h-3.5 w-3.5" />, onClick: () => void handleMarkPaid(row) },
+            { label: 'Reject payment', icon: <X className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToReject(row) },
+          );
+        }
+        return (
+          <div className="flex min-w-max gap-1 justify-end items-center">
+            {row.status === 'draft' && (
+              <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => void handleIssueInvoice(row)} loading={issuingId === row.id} icon={<Check className="h-3 w-3" />} title="Issue to client (makes it visible and payable in the portal)">
                 Issue
               </Button>
-              <Button
-                variant="outline"
-                size="xs" 
-                className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-                onClick={() => void startEditInvoice(row)}
-                loading={editLoading}
-                icon={<Pencil className="h-3 w-3" />}
-                title="Edit draft invoice"
-              >
-                Edit
-              </Button>
-              <Button
-                variant="outline"
-                size="xs" 
-                className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-                onClick={() => setInvoiceToDelete(row)}
-                icon={<Trash2 className="h-3 w-3" />}
-                title="Delete draft invoice"
-              >
-                Delete
-              </Button>
-            </>
-          )}
-          {row.status !== 'paid' && (
-            <Button 
-              variant="primary" 
-              size="sm" 
-              className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-              onClick={() => void handleMarkPaid(row)}
-              icon={<Check className="h-3 w-3" />}
-              title="Mark paid"
-            >
-              Mark paid
-            </Button>
-          )}
-          {row.status === 'pending_verification' && (
-            <>
-              <Button
-                variant="primary"
-                size="sm"
-                className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-                onClick={() => setInvoiceToVerify(row)}
-                icon={<Check className="h-3 w-3" />}
-              >
+            )}
+            {row.status === 'pending_verification' && (
+              <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => setInvoiceToVerify(row)} icon={<Check className="h-3 w-3" />}>
                 Verify
               </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
-                onClick={() => setInvoiceToReject(row)}
-                icon={<X className="h-3 w-3" />}
-                title="Reject this payment attempt"
-              >
-                Reject
+            )}
+            {row.status !== 'paid' && row.status !== 'draft' && row.status !== 'pending_verification' && (
+              <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => void handleMarkPaid(row)} icon={<Check className="h-3 w-3" />} title="Mark paid">
+                Mark paid
               </Button>
-            </>
-          )}
-        </div>
-      )
+            )}
+            <OverflowMenu label={`Actions for invoice ${row.invoice_number}`} items={secondary} />
+          </div>
+        );
+      }
     }
   ];
 
@@ -484,7 +413,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <PageHeader
           title="Invoices"
-          description={isLoading ? 'Loading bills...' : `${invoices.length} compliant GST invoice${invoices.length === 1 ? '' : 's'} registered`}
+          description={isLoading ? 'Loading bills...' : `${total ?? invoices.length} compliant GST invoice${(total ?? invoices.length) === 1 ? '' : 's'} registered`}
         />
         <div className="flex items-center gap-2">
           <Button
@@ -546,6 +475,8 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         data={invoices}
         keyField="id"
         searchable
+        search={invoiceSearch}
+        onSearchChange={(value) => { setInvoiceSearch(value); setPage(1); }}
         searchPlaceholder="Search invoices by invoice code..."
         emptyState={{
           title: "No Invoices Generated Yet",
@@ -568,6 +499,32 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         }}
         loading={isLoading}
       />
+
+      {totalPages && totalPages > 1 && (
+        <div className="flex justify-between items-center pt-4 border-t border-border-subtle select-none">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage(p => Math.max(1, p - 1))}
+            disabled={page <= 1}
+            icon={<ChevronLeft className="h-3.5 w-3.5" />}
+          >
+            Previous
+          </Button>
+          <span className="text-small text-muted-foreground font-medium">
+            Page {page} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+            disabled={page >= totalPages}
+            icon={<ChevronRight className="h-3.5 w-3.5" />}
+          >
+            Next
+          </Button>
+        </div>
+      )}
 
       {/* Confirmation Dialog for Verifying Invoice Settlement */}
       <Dialog

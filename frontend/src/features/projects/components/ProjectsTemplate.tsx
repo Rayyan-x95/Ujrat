@@ -207,7 +207,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
             <ProgressBar 
               value={val} 
               showPercent 
-              variant={val === 100 ? 'success' : val >= 75 ? 'default' : 'warning'} 
+              variant={val === 100 ? 'success' : 'default'} 
             />
           </div>
         );

@@ -34,6 +34,11 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
     },
   });
 
+  const { paymentsResult: pendingCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1, filter: { status: 'pending' } });
+  const { paymentsResult: completedCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1, filter: { status: 'completed' } });
+  const { paymentsResult: failedCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1, filter: { status: 'failed' } });
+  const { paymentsResult: allCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1 });
+
   const confirmPaymentMutation = useConfirmPayment(workspaceId, profileId, { addToast });
 
   const data = paymentsResult
@@ -120,8 +125,12 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
           >
             Confirm
           </Button>
-        ) : (
+        ) : row.status === 'completed' ? (
           <span className="text-[11px] text-muted-foreground select-none">Confirmed</span>
+        ) : row.status === 'failed' ? (
+          <span className="text-[11px] font-medium text-destructive select-none">Failed</span>
+        ) : (
+          <span className="text-[11px] font-medium text-warning select-none">Pending verification</span>
         )
       ),
     },
@@ -170,6 +179,12 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
               }`}
             >
               {tab}
+              <span className="ml-1.5 tabular-nums opacity-70">
+                {tab === 'all' ? (allCountResult?.total ?? '—')
+                  : tab === 'pending' ? (pendingCountResult?.total ?? '—')
+                  : tab === 'completed' ? (completedCountResult?.total ?? '—')
+                  : (failedCountResult?.total ?? '—')}
+              </span>
             </button>
           ))}
         </div>

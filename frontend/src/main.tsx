@@ -3,6 +3,23 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@/app/styles/index.css'
 import App, { type PreloadedPublicPages } from '@/app/router/App.tsx'
 
+import { initTheme } from '@/shared/lib/theme';
+
+initTheme();
+
+// Error tracking: lazy chunk, only when a DSN is configured — builds without
+// one pay nothing and never break on SDK load failure.
+const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+if (sentryDsn) {
+  void import('@sentry/react')
+    .then((Sentry) => Sentry.init({
+      dsn: sentryDsn,
+      environment: import.meta.env.MODE,
+      tracesSampleRate: 0.1,
+    }))
+    .catch(() => { /* tracking must never break the app */ });
+}
+
 // Auth/portal routes never render marketing pages, so their chunks stay out of
 // the app entry. Public routes preload the matching page module before hydrate
 // so the prerendered HTML is reused instead of replaced by a Suspense fallback.

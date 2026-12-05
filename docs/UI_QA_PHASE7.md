@@ -75,3 +75,7 @@ Live history had 38 entries vs 34 repo files: 7 migrations applied live under di
 
 1. Supabase plan upgrade (free-tier gateway latency floor ~0.7–1s/call), SMTP + `mailer_autoconfirm` decision, leaked-password protection toggle.
 2. GitHub repo visibility → private + fork check; Stripe secrets if card payments are ever enabled.
+
+## 8. Post-audit fixes (2026-12-05)
+
+A follow-up full-page audit (UI/UX/perf/architecture) found additional defects beyond the Phase 7 gate — most notably payments mislabeling failed rows as “Confirmed”, an unusable sign-in submitting state, missing invoices/payments fetch-error surfaces, and no dark mode. All are fixed, verified, and documented in `docs/POST_AUDIT_FIXES.md`, including: dark mode (system default + Settings toggle), invoices server pagination + `get_invoice_metrics` RPC (migration `20261205000003`), invoice overflow actions, payments filter counts, Sentry error tracking (`ninety5/ujrat`), and the remaining deferred/owner items.

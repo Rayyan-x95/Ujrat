@@ -2,17 +2,40 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { InvoiceService } from '@/features/invoices';
 import { PaymentService } from '@/features/payments/services/PaymentService';
 import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
+import { ProjectService } from '@/features/projects/services/ProjectService';
 import type { InvoiceItem, InvoiceWithItems, PaginatedResult } from '@/shared/types';
 
-export function useInvoices(workspaceId: string, profileId: string) {
+export function useInvoices(
+  workspaceId: string,
+  profileId: string,
+  options: { page?: number; search?: string } = {},
+) {
   const queryClient = useQueryClient();
+  const page = options.page ?? 1;
+  const search = options.search ?? '';
 
+  // Server-paginated: the page only ships the visible rows; header money
+  // metrics come from the get_invoice_metrics RPC, and the GSTR-1 export
+  // fetches the full set on demand. (Mutation invalidations keyed on
+  // ['invoices', workspaceId] prefix-match both queries below.)
   const invoicesQuery = useQuery({
-    queryKey: ['invoices', workspaceId],
+    queryKey: ['invoices', workspaceId, page, search],
     queryFn: async (): Promise<PaginatedResult<InvoiceWithItems>> => {
-      // Not paginated: the page's money metrics (total invoiced, GST, out-
-      // standing) and the GSTR-1 statutory export both need every invoice.
-      const res = await InvoiceService.listInvoices(workspaceId, { page: 1, pageSize: 1000 });
+      const res = await InvoiceService.listInvoices(workspaceId, {
+        page,
+        pageSize: 10,
+        ...(search ? { search } : {}),
+      });
+      if (res.success === false) throw res.error;
+      return res.data;
+    },
+    enabled: !!workspaceId,
+  });
+
+  const metricsQuery = useQuery({
+    queryKey: ['invoices', workspaceId, 'metrics'],
+    queryFn: async () => {
+      const res = await InvoiceService.getMetrics(workspaceId);
       if (res.success === false) throw res.error;
       return res.data;
     },
@@ -142,11 +165,20 @@ export function useInvoices(workspaceId: string, profileId: string) {
     return res.data;
   };
 
+  // Templates go through the hook, not services directly (layering).
+  const regeneratePortalToken = (projectId: string) =>
+    ProjectService.regeneratePortalToken(workspaceId, projectId);
+  const generateUpiLink = (params: Parameters<typeof PaymentService.generateUpiLink>[0]) =>
+    PaymentService.generateUpiLink(params);
+
   return {
     invoices: invoicesQuery.data?.data || [],
+    total: invoicesQuery.data?.total,
+    totalPages: invoicesQuery.data?.totalPages,
+    metrics: metricsQuery.data,
     isLoading: invoicesQuery.isLoading,
     error: invoicesQuery.error,
-    refetch: invoicesQuery.refetch,
+    refetch: () => Promise.all([invoicesQuery.refetch(), metricsQuery.refetch()]),
     addInvoice: addInvoiceMutation.mutateAsync,
     issueInvoice: issueInvoiceMutation.mutateAsync,
     editInvoice: editInvoiceMutation.mutateAsync,
@@ -155,6 +187,8 @@ export function useInvoices(workspaceId: string, profileId: string) {
     rejectPayment: rejectPaymentMutation.mutateAsync,
     verifyPayment: verifyPaymentMutation.mutateAsync,
     getInvoiceDetails,
+    regeneratePortalToken,
+    generateUpiLink,
   };
 }
 export default useInvoices;

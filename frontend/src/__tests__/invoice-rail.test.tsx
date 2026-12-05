@@ -123,6 +123,9 @@ vi.mock('@/features/invoices', () => ({
     payInvoice: payInvoiceMock,
     rejectPayment: rejectPaymentMock,
     verifyPayment: vi.fn(),
+    regeneratePortalToken: (projectId: string) => regenerateTokenMock('ws-1', projectId),
+    generateUpiLink: (params: { vpa: string; amountPaise: number }) =>
+      `upi://pay?pa=${encodeURIComponent(params.vpa)}&am=${(params.amountPaise / 100).toFixed(2)}`,
   }),
 }));
 
@@ -194,6 +197,23 @@ function clickButton(container: HTMLElement, text: string) {
   return btn;
 }
 
+// Row secondary actions live in the portaled OverflowMenu (document.body),
+// not inline in the table.
+function openRowMenu(container: HTMLElement, invoiceNumber: string) {
+  const trigger = Array.from(container.querySelectorAll('button')).find(
+    b => b.getAttribute('aria-label') === `Actions for invoice ${invoiceNumber}`,
+  );
+  if (!trigger) throw new Error(`Overflow trigger for ${invoiceNumber} not found`);
+  act(() => { trigger.click(); });
+}
+
+function clickMenuItem(label: string) {
+  const item = Array.from(document.body.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]')).find(b => b.textContent?.includes(label));
+  if (!item) throw new Error(`Menu item "${label}" not found`);
+  act(() => { item.click(); });
+  return item;
+}
+
 describe('InvoicesTemplate money rail', () => {
   const vpa = 'freelancer@upi';
   let container: HTMLDivElement;
@@ -229,7 +249,8 @@ describe('InvoicesTemplate money rail', () => {
   it('copies UPI ID via navigator.clipboard', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    clickButton(container, 'Copy ID');
+    openRowMenu(container, 'INV-2026-101');
+    clickMenuItem('Copy UPI ID');
     await act(async () => {
       await new Promise(r => setTimeout(r, 0));
     });
@@ -238,7 +259,8 @@ describe('InvoicesTemplate money rail', () => {
 
   it('share opens a UPI deep link with the invoice amount', async () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
-    clickButton(container, 'Share');
+    openRowMenu(container, 'INV-2026-101');
+    clickMenuItem('Share payment link');
     await act(async () => {
       await new Promise(r => setTimeout(r, 0));
     });
@@ -252,7 +274,8 @@ describe('InvoicesTemplate money rail', () => {
   it('whatsapp share mints a fresh portal link and opens wa.me', async () => {
     const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
     regenerateTokenMock.mockResolvedValue({ success: true, data: 'tok-fresh' });
-    clickButton(container, 'WhatsApp');
+    openRowMenu(container, 'INV-2026-101');
+    clickMenuItem('Share on WhatsApp');
     await act(async () => {
       await new Promise(r => setTimeout(r, 0));
       await new Promise(r => setTimeout(r, 0));
@@ -274,19 +297,29 @@ describe('InvoicesTemplate money rail', () => {
   });
 
   it('does not render Mark paid for already paid rows', () => {
-    // 3 unpaid rows -> 3 Mark paid buttons (not 4)
+    // Inline primary only where it is the obvious next step (overdue + sent);
+    // pending_verification keeps Mark paid in the overflow menu, paid rows never.
     const markPaid = Array.from(container.querySelectorAll('button')).filter(b => b.textContent?.trim() === 'Mark paid');
-    expect(markPaid.length).toBe(3);
+    expect(markPaid.length).toBe(2);
+    openRowMenu(container, 'INV-2026-103');
+    const menuLabels = Array.from(document.body.querySelectorAll('button[role="menuitem"]')).map(b => b.textContent);
+    expect(menuLabels.some(t => t?.includes('Mark paid'))).toBe(false);
   });
 
-  it('renders Copy ID on every row', () => {
-    const copies = Array.from(container.querySelectorAll('button')).filter(b => b.textContent?.includes('Copy ID'));
-    expect(copies.length).toBe(4);
+  it('renders an overflow menu on every row with Copy UPI ID inside', () => {
+    const triggers = Array.from(container.querySelectorAll('button')).filter(
+      b => b.getAttribute('aria-label')?.startsWith('Actions for invoice'),
+    );
+    expect(triggers.length).toBe(4);
+    openRowMenu(container, 'INV-2026-102');
+    const item = Array.from(document.body.querySelectorAll('button[role="menuitem"]')).find(b => b.textContent?.includes('Copy UPI ID'));
+    expect(item).toBeDefined();
   });
 
   it('rejects a payment awaiting verification with an optional reason', async () => {
     rejectPaymentMock.mockResolvedValue({ id: 'pay-1' });
-    clickButton(container, 'Reject');
+    openRowMenu(container, 'INV-2026-104');
+    clickMenuItem('Reject payment');
     await act(async () => {
       await new Promise(r => setTimeout(r, 0));
     });

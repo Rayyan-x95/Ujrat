@@ -78,6 +78,21 @@ export class InvoiceRepository {
     return data as InvoiceWithItems;
   }
 
+  static async getMetrics(
+    workspaceId: string,
+  ): Promise<{ totalInvoiced: number; totalGst: number; outstanding: number }> {
+    const { data, error } = await (supabase.rpc as any)('get_invoice_metrics', {
+      p_workspace_id: workspaceId,
+    });
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(data) ? data[0] : data;
+    return {
+      totalInvoiced: Number(row?.total_invoiced) || 0,
+      totalGst: Number(row?.gst_collected) || 0,
+      outstanding: Number(row?.outstanding) || 0,
+    };
+  }
+
   static async getByProjectId(workspaceId: string, projectId: string): Promise<InvoiceWithItems[]> {
     const { data, error } = await (supabase.from('invoices') as any)
       .select('*, invoice_items(*)')
