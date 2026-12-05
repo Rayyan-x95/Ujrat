@@ -20,11 +20,11 @@ export const Button: React.FC<ButtonProps> = ({
   ...props
 }) => {
   const base =
-    'inline-flex items-center justify-center font-medium rounded-md transition-colors duration-[120ms] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-40 disabled:pointer-events-none select-none cursor-pointer';
+    'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:opacity-40 disabled:pointer-events-none select-none cursor-pointer';
 
   const variants: Record<string, string> = {
     primary:
-      'bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent shadow-xs',
+      'bg-primary text-primary-foreground hover:bg-primary/90 border border-transparent shadow-xs hover:shadow-sm',
     secondary:
       'bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-transparent',
     outline:
@@ -39,9 +39,9 @@ export const Button: React.FC<ButtonProps> = ({
 
   const sizes: Record<string, string> = {
     xs: 'h-7 px-2.5 text-[12px] gap-1',
-    sm: 'h-8 px-3 text-[13px] gap-1.5',
-    md: 'h-9 px-3.5 text-[13px] gap-1.5',
-    lg: 'h-10 px-4 text-sm gap-2',
+    sm: 'h-9 px-3.5 text-[13px] gap-1.5',
+    md: 'h-10 px-4 text-[13px] gap-1.5',
+    lg: 'h-11 px-5 text-sm gap-2',
   };
 
   const isLink = variant === 'link';

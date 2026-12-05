@@ -373,8 +373,8 @@ export const LandingPage: React.FC = () => {
           <div className="mt-14 grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {/* The Old Way */}
             <div className="p-6 sm:p-7 border border-destructive/20 bg-destructive/5 dark:bg-destructive/10 rounded-xl space-y-4 shadow-xs">
-              <h3 className="text-title font-semibold text-destructive flex items-center gap-2">
-                ✕ The Fragmented Way
+              <h3 className="text-title font-semibold text-foreground flex items-center gap-2">
+                <span className="text-destructive" aria-hidden="true">✕</span> The Fragmented Way
               </h3>
               <ul className="space-y-3.5 text-small text-muted-foreground">
                 <li className="flex items-start gap-2.5">
@@ -398,8 +398,8 @@ export const LandingPage: React.FC = () => {
 
             {/* The Ujrat Way */}
             <div className="p-6 sm:p-7 border border-primary/20 bg-primary/5 dark:bg-primary/10 rounded-xl space-y-4 shadow-xs">
-              <h3 className="text-title font-semibold text-primary flex items-center gap-2">
-                ✓ The Ujrat Workflow
+              <h3 className="text-title font-semibold text-foreground flex items-center gap-2">
+                <span className="text-primary" aria-hidden="true">✓</span> The Ujrat Workflow
               </h3>
               <ul className="space-y-3.5 text-small text-muted-foreground">
                 <li className="flex items-start gap-2.5">
@@ -631,7 +631,7 @@ export const LandingPage: React.FC = () => {
             ].map((item, i) => (
               <div key={i} className="relative flex flex-col justify-between p-6 sm:p-7 border border-border bg-card rounded-xl shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
                 <div>
-                  <span className="font-mono text-4xl font-extrabold text-primary/15">{item.step}</span>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 font-mono text-sm font-bold text-primary">{item.step}</span>
                   <h3 className="text-title font-semibold text-foreground mt-3">{item.title}</h3>
                   <p className="text-small text-muted-foreground mt-2 leading-relaxed">{item.desc}</p>
                 </div>
@@ -840,7 +840,7 @@ export const LandingPage: React.FC = () => {
             <p className="text-small text-muted-foreground leading-relaxed max-w-xs">
               Ujrat is the premium freelance workflow and GST invoicing portal for Indian freelancers. Designed for absolute simplicity.
             </p>
-            <p className="text-[11px] text-muted-foreground/60">
+            <p className="text-[11px] text-muted-foreground">
               © {new Date().getFullYear()} Ujrat. All rights reserved.
             </p>
           </div>

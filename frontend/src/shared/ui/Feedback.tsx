@@ -113,7 +113,7 @@ export const AlertBanner: React.FC<{
 }> = ({ variant = 'info', title, message, onDismiss }) => {
   const c = alertConfig[variant];
   return (
-    <div className={`flex gap-3 rounded-lg p-3.5 text-[13px] ${c.wrapper}`} role="alert">
+    <div className={`flex gap-3 rounded-xl p-4 text-[13px] ${c.wrapper}`} role="alert">
       <svg
         className={`h-4 w-4 shrink-0 mt-0.5 ${c.icon}`}
         fill="none"
@@ -156,7 +156,7 @@ export const EmptyState: React.FC<{
   tips?: string[];
 }> = ({ icon, title, description, action, secondaryGuidance, tips }) => (
   <div className="flex flex-col items-center justify-center py-14 px-6 text-center max-w-sm mx-auto space-y-3 animate-fade-in">
-    <div className="h-11 w-11 rounded-lg bg-surface border border-border flex items-center justify-center text-muted-foreground shrink-0">
+    <div className="h-11 w-11 rounded-full bg-primary/10 border border-primary/15 flex items-center justify-center text-primary shrink-0">
       {icon ?? (
         <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
@@ -166,12 +166,12 @@ export const EmptyState: React.FC<{
     <div className="space-y-1">
       <h3 className="text-[14px] font-semibold text-foreground m-0">{title}</h3>
       {description && (
-        <p className="text-[12px] text-muted-foreground m-0 leading-normal">{description}</p>
+        <p className="text-[13px] text-muted-foreground m-0 leading-normal">{description}</p>
       )}
     </div>
     {action && <div>{action}</div>}
     {secondaryGuidance && (
-      <p className="text-[11px] text-muted-foreground/65 m-0">{secondaryGuidance}</p>
+      <p className="text-[11px] text-muted-foreground m-0">{secondaryGuidance}</p>
     )}
     {tips && tips.length > 0 && (
       <div className="text-left w-full bg-surface rounded-md p-3 space-y-1.5">

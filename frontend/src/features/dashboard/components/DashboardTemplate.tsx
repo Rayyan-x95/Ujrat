@@ -111,7 +111,7 @@ const StatCard: React.FC<StatCardProps> = ({ label, value, sub, icon: Icon, icon
       </p>
     </div>
     <div className="pt-3 mt-3 border-t border-border-subtle/70 flex items-center justify-between">
-      <p className="text-[11px] text-muted-foreground/90 leading-tight m-0 truncate">
+      <p className="text-[11px] text-muted-foreground leading-snug m-0">
         {sub}
       </p>
       {onClick && (
@@ -349,7 +349,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="h-7 w-7 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs">
+                  <div className="h-7 w-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
                     {metrics.totalClients > 0 ? <CheckCircle2 className="h-4 w-4" /> : '1'}
                   </div>
                   <Users className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -371,7 +371,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="h-7 w-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center font-bold text-xs">
+                  <div className="h-7 w-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
                     {metrics.activeProjects > 0 ? <CheckCircle2 className="h-4 w-4" /> : '2'}
                   </div>
                   <Briefcase className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -393,7 +393,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <div className="h-7 w-7 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center font-bold text-xs">
+                  <div className="h-7 w-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
                     {metrics.outstanding > 0 ? <CheckCircle2 className="h-4 w-4" /> : '3'}
                   </div>
                   <FileText className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
@@ -419,8 +419,8 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           value={outstandingProposalsCount}
           sub="Active client offers sent and awaiting response"
           icon={FileText}
-          iconColor="text-blue-500"
-          iconBg="bg-blue-500/10"
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
           onClick={() => navigate('/projects')}
         />
         <StatCard
@@ -428,8 +428,8 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           value={formatCurrency(metrics.outstanding)}
           sub={`${unpaidInvoicesCount} invoice${unpaidInvoicesCount !== 1 ? 's' : ''} pending payment from clients`}
           icon={BarChart3}
-          iconColor="text-amber-500"
-          iconBg="bg-amber-500/10"
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
           onClick={() => navigate('/invoices')}
         />
         <StatCard
@@ -437,8 +437,8 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           value={metrics.activeProjects}
           sub="Projects currently in active execution phase"
           icon={Briefcase}
-          iconColor="text-emerald-500"
-          iconBg="bg-emerald-500/10"
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
           onClick={() => navigate('/projects')}
         />
         <StatCard
@@ -446,8 +446,8 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           value={metrics.totalClients}
           sub="Contacts and client profiles in your workspace"
           icon={Users}
-          iconColor="text-violet-500"
-          iconBg="bg-violet-500/10"
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
           onClick={() => navigate('/clients')}
         />
       </div>
@@ -457,7 +457,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
         <StatCard
           label="Overdue"
           value={formatCurrency(metrics.aging.overdue)}
-          sub="Past due_date, still unpaid"
+          sub="Past due date, still unpaid"
           icon={AlertCircle}
           iconColor="text-destructive"
           iconBg="bg-destructive/10"
@@ -469,8 +469,8 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           value={formatCurrency(metrics.aging.due_7d)}
           sub="Due on or before today + 7 days"
           icon={Clock}
-          iconColor="text-amber-500"
-          iconBg="bg-amber-500/10"
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
           onClick={() => navigate('/invoices')}
         />
         <StatCard
@@ -478,8 +478,8 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           value={formatCurrency(metrics.aging.later)}
           sub="Due after the next 7 days"
           icon={BarChart3}
-          iconColor="text-blue-500"
-          iconBg="bg-blue-500/10"
+          iconColor="text-primary"
+          iconBg="bg-primary/10"
           onClick={() => navigate('/invoices')}
         />
       </div>

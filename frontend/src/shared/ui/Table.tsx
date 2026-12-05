@@ -165,7 +165,7 @@ function Table<T extends object>({
                   if (onSearchChange) onSearchChange(value);
                   else setInternalSearch(value);
                 }}
-                className="h-9 w-full rounded-md bg-background border border-border pl-8 pr-8 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary placeholder:text-muted-foreground/40 text-foreground transition-colors"
+                className="h-10 w-full rounded-lg bg-background border border-border pl-8 pr-8 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary placeholder:text-muted-foreground/70 text-foreground transition-colors"
               />
               {searchValue && (
                 <button
@@ -191,7 +191,7 @@ function Table<T extends object>({
       )}
 
       {/* Table wrapper */}
-      <div className="overflow-x-auto max-h-150 overflow-y-auto rounded-lg border border-border bg-card">
+      <div className="overflow-x-auto max-h-150 overflow-y-auto rounded-xl border border-border bg-card">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-b border-border bg-surface/60 sticky top-0 z-10">
@@ -200,7 +200,7 @@ function Table<T extends object>({
                   key={String(col.key)}
                   onClick={() => col.sortable && handleSort(String(col.key))}
                   style={col.width ? { width: col.width } : undefined}
-                  className={`group px-4 py-3 text-[11px] font-medium text-muted-foreground whitespace-nowrap select-none tracking-wide ${
+                  className={`group px-4 py-3 text-[11px] font-semibold text-muted-foreground whitespace-nowrap select-none tracking-wider uppercase ${
                     col.sortable ? 'cursor-pointer hover:text-foreground' : ''
                   } ${
                     col.align === 'right'
@@ -249,7 +249,7 @@ function Table<T extends object>({
               sorted.map((row, ri) => (
                 <tr
                   key={keyField ? String(getValue(row, String(keyField))) : ri}
-                  className="hover:bg-muted/30 transition-colors duration-80"
+                  className="hover:bg-surface transition-colors duration-100"
                 >
                   {columns.map(col => {
                     const cellVal = getValue(row, String(col.key));

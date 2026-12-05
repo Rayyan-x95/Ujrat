@@ -16,11 +16,11 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6">
     <div className="min-w-0 flex-1">
       {meta && <div className="mb-1.5">{meta}</div>}
-      <h1 className="text-[22px] font-semibold text-foreground m-0 tracking-tight leading-tight font-display">
+      <h1 className="text-2xl font-bold text-foreground m-0 tracking-tight leading-tight font-display">
         {title}
       </h1>
       {description && (
-        <p className="text-[13px] text-muted-foreground m-0 mt-1 max-w-xl leading-normal">
+        <p className="text-sm text-muted-foreground m-0 mt-1 max-w-xl leading-relaxed">
           {description}
         </p>
       )}

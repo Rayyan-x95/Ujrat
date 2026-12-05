@@ -3,15 +3,15 @@ import React, { useId } from 'react';
 /* ── Shared tokens ─────────────────────────────────────────────────────────── */
 
 const labelClass =
-  'block text-[11px] font-medium text-muted-foreground mb-1.5 select-none';
+  'block text-xs font-semibold text-foreground mb-1.5 select-none';
 
 const fieldBase =
-  'flex w-full rounded-md bg-background text-[13px] text-foreground ' +
-  'placeholder:text-muted-foreground/40 border border-border ' +
+  'flex w-full rounded-lg bg-background text-[13px] text-foreground ' +
+  'placeholder:text-muted-foreground/70 border border-border ' +
   'hover:border-muted-foreground/40 ' +
   'focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30 ' +
   'disabled:cursor-not-allowed disabled:opacity-40 disabled:bg-surface ' +
-  'transition-colors duration-[120ms]';
+  'transition-all duration-150';
 
 const fieldError =
   'border-destructive hover:border-destructive ' +
@@ -45,7 +45,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           id={inputId}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={error || hint ? msgId : undefined}
-          className={`${fieldBase} h-9 px-3 py-2 ${error ? fieldError : ''} ${className}`}
+          className={`${fieldBase} h-10 px-3 py-2 ${error ? fieldError : ''} ${className}`}
           {...props}
         />
         {error && (
@@ -128,7 +128,7 @@ export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
             id={inputId}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error ? msgId : undefined}
-            className={`${fieldBase} h-9 pl-3 pr-8 py-2 appearance-none cursor-pointer ${error ? fieldError : ''} ${className}`}
+            className={`${fieldBase} h-10 pl-3 pr-8 py-2 appearance-none cursor-pointer ${error ? fieldError : ''} ${className}`}
             {...props}
           >
             {options.map(opt => (
@@ -208,7 +208,7 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, InputProps>(
             step={step}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error || hint ? msgId : undefined}
-            className={`${fieldBase} h-9 pl-7 pr-3 py-2 ${error ? fieldError : ''} ${className}`}
+            className={`${fieldBase} h-10 pl-7 pr-3 py-2 ${error ? fieldError : ''} ${className}`}
             {...props}
           />
         </div>

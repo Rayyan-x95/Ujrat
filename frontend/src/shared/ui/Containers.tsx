@@ -28,7 +28,7 @@ const initials = (name?: string) => {
 
 export const Avatar: React.FC<AvatarProps> = ({ src, name, size = 'md' }) => (
   <div
-    className={`relative inline-flex shrink-0 ${avatarSizes[size]} rounded-md overflow-hidden bg-secondary font-medium text-muted-foreground border border-border items-center justify-center`}
+    className={`relative inline-flex shrink-0 ${avatarSizes[size]} rounded-full overflow-hidden bg-secondary font-medium text-muted-foreground border border-border items-center justify-center`}
   >
     {src ? (
       <img src={src} alt={name ?? 'avatar'} className="h-full w-full object-cover" />
@@ -82,7 +82,7 @@ export const FileUploadZone: React.FC<FileUploadProps> = ({
   return (
     <div>
       {label && (
-        <span className="block text-[11px] font-medium text-muted-foreground mb-1.5 select-none">
+        <span className="block text-xs font-semibold text-foreground mb-1.5 select-none">
           {label}
         </span>
       )}
@@ -91,7 +91,7 @@ export const FileUploadZone: React.FC<FileUploadProps> = ({
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
-        className={`flex flex-col items-center justify-center gap-2.5 rounded-lg p-8 cursor-pointer text-center border-2 border-dashed transition-colors ${
+        className={`flex flex-col items-center justify-center gap-2.5 rounded-xl p-8 cursor-pointer text-center border-2 border-dashed transition-colors ${
           drag
             ? 'border-primary bg-primary/4'
             : 'border-border hover:border-muted-foreground/30 bg-surface/50'
@@ -134,7 +134,7 @@ export const FileUploadZone: React.FC<FileUploadProps> = ({
                     <p className="text-[12px] text-muted-foreground m-0 mt-0.5">{hint}</p>
                   )}
                 </div>
-                <p className="text-[11px] text-muted-foreground/60 m-0">Max {maxSizeMB} MB</p>
+                <p className="text-[11px] text-muted-foreground m-0">Max {maxSizeMB} MB</p>
               </>
             )}
           </>

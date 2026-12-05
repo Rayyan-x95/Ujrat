@@ -44,7 +44,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode; activePath: string }> 
             <p className="text-small text-muted-foreground leading-relaxed max-w-xs">
               Ujrat is the modern freelance workflow engine and GST invoicing portal for Indian freelancers. 100% free.
             </p>
-            <p className="text-[11px] text-muted-foreground/60">
+            <p className="text-[11px] text-muted-foreground">
               © {new Date().getFullYear()} Ujrat. All rights reserved.
             </p>
           </div>

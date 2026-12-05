@@ -81,7 +81,7 @@ export const Dialog: React.FC<DialogProps> = ({
     >
       <div
         ref={dialogRef}
-        className={`w-full ${sizeClasses[size]} bg-card border border-border sm:rounded-xl shadow-dialog flex flex-col animate-scale-in max-h-[90vh] sm:max-h-[82vh]`}
+        className={`w-full ${sizeClasses[size]} bg-card border border-border rounded-t-2xl sm:rounded-xl shadow-dialog flex flex-col animate-scale-in max-h-[90vh] sm:max-h-[82vh]`}
         role="dialog"
         aria-modal="true"
         aria-label={title ? undefined : (ariaLabel ?? 'Dialog')}
@@ -107,7 +107,7 @@ export const Dialog: React.FC<DialogProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 h-7 w-7 flex items-center justify-center rounded-md hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="shrink-0 h-8 w-8 flex items-center justify-center rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Close dialog"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

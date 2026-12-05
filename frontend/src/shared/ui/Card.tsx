@@ -18,7 +18,7 @@ export const Card: React.FC<CardProps> = ({
 }) => {
   const paddings = { none: '', sm: 'p-4', md: 'p-5 sm:p-6', lg: 'p-6 sm:p-8' };
   const variants = {
-    default:  'border border-border bg-card rounded-xl shadow-xs transition-all duration-200',
+    default:  'border border-border bg-card text-card-foreground rounded-xl shadow-xs transition-all duration-200',
     ghost:    'bg-surface/60 rounded-xl border border-transparent',
     elevated: 'bg-card rounded-xl border border-border shadow-sm hover:shadow-md transition-all duration-200',
   };

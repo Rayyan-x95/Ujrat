@@ -36,7 +36,7 @@ export const Section: React.FC<SectionProps> = ({
         {actions && <div className="shrink-0">{actions}</div>}
       </div>
     )}
-    <div className={elevated ? 'rounded-lg bg-surface p-5 md:p-6' : ''}>
+    <div className={elevated ? 'rounded-xl border border-border bg-surface/60 p-5 md:p-6' : ''}>
       {children}
     </div>
   </section>

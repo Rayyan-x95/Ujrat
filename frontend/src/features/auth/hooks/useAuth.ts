@@ -70,8 +70,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const ensureWorkspace = useCallback(async (userId: string): Promise<string> => {
     if (!userId) return '';
-    if (activeWorkspaceInitRef.current.has(userId)) {
-      return activeWorkspaceInitRef.current.get(userId)!;
+    const inFlight = activeWorkspaceInitRef.current.get(userId);
+    if (inFlight) return inFlight;
+
+    // Fast path: a user-scoped cached workspace id renders templates
+    // immediately; resolution refreshes in the background and corrects
+    // state/cache if the server resolves to a different workspace.
+    const cached = readWorkspaceCache(userId);
+    if (cached) {
+      void (async () => {
+        try {
+          const { WorkspaceService } = await loadWorkspaceService();
+          const res = await WorkspaceService.getWorkspaces(userId);
+          if (res.success && res.data.length > 0) {
+            const id = res.data[0]?.id || '';
+            if (id && id !== cached) {
+              writeWorkspaceCache(userId, id);
+              setWorkspaceId(id);
+            }
+          }
+        } catch { /* keep cached id */ }
+      })();
+      return cached;
     }
 
     const promise = (async () => {
