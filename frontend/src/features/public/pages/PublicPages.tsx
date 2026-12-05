@@ -32,7 +32,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode; activePath: string }> 
       <UniversalNavbar activePath={activePath} />
 
       {/* Main Content */}
-      <main className="flex-1 py-12 px-6 max-w-4xl mx-auto w-full">
+      <main className="flex-1 w-full max-w-4xl mx-auto px-6 py-14 md:py-20">
         {children}
       </main>
 
@@ -51,29 +51,29 @@ const PublicLayout: React.FC<{ children: React.ReactNode; activePath: string }> 
           <div>
             <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Product</h3>
             <ul className="space-y-2.5">
-              <li><Link to="/features" className="hover:text-foreground transition-colors">Features</Link></li>
-              <li><Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link></li>
-              <li><Link to="/signup" className="hover:text-foreground transition-colors font-medium text-primary">Start Free</Link></li>
-              <li><Link to="/gst" className="hover:text-foreground transition-colors">GST Engine</Link></li>
-              <li><Link to="/upi" className="hover:text-foreground transition-colors">UPI Payouts</Link></li>
-              <li><Link to="/contracts" className="hover:text-foreground transition-colors">E-Contracts</Link></li>
+              <li><Link to="/features" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Features</Link></li>
+              <li><Link to="/pricing" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Pricing</Link></li>
+              <li><Link to="/signup" className="hover:text-foreground hover:underline underline-offset-4 transition-colors font-medium text-primary">Start Free</Link></li>
+              <li><Link to="/gst" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">GST Engine</Link></li>
+              <li><Link to="/upi" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">UPI Payouts</Link></li>
+              <li><Link to="/contracts" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">E-Contracts</Link></li>
             </ul>
           </div>
           <div>
             <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Resources</h3>
             <ul className="space-y-2.5">
-              <li><Link to="/docs" className="hover:text-foreground transition-colors">Documentation</Link></li>
-              <li><Link to="/faq" className="hover:text-foreground transition-colors">FAQs</Link></li>
-              <li><Link to="/status" className="hover:text-foreground transition-colors">Status</Link></li>
-              <li><Link to="/contact" className="hover:text-foreground transition-colors">Contact</Link></li>
+              <li><Link to="/docs" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Documentation</Link></li>
+              <li><Link to="/faq" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">FAQs</Link></li>
+              <li><Link to="/status" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Status</Link></li>
+              <li><Link to="/contact" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Contact</Link></li>
             </ul>
           </div>
           <div>
             <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Legal</h3>
             <ul className="space-y-2.5">
-              <li><Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link></li>
-              <li><Link to="/security" className="hover:text-foreground transition-colors">Security Rules</Link></li>
+              <li><Link to="/privacy" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Terms of Service</Link></li>
+              <li><Link to="/security" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Security Rules</Link></li>
             </ul>
           </div>
         </div>

@@ -21,7 +21,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/50 bg-background/80 backdrop-blur-xl transition-all">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-xl transition-all">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         
         {/* Left: Brand Logo & Typography Lockup */}
@@ -49,11 +49,14 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
                 <Link
                   key={link.name}
                   to={link.href}
-                  className={`hover:text-foreground transition-colors ${
+                  className={`relative py-1 transition-colors hover:text-foreground ${
                     isActive ? 'text-foreground font-bold' : ''
                   }`}
                 >
                   {link.name}
+                  {isActive && (
+                    <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-primary" aria-hidden="true" />
+                  )}
                 </Link>
               );
             })}
@@ -67,7 +70,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
               variant="primary"
               size="sm"
               onClick={() => navigate('/dashboard')}
-              className="text-xs font-semibold shadow-sm flex items-center gap-1.5"
+              className="text-xs font-semibold shadow-sm flex items-center gap-1.5 rounded-full px-4"
             >
               <span>Go to Dashboard</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -78,7 +81,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
                 variant="ghost"
                 size="sm"
                 onClick={() => navigate('/login')}
-                className="text-xs font-semibold text-muted-foreground hover:text-foreground"
+                className="text-xs font-semibold text-muted-foreground hover:text-foreground rounded-full px-4"
               >
                 Sign In
               </Button>
@@ -86,7 +89,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
                 variant="primary"
                 size="sm"
                 onClick={() => navigate('/signup')}
-                className="text-xs font-semibold shadow-sm"
+                className="text-xs font-semibold shadow-sm rounded-full px-4"
               >
                 Start Free Workspace
               </Button>

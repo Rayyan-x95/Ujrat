@@ -21,12 +21,7 @@ import {
   Workflow,
   Lock,
   ShieldCheck,
-  Activity,
-  Plus,
-  LayoutDashboard,
-  Briefcase,
-  CreditCard,
-  Settings
+  Activity
 } from 'lucide-react';
 
 // ─── Static module-level data — never recreated on render ───────────────────────
@@ -227,235 +222,150 @@ export const LandingPage: React.FC = () => {
       <main>
 
       {/* ─── Hero Section ────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden pt-16 pb-24 md:pt-24 md:pb-32">
-        <div className="mx-auto max-w-7xl px-6 flex flex-col items-center text-center">
-          
-          {/* Heading */}
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-foreground max-w-3xl leading-[1.05] animate-slide-up">
-            Stop Losing 3% on Invoices.<br />Get Paid Directly via Zero-Fee UPI.
-          </h1>
+      <section className="relative overflow-hidden border-b border-border-subtle bg-surface/40">
+        <div className="mx-auto grid grid-cols-1 max-w-7xl items-center gap-16 px-6 pt-16 pb-20 md:pt-24 md:pb-28 lg:grid-cols-12">
 
-          {/* Value Prop */}
-          <p className="mt-6 text-body sm:text-title text-muted-foreground max-w-xl leading-relaxed animate-slide-up">
-            The all-in-one freelance operating system built for India. Manage clients, send digital contracts with a documented acceptance trail, automate GST invoicing, and keep 100% of your earnings with direct UPI payouts.
-          </p>
+          {/* Copy */}
+          <div className="animate-slide-up min-w-0 lg:col-span-5">
+            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+              <span className="h-px w-8 bg-primary" aria-hidden="true" />
+              For Indian freelancers
+            </p>
+            <h1 className="mt-5 font-display text-[2.6rem] font-bold leading-[1.02] tracking-tight text-foreground sm:text-6xl">
+              Stop Losing 3% on Invoices.{' '}
+              <span className="text-primary">Get Paid Directly via Zero-Fee UPI.</span>
+            </h1>
+            <p className="mt-6 max-w-md text-base leading-relaxed text-muted-foreground sm:text-lg">
+              The all-in-one freelance operating system built for India. Manage clients, send digital contracts with a documented acceptance trail, automate GST invoicing, and keep 100% of your earnings with direct UPI payouts.
+            </p>
 
-          {/* CTAs */}
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto px-4">
             {user ? (
-              <Button 
-                variant="primary" 
-                size="lg" 
+              <Button
+                variant="primary"
+                size="lg"
                 onClick={() => navigate('/dashboard')}
-                className="w-full sm:w-auto font-semibold px-8 rounded-full"
+                className="mt-9 font-semibold px-8 rounded-full"
                 icon={<ArrowRight className="h-4 w-4" />}
               >
                 Go to Dashboard
               </Button>
             ) : (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-2xl">
-                <form onSubmit={handleHeroSignUp} className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto max-w-lg shadow-sm border border-border rounded-2xl sm:rounded-full p-1.5 sm:p-1 bg-card">
+              <>
+                <form onSubmit={handleHeroSignUp} className="mt-9 flex w-full max-w-md flex-col gap-2 rounded-3xl border border-border bg-card p-2 shadow-sm min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-1.5 min-[480px]:rounded-full min-[480px]:p-1.5">
                   <input
                     type="email"
                     placeholder="Enter your professional email..."
+                    aria-label="Email address"
                     required
                     value={emailInput}
                     onChange={(e) => setEmailInput(e.target.value)}
-                    className="w-full sm:w-64 md:w-72 h-10 px-4 text-small bg-transparent focus-visible:outline-none text-foreground placeholder:text-muted-foreground flex-1 min-w-0"
+                    className="h-10 w-full min-w-0 bg-transparent px-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none min-[480px]:w-auto min-[480px]:flex-1"
                   />
-                  <Button 
+                  <Button
                     type="submit"
-                    variant="primary" 
-                    size="lg" 
-                    className="w-full sm:w-auto font-semibold px-6 shrink-0 h-10 text-[13px] rounded-xl sm:rounded-full whitespace-nowrap shadow-sm"
+                    variant="primary"
+                    size="lg"
+                    className="h-10 w-full shrink-0 whitespace-nowrap rounded-full px-5 text-[13px] font-semibold shadow-sm min-[480px]:w-auto"
                   >
                     Start Free Workspace
                   </Button>
                 </form>
-                <a 
+                <a
                   href="#use-cases"
-                  className="w-full sm:w-auto h-11 px-5 border border-border bg-card hover:bg-secondary text-foreground text-small inline-flex items-center justify-center font-semibold rounded-xl sm:rounded-full transition-colors cursor-pointer shrink-0 whitespace-nowrap select-none shadow-xs"
+                  className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
                 >
-                  Who is it for &gt;
+                  Who is it for
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </a>
-              </div>
+              </>
             )}
-          </div>
 
-          {/* Dashboard Section */}
-          <div className="relative mt-20 w-full max-w-5xl">
-            {/* Background glow layers */}
-             <div className="absolute inset-0 bg-linear-to-r from-cyan-400/20 via-blue-500/20 to-indigo-500/10 rounded-full blur-[120px] pointer-events-none -z-10" />
-
-            {/* Floating get started badge */}
-            <div className="flex justify-center mb-6">
-              <a href="#onboarding" className="inline-flex items-center gap-1.5 rounded-full bg-card px-4 py-1.5 text-xs font-semibold text-foreground border border-border shadow-sm hover:bg-secondary transition-all select-none cursor-pointer">
-                <Activity className="h-3 w-3 text-primary animate-pulse" />
-                <span>How to get started in 3 mins &gt;</span>
-              </a>
-            </div>
-
-            {/* Floating Mockup Dashboard Card */}
-            <div className="w-full rounded-2xl border border-border bg-card shadow-2xl overflow-hidden animate-scale-in text-left">
-              {/* Window Chrome bar */}
-              <div className="h-11 bg-surface border-b border-border flex items-center px-4 justify-between select-none">
-                <div className="flex gap-1.5">
-                  <div className="h-3.5 w-3.5 rounded-full bg-border" />
-                  <div className="h-3.5 w-3.5 rounded-full bg-border" />
-                  <div className="h-3.5 w-3.5 rounded-full bg-border" />
-                </div>
-                <div className="text-[11px] text-muted-foreground font-mono">ujrat.in/dashboard</div>
-                <div className="w-12" />
+            <div className="mt-12 grid max-w-md grid-cols-3 gap-4 border-t border-border pt-6">
+              <div>
+                <p className="font-display text-xl font-bold text-foreground">₹0</p>
+                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Gateway commission</p>
               </div>
-
-              {/* Mockup Workspace Area (Sidebar + Main) */}
-              <div className="flex bg-background h-137.5 overflow-hidden">
-                
-                {/* Mock Desktop Sidebar */}
-                <aside className="hidden md:flex flex-col w-48 border-r border-border bg-surface shrink-0 p-3 justify-between select-none">
-                  <div className="space-y-3">
-                    {/* Brand block */}
-                    <div className="p-1.5 border border-border bg-card rounded-lg flex items-center gap-2 shadow-xs">
-                      <div className="h-6 w-6 rounded bg-primary text-primary-foreground flex items-center justify-center font-bold text-[10px]">UJ</div>
-                      <span className="font-display font-semibold text-[11px] text-foreground">Ujrat</span>
-                    </div>
-
-                    {/* Sidebar navigation list */}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 px-2.5 py-1.5 bg-primary/10 text-primary font-semibold rounded-lg text-[11px]">
-                        <LayoutDashboard className="h-3.5 w-3.5" />
-                        <span>Dashboard</span>
-                      </div>
-                      <div className="flex items-center gap-2 px-2.5 py-1.5 text-muted-foreground hover:text-foreground rounded-lg text-[11px]">
-                        <Briefcase className="h-3.5 w-3.5" />
-                        <span>Projects</span>
-                      </div>
-                      <div className="flex items-center gap-2 px-2.5 py-1.5 text-muted-foreground hover:text-foreground rounded-lg text-[11px]">
-                        <Users className="h-3.5 w-3.5" />
-                        <span>Clients</span>
-                      </div>
-                      <div className="flex items-center gap-2 px-2.5 py-1.5 text-muted-foreground hover:text-foreground rounded-lg text-[11px]">
-                        <FileText className="h-3.5 w-3.5" />
-                        <span>Invoices</span>
-                      </div>
-                      <div className="flex items-center gap-2 px-2.5 py-1.5 text-muted-foreground hover:text-foreground rounded-lg text-[11px]">
-                        <CreditCard className="h-3.5 w-3.5" />
-                        <span>Payments</span>
-                      </div>
-                      <div className="flex items-center gap-2 px-2.5 py-1.5 text-muted-foreground hover:text-foreground rounded-lg text-[11px]">
-                        <Settings className="h-3.5 w-3.5" />
-                        <span>Settings</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom Profile info */}
-                  <div className="p-2 border-t border-border-subtle flex items-center gap-2">
-                    <div className="h-6 w-6 rounded-full bg-secondary border border-border flex items-center justify-center font-bold text-[10px] text-foreground">MR</div>
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-foreground truncate m-0">Rayyan</p>
-                      <p className="text-[8px] text-muted-foreground truncate m-0 font-mono">rayyan@ujrat.in</p>
-                    </div>
-                  </div>
-                </aside>
-
-                {/* Mock Dashboard Content */}
-                <div className="flex-1 flex flex-col min-w-0 bg-background overflow-y-auto">
-                  {/* Inner top header bar */}
-                  <div className="h-12 border-b border-border-subtle px-4 flex items-center justify-between shrink-0 select-none">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] text-muted-foreground">Ujrat</span>
-                      <span className="text-[10px] text-muted-foreground">/</span>
-                      <span className="text-[10px] font-semibold text-foreground">Dashboard</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <div className="h-6 px-2 rounded-md bg-primary text-primary-foreground text-[10px] flex items-center font-semibold gap-1 hover:bg-primary/95 cursor-pointer">
-                        <Plus className="h-3 w-3" /> New Invoice
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Inner Dashboard Layout */}
-                  <div className="p-4 space-y-3.5 flex-1">
-                    {/* 4 KPI Cards */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-                      <div className="p-3 border border-border bg-card rounded-lg shadow-2xs">
-                        <span className="text-[8px] font-bold text-muted-foreground uppercase">Revenue This Month</span>
-                        <div className="font-mono text-sm font-bold text-foreground mt-0.5">₹1,84,000</div>
-                        <div className="text-[8px] text-success font-medium mt-0.5">0% fee via UPI</div>
-                      </div>
-                      <div className="p-3 border border-border bg-card rounded-lg shadow-2xs">
-                        <span className="text-[8px] font-bold text-muted-foreground uppercase">Active Projects</span>
-                        <div className="font-mono text-sm font-bold text-foreground mt-0.5">3 Active</div>
-                        <div className="text-[8px] text-muted-foreground mt-0.5">₹1.45L pipeline</div>
-                      </div>
-                      <div className="p-3 border border-border bg-card rounded-lg shadow-2xs">
-                        <span className="text-[8px] font-bold text-muted-foreground uppercase">Pending Invoices</span>
-                        <div className="font-mono text-sm font-bold text-foreground mt-0.5">₹38,500</div>
-                        <div className="text-[8px] text-warning font-medium mt-0.5">2 awaiting payment</div>
-                      </div>
-                      <div className="p-3 border border-border bg-card rounded-lg shadow-2xs">
-                        <span className="text-[8px] font-bold text-muted-foreground uppercase">Total Clients</span>
-                        <div className="font-mono text-sm font-bold text-foreground mt-0.5">12 Clients</div>
-                        <div className="text-[8px] text-muted-foreground mt-0.5">Direct CRM</div>
-                      </div>
-                    </div>
-
-                    {/* Bottom Invoices table */}
-                    <div className="border border-border bg-card rounded-lg p-3.5 space-y-2.5 select-none shadow-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold text-foreground">Recent Invoices</span>
-                        <span className="text-[9px] text-primary font-semibold">View all →</span>
-                      </div>
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-[10px] text-left text-muted-foreground">
-                          <thead>
-                            <tr className="border-b border-border-subtle text-[8px] font-bold uppercase tracking-wider">
-                              <th className="pb-1.5">Invoice #</th>
-                              <th className="pb-1.5">Client</th>
-                              <th className="pb-1.5">Amount</th>
-                              <th className="pb-1.5">Due Date</th>
-                              <th className="pb-1.5 text-right">Status</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-border-subtle/50">
-                            <tr>
-                              <td className="py-2 font-mono text-primary font-semibold">INV-042</td>
-                              <td className="py-2 text-foreground font-medium">HyperTech India</td>
-                              <td className="py-2 font-mono font-semibold text-foreground">₹54,000</td>
-                              <td className="py-2 text-muted-foreground">Oct 19</td>
-                              <td className="py-2 text-right"><span className="text-[8px] font-bold text-destructive bg-destructive/10 border border-destructive/20 px-1.5 py-0.5 rounded-full">Overdue</span></td>
-                            </tr>
-                            <tr>
-                              <td className="py-2 font-mono text-primary font-semibold">INV-048</td>
-                              <td className="py-2 text-foreground font-medium">UrbanClap Partner</td>
-                              <td className="py-2 font-mono font-semibold text-foreground">₹38,500</td>
-                              <td className="py-2 text-muted-foreground">Oct 30</td>
-                              <td className="py-2 text-right"><span className="text-[8px] font-bold text-success bg-success/10 border border-success/20 px-1.5 py-0.5 rounded-full">Paid</span></td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              <div>
+                <p className="font-display text-xl font-bold text-foreground">18% GST</p>
+                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Auto CGST · SGST · IGST</p>
+              </div>
+              <div>
+                <p className="font-display text-xl font-bold text-foreground">SAC 998314</p>
+                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Pre-configured codes</p>
               </div>
             </div>
+
+            <a href="#onboarding" className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-primary transition-colors hover:text-primary/80">
+              <Activity className="h-3.5 w-3.5" />
+              How to get started in 3 mins
+              <ArrowRight className="h-3.5 w-3.5" />
+            </a>
           </div>
+
+          {/* Invoice artifact */}
+          <div className="relative animate-scale-in pb-10 min-w-0 lg:col-span-7">
+            <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-2xl border border-border bg-surface" aria-hidden="true" />
+            <div className="relative overflow-hidden rounded-2xl border border-border bg-card text-left shadow-xl">
+              <div className="flex items-start justify-between gap-6 border-b border-border-subtle px-6 py-5 sm:px-8">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Tax Invoice</p>
+                  <p className="mt-1 font-display text-lg font-bold text-foreground">INV-048 · HyperTech India</p>
+                </div>
+                <span className="rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-[10px] font-bold text-success">Paid</span>
+              </div>
+
+              <div className="space-y-3 px-6 py-5 text-sm sm:px-8">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">Website design sprint</span>
+                  <span className="font-mono text-foreground">₹35,000</span>
+                </div>
+                <div className="flex items-center justify-between gap-4 border-t border-border-subtle pt-3">
+                  <span className="text-muted-foreground">Subtotal</span>
+                  <span className="font-mono text-foreground">₹35,000</span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">CGST · 9%</span>
+                  <span className="font-mono text-muted-foreground">₹3,150</span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">SGST · 9%</span>
+                  <span className="font-mono text-muted-foreground">₹3,150</span>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-border bg-surface/60 px-6 py-4 sm:px-8">
+                <span className="flex items-center gap-2 text-sm font-semibold text-success">
+                  <Check className="h-4 w-4" />
+                  Paid via UPI
+                </span>
+                <span className="font-display text-xl font-bold text-foreground">₹41,300</span>
+              </div>
+            </div>
+
+            <div className="absolute -bottom-0 left-6 hidden items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 shadow-lg sm:flex">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-success/10 text-success">
+                <Check className="h-4 w-4" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-foreground">Payment received</span>
+                <span className="block text-xs text-muted-foreground">₹41,300 · 0% fee via UPI</span>
+              </span>
+            </div>
+          </div>
+
         </div>
       </section>
-
 
 
       {/* ─── Problem Section ─────────────────────────────────────────── */}
       <section className="py-20 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-label tracking-widest text-primary font-bold">The Problem</h2>
+          <div className="max-w-2xl">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">The Problem</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Freelancing is simple. Running a business is not.
             </p>
-            <p className="mt-4 text-body text-muted-foreground max-w-lg mx-auto">
+            <p className="mt-4 text-body text-muted-foreground max-w-lg">
               Most freelancers spend 30% of their working hours on administrative duties rather than shipping actual deliverables.
             </p>
           </div>
@@ -517,8 +427,8 @@ export const LandingPage: React.FC = () => {
       {/* ─── Solution Section (Interactive Workflow) ──────────────────── */}
       <section id="workflow" className="py-20 bg-surface/30 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-label tracking-widest text-primary font-bold">The Solution</h2>
+          <div className="max-w-2xl">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">The Solution</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               One seamless workflow engine
             </p>
@@ -607,8 +517,8 @@ export const LandingPage: React.FC = () => {
       {/* ─── Features Section (Bento Grid) ───────────────────────────── */}
       <section id="features" className="py-20 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center mb-16">
-            <h2 className="text-label tracking-widest text-primary font-bold">Comprehensive Capabilities</h2>
+          <div className="max-w-2xl mb-16">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Comprehensive Capabilities</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Everything required to scale your business
             </p>
@@ -647,8 +557,8 @@ export const LandingPage: React.FC = () => {
       {/* ─── Use Cases Section ────────────────────────────────────────── */}
       <section id="use-cases" className="py-20 border-t border-border-subtle bg-surface/20">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center mb-16">
-            <h2 className="text-label tracking-widest text-primary font-bold">Use Cases</h2>
+          <div className="max-w-2xl mb-16">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Use Cases</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Tailored for modern independent professionals
             </p>
@@ -703,8 +613,8 @@ export const LandingPage: React.FC = () => {
       {/* ─── How It Works Section ────────────────────────────────────── */}
       <section className="py-20 bg-surface/30 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center mb-16">
-            <h2 className="text-label tracking-widest text-primary font-bold">Onboarding</h2>
+          <div className="max-w-2xl mb-16">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Onboarding</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Launch in three simple steps
             </p>
@@ -734,8 +644,8 @@ export const LandingPage: React.FC = () => {
       {/* ─── Security & Isolation Section ───────────────────────────────── */}
       <section className="py-20 border-t border-border-subtle bg-background">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center mb-16">
-            <h2 className="text-label tracking-widest text-primary font-bold">Security & Isolation</h2>
+          <div className="max-w-2xl mb-16">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Security & Isolation</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Architected for complete data privacy
             </p>
@@ -787,10 +697,10 @@ export const LandingPage: React.FC = () => {
 
 
       {/* ─── Pricing Section ─────────────────────────────────────────── */}
-      <section id="pricing" className="py-20 bg-surface/30 border-t border-border-subtle">
+      <section id="pricing" className="border-t border-border-subtle py-24 md:py-28">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center mb-16">
-            <h2 className="text-label tracking-widest text-primary font-bold">100% Free & No Commission</h2>
+          <div className="mb-14 max-w-2xl">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">100% Free & No Commission</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               No subscription tiers. No commissions.
             </p>
@@ -799,64 +709,83 @@ export const LandingPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="max-w-3xl mx-auto border border-primary/40 bg-card rounded-2xl p-8 md:p-10 shadow-lg relative overflow-hidden flex flex-col md:flex-row items-center gap-8 justify-between">
-            <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold tracking-wider px-3 py-1 rounded-bl-lg uppercase">
-              Proprietary
-            </div>
-            
-            <div className="space-y-4 max-w-lg">
-              <h3 className="text-display text-2xl font-bold text-foreground">Core Workspace</h3>
-              <p className="text-body text-muted-foreground leading-relaxed">
+          <div className="grid max-w-5xl gap-6 lg:grid-cols-5">
+            <div className="relative overflow-hidden rounded-2xl bg-foreground p-8 text-background shadow-xl md:p-10 lg:col-span-3">
+              <span className="absolute right-6 top-6 rounded-full border border-background/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-background/80">
+                Proprietary
+              </span>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-background/60">Core Workspace</p>
+              <div className="mt-4 flex items-baseline gap-2">
+                <span className="font-display text-6xl font-extrabold">₹0</span>
+                <span className="text-background/60">/ forever</span>
+              </div>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-background/70">
                 Enjoy complete access to client CRM boards, digital proposal templates, e-signatures, GST calculations, dynamic UPI payments, and secure file hosting with absolutely no credit card required.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 pt-2 text-small text-muted-foreground font-medium">
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-primary" />
-                  <span>Unlimited Clients</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-primary" />
-                  <span>Unlimited Projects</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-primary" />
-                  <span>0% Payment Commissions</span>
-                </div>
-              </div>
-            </div>
 
-            <div className="flex flex-col items-center shrink-0 w-full md:w-auto p-6 bg-secondary/30 rounded-lg border border-border">
-              <span className="text-label uppercase tracking-widest text-muted-foreground text-[10px]">Monthly Fee</span>
-              <span className="font-display text-5xl font-extrabold text-foreground mt-2">₹0</span>
-              <span className="text-small text-muted-foreground mt-1">Free Forever</span>
-              <Button 
-                variant="primary" 
-                size="md" 
+              <ul className="mt-8 grid gap-3 border-t border-background/15 pt-8 text-sm sm:grid-cols-2">
+                {['Unlimited Clients', 'Unlimited Projects', '0% Payment Commissions', 'GST invoicing — CGST · SGST · IGST', 'Digital contracts & proposals', 'Secure file delivery portal'].map((feature) => (
+                  <li key={feature} className="flex items-center gap-2.5">
+                    <Check className="h-4 w-4 shrink-0 text-success" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <Button
+                variant="primary"
+                size="lg"
                 onClick={handleCTAClick}
-                className="w-full md:w-48 mt-6 font-semibold shadow-sm"
+                className="mt-10 w-full rounded-full px-8 font-semibold shadow-sm sm:w-auto"
               >
                 Launch Workspace
               </Button>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-card p-8 shadow-sm md:p-10 lg:col-span-2">
+              <h3 className="font-display text-xl font-bold text-foreground">What 0% actually saves</h3>
+              <div className="mt-6 space-y-4 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-muted-foreground">Invoice value</span>
+                  <span className="font-mono font-semibold text-foreground">₹1,00,000</span>
+                </div>
+                <div className="flex items-center justify-between gap-4 border-b border-border-subtle pb-4">
+                  <span className="text-muted-foreground">Gateway at 2% + GST</span>
+                  <span className="font-mono font-semibold text-destructive">≈ ₹2,360</span>
+                </div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="font-semibold text-foreground">With Ujrat</span>
+                  <span className="font-mono font-bold text-success">₹0</span>
+                </div>
+              </div>
+              <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
+                UPI pays directly from your client's app to your VPA — there is no gateway in between taking a cut.
+              </p>
+              <Link to="/upi" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary/80">
+                How UPI invoicing works
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
+
       {/* ─── FAQ Section (SEO Optimized Accordion) ───────────────────── */}
       <section id="faq" className="py-20 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="mx-auto max-w-2xl text-center mb-14">
-            <h2 className="text-label tracking-widest text-primary font-bold">Frequently Asked Questions</h2>
+          <div className="max-w-2xl mb-14">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Frequently Asked Questions</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Got questions? We have answers.
             </p>
           </div>
 
-          <div className="max-w-2xl mx-auto space-y-4">
+          <div className="max-w-3xl space-y-4">
             {faqs.map((faq, idx) => (
               <details 
                 key={idx} 
-                className="group border border-border rounded-lg bg-card overflow-hidden [&_summary::-webkit-details-marker]:hidden"
+                className="group border border-border rounded-xl bg-card shadow-xs overflow-hidden [&_summary::-webkit-details-marker]:hidden"
               >
                 <summary className="flex items-center justify-between gap-4 p-5 text-title font-medium text-foreground cursor-pointer select-none focus-visible:outline-none">
                   <span>{faq.q}</span>
@@ -874,28 +803,30 @@ export const LandingPage: React.FC = () => {
       </section>
 
       {/* ─── Call To Action Section ──────────────────────────────────── */}
-      <section className="py-20 bg-surface/30 border-t border-border-subtle">
-        <div className="mx-auto max-w-7xl px-6 text-center">
-          <div className="mx-auto max-w-2xl">
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+      <section className="bg-foreground py-24 text-background md:py-28">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-5xl sm:leading-[1.05]">
               Elevate your freelance workflow today
             </h2>
-            <p className="mt-4 text-body text-muted-foreground">
+            <p className="mt-5 text-base leading-relaxed text-background/70 sm:text-lg">
               Sign up for Ujrat and experience a completely seamless, secure, and professional client payment lifecycle.
             </p>
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <Button 
-                variant="primary" 
-                size="lg" 
+            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+              <Button
+                variant="primary"
+                size="lg"
                 onClick={handleCTAClick}
-                className="w-full sm:w-auto font-semibold px-8"
+                className="w-full rounded-full px-8 font-semibold sm:w-auto"
               >
                 Get Started for Free
               </Button>
+              <span className="text-sm text-background/60">Free forever · No card required</span>
             </div>
           </div>
         </div>
       </section>
+
 
       </main>
 
@@ -918,28 +849,28 @@ export const LandingPage: React.FC = () => {
           <div>
             <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Product</h3>
             <ul className="space-y-2.5">
-              <li><Link to="/features" className="hover:text-foreground transition-colors">Features</Link></li>
-              <li><Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link></li>
-              <li><Link to="/gst" className="hover:text-foreground transition-colors">GST Engine</Link></li>
-              <li><Link to="/upi" className="hover:text-foreground transition-colors">UPI Payouts</Link></li>
+              <li><Link to="/features" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Features</Link></li>
+              <li><Link to="/pricing" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Pricing</Link></li>
+              <li><Link to="/gst" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">GST Engine</Link></li>
+              <li><Link to="/upi" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">UPI Payouts</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Resources</h3>
             <ul className="space-y-2.5">
-              <li><Link to="/docs" className="hover:text-foreground transition-colors">Documentation</Link></li>
-              <li><Link to="/faq" className="hover:text-foreground transition-colors">FAQs</Link></li>
-              <li><Link to="/status" className="hover:text-foreground transition-colors">Status</Link></li>
+              <li><Link to="/docs" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Documentation</Link></li>
+              <li><Link to="/faq" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">FAQs</Link></li>
+              <li><Link to="/status" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Status</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Legal</h3>
             <ul className="space-y-2.5">
-              <li><Link to="/privacy" className="hover:text-foreground transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="hover:text-foreground transition-colors">Terms of Service</Link></li>
-              <li><Link to="/security" className="hover:text-foreground transition-colors">Security Rules</Link></li>
+              <li><Link to="/privacy" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Terms of Service</Link></li>
+              <li><Link to="/security" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Security Rules</Link></li>
             </ul>
           </div>
         </div>
