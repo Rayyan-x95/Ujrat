@@ -1,6 +1,5 @@
 import React from 'react';
 import { Button } from './Button';
-import { LoggingService } from '@/features/auth/services/LoggingService';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -28,9 +27,14 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('[Ujrat ErrorBoundary]', error, errorInfo);
-    void LoggingService.reportClientError(this.props.workspaceId ?? null, error, {
-      componentStack: (errorInfo.componentStack ?? '').slice(0, 800),
-    });
+    // Lazy: LoggingService statically imports the Supabase client, which
+    // must stay out of the entry bundle for marketing routes.
+    void (async () => {
+      const { LoggingService } = await import('@/features/auth/services/LoggingService');
+      await LoggingService.reportClientError(this.props.workspaceId ?? null, error, {
+        componentStack: (errorInfo.componentStack ?? '').slice(0, 800),
+      });
+    })();
   }
 
   handleCopyDetails = () => {

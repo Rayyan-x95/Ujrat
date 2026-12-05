@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '@/features/auth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { SEOMeta } from '@/shared/ui/SEOMeta';
 import { JSONLD, getOrganizationSchema, getWebsiteSchema, getSoftwareApplicationSchema } from '@/shared/ui/JSONLD';
 import { Button } from '@/shared/ui/Button';

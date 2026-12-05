@@ -1,7 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AuthService } from '@/features/auth';
-import { WorkspaceService } from '@/features/workspace';
 import type { User } from '@supabase/supabase-js';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import type { Result } from '@/shared/types';
@@ -23,6 +21,19 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 const WORKSPACE_CACHE_KEY = 'ujrat.workspaceId';
+
+// Auth/workspace services pull in the Supabase client (+ Zod schemas).
+// Dynamic-import them so marketing routes don't download that chain in the
+// entry bundle; app routes load it on first auth call.
+const loadAuthService = () => import('@/features/auth/services/AuthService');
+const loadWorkspaceService = () => import('@/features/workspace/services/WorkspaceService');
+
+// Marketing routes: session state only drives the header CTA, so the auth
+// check is deferred until idle there (see AuthProvider effect).
+const PUBLIC_PATHS = new Set([
+  '/', '/pricing', '/features', '/gst', '/upi', '/contracts', '/docs',
+  '/faq', '/security', '/privacy', '/terms', '/contact', '/status',
+]);
 
 // The cache is keyed by user: on an account switch the previous user's
 // workspace id must never drive queries, even briefly (RLS is the only
@@ -65,6 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const promise = (async () => {
       try {
+        const { WorkspaceService } = await loadWorkspaceService();
         const workspacesRes = await WorkspaceService.getWorkspaces(userId);
         if (workspacesRes.success && workspacesRes.data.length > 0) {
           const id = workspacesRes.data[0]?.id || '';
@@ -97,6 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchSession = useCallback(async () => {
     try {
+      const { AuthService } = await loadAuthService();
       setAuthLoading(true);
       const res = await AuthService.getCurrentUser();
       if (res.success && res.data) {
@@ -117,9 +130,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [ensureWorkspace]);
 
   useEffect(() => {
-    // Run initial session check
-    fetchSession();
-
     // Check if recovery in query params or url hash
     const params = new URLSearchParams(window.location.search);
     const hashParams = new URLSearchParams(window.location.hash.replace('#', '?'));
@@ -131,37 +141,66 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let isMounted = true;
+    let subscription: { unsubscribe: () => void } | null = null;
+    let idleId: number | undefined;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
 
-    const { data: { subscription } } = AuthService.onAuthChange(async (_event: string, session: unknown) => {
+    const initAuth = async () => {
+      const { AuthService } = await loadAuthService();
       if (!isMounted) return;
-      setAuthLoading(true);
-      const typedSession = session as { user: User } | null;
-      if (typedSession?.user) {
-        setUser(typedSession.user);
-        setProfileId(typedSession.user.id);
-        // A different user's cached workspace resolves to '' here, so an
-        // account switch never carries the previous workspace into state.
-        const cached = readWorkspaceCache(typedSession.user.id);
-        if (isMounted) setWorkspaceId(cached);
-        if (isMounted) setAuthLoading(false);
-        ensureWorkspace(typedSession.user.id)
-          .then((wsId) => { if (isMounted) setWorkspaceId(wsId); })
-          .catch(() => { if (isMounted) setWorkspaceId(''); });
-        return;
+      // Run initial session check
+      fetchSession();
+
+      const { data } = AuthService.onAuthChange(async (_event: string, session: unknown) => {
+        if (!isMounted) return;
+        setAuthLoading(true);
+        const typedSession = session as { user: User } | null;
+        if (typedSession?.user) {
+          setUser(typedSession.user);
+          setProfileId(typedSession.user.id);
+          // A different user's cached workspace resolves to '' here, so an
+          // account switch never carries the previous workspace into state.
+          const cached = readWorkspaceCache(typedSession.user.id);
+          if (isMounted) setWorkspaceId(cached);
+          if (isMounted) setAuthLoading(false);
+          ensureWorkspace(typedSession.user.id)
+            .then((wsId) => { if (isMounted) setWorkspaceId(wsId); })
+            .catch(() => { if (isMounted) setWorkspaceId(''); });
+          return;
+        } else {
+          setUser(null);
+          setWorkspaceId('');
+          setProfileId('');
+          if (isMounted) setAuthLoading(false);
+        }
+      });
+      subscription = data.subscription;
+    };
+
+    // Public marketing routes only need the session for the header CTA:
+    // defer the auth chunk + getUser() call until idle so first paint,
+    // hydration, and crawlers don't pay for it. App routes init immediately.
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (PUBLIC_PATHS.has(path)) {
+      if ('requestIdleCallback' in window) {
+        idleId = (window as any).requestIdleCallback(() => { void initAuth(); }, { timeout: 3000 });
       } else {
-        setUser(null);
-        setWorkspaceId('');
-        setProfileId('');
-        if (isMounted) setAuthLoading(false);
+        timerId = setTimeout(() => { void initAuth(); }, 1500);
       }
-    });
+    } else {
+      void initAuth();
+    }
+
     return () => {
       isMounted = false;
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
+      if (idleId !== undefined) (window as any).cancelIdleCallback?.(idleId);
+      if (timerId) clearTimeout(timerId);
     };
   }, [fetchSession, navigate, addToast, ensureWorkspace]);
 
   const signOut = useCallback(async () => {
+    const { AuthService } = await loadAuthService();
     const res = await AuthService.signOut();
     if (!res.success) {
       // Surface the failure instead of silently pretending the session died;
@@ -179,18 +218,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [addToast, navigate]);
 
   const signUp = useCallback(async (email: string, pass: string, name: string) => {
+    const { AuthService } = await loadAuthService();
     return AuthService.signUp(email, pass, name);
   }, []);
 
   const signIn = useCallback(async (email: string, pass: string) => {
+    const { AuthService } = await loadAuthService();
     return AuthService.signIn(email, pass);
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
+    const { AuthService } = await loadAuthService();
     return AuthService.resetPassword(email);
   }, []);
 
   const updatePassword = useCallback(async (pass: string) => {
+    const { AuthService } = await loadAuthService();
     return AuthService.updatePassword(pass);
   }, []);
 

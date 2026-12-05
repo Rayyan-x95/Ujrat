@@ -5,7 +5,7 @@ import { lazy, Suspense } from 'react';
 // UI Components
 import { Spinner, ToastContainer } from '@/shared/ui/Feedback';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
-import { useAuth, AuthProvider } from '@/features/auth';
+import { useAuth, AuthProvider } from '@/features/auth/hooks/useAuth';
 import { RoutingRedirects } from './RoutingRedirects';
 import type * as PublicPagesModule from '@/features/public/pages/PublicPages';
 import type { LandingPage as LandingPageComponent } from '@/features/landing/pages/LandingPage';
