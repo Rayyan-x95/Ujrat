@@ -63,7 +63,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
           <p className="text-xs font-mono text-primary font-semibold m-0">
             {row.invoices?.invoice_number || '—'}
           </p>
-          <p className="text-[10px] text-muted-foreground m-0 mt-0.5">
+          <p className="text-[11px] text-muted-foreground m-0 mt-0.5">
             Invoice Total: {row.invoices?.total ? formatCurrency(row.invoices.total) : '0'}
           </p>
         </div>
@@ -121,7 +121,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
             Confirm
           </Button>
         ) : (
-          <span className="text-[10px] text-muted-foreground italic select-none">Confirmed</span>
+          <span className="text-[11px] text-muted-foreground select-none">Confirmed</span>
         )
       ),
     },
@@ -135,14 +135,14 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
       />
 
       <div className="flex flex-col sm:flex-row gap-4 items-center justify-between border-b border-border-subtle pb-4">
-        <div className="flex gap-1 p-1 bg-surface rounded-lg select-none border border-border/30">
+        <div className="flex gap-1 p-1 bg-surface rounded-full select-none border border-border">
           {(['all', 'pending', 'completed', 'failed'] as const).map(tab => (
             <button
               key={tab}
               onClick={() => { setStatusFilter(tab); setPage(1); }}
-              className={`rounded px-3 py-1 text-[11px] font-semibold transition-colors uppercase cursor-pointer ${
+              className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors uppercase cursor-pointer ${
                 statusFilter === tab 
-                  ? 'bg-primary-muted text-primary' 
+                  ? 'bg-card text-foreground shadow-xs' 
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
@@ -152,13 +152,13 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
         </div>
         
         <div className="relative w-full sm:w-64">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground/50" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
           <input
             type="text"
             placeholder="Search UTR reference..."
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1); }}
-            className="h-8.5 w-full rounded-md bg-background border border-border pl-9 pr-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary placeholder:text-muted-foreground/50 text-foreground transition-all shadow-sm"
+            className="h-10 w-full rounded-lg bg-background border border-border pl-9 pr-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary placeholder:text-muted-foreground/70 text-foreground transition-all"
           />
         </div>
       </div>
@@ -212,7 +212,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
         size="sm"
       >
         <div className="space-y-4 pt-1">
-          <div className="p-3.5 border border-border bg-surface rounded-lg space-y-1.5 text-small">
+          <div className="p-3.5 border border-border bg-surface rounded-xl space-y-1.5 text-small">
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Invoice:</span>
               <span className="font-mono font-semibold text-primary">{paymentToConfirm?.invoices?.invoice_number || '—'}</span>

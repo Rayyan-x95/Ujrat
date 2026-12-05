@@ -210,7 +210,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
       const v = i * (maxVal / 4);
       let label = '₹0';
       if (v >= 100000) {
-        label = `₹${(v / 100000).toFixed(1)}L`;
+        label = `₹${(v / 100000).toFixed(1).replace(/\.0$/, '')}L`;
       } else if (v >= 1000) {
         label = `₹${Math.round(v / 1000)}k`;
       } else if (v > 0) {
@@ -319,7 +319,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
 
       {/* ── Day 0 Quick Setup Guide ───────────────────────────────────────────── */}
       {showOnboarding && (
-        <div className="rounded-2xl border border-primary/25 bg-linear-to-br from-primary/5 via-card to-card p-6 space-y-4 shadow-xs relative overflow-hidden">
+        <div className="rounded-2xl border border-primary/25 bg-primary/5 p-6 space-y-4 shadow-xs relative overflow-hidden">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[11px] font-bold">
@@ -344,6 +344,9 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pt-1">
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/clients?create=true'); } }}
               onClick={() => navigate('/clients?create=true')}
               className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
             >
@@ -366,6 +369,9 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
             </div>
 
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/projects?create=true'); } }}
               onClick={() => navigate('/projects?create=true')}
               className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
             >
@@ -388,6 +394,9 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
             </div>
 
             <div
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/invoices'); } }}
               onClick={() => navigate('/invoices')}
               className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
             >

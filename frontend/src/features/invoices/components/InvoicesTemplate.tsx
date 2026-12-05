@@ -328,20 +328,20 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       header: 'Actions', 
       align: 'right',
       render: row => (
-        <div className="flex min-w-max gap-1.5 justify-end">
+        <div className="flex min-w-max gap-1 justify-end">
           <Button 
             variant="outline" 
-            size="sm" 
+            size="xs" 
             className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
             onClick={() => void handleCopyUpiId()}
             icon={<Copy className="h-3 w-3" />}
             title="Copy UPI ID"
           >
-            Copy UPI ID
+            Copy ID
           </Button>
           <Button 
             variant="outline" 
-            size="sm" 
+            size="xs" 
             className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
             onClick={() => void handleShareUpi(row)}
             disabled={settingsLoading}
@@ -352,7 +352,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           </Button>
           <Button 
             variant="outline" 
-            size="sm" 
+            size="xs" 
             className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
             onClick={() => handleWhatsAppShare(row)}
             icon={<MessageSquareShare className="h-3 w-3 text-success" />}
@@ -362,7 +362,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           </Button>
           <Button 
             variant="outline" 
-            size="sm" 
+            size="xs" 
             className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
             onClick={() => onShowInvoiceDetail(row.id)}
             icon={<Link className="h-3 w-3" />}
@@ -371,7 +371,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           </Button>
           <Button 
             variant="outline" 
-            size="sm" 
+            size="xs" 
             className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
             onClick={() => {
               window.print();
@@ -395,7 +395,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
               </Button>
               <Button
                 variant="outline"
-                size="sm"
+                size="xs" 
                 className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
                 onClick={() => void startEditInvoice(row)}
                 loading={editLoading}
@@ -406,7 +406,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
               </Button>
               <Button
                 variant="outline"
-                size="sm"
+                size="xs" 
                 className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none"
                 onClick={() => setInvoiceToDelete(row)}
                 icon={<Trash2 className="h-3 w-3" />}

@@ -229,7 +229,7 @@ describe('InvoicesTemplate money rail', () => {
   it('copies UPI ID via navigator.clipboard', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
-    clickButton(container, 'Copy UPI ID');
+    clickButton(container, 'Copy ID');
     await act(async () => {
       await new Promise(r => setTimeout(r, 0));
     });
@@ -279,8 +279,8 @@ describe('InvoicesTemplate money rail', () => {
     expect(markPaid.length).toBe(3);
   });
 
-  it('renders Copy UPI ID on every row', () => {
-    const copies = Array.from(container.querySelectorAll('button')).filter(b => b.textContent?.includes('Copy UPI ID'));
+  it('renders Copy ID on every row', () => {
+    const copies = Array.from(container.querySelectorAll('button')).filter(b => b.textContent?.includes('Copy ID'));
     expect(copies.length).toBe(4);
   });
 
