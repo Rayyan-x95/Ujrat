@@ -149,7 +149,7 @@ export const InvoicePrintView: React.FC = () => {
   return (
     <div className="min-h-screen bg-neutral-100 py-8 px-4 print:bg-white print:p-0 print:min-h-0">
       {/* Print Action Bar */}
-      <div className="max-w-4xl mx-auto mb-6 flex justify-between items-center print:hidden bg-white p-4 rounded-xl ring-1 ring-inset ring-neutral-200 shadow-sm">
+      <div className="max-w-4xl mx-auto mb-6 flex justify-between items-center print:hidden bg-white p-4 rounded-xl border border-border shadow-sm">
         <Button variant="outline" onClick={() => navigate(-1)}>
           ← Back to Portal
         </Button>
@@ -365,7 +365,7 @@ export const InvoicePrintView: React.FC = () => {
 
         {/* Statutory Declarations Section */}
         {declarations.length > 0 && (
-          <div className="border border-neutral-200 rounded-lg p-3 bg-neutral-50 text-[10px] text-neutral-700 mb-6 space-y-1">
+          <div className="border border-neutral-200 rounded-xl p-3 bg-neutral-50 text-[10px] text-neutral-700 mb-6 space-y-1">
             <span className="font-bold text-neutral-900 uppercase block tracking-wider mb-1">STATUTORY DECLARATIONS:</span>
             {declarations.map((decl, i) => (
               <p key={i} className="font-mono">• {decl}</p>

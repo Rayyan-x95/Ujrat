@@ -113,7 +113,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       <SEOMeta title={AUTH_SEO[mode].title} description={AUTH_SEO[mode].description} canonicalPath={AUTH_SEO[mode].path} />
       <AuthLayout>
         <form onSubmit={handleAuth} className="space-y-5">
-          <div className="text-center space-y-1.5 mb-6">
+          <div className="space-y-1.5 mb-6">
             <h1 className="text-heading text-foreground font-semibold tracking-tight m-0 select-none">
               {mode === 'signin' && 'Sign In to Ujrat'}
               {mode === 'signup' && 'Create Your Workspace'}
@@ -173,7 +173,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 />
                 {mode === 'signup' && (
                   <p className="text-[11px] text-muted-foreground mt-1">
-                    Must be 8+ characters.
+                    Must be at least 12 characters.
                   </p>
                 )}
               </div>

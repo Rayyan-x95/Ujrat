@@ -186,11 +186,11 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         </div>
 
         {/* Mode Selector Tabs */}
-        <div className="flex bg-muted p-1 rounded-lg border border-border select-none shrink-0 self-start sm:self-auto">
+        <div className="flex bg-muted p-1 rounded-full border border-border select-none shrink-0 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setMode('drawn')}
-            className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
               mode === 'drawn'
                 ? 'bg-background text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -202,7 +202,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           <button
             type="button"
             onClick={() => setMode('typed')}
-            className={`flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+            className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
               mode === 'typed'
                 ? 'bg-background text-foreground shadow-xs'
                 : 'text-muted-foreground hover:text-foreground'
@@ -244,7 +244,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             )}
           </div>
 
-          <div className="relative border-2 border-dashed border-border rounded-lg bg-surface/40 hover:border-primary/50 transition-colors overflow-hidden">
+          <div className="relative border-2 border-dashed border-border rounded-xl bg-surface/40 hover:border-primary/50 transition-colors overflow-hidden">
             <canvas
               ref={canvasRef}
               onPointerDown={handlePointerDown}
@@ -290,7 +290,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             </div>
           </div>
 
-          <div className="border border-border rounded-lg bg-surface/50 p-6 text-center select-none min-h-28 flex items-center justify-center">
+          <div className="border border-border rounded-xl bg-surface/50 p-6 text-center select-none min-h-28 flex items-center justify-center">
             {typedName.trim() ? (
               <span
                 className={`text-2xl sm:text-3xl tracking-wide text-foreground select-text ${

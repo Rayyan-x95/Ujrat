@@ -117,7 +117,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
         signatureImage: signature.image,
         signatureType: signature.type,
       });
-      addToast('success', 'Agreement Signed & Executed', 'Contract digitally signed. The freelancer has been notified.');
+      addToast('success', 'Agreement Signed & Executed', 'Contract signed via the portal. The freelancer has been notified.');
       setActiveTab('overview');
     } catch (e: any) {
       addToast('error', 'Failed to sign agreement', e.message);
@@ -194,7 +194,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
             <Badge variant="outline" size="sm">Client Portal</Badge>
             <h1 className="text-display text-foreground font-semibold tracking-tight m-0">{project.name}</h1>
             <p className="text-small text-muted-foreground m-0 flex items-center gap-1.5 font-medium">
-              <Building className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />
+              <Building className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <span>Workspace provided by <span className="text-foreground font-semibold">{settings?.company_name || 'Freelancer'}</span></span>
             </p>
           </div>
@@ -242,7 +242,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
         {activeTab === 'overview' && (
           <Card role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" className="p-5.5 space-y-6">
             <h2 className="text-small font-bold text-foreground m-0 flex items-center gap-1.5 select-none">
-              <CheckCircle className="h-4.5 w-4.5 text-muted-foreground/60" />
+              <CheckCircle className="h-4.5 w-4.5 text-muted-foreground" />
               <span>Project Workflow progression</span>
             </h2>
             
@@ -262,10 +262,10 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                     {index < 4 && <div className={`w-0.5 h-10 ${s.done ? 'bg-success' : 'bg-border'}`} />}
                   </div>
                   <div className="pt-0.5">
-                    <p className={`text-xs font-semibold m-0 ${s.done ? 'text-foreground/65 line-through decoration-muted-foreground/20' : 'text-foreground'}`}>
+                    <p className={`text-xs font-semibold m-0 ${s.done ? 'text-muted-foreground' : 'text-foreground'}`}>
                       {s.title}
                     </p>
-                    <p className="text-[10.5px] text-muted-foreground m-0 mt-0.5 leading-normal">{s.desc}</p>
+                    <p className="text-[11px] text-muted-foreground m-0 mt-0.5 leading-normal">{s.desc}</p>
                   </div>
                 </div>
               ))}
@@ -277,32 +277,32 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
         {activeTab === 'proposal' && (
           <Card role="tabpanel" id="panel-proposal" aria-labelledby="tab-proposal" className="p-5.5 space-y-6">
             <h2 className="text-small font-bold text-foreground m-0 flex items-center gap-1.5 select-none">
-              <MessageSquare className="h-4.5 w-4.5 text-muted-foreground/60" />
+              <MessageSquare className="h-4.5 w-4.5 text-muted-foreground" />
               <span>Project Outline & Scope</span>
             </h2>
             
             {proposal ? (
               <div className="space-y-5">
-                <div className="border border-border p-4.5 rounded-lg space-y-4 bg-surface/30">
+                <div className="border border-border p-4.5 rounded-xl space-y-4 bg-surface/50">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block select-none">Project Value</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block select-none">Project Value</span>
                     <p className="text-xl font-bold text-foreground mt-0.5 m-0 font-mono">{formatCurrency(proposal.pricing || 0)}</p>
                   </div>
                   {proposal.scope && (
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block select-none">Scope & Features</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block select-none">Scope & Features</span>
                       <p className="text-xs text-foreground mt-1 whitespace-pre-wrap leading-relaxed m-0 font-sans">{proposal.scope}</p>
                     </div>
                   )}
                   {proposal.timeline && (
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block select-none">Timeline</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block select-none">Timeline</span>
                       <p className="text-xs text-foreground mt-1 m-0 font-medium">{proposal.timeline}</p>
                     </div>
                   )}
                   {proposal.terms && (
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block select-none">Revision Guidelines & Terms</span>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground block select-none">Revision Guidelines & Terms</span>
                       <p className="text-xs text-foreground mt-1 whitespace-pre-wrap leading-relaxed m-0">{proposal.terms}</p>
                     </div>
                   )}
@@ -332,7 +332,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                 )}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded text-center">No proposal details shared yet by the freelancer.</p>
+              <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded-xl text-center">No proposal details shared yet by the freelancer.</p>
             )}
           </Card>
         )}
@@ -341,7 +341,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
         {activeTab === 'contract' && (
           <Card role="tabpanel" id="panel-contract" aria-labelledby="tab-contract" className="p-5.5 space-y-6">
             <h2 className="text-small font-bold text-foreground m-0 flex items-center gap-1.5 select-none">
-              <FileCheck className="h-4.5 w-4.5 text-muted-foreground/60" />
+              <FileCheck className="h-4.5 w-4.5 text-muted-foreground" />
               <span>Project Service Contract Agreement</span>
             </h2>
 
@@ -350,19 +350,19 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                   <div className="space-y-4 text-xs font-mono leading-relaxed text-foreground select-text">
                     {contract.introduction && (
                       <div className="space-y-1">
-                        <span className="font-bold block border-b border-border/40 pb-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">1. Introduction & Scope</span>
+                        <span className="font-bold block border-b border-border/40 pb-0.5 text-[11px] uppercase tracking-wider text-muted-foreground">1. Introduction & Scope</span>
                         <p className="m-0 whitespace-pre-wrap">{contract.introduction}</p>
                       </div>
                     )}
                     {contract.payment_schedule && (
                       <div className="space-y-1 mt-4">
-                        <span className="font-bold block border-b border-border/40 pb-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">2. Payment Milestones & Schedule</span>
+                        <span className="font-bold block border-b border-border/40 pb-0.5 text-[11px] uppercase tracking-wider text-muted-foreground">2. Payment Milestones & Schedule</span>
                         <p className="m-0 whitespace-pre-wrap">{contract.payment_schedule}</p>
                       </div>
                     )}
                     {contract.terms && (
                       <div className="space-y-1 mt-4">
-                        <span className="font-bold block border-b border-border/40 pb-0.5 text-[10px] uppercase tracking-wider text-muted-foreground">3. Terms & Conditions</span>
+                        <span className="font-bold block border-b border-border/40 pb-0.5 text-[11px] uppercase tracking-wider text-muted-foreground">3. Terms & Conditions</span>
                         <p className="m-0 whitespace-pre-wrap">{contract.terms}</p>
                       </div>
                     )}
@@ -383,7 +383,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                 )}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded text-center">No contract agreement prepared yet by the freelancer.</p>
+              <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded-xl text-center">No contract agreement prepared yet by the freelancer.</p>
             )}
           </Card>
         )}
@@ -395,12 +395,12 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
             {/* Invoice list */}
             <Card className="p-5.5 space-y-4">
               <h2 className="text-small font-bold text-foreground m-0 flex items-center gap-1.5 select-none">
-                <Receipt className="h-4.5 w-4.5 text-muted-foreground/60" />
+                <Receipt className="h-4.5 w-4.5 text-muted-foreground" />
                 <span>GST Compliance Invoices</span>
               </h2>
               
               {invoices.length === 0 ? (
-                <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded text-center">No invoices issued for this project workspace yet.</p>
+                <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded-xl text-center">No invoices issued for this project workspace yet.</p>
               ) : (
                 <PortalInvoiceTable
                   invoices={invoices}
@@ -502,12 +502,12 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
         {activeTab === 'deliverables' && (
           <Card role="tabpanel" id="panel-deliverables" aria-labelledby="tab-deliverables" className="p-5.5 space-y-6">
             <h2 className="text-small font-bold text-foreground m-0 flex items-center gap-1.5 select-none">
-              <Download className="h-4.5 w-4.5 text-muted-foreground/60" />
+              <Download className="h-4.5 w-4.5 text-muted-foreground" />
               <span>Inspected Project Deliverables</span>
             </h2>
             
             {deliverables.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded text-center">No deliverables shared yet by the freelancer.</p>
+              <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded-xl text-center">No deliverables shared yet by the freelancer.</p>
             ) : (
               <div className="space-y-2">
                 {hasUnpaidInvoices && (
@@ -518,13 +518,13 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                   />
                 )}
                 {deliverables.map(deliv => (
-                  <div key={deliv.id} className="flex justify-between items-center p-3.5 border border-border bg-card hover:bg-surface/30 rounded-lg transition-colors">
+                  <div key={deliv.id} className="flex justify-between items-center p-3.5 border border-border bg-card hover:bg-surface/30 rounded-xl transition-colors">
                     <div className="min-w-0 pr-2">
                       <p className="text-xs font-semibold text-foreground truncate m-0 flex items-center gap-1.5">
-                        {deliv.file_type === 'link' && <Link className="h-3.5 w-3.5 text-muted-foreground/60 shrink-0" />}
+                        {deliv.file_type === 'link' && <Link className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
                         <span>{deliv.name}</span>
                       </p>
-                      <p className="text-[10px] text-muted-foreground mt-0.5 m-0">
+                      <p className="text-[11px] text-muted-foreground mt-0.5 m-0">
                         {deliv.file_type === 'link' 
                           ? 'External Cloud Resource' 
                           : (deliv.file_size || 0) > 0 ? `${(deliv.file_size! / 1024 / 1024).toFixed(2)} MB` : 'Attached File'}
