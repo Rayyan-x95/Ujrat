@@ -175,3 +175,35 @@ Also curious about the GST side for editing services — HSN/SAC, inter-state IG
 (Asking partly because I've been quietly building something around this — happy to share if useful.)
 
 Reddit notes: stagger the three posts by a few hours with different wording (already tailored). No links in Day-0 posts. Disclose founder status in the Friday reveal replies. If a mod removes one, do not repost aggressively — ask in modmail instead.
+
+## Product Hunt launch draft (fill gallery on launch day)
+
+Tagline options (pick one, max 60 chars):
+- GST invoices + zero-fee UPI payments for freelancers
+- Stop paying 3% portal fees. Invoice free, get paid by UPI.
+- Freelance invoicing India: GST invoices, contracts, 0% fee UPI
+
+First comment (post immediately after launch):
+Hi hunters — I'm Mohammed, a freelance developer from India. Portal apps kept taking ~3% of every invoice I sent (about ₹36,000/year on ₹1L/month billing), and GST invoicing was a spreadsheet + CA-phone-call mess.
+So I built Ujrat: free workspace where invoices split CGST/SGST/IGST automatically, clients approve proposals/sign contracts/pay by UPI QR through a no-signup portal link, and I keep 100% of every payment.
+Live today, free for freelancers. Roast me in the comments — what breaks first for your workflow?
+
+Gallery (capture from the live app, 1270x760 PNG):
+1. Dashboard with outstanding + chart (dark mode)
+2. Invoice editor showing CGST/SGST split + total (light mode)
+3. Client portal payment screen with UPI QR
+4. Contract signature screen
+Optional 5th: 6-second GIF of invoice -> WhatsApp share -> Paid stamp.
+
+Launch-day checklist:
+- [ ] Ship Tuesday-Thursday, 12:01 AM PT (set launch time the night before, IST morning works)
+- [ ] Maker profile complete + first comment posted within 5 minutes
+- [ ] Reply to every comment within the hour; ask one question back
+- [ ] Announcement posts ready: LinkedIn (Friday reveal already queued), X thread, Indie Hackers
+- [ ] ujrat.ninety5.in uptime + signup funnel checked that morning (analytics live)
+- [ ] Thank-you replies to every hunter; collect feature requests into the repo issues the same day
+
+Other free launch surfaces (after X/Reddit manual posts):
+- Indie Hackers: founder story post (same text as first comment, longer)
+- BetaList / Uneed / StartupBase-style free directories: submit with the 4 screenshots + tagline above
+- dev.to: technical write-up later ("How the GST split engine works") once users exist to be honest about traction
