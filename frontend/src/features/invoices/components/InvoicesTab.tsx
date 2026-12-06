@@ -174,13 +174,13 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
       )}
 
       {invoices.length === 0 ? (
-        <div className="border border-dashed border-border rounded-lg p-8 text-center text-small text-muted-foreground italic bg-surface/10 select-none">
+        <div className="border border-dashed border-border rounded-lg p-8 text-center text-small text-muted-foreground bg-surface/10 select-none">
           No invoices generated yet for this project.
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {invoices.map(inv => (
-            <Card key={inv.id} className="p-5 flex flex-col justify-between hover:border-muted-foreground/20 transition-all">
+            <Card key={inv.id} className="p-5 flex flex-col justify-between hover:border-muted-foreground/20 transition">
               <div className="space-y-3">
                 <div className="flex justify-between items-start">
                   <div>
@@ -190,7 +190,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                   <Badge variant={inv.status === 'paid' ? 'success' : inv.status === 'pending_verification' ? 'warning' : 'primary'} size="sm">{inv.status}</Badge>
                 </div>
                 <div className="border-t border-border-subtle pt-3.5 flex justify-between items-baseline select-text">
-                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider select-none">Total Value (INR)</span>
+                  <span className="text-[10px] font-bold text-muted-foreground select-none">Total Value (INR)</span>
                   <span className="text-base font-bold text-foreground font-mono">{inv.total != null ? formatCurrency(inv.total) : '—'}</span>
                 </div>
               </div>

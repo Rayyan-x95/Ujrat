@@ -146,11 +146,11 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
       {/* Header */}
       <div className="flex justify-between items-center border-b border-neutral-100 dark:border-neutral-800 pb-4">
         <div>
-          <span className="text-[10px] font-extrabold uppercase tracking-wider text-primary">Direct UPI Payment</span>
+          <span className="text-[10px] font-extrabold text-primary">Direct UPI Payment</span>
           <h3 className="text-lg font-bold text-neutral-900 dark:text-white">Pay via Any UPI Application</h3>
         </div>
         <div className="text-right">
-          <span className="text-[10px] font-bold text-neutral-400 block uppercase">AMOUNT DUE</span>
+          <span className="text-[10px] font-bold text-neutral-400 block">Amount due</span>
           <span className="text-xl font-extrabold text-neutral-900 dark:text-white">{formatCurrency(amount, currency)}</span>
         </div>
       </div>
@@ -177,7 +177,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
                 <button
                   key={app.id}
                   onClick={() => handleLaunchApp(app.schemePrefix)}
-                  className="px-2 py-2 text-xs font-semibold rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:border-primary transition-all text-center"
+                  className="px-2 py-2 text-xs font-semibold rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:border-primary transition text-center"
                 >
                   {app.name}
                 </button>
@@ -192,7 +192,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
               <div className="h-44 w-44 bg-white p-2.5 rounded-xl shadow-md border border-neutral-200 flex items-center justify-center">
                 <QRCodeSVG value={deepLinkUri} size={156} className="h-full w-full object-contain" />
               </div>
-              <span className="text-[10px] font-bold text-neutral-500 uppercase tracking-wider">Scan with Google Pay, PhonePe, Paytm, BHIM</span>
+              <span className="text-[10px] font-bold text-neutral-500">Scan with Google Pay, PhonePe, Paytm, BHIM</span>
             </div>
 
             {/* Copy Details Table */}
@@ -233,7 +233,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
 
       {/* Payment UTR Submission Form */}
       <form onSubmit={handleSubmitUtr} className="border-t border-neutral-200 dark:border-neutral-800 pt-6 space-y-4">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
+        <h4 className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
           Step 2: Submit 12-Digit Bank UTR / Ref Number After Payment
         </h4>
 

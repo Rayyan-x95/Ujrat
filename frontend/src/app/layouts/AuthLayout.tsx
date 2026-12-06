@@ -52,7 +52,7 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         {PANEL_STATS.map((stat) => (
           <div key={stat.label}>
             <p className="font-display text-lg font-bold m-0">{stat.value}</p>
-            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-white/60 m-0">{stat.label}</p>
+            <p className="mt-0.5 text-[11px] font-medium text-white/60 m-0">{stat.label}</p>
           </div>
         ))}
       </div>

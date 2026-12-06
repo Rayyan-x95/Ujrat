@@ -253,8 +253,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             }}
             className="w-full h-11 pl-2.5 pr-3 text-body bg-transparent text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
           />
-          <span className="text-[10px] font-bold text-muted-foreground border border-border px-1.5 py-0.5 rounded bg-surface uppercase select-none shrink-0 font-mono">
-            esc
+          <span className="text-[10px] font-bold text-muted-foreground border border-border px-1.5 py-0.5 rounded bg-surface select-none shrink-0 font-mono">
+            Esc
           </span>
         </div>
 
@@ -276,7 +276,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               return (
                 <div key={item.id} className="flex flex-col">
                   {showCategory && (
-                    <div className="px-5 pt-3 pb-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider select-none">
+                    <div className="px-5 pt-3 pb-1 text-[11px] font-semibold text-muted-foreground select-none">
                       {item.category}
                     </div>
                   )}

@@ -167,7 +167,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     <div className="flex min-h-screen bg-background text-foreground font-sans">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden md:flex flex-col shrink-0 sticky top-0 h-screen z-30 bg-surface border-r border-border transition-all duration-200 ease-out select-none ${
+        className={`hidden md:flex flex-col shrink-0 sticky top-0 h-screen z-30 bg-surface border-r border-border transition-[width] duration-200 ease-out select-none ${
           expanded ? 'w-56' : 'w-16'
         }`}
       >
@@ -283,7 +283,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       </aside>
 
       {/* Main content viewport column */}
-      <div className="flex-1 flex flex-col min-w-0 transition-all duration-200">
+      <div className="flex-1 flex flex-col min-w-0 transition duration-200">
         {/* Sticky Page Header */}
         <header className="sticky top-0 z-20 h-14 flex items-center justify-between px-5 md:px-8 bg-background/80 backdrop-blur-md border-b border-border">
           <div className="flex items-center gap-2 min-w-0">

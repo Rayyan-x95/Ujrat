@@ -5,7 +5,7 @@ import { FileUploadZone } from '@/shared/ui/Containers';
 import { Button } from '@/shared/ui/Button';
 import { Badge } from '@/shared/ui/Badge';
 import { Input } from '@/shared/ui/Input';
-import { Lock, FileUp, FolderOpen, Link, ArrowUpRight, Trash2 } from 'lucide-react';
+import { Lock, FileUp, FolderOpen, Link, ArrowUpRight, ArrowRight, Trash2 } from 'lucide-react';
 import type { Deliverable } from '@/shared/types';
 
 interface DeliverablesTabProps {
@@ -84,18 +84,18 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
             </p>
             <div className="pt-2 flex justify-center gap-2">
               {projectStatus === 'contract_signed' && (
-                <Button variant="primary" size="sm" onClick={onActivateWork}>
-                  Activate Project Work ➜
+                <Button variant="primary" size="sm" className="gap-1.5" onClick={onActivateWork}>
+                  Activate Project Work <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               )}
               {projectStatus === 'approved' && onNavigateTab && (
-                <Button variant="primary" size="sm" onClick={() => onNavigateTab('contract')}>
-                  Prepare Contract Agreement ➜
+                <Button variant="primary" size="sm" className="gap-1.5" onClick={() => onNavigateTab('contract')}>
+                  Prepare Contract Agreement <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               )}
               {(projectStatus === 'lead' || projectStatus === 'proposal') && onNavigateTab && (
-                <Button variant="primary" size="sm" onClick={() => onNavigateTab('proposal')}>
-                  Draft & Send Proposal ➜
+                <Button variant="primary" size="sm" className="gap-1.5" onClick={() => onNavigateTab('proposal')}>
+                  Draft &amp; Send Proposal <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               )}
             </div>
@@ -115,7 +115,7 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
               <button
                 type="button"
                 onClick={() => setUploadMode('file')}
-                className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-all ${
+                className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
                   uploadMode === 'file'
                     ? 'bg-card text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -126,7 +126,7 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
               <button
                 type="button"
                 onClick={() => setUploadMode('link')}
-                className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-all ${
+                className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition ${
                   uploadMode === 'link'
                     ? 'bg-card text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -176,7 +176,7 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
             </h4>
             
             {deliverables.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic m-0 bg-surface/30 p-4 border border-dashed rounded-xl text-center">No files or cloud links attached yet.</p>
+              <p className="text-xs text-muted-foreground m-0 bg-surface/30 p-4 border border-dashed rounded-xl text-center">No files or cloud links attached yet.</p>
             ) : (
               <div className="border border-border rounded-xl bg-card divide-y divide-border-subtle overflow-hidden shadow-xs">
                 {deliverables.map((f: Deliverable) => (

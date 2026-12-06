@@ -227,7 +227,7 @@ export const LandingPage: React.FC = () => {
 
           {/* Copy */}
           <div className="animate-slide-up min-w-0 lg:col-span-5">
-            <p className="flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+            <p className="flex items-center gap-3 text-[11px] font-semibold text-primary">
               <span className="h-px w-8 bg-primary" aria-hidden="true" />
               For Indian freelancers
             </p>
@@ -283,15 +283,15 @@ export const LandingPage: React.FC = () => {
             <div className="mt-12 grid max-w-md grid-cols-3 gap-4 border-t border-border pt-6">
               <div>
                 <p className="font-display text-xl font-bold text-foreground">₹0</p>
-                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Gateway commission</p>
+                <p className="mt-1 text-[11px] font-medium text-muted-foreground">Gateway commission</p>
               </div>
               <div>
                 <p className="font-display text-xl font-bold text-foreground">18% GST</p>
-                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Auto CGST · SGST · IGST</p>
+                <p className="mt-1 text-[11px] font-medium text-muted-foreground">Auto CGST · SGST · IGST</p>
               </div>
               <div>
                 <p className="font-display text-xl font-bold text-foreground">SAC 998314</p>
-                <p className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Pre-configured codes</p>
+                <p className="mt-1 text-[11px] font-medium text-muted-foreground">Pre-configured codes</p>
               </div>
             </div>
 
@@ -308,7 +308,7 @@ export const LandingPage: React.FC = () => {
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card text-left shadow-xl">
               <div className="flex items-start justify-between gap-6 border-b border-border-subtle px-6 py-5 sm:px-8">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Tax Invoice</p>
+                  <p className="text-[10px] font-bold text-muted-foreground">Tax Invoice</p>
                   <p className="mt-1 font-display text-lg font-bold text-foreground">INV-048 · HyperTech India</p>
                 </div>
                 <span className="rounded-full border border-success/20 bg-success/10 px-2.5 py-0.5 text-[10px] font-bold text-success">Paid</span>
@@ -361,7 +361,7 @@ export const LandingPage: React.FC = () => {
       <section className="py-20 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-2xl">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">The Problem</h2>
+            <h2 className="text-[11px] font-semibold text-primary">The Problem</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Freelancing is simple. Running a business is not.
             </p>
@@ -399,7 +399,7 @@ export const LandingPage: React.FC = () => {
             {/* The Ujrat Way */}
             <div className="p-6 sm:p-7 border border-primary/20 bg-primary/5 dark:bg-primary/10 rounded-xl space-y-4 shadow-xs">
               <h3 className="text-title font-semibold text-foreground flex items-center gap-2">
-                <span className="text-primary" aria-hidden="true">✓</span> The Ujrat Workflow
+                <Check className="h-4 w-4 text-primary" aria-hidden="true" /> The Ujrat Workflow
               </h3>
               <ul className="space-y-3.5 text-small text-muted-foreground">
                 <li className="flex items-start gap-2.5">
@@ -428,7 +428,7 @@ export const LandingPage: React.FC = () => {
       <section id="workflow" className="py-20 bg-surface/30 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-2xl">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">The Solution</h2>
+            <h2 className="text-[11px] font-semibold text-primary">The Solution</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               One seamless workflow engine
             </p>
@@ -445,7 +445,7 @@ export const LandingPage: React.FC = () => {
                 <button
                   key={idx}
                   onClick={() => setActiveStep(idx)}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left text-small font-medium transition-all shrink-0 cursor-pointer ${
+                  className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left text-small font-medium transition shrink-0 cursor-pointer ${
                     activeStep === idx 
                       ? 'bg-card text-foreground border border-border shadow-sm ring-1 ring-primary/5' 
                       : 'text-muted-foreground hover:text-foreground hover:bg-surface'
@@ -466,7 +466,7 @@ export const LandingPage: React.FC = () => {
                 if (!currentStep) return null;
                 return (
                   <div className="space-y-4">
-                    <span className="text-[10px] font-bold text-primary uppercase tracking-widest">Step 0{activeStep + 1}</span>
+                    <span className="text-[10px] font-bold text-primary">Step 0{activeStep + 1}</span>
                     <h3 className="font-display text-2xl font-bold text-foreground">
                       {currentStep.title}
                     </h3>
@@ -486,7 +486,7 @@ export const LandingPage: React.FC = () => {
                   {workflowSteps.map((_, idx) => (
                     <div 
                       key={idx} 
-                      className={`h-1.5 rounded-full transition-all ${idx === activeStep ? 'w-6 bg-primary' : 'w-1.5 bg-border'}`}
+                      className={`h-1.5 rounded-full transition-[width] ${idx === activeStep ? 'w-6 bg-primary' : 'w-1.5 bg-border'}`}
                     />
                   ))}
                 </div>
@@ -518,7 +518,7 @@ export const LandingPage: React.FC = () => {
       <section id="features" className="py-20 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-2xl mb-16">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Comprehensive Capabilities</h2>
+            <h2 className="text-[11px] font-semibold text-primary">Comprehensive Capabilities</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Everything required to scale your business
             </p>
@@ -531,7 +531,7 @@ export const LandingPage: React.FC = () => {
             {features.map((feat, idx) => (
               <div 
                 key={idx} 
-                className="p-6 border border-border bg-card rounded-xl flex flex-col justify-between hover:border-primary/30 hover:shadow-md transition-all duration-200 shadow-xs"
+                className="p-6 border border-border bg-card rounded-xl flex flex-col justify-between hover:border-primary/30 hover:shadow-md transition duration-200 shadow-xs"
               >
                 <div className="space-y-3">
                   <div className="p-2 bg-primary/5 border border-primary/10 rounded-md w-max">
@@ -545,7 +545,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                 </div>
                 <div className="mt-4 pt-3 border-t border-border-subtle/40 flex items-center justify-between">
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground">{feat.tag}</span>
+                  <span className="text-[11px] font-bold text-muted-foreground">{feat.tag}</span>
                   <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                 </div>
               </div>
@@ -558,7 +558,7 @@ export const LandingPage: React.FC = () => {
       <section id="use-cases" className="py-20 border-t border-border-subtle bg-surface/20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-2xl mb-16">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Use Cases</h2>
+            <h2 className="text-[11px] font-semibold text-primary">Use Cases</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Tailored for modern independent professionals
             </p>
@@ -569,7 +569,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {/* Use Case 1 */}
-            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
+            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition duration-200">
               <div className="space-y-4">
                 <div className="h-9 w-9 rounded-md bg-primary/5 border border-primary/10 flex items-center justify-center text-primary">
                   <Workflow className="h-5 w-5" />
@@ -582,7 +582,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Use Case 2 */}
-            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
+            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition duration-200">
               <div className="space-y-4">
                 <div className="h-9 w-9 rounded-md bg-primary/5 border border-primary/10 flex items-center justify-center text-primary">
                   <FileText className="h-5 w-5" />
@@ -595,7 +595,7 @@ export const LandingPage: React.FC = () => {
             </div>
 
             {/* Use Case 3 */}
-            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
+            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition duration-200">
               <div className="space-y-4">
                 <div className="h-9 w-9 rounded-md bg-primary/5 border border-primary/10 flex items-center justify-center text-primary">
                   <Users className="h-5 w-5" />
@@ -614,7 +614,7 @@ export const LandingPage: React.FC = () => {
       <section className="py-20 bg-surface/30 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-2xl mb-16">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Onboarding</h2>
+            <h2 className="text-[11px] font-semibold text-primary">Onboarding</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Launch in three simple steps
             </p>
@@ -629,7 +629,7 @@ export const LandingPage: React.FC = () => {
               { step: '02', title: 'Draft Proposal & Scope', desc: 'Create a project, build a client profile, and draft an online proposal detailing milestones.' },
               { step: '03', title: 'Invite Client & Get Paid', desc: 'Share the portal link. Your client approves, signs the contract, pays via UPI QR, and unlocks files.' }
             ].map((item, i) => (
-              <div key={i} className="relative flex flex-col justify-between p-6 sm:p-7 border border-border bg-card rounded-xl shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
+              <div key={i} className="relative flex flex-col justify-between p-6 sm:p-7 border border-border bg-card rounded-xl shadow-xs hover:border-primary/20 hover:shadow-md transition duration-200">
                 <div>
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary font-mono text-sm font-bold text-primary-foreground">{item.step}</span>
                   <h3 className="text-title font-semibold text-foreground mt-3">{item.title}</h3>
@@ -645,7 +645,7 @@ export const LandingPage: React.FC = () => {
       <section className="py-20 border-t border-border-subtle bg-background">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-2xl mb-16">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Security & Isolation</h2>
+            <h2 className="text-[11px] font-semibold text-primary">Security & Isolation</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Architected for complete data privacy
             </p>
@@ -655,7 +655,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
+            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition duration-200">
               <div>
                 <div className="p-2 bg-primary/5 border border-primary/10 rounded-md w-max text-primary">
                   <ShieldCheck className="h-5 w-5" />
@@ -667,7 +667,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
+            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition duration-200">
               <div>
                 <div className="p-2 bg-primary/5 border border-primary/10 rounded-md w-max text-primary">
                   <Lock className="h-5 w-5" />
@@ -679,7 +679,7 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition-all duration-200">
+            <div className="p-6 sm:p-7 border border-border bg-card rounded-xl flex flex-col justify-between shadow-xs hover:border-primary/20 hover:shadow-md transition duration-200">
               <div>
                 <div className="p-2 bg-primary/5 border border-primary/10 rounded-md w-max text-primary">
                   <FileSignature className="h-5 w-5" />
@@ -700,7 +700,7 @@ export const LandingPage: React.FC = () => {
       <section id="pricing" className="border-t border-border-subtle py-24 md:py-28">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mb-14 max-w-2xl">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">100% Free & No Commission</h2>
+            <h2 className="text-[11px] font-semibold text-primary">100% Free & No Commission</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               No subscription tiers. No commissions.
             </p>
@@ -711,10 +711,10 @@ export const LandingPage: React.FC = () => {
 
           <div className="grid max-w-5xl gap-6 lg:grid-cols-5">
             <div className="relative overflow-hidden rounded-2xl bg-foreground p-8 text-background shadow-xl md:p-10 lg:col-span-3">
-              <span className="absolute right-6 top-6 rounded-full border border-background/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-background/80">
+              <span className="absolute right-6 top-6 rounded-full border border-background/25 px-3 py-1 text-[10px] font-bold text-background/80">
                 Proprietary
               </span>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-background/60">Core Workspace</p>
+              <p className="text-[11px] font-semibold text-background/60">Core Workspace</p>
               <div className="mt-4 flex items-baseline gap-2">
                 <span className="font-display text-6xl font-extrabold">₹0</span>
                 <span className="text-background/60">/ forever</span>
@@ -775,7 +775,7 @@ export const LandingPage: React.FC = () => {
       <section id="faq" className="py-20 border-t border-border-subtle">
         <div className="mx-auto max-w-7xl px-6">
           <div className="max-w-2xl mb-14">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">Frequently Asked Questions</h2>
+            <h2 className="text-[11px] font-semibold text-primary">Frequently Asked Questions</h2>
             <p className="mt-3 font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
               Got questions? We have answers.
             </p>
@@ -847,7 +847,7 @@ export const LandingPage: React.FC = () => {
 
           {/* Links cols */}
           <div>
-            <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Product</h3>
+            <h3 className="font-semibold text-foreground text-small mb-4">Product</h3>
             <ul className="space-y-2.5">
               <li><Link to="/features" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Features</Link></li>
               <li><Link to="/pricing" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Pricing</Link></li>
@@ -857,7 +857,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Resources</h3>
+            <h3 className="font-semibold text-foreground text-small mb-4">Resources</h3>
             <ul className="space-y-2.5">
               <li><Link to="/docs" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Documentation</Link></li>
               <li><Link to="/faq" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">FAQs</Link></li>
@@ -866,7 +866,7 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div>
-            <h3 className="font-semibold text-foreground text-small uppercase tracking-wider mb-4">Legal</h3>
+            <h3 className="font-semibold text-foreground text-small mb-4">Legal</h3>
             <ul className="space-y-2.5">
               <li><Link to="/privacy" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Privacy Policy</Link></li>
               <li><Link to="/terms" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Terms of Service</Link></li>

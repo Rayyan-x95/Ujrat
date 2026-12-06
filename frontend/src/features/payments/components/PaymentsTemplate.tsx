@@ -172,7 +172,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
             <button
               key={tab}
               onClick={() => { setStatusFilter(tab); setPage(1); }}
-              className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors uppercase cursor-pointer ${
+              className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
                 statusFilter === tab 
                   ? 'bg-card text-foreground shadow-xs' 
                   : 'text-muted-foreground hover:text-foreground'
@@ -197,7 +197,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
             placeholder="Search UTR reference..."
             value={search}
             onChange={e => { setSearch(e.target.value); setPage(1); }}
-            className="h-10 w-full rounded-lg bg-background border border-border pl-9 pr-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary placeholder:text-muted-foreground/70 text-foreground transition-all"
+            className="h-10 w-full rounded-lg bg-background border border-border pl-9 pr-3 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary placeholder:text-muted-foreground/70 text-foreground transition"
           />
         </div>
       </div>

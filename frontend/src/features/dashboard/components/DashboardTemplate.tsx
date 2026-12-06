@@ -79,7 +79,7 @@ interface StatCardProps {
 const StatCard: React.FC<StatCardProps> = ({ label, value, sub, icon: Icon, iconColor, iconBg, trend, onClick }) => (
   <div
     onClick={onClick}
-    className={`group relative flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 transition-all duration-200 hover:shadow-xs hover:border-border ${
+    className={`group relative flex flex-col justify-between rounded-xl border border-border/80 bg-card p-5 transition duration-200 hover:shadow-xs hover:border-border ${
       onClick ? 'cursor-pointer' : ''
     }`}
   >
@@ -292,7 +292,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
       {/* ── Workspace Header ──────────────────────────────────────────────────── */}
       <header className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 pb-1">
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground select-none m-0">
+          <p className="text-[11px] font-semibold text-muted-foreground select-none m-0">
             {todayFormatted}
           </p>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-foreground tracking-tight m-0 leading-tight">
@@ -349,7 +349,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
               tabIndex={0}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/clients?create=true'); } }}
               onClick={() => navigate('/clients?create=true')}
-              className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
+              className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition cursor-pointer group flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -374,7 +374,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
               tabIndex={0}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/projects?create=true'); } }}
               onClick={() => navigate('/projects?create=true')}
-              className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
+              className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition cursor-pointer group flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -399,7 +399,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
               tabIndex={0}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); navigate('/invoices'); } }}
               onClick={() => navigate('/invoices')}
-              className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition-all cursor-pointer group flex flex-col justify-between"
+              className="p-4 rounded-xl border border-border/70 bg-card hover:border-primary/50 hover:shadow-xs transition cursor-pointer group flex flex-col justify-between"
             >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -505,7 +505,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
             {/* Card Header */}
             <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-3">
               <div className="space-y-0.5">
-                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider select-none m-0">Monthly Revenue</p>
+                <p className="text-[11px] font-semibold text-muted-foreground select-none m-0">Monthly Revenue</p>
                 <div className="flex items-center gap-2.5 mt-1">
                   <span className="font-display text-3xl font-bold tracking-tight text-foreground tabular-nums">
                     {formatCurrency(metrics.earnedThisMonth)}
@@ -535,7 +535,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
                   <button
                     key={r}
                     onClick={() => setChartRange(r)}
-                    className={`text-[11px] font-semibold px-3 py-1 rounded-lg cursor-pointer transition-all ${
+                    className={`text-[11px] font-semibold px-3 py-1 rounded-lg cursor-pointer transition ${
                       chartRange === r
                         ? 'bg-card text-foreground shadow-xs border border-border/80'
                         : 'text-muted-foreground hover:text-foreground'
@@ -758,7 +758,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           {/* Earned this month highlight */}
           <div className="rounded-xl border border-border/80 bg-card p-5 space-y-3 shadow-2xs">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider m-0">Earned This Month</p>
+              <p className="text-[11px] font-semibold text-muted-foreground m-0">Earned This Month</p>
               <span className="text-[10px] font-bold text-success bg-success/10 border border-success/20 px-2 py-0.5 rounded-full">
                 Direct Settlement
               </span>
@@ -769,7 +769,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
             <div className="space-y-1.5 pt-1">
               <div className="h-2 w-full rounded-full bg-secondary overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-primary transition-all duration-700"
+                  className="h-full rounded-full bg-primary transition-[width] duration-700"
                   style={{
                     width: `${Math.min(100, metrics.earnedThisMonth > 0 ? Math.max(8, (metrics.earnedThisMonth / Math.max(metrics.earnedThisMonth + 20000, 10000)) * 100) : 0)}%`,
                   }}
@@ -831,7 +831,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           {/* Quick Links */}
           <div className="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
             <div className="px-5 py-3.5 border-b border-border-subtle">
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider select-none">Quick Actions</span>
+              <span className="text-[11px] font-semibold text-muted-foreground select-none">Quick Actions</span>
             </div>
             <div className="p-2.5 space-y-1">
               {[
@@ -847,7 +847,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
                 >
                   <QIcon className="h-4 w-4 shrink-0 text-muted-foreground group-hover:text-primary transition-colors" strokeWidth={2} />
                   <span className="flex-1 text-left">{label}</span>
-                  <ArrowRight className="h-3.5 w-3.5 opacity-0 -translate-x-1 transition-all group-hover:opacity-100 group-hover:translate-x-0 text-primary" />
+                  <ArrowRight className="h-3.5 w-3.5 opacity-0 -translate-x-1 transition group-hover:opacity-100 group-hover:translate-x-0 text-primary" />
                 </button>
               ))}
             </div>

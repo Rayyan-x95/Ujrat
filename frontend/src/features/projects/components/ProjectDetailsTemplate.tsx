@@ -395,7 +395,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
               { num: '5', name: 'Payout', active: ['invoice_sent', 'paid'].includes(project.status) },
             ].map(step => (
               <div key={step.num} className={`flex items-center gap-1 truncate ${step.active ? 'text-primary font-semibold' : 'text-muted-foreground/50'}`}>
-                <span className={`h-3.5 w-3.5 rounded-full flex items-center justify-center text-[9px] shrink-0 ${step.active ? 'bg-primary text-primary-foreground font-bold' : 'bg-secondary text-muted-foreground'}`}>
+                <span className={`h-3.5 w-3.5 rounded-full flex items-center justify-center text-[10px] shrink-0 ${step.active ? 'bg-primary text-primary-foreground font-bold' : 'bg-secondary text-muted-foreground'}`}>
                   {step.num}
                 </span>
                 <span className="truncate hidden sm:inline">{step.name}</span>
@@ -408,7 +408,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
         {nextAction && (
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4.5 rounded-lg border border-primary/25 bg-primary/5 shadow-xs">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1.5 select-none">
+              <span className="text-[10px] font-bold text-primary flex items-center gap-1.5 select-none">
                 <AlertCircle className="h-3.5 w-3.5" />
                 <span>Next Recommended Action</span>
               </span>

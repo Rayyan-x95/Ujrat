@@ -56,7 +56,7 @@ export const CreateMenu: React.FC<CreateMenuProps> = ({ onSelectAction, classNam
       {isOpen && (
         <div className="absolute right-0 mt-2 w-64 rounded-xl border border-border bg-card p-1.5 shadow-lg animate-fade-in z-50 select-none">
           <div className="px-3 py-1.5 mb-1 border-b border-border-subtle">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground m-0">Quick Actions</p>
+            <p className="text-[10px] font-bold text-muted-foreground m-0">Quick Actions</p>
           </div>
 
           <button

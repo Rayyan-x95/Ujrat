@@ -445,7 +445,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
       {/* Stripe-style metrics summary cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition-all select-none">
+        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition select-none">
           <Metric label="Total Invoiced" value={formatCurrency(totalInvoiced)} hint="Net + GST" />
           <div className="flex items-center gap-1.5 mt-3 text-[10px] font-semibold text-primary bg-primary-muted/20 border border-primary/10 px-2 py-0.5 rounded-full w-max">
             <Coins className="h-3 w-3" />
@@ -453,7 +453,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           </div>
         </div>
 
-        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition-all select-none">
+        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition select-none">
           <Metric label="GST Collected" value={formatCurrency(totalGst)} hint="CGST + SGST / IGST split" />
           <div className="flex items-center gap-1.5 mt-3 text-[10px] font-semibold text-success bg-success/5 border border-success/10 px-2 py-0.5 rounded-full w-max">
             <TrendingUp className="h-3 w-3" />
@@ -461,7 +461,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           </div>
         </div>
 
-        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition-all select-none">
+        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition select-none">
           <Metric label="Outstanding" value={formatCurrency(outstanding)} hint="Awaiting client settlement" />
           <div className="flex items-center gap-1.5 mt-3 text-[10px] font-semibold text-warning bg-warning/5 border border-warning/10 px-2 py-0.5 rounded-full w-max">
             <AlertCircle className="h-3 w-3" />

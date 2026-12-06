@@ -201,7 +201,7 @@ function Table<T extends object>({
                   key={String(col.key)}
                   onClick={() => col.sortable && handleSort(String(col.key))}
                   style={col.width ? { width: col.width } : undefined}
-                  className={`group px-4 py-3 text-[11px] font-semibold text-muted-foreground whitespace-nowrap select-none tracking-wider uppercase ${
+                  className={`group px-4 py-3 text-[11px] font-semibold text-muted-foreground whitespace-nowrap select-none ${
                     col.sortable ? 'cursor-pointer hover:text-foreground' : ''
                   } ${
                     col.align === 'right'

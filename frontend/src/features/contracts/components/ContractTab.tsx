@@ -155,7 +155,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
         <Card className="p-5 space-y-3 border border-border rounded-xl">
           <div className="flex items-center gap-2 text-primary">
             <ShieldCheck className="h-4 w-4" />
-            <h4 className="text-xs font-semibold uppercase tracking-wider">Audit & Metadata</h4>
+            <h4 className="text-xs font-semibold">Audit & Metadata</h4>
           </div>
           {contract ? (
             <div className="space-y-2 text-xs text-muted-foreground">
@@ -190,7 +190,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground italic m-0">No contract agreement drafted yet.</p>
+            <p className="text-xs text-muted-foreground m-0">No contract agreement drafted yet.</p>
           )}
         </Card>
       </div>

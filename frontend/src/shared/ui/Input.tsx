@@ -11,7 +11,7 @@ const fieldBase =
   'hover:border-muted-foreground/40 ' +
   'focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30 ' +
   'disabled:cursor-not-allowed disabled:opacity-40 disabled:bg-surface ' +
-  'transition-all duration-150';
+  'transition duration-150';
 
 const fieldError =
   'border-destructive hover:border-destructive ' +

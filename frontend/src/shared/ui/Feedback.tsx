@@ -67,7 +67,7 @@ export const ProgressBar: React.FC<{
         aria-label={label || 'Progress'}
       >
         <div
-          className={`h-full rounded-full transition-all duration-500 ease-out ${trackColors[variant]}`}
+          className={`h-full rounded-full transition-[width] duration-500 ease-out ${trackColors[variant]}`}
           style={{ width: `${percent}%` }}
         />
       </div>
@@ -175,7 +175,7 @@ export const EmptyState: React.FC<{
     )}
     {tips && tips.length > 0 && (
       <div className="text-left w-full bg-surface rounded-md p-3 space-y-1.5">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider m-0">
+        <p className="text-[10px] font-semibold text-muted-foreground m-0">
           Tips
         </p>
         <ul className="list-disc pl-4 text-[11px] text-muted-foreground space-y-1 m-0">

@@ -297,7 +297,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
                   selectedFont === 'classic'
                     ? 'font-serif italic font-bold'
                     : selectedFont === 'modern'
-                    ? 'font-serif italic tracking-widest text-primary'
+                    ? 'font-serif italic tracking-[0.2em] text-primary'
                     : 'font-mono italic'
                 }`}
               >

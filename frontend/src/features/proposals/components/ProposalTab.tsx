@@ -112,7 +112,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
       <div className="lg:col-span-2 space-y-4">
         {projectStatus === 'archived' ? (
           <Card className="p-6 text-center border-dashed">
-            <p className="text-small text-muted-foreground italic m-0">This project workspace is archived. Proposals are read-only.</p>
+            <p className="text-small text-muted-foreground m-0">This project workspace is archived. Proposals are read-only.</p>
           </Card>
         ) : (
           <Card className="p-5.5 space-y-4">
@@ -160,7 +160,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
       <div className="space-y-4">
         {/* Proposal status tracker */}
         <Card className="p-4.5 space-y-4">
-          <h3 className="text-[11px] font-bold text-foreground uppercase tracking-wider m-0 flex items-center gap-1.5 select-none">
+          <h3 className="text-[11px] font-bold text-foreground m-0 flex items-center gap-1.5 select-none">
             <CheckSquare className="h-4 w-4 text-primary" />
             <span>Proposal Status</span>
           </h3>
@@ -174,7 +174,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
               </div>
               {proposal.client_feedback && (
                 <div className="border border-warning/20 bg-warning/5 p-3.5 rounded-xl space-y-1.5">
-                  <span className="text-[11px] text-warning font-bold uppercase tracking-wider flex items-center gap-1">
+                  <span className="text-[11px] text-warning font-bold flex items-center gap-1">
                     <MessageSquare className="h-3.5 w-3.5" />
                     <span>Client Feedback:</span>
                   </span>
@@ -183,7 +183,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
               )}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground italic m-0">No proposal shared with client yet.</p>
+            <p className="text-xs text-muted-foreground m-0">No proposal shared with client yet.</p>
           )}
         </Card>
       </div>

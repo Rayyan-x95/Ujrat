@@ -179,21 +179,21 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
           <div className="flex flex-col items-end gap-2 animate-scale-in">
             <button
               onClick={() => handleQuickAction('client')}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition cursor-pointer"
             >
               <UserPlus className="h-4 w-4 text-primary" />
               <span>New Client</span>
             </button>
             <button
               onClick={() => handleQuickAction('project')}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition cursor-pointer"
             >
               <FolderPlus className="h-4 w-4 text-primary" />
               <span>New Project</span>
             </button>
             <button
               onClick={() => handleQuickAction('invoice')}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition cursor-pointer"
             >
               <FilePlus className="h-4 w-4 text-primary" />
               <span>New Invoice</span>
@@ -226,7 +226,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
               onClick={() => handleNavClick(item.id)}
               aria-label={item.name}
               aria-current={isActive ? 'page' : undefined}
-              className={`relative flex flex-1 flex-col items-center justify-center py-1 gap-1 transition-all duration-150 active:scale-90 cursor-pointer ${
+              className={`relative flex flex-1 flex-col items-center justify-center py-1 gap-1 transition duration-150 active:scale-90 cursor-pointer ${
                 isActive ? 'text-primary font-semibold' : 'text-muted-foreground hover:text-foreground'
               }`}
               style={{ minHeight: '48px' }}
@@ -234,7 +234,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
               <div className="relative flex items-center justify-center">
                 <Icon className={`h-5 w-5 ${isActive ? 'scale-110' : ''}`} strokeWidth={isActive ? 2.3 : 1.75} />
                 {item.badge && (
-                  <span className="absolute -top-1 -right-2 h-4 min-w-[16px] px-1 rounded-full bg-primary text-primary-foreground text-[9px] font-bold flex items-center justify-center leading-none">
+                  <span className="absolute -top-1 -right-2 h-4 min-w-[16px] px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-bold flex items-center justify-center leading-none">
                     {item.badge}
                   </span>
                 )}
@@ -277,7 +277,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             {/* Workspace & Navigation Links */}
             <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
               <div>
-                <p className="px-3 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                <p className="px-3 text-[11px] font-semibold text-muted-foreground mb-2">
                   Navigation
                 </p>
                 <nav className="space-y-1">
@@ -288,7 +288,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
                       <button
                         key={item.id}
                         onClick={() => handleNavClick(item.id)}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-[13px] font-medium transition-all cursor-pointer ${
+                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-[13px] font-medium transition cursor-pointer ${
                           isActive
                             ? 'bg-primary-muted text-primary font-semibold'
                             : 'text-foreground/80 hover:bg-secondary hover:text-foreground'
