@@ -158,6 +158,7 @@ function Table<T extends object>({
               </svg>
               <input
                 type="text"
+                aria-label={searchPlaceholder.replace(/\.\.\.$/, '')}
                 placeholder={searchPlaceholder}
                 value={searchValue}
                 onChange={e => {

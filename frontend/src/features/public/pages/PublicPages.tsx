@@ -203,7 +203,7 @@ export const SecurityPage: React.FC = () => (
         <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <FileSignature className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Tamper-Evident Audit Trails</h2>
-          <p className="text-small text-muted-foreground leading-relaxed">Signature acceptances record the signer email hash, IP address, and UTC timestamp in an append-only table.</p>
+          <p className="text-small text-muted-foreground leading-relaxed">Signature acceptances record the signer's name, UTC timestamp, and IP address in an append-only table that rejects edits and deletions.</p>
         </div>
       </div>
     </article>
@@ -294,7 +294,7 @@ export const FeaturesPage: React.FC = () => (
         </div>
         <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Digital Contracts with Audit Trail</h2>
-          <p className="text-small text-muted-foreground leading-relaxed">Freelance agreements with a tamper-evident acceptance record: signer name and email, UTC timestamp, IP address, and browser user agent in an append-only table.</p>
+          <p className="text-small text-muted-foreground leading-relaxed">Freelance agreements with a tamper-evident acceptance record: signer name, UTC timestamp, and IP address in an append-only table that rejects edits and deletions.</p>
         </div>
         <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <h2 className="text-title font-bold text-foreground">Escrow Deliverable File Lock</h2>
@@ -426,7 +426,7 @@ export const UPIPage: React.FC = () => (
           { name: 'Connect VPA / UPI ID', text: 'Enter your verified UPI ID or linked bank account in your workspace settings.' },
           { name: 'Generate Invoice with Dynamic QR', text: 'Create an invoice. Ujrat constructs an NPCI-compliant deep-link URL and renders a high-res QR code.' },
           { name: 'Client Scans or Taps Mobile Intent', text: 'On mobile, the client taps direct deep links for GPay/PhonePe; on desktop, they scan the QR code.' },
-          { name: 'Instant Bank Settlement', text: 'Funds arrive instantly in your account with ₹0 deductions. Client enters the 12-digit bank UTR for verification.' }
+          { name: 'Direct Bank Settlement', text: 'Funds move to your account with ₹0 deductions. Your bank sets the final credit timing; the client enters the 12-digit UTR for verification.' }
         ]
       )
     ]} />
@@ -437,7 +437,7 @@ export const UPIPage: React.FC = () => (
       <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl space-y-3">
         <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">How Zero-Fee UPI Invoicing Works</span>
         <p className="text-body text-foreground leading-relaxed">
-          Traditional payment gateways in India charge 2% to 3% plus 18% GST on processing fees, holding settlement funds for 2 to 3 business days. Ujrat circumvents intermediary gateway commissions by generating dynamic NPCI-compliant Unified Payments Interface (UPI) URI links and high-resolution QR codes. When a freelance client reviews an invoice on the client portal, the system embeds the exact invoice total, currency code, and freelancer Virtual Payment Address (VPA). On mobile devices, clients initiate 1-click payment via Google Pay, PhonePe, Paytm, CRED, or BHIM. On desktop, clients scan the dynamic QR code directly. Funds settle peer-to-peer (P2P/P2M) directly into the freelancer's linked Indian bank account in real-time with ₹0 gateway commissions deducted.
+          Traditional payment gateways in India charge 2% to 3% plus 18% GST on processing fees, holding settlement funds for 2 to 3 business days. Ujrat circumvents intermediary gateway commissions by generating dynamic NPCI-compliant Unified Payments Interface (UPI) URI links and high-resolution QR codes. When a freelance client reviews an invoice on the client portal, the system embeds the exact invoice total, currency code, and freelancer Virtual Payment Address (VPA). On mobile devices, clients initiate 1-click payment via Google Pay, PhonePe, Paytm, CRED, or BHIM. On desktop, clients scan the dynamic QR code directly. Funds settle peer-to-peer (P2P/P2M) directly into the freelancer's linked Indian bank account, with ₹0 gateway commissions deducted; the final credit timing is set by the banks.
         </p>
       </div>
 
@@ -458,7 +458,7 @@ export const UPIPage: React.FC = () => (
           </div>
           <div className="flex items-start gap-3">
             <span className="h-6 w-6 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center shrink-0 text-[12px]">4</span>
-            <p><strong className="text-foreground">Instant Settlement & UTR Logging:</strong> Funds arrive in your linked bank account with ₹0 deductions. The client submits their 12-digit UTR for verified audit tracking.</p>
+            <p><strong className="text-foreground">Direct Settlement & UTR Logging:</strong> Funds move to your linked bank account with ₹0 deductions. The client submits their 12-digit UTR for verified audit tracking.</p>
           </div>
         </div>
       </div>
@@ -471,7 +471,7 @@ export const ContractsPage: React.FC = () => (
   <PublicLayout activePath="/contracts">
     <SEOMeta 
       title="Freelance Contracts & Signature Audit Trails | Ujrat" 
-      description="Create freelance agreements in India with a tamper-evident signature audit trail: signer email, UTC timestamp, IP address, and browser metadata." 
+      description="Create freelance agreements in India with a tamper-evident signature audit trail: signer name, UTC timestamp, and IP address." 
       canonicalPath="/contracts" 
     />
     <JSONLD schema={[
@@ -494,7 +494,7 @@ export const ContractsPage: React.FC = () => (
       <div className="p-6 border border-primary/20 bg-primary/5 rounded-xl space-y-3">
         <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">What Ujrat records</span>
         <p className="text-body text-foreground leading-relaxed">
-          Section 10A of the Information Technology Act, 2000 recognises contracts formed through electronic records in India. Ujrat supports that by recording a signature acceptance trail for each agreement: the signer's name and email, a UTC timestamp, the IP address of the signing session, and the browser user agent. The record is written to an append-only table so it cannot be edited from the application afterwards. This is evidence of who accepted which terms and when. It is not a certifying-authority digital signature (Aadhaar eSign or DSC), and enforceability of any individual agreement still depends on its terms, stamp duty, and the facts of the dispute.
+          Section 10A of the Information Technology Act, 2000 recognises contracts formed through electronic records in India. Ujrat supports that by recording a signature acceptance trail for each agreement: the signer's name, a UTC timestamp, and the IP address of the signing session. The record is written to an append-only table that rejects edits and deletions, so it cannot be altered from the application afterwards. This is evidence of who accepted which terms and when. It is not a certifying-authority digital signature (Aadhaar eSign or DSC), and enforceability of any individual agreement still depends on its terms, stamp duty, and the facts of the dispute.
         </p>
       </div>
 
@@ -507,7 +507,7 @@ export const ContractsPage: React.FC = () => (
         <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <Lock className="h-6 w-6 text-primary" />
           <h2 className="text-title font-semibold text-foreground">Append-Only Audit Trail</h2>
-          <p className="text-small text-muted-foreground leading-relaxed">Every signature event logs the signer's name, email, IP address, user agent, and timestamp into append-only PostgreSQL tables.</p>
+          <p className="text-small text-muted-foreground leading-relaxed">Every signature event logs the signer's name, IP address, and timestamp into an append-only PostgreSQL table that rejects edits and deletions.</p>
         </div>
         <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
           <ShieldCheck className="h-6 w-6 text-primary" />
@@ -531,20 +531,20 @@ export const DocsPage: React.FC = () => (
       getOrganizationSchema(),
       getTechArticleSchema(
         'Ujrat Developer Documentation',
-        'Technical implementation guide for deploying Ujrat on Vercel and Supabase with Row-Level Security.',
+        'Technical implementation guide for the Ujrat platform: React 19, Vercel, Supabase, and Row-Level Security.',
         '/docs'
       )
     ]} />
     <article className="space-y-6">
       <PublicHeader eyebrow="Documentation" title="Developer Documentation" description="Ujrat is built on modern web standards with React 19, Vite, Tailwind CSS v4, and Supabase. The hosted cloud platform is the supported deployment path." />
       <div className="p-6 border border-border bg-card rounded-xl shadow-xs space-y-3 transition-all duration-200 hover:border-primary/20 hover:shadow-md">
-        <h2 className="text-title font-bold text-foreground">Quickstart: Deploy on Vercel & Supabase</h2>
+        <h2 className="text-title font-bold text-foreground">Architecture & Local Development</h2>
         <ol className="list-decimal pl-5 space-y-2 text-small text-muted-foreground">
-          <li>Access the platform source and deployment configuration from the Ujrat team.</li>
+          <li>Ujrat is proprietary; source and deployment configuration are available only to the Ujrat team.</li>
           <li>Install dependencies: <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">npm install</code></li>
-          <li>Apply database migrations from <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">/supabase/migrations</code> to your Supabase project.</li>
+          <li>Apply database migrations from <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">/supabase/migrations</code> to the project's Supabase instance.</li>
           <li>Configure your environment variables in <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">.env</code> (<code className="text-primary text-[11px]">VITE_SUPABASE_URL</code> and <code className="text-primary text-[11px]">VITE_SUPABASE_ANON_KEY</code>).</li>
-          <li>Deploy to Vercel or run locally using <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">npm run dev</code>.</li>
+          <li>Run locally with <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">npm run dev</code>; production deploys go through the Ujrat team's Vercel project.</li>
         </ol>
       </div>
     </article>
@@ -598,7 +598,7 @@ export const FAQPage: React.FC = () => {
     },
     {
       q: 'How does zero-fee UPI payout differ from standard payment gateways?',
-      a: 'Traditional payment gateways (like Razorpay, Stripe, or PayPal) charge 2% to 4% plus GST per transaction and hold funds for T+2 days. Ujrat generates direct UPI deep links and dynamic QR codes that route payments peer-to-peer (P2P/P2M) directly to your linked bank account with instant settlement and 0% gateway commission.'
+      a: 'Traditional payment gateways (like Razorpay, Stripe, or PayPal) charge 2% to 4% plus GST per transaction and hold funds for T+2 days. Ujrat generates direct UPI deep links and dynamic QR codes that route payments peer-to-peer (P2P/P2M) directly to your linked bank account with direct settlement and 0% gateway commission.'
     },
     {
       q: 'Does Ujrat automatically calculate intra-state vs. inter-state GST?',
@@ -606,7 +606,7 @@ export const FAQPage: React.FC = () => {
     },
     {
       q: 'Are digital contracts signed on Ujrat legally binding in India?',
-      a: 'Ujrat records a timestamped acceptance trail: the signer\'s email, UTC timestamp, IP address, and browser user agent, written to an append-only table. That documents who accepted which terms and when. Whether a specific agreement is enforceable depends on its terms and applicable stamp duty; Ujrat does not provide certifying-authority digital signatures.'
+      a: 'Ujrat records a timestamped acceptance trail: the signer\'s name, UTC timestamp, and IP address, stored in an append-only table that rejects edits and deletions. That documents who accepted which terms and when. Whether a specific agreement is enforceable depends on its terms and applicable stamp duty; Ujrat does not provide certifying-authority digital signatures.'
     },
     {
       q: 'How does the deliverables escrow file protection work?',
@@ -614,7 +614,7 @@ export const FAQPage: React.FC = () => {
     },
     {
       q: 'Can I deploy Ujrat on my own infrastructure?',
-      a: 'Yes! You can deploy your own private instance using the included database schemas and migration SQL files on your own Vercel account and Supabase database.'
+      a: 'No. Ujrat is a proprietary product offered as a hosted service only; there is no self-hosted or source-available edition.'
     }
   ];
 

@@ -415,7 +415,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           title="Invoices"
           description={isLoading ? 'Loading bills...' : `${total ?? invoices.length} compliant GST invoice${(total ?? invoices.length) === 1 ? '' : 's'} registered`}
         />
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="primary"
             size="sm"

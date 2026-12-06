@@ -42,7 +42,7 @@ const FAQS = [
   },
   {
     q: 'Is the digital contract e-signature legally binding?',
-    a: "Ujrat records a tamper-evident acceptance trail for every contract: the signer's email, UTC timestamp, IP address, and browser user agent, written to an append-only table. That is evidence of who accepted what, and when. Whether a given agreement is enforceable depends on its terms and applicable stamp duty — Ujrat does not provide certifying-authority (Aadhaar eSign / DSC) signatures."
+    a: "Ujrat records an acceptance trail for every contract: the signer's name, UTC timestamp, and IP address, stored in an append-only table that rejects edits and deletions. That is evidence of who accepted what, and when. Whether a given agreement is enforceable depends on its terms and applicable stamp duty — Ujrat does not provide certifying-authority (Aadhaar eSign / DSC) signatures."
   },
   {
     q: 'How does the secure file delivery escrow work?',
@@ -50,7 +50,7 @@ const FAQS = [
   },
   {
     q: 'Can I deploy Ujrat on my own infrastructure?',
-    a: 'Yes! You can deploy your own private instance using the included database schemas and migration SQL files on your own Vercel account and Supabase project. The hosted Ujrat platform is the supported offering.'
+    a: 'No. Ujrat is a proprietary product offered as a hosted service only; there is no self-hosted or source-available edition.'
   },
   {
     q: 'How is my database security and privacy handled?',
@@ -105,7 +105,7 @@ export const LandingPage: React.FC = () => {
       title: 'Digital Contract',
       icon: <FileSignature className="h-4 w-4" />,
       description: 'Bind scopes to legal clauses. Collect a timestamped acceptance before starting work.',
-      detail: 'Comes with default contract templates customized for freelance engagements, IP protection, and payment timelines. Each acceptance records the signer, UTC timestamp, IP, and browser metadata so the agreement terms and who agreed to them are documented.'
+      detail: 'Comes with default contract templates customized for freelance engagements, IP protection, and payment timelines. Each acceptance records the signer, UTC timestamp, and IP address in an append-only table so the agreement terms and who agreed to them are documented.'
     },
     {
       title: 'GST Invoicing',
@@ -408,7 +408,7 @@ export const LandingPage: React.FC = () => {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-primary shrink-0 mt-0.5">•</span>
-                  <span><strong>Escrow delivery:</strong> Client files are automatically locked until payment receipts are verified on-chain or via UPI.</span>
+                  <span><strong>Escrow delivery:</strong> Client files stay locked until the payment is verified via UPI or marked paid by you.</span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-primary shrink-0 mt-0.5">•</span>
@@ -416,7 +416,7 @@ export const LandingPage: React.FC = () => {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <span className="text-primary shrink-0 mt-0.5">•</span>
-                  <span><strong>Zero Payout Fees:</strong> Direct UPI intent integration means instant transfers with absolutely 0% commission.</span>
+                  <span><strong>Zero Payout Fees:</strong> Direct UPI intent integration means transfers with absolutely 0% commission (settlement timing is set by your bank).</span>
                 </li>
               </ul>
             </div>
@@ -686,7 +686,7 @@ export const LandingPage: React.FC = () => {
                 </div>
                 <h3 className="text-title font-semibold text-foreground mt-4">Tamper-Evident Audit Trails</h3>
                 <p className="text-small text-muted-foreground mt-2 leading-relaxed">
-                  Contract acceptances record the signer's email hash, UTC timestamp, IP address, and browser user agent into an append-only table, so there is a durable record of who agreed and when.
+                  Contract acceptances record the signer's name, UTC timestamp, and IP address in an append-only table that rejects edits and deletions, so there is a durable record of who agreed and when.
                 </p>
               </div>
             </div>
@@ -838,7 +838,7 @@ export const LandingPage: React.FC = () => {
           <div className="col-span-2 space-y-4">
             <UjratLogo size={38} showText={true} />
             <p className="text-small text-muted-foreground leading-relaxed max-w-xs">
-              Ujrat is the premium freelance workflow and GST invoicing portal for Indian freelancers. Designed for absolute simplicity.
+              Ujrat is the freelance workflow and GST invoicing portal for Indian freelancers. Designed for absolute simplicity.
             </p>
             <p className="text-[11px] text-muted-foreground">
               © {new Date().getFullYear()} Ujrat. All rights reserved.

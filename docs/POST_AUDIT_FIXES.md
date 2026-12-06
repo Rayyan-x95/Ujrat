@@ -61,3 +61,46 @@
 3. GitHub repo → private + fork check.
 4. Stripe secrets (`STRIPE_SECRET_KEY`/`STRIPE_WEBHOOK_KEY`) — only if card payments are ever enabled.
 5. Set `VITE_SENTRY_DSN` in Vercel + Docker build envs (`frontend/.env` is gitignored; local dev already has it). Project: `ninety5/ujrat` on Sentry.
+
+---
+
+# Audit 2 — 2026-12-06
+
+Second full-page pass: light and dark captures of every authenticated page, prerendered public pages, 390 px mobile, plus an automated DOM scan for horizontal overflow, unnamed controls, and missing alt text (`%TEMP%\opencode\ui-audit\audit2\`).
+
+## Fixed
+
+| Area | Finding | Fix |
+|---|---|---|
+| Auth (dark) | Brand panel used `bg-foreground`/`text-background`, which invert in dark mode into a white slab beside the dark form | Panel pinned to `bg-neutral-950 text-white` with fixed `text-white/*` variants (`AuthLayout.tsx`) |
+| Invoices (390 px) | Header action row overflowed the viewport | `flex-wrap` on the action row (`InvoicesTemplate.tsx`) |
+| Tables | Search inputs in dashboard/invoices/payments had no accessible name | `Table.tsx` derives `aria-label` from placeholder; payments UTR search labelled explicitly |
+| Row actions | `OverflowMenu` was mouse-only and dropped focus on close | Focuses first menuitem on open, ArrowUp/Down roving focus, Escape returns focus to trigger (`Menu.tsx`) |
+
+## Copy corrections — claims the code did not support
+
+Verified against `000_baseline.sql`, `20261108000002_contract_sign_tx.sql`, `20261020000005_portal_signature_hardening.sql`, `20261123000001_atomic_settlement_and_payment_guards.sql`.
+
+| Claim | Reality | Now says |
+|---|---|---|
+| "append-only" contract audit trail | Table had UPDATE + DELETE RLS policies and no immutability trigger | Claim made true: migration `20261206000001` drops those policies, revokes UPDATE/DELETE grants, adds a `BEFORE UPDATE OR DELETE` trigger that raises for every role (CASCADE still allowed once the parent contract is gone). Verified live: update and delete both return `42501 permission denied` |
+| "signer email hash" / "signer email" recorded | Only `signature_name`, `signature_image`, `signature_type`, `ip_address`, `signature_date` are stored | "signer name, UTC timestamp, and IP address" |
+| "browser user agent" / "browser metadata" recorded | No user-agent column anywhere | Removed |
+| "on-chain" | No blockchain in the product | Removed |
+| "instant transfers/settlement" | UPI credit timing is set by the banks | "direct settlement … final credit timing is set by your bank" |
+| Self-hosted edition available | Proprietary product, no LICENSE, hosted only | "No. Ujrat is a proprietary product offered as a hosted service only" (landing + `/faq` + `/docs`) |
+| `/docs` "Deploy on Vercel & Supabase" quickstart | No public source or deployment rights | Retitled "Architecture & Local Development"; states source/config are team-only |
+| Footer "premium" | Vague puffery | Removed |
+
+## Verified, not bugs
+
+- Token inversions (`bg-foreground`/`text-background`) are intentional and invert cleanly; only the auth brand panel needed a fixed surface.
+- Projects table overflows its own `overflow-auto` scroll container at 390 px — intended column density, no page-level horizontal scroll.
+
+## Verification
+
+`typecheck` clean · `lint` clean (warnings pre-existing) · **361/361** tests · `build` 14 routes · `validate:migrations` (39 files) · `validate:security` passed · append-only probe against live DB blocked both mutations.
+
+## Owner-only (unchanged)
+
+Same five items as the previous section. `VITE_SENTRY_DSN` still needs to be set in hosting envs.

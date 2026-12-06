@@ -31,11 +31,18 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
 
   useEffect(() => {
     if (!open) return;
+    // Move focus into the menu so keyboard users do not need to tab past the trigger.
+    panelRef.current?.querySelector<HTMLElement>('[role="menuitem"]:not([disabled])')?.focus();
     const onDown = (e: MouseEvent) => {
       if (panelRef.current?.contains(e.target as Node) || btnRef.current?.contains(e.target as Node)) return;
       setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        btnRef.current?.focus();
+      }
+    };
     const onReposition = () => setOpen(false);
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
@@ -48,6 +55,15 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
       window.removeEventListener('resize', onReposition);
     };
   }, [open]);
+
+  const onPanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const items = [...(panelRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]:not([disabled])') ?? [])];
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const next = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
+    items[next]?.focus();
+  };
 
   return (
     <>
@@ -67,6 +83,7 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
           ref={panelRef}
           role="menu"
           aria-label={label}
+          onKeyDown={onPanelKeyDown}
           style={{ top: pos.top, left: pos.left, width: PANEL_W }}
           className="fixed z-50 rounded-xl border border-border bg-card p-1 shadow-lg animate-fade-in select-none"
         >

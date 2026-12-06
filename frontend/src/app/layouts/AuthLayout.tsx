@@ -17,7 +17,9 @@ const PANEL_STATS = [
 export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="grid min-h-screen bg-background lg:grid-cols-2">
     {/* Brand panel (desktop) */}
-    <aside className="relative hidden flex-col justify-between overflow-hidden bg-foreground p-10 text-background lg:flex xl:p-14">
+    {/* Pinned dark surface: --foreground inverts in dark mode, which would turn
+        this brand panel into a white slab beside the dark form. */}
+    <aside className="relative hidden flex-col justify-between overflow-hidden bg-neutral-950 p-10 text-white lg:flex xl:p-14">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white p-1.5">
           <img src="/favicon.svg" alt="" className="h-full w-full object-contain" />
@@ -30,14 +32,14 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
           <h2 className="font-display text-4xl font-bold leading-[1.1] tracking-tight">
             Freelance billing, minus the friction.
           </h2>
-          <p className="text-base leading-relaxed text-background/70">
+          <p className="text-base leading-relaxed text-white/70">
             Clients, contracts, GST invoices, and zero-fee UPI payouts in one quiet workspace.
           </p>
         </div>
         <ul className="space-y-3 text-sm">
           {PANEL_POINTS.map((point) => (
             <li key={point} className="flex items-center gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-background/10 text-background">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
                 <Check className="h-3.5 w-3.5" />
               </span>
               <span>{point}</span>
@@ -46,11 +48,11 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         </ul>
       </div>
 
-      <div className="flex flex-wrap gap-x-10 gap-y-4 border-t border-background/15 pt-6">
+      <div className="flex flex-wrap gap-x-10 gap-y-4 border-t border-white/15 pt-6">
         {PANEL_STATS.map((stat) => (
           <div key={stat.label}>
             <p className="font-display text-lg font-bold m-0">{stat.value}</p>
-            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-background/60 m-0">{stat.label}</p>
+            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-white/60 m-0">{stat.label}</p>
           </div>
         ))}
       </div>
