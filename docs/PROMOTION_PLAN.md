@@ -85,3 +85,93 @@ Rule: no promotion spend or launch until event 1–3 are visible in a dashboard.
 - [ ] Product Hunt ship page drafted (not launched)
 - [ ] UTM links prepared per channel
 - [ ] First 20 users personally asked for testimonials
+
+## 30-day execution calendar (initial users, zero ad spend)
+
+Target for month one: 100 signups, 30 activated (first invoice sent), 10 with a first payment received. Manual effort beats ads at this size.
+
+### Days 1–3 — measure and capture
+- Install privacy-friendly analytics (Plausible / Umami / Vercel Analytics). Track: landing view → signup started → signup done → first invoice created → first invoice sent → first payment.
+- Add an email capture on the landing page and the /gst page ("GST invoice checklist PDF" or the calculator itself). No capture, no list — this replaces any bought list, legitimately.
+- Ship the "Powered by Ujrat" line in the client portal footer and invoice print view. Every invoice you send is now an ad.
+
+### Days 4–10 — warm users, by hand
+- List 20 freelancers you already know (past clients, peers, community contacts). Message each personally (WhatsApp/LinkedIn DM, not bulk email): one honest paragraph + the demo GIF. Goal is a 15-minute feedback call, not a sale.
+- Onboard the first 10 personally: watch them create an invoice, fix every confusion live. Their words become your testimonials and your copy.
+- Post the founder story on LinkedIn and X: "I was paying 3% on every invoice. So I built the fix." One number, one screenshot, no hype words.
+
+### Days 8–14 — launch surfaces
+- Product Hunt launch (Tue–Thu). Gallery: demo video first, then 3 screenshots. Reply to every comment within the hour.
+- Indie Hackers post the same story, aimed at makers.
+- X thread: the 3% math on ₹1 lakh/month (₹36,000/year) with a paid-invoice screenshot.
+
+### Days 12–21 — communities, value first
+- LinkedIn: find "open to work / available for freelance" posts daily. Comment helpfully first; connect only where conversation is welcome. ~20 genuine touches/day beats 500 cold mails.
+- X: reply to freelancers complaining about portal fees or invoice tools. Help first, link second, only when relevant.
+- Reddit and Discord/Slack design+dev servers: share the free GST calculator or the 6-second GIF where self-promotion is allowed. Follow each community's rules exactly.
+- Small Indian freelancer YouTubers/podcasters: offer the free tool for their audience + a 20-minute demo. Micro-creators reply fast and cost nothing.
+
+### Days 15–30 — search compounding + loop
+- Ship the GST calculator on /gst (ungated). Add one plain-language page per real search: "invoice format for freelancers", "GST invoice sample", "TDS 194J explained for freelancers", "LUT certificate for freelancers".
+- Submit product to free startup directories (Product Hunt collections, BetaList-style lists, Indian SaaS roundups).
+- In-product referral moment: right after a user's first invoice is marked Paid, show a one-line ask: "Know a freelancer losing 3%? Share Ujrat." Peak-happiness sharing converts; banner begging does not.
+
+### Weekly scoreboard (Mondays, 15 minutes)
+Signups · landing→signup % · activated (first invoice sent) · first payments · portal links shared · top search queries. Next week's content comes from the search queries, next week's outreach comes from activation drop-offs.
+
+## Social launch copy (paste-ready)
+
+Status: LinkedIn teaser is live; Mon/Wed/Fri/Sun posts are scheduled natively in LinkedIn.
+X and Reddit are below for manual posting (automation was bot-walled twice — manual paste is safer for the accounts).
+
+### X — teaser (post live today)
+Freelancers: portal apps take ~3% of every invoice.
+On ₹1L/month billed, that's ₹36,000/year gone.
+How many of you just accept it?
+Building something around this. More soon.
+
+### X — Friday Dec 11, 10:00 AM (schedule in X: compose -> calendar icon -> date/time -> Schedule)
+It has a name now: Ujrat.
+
+Last week I asked what portal apps take from your invoices. For me: ~₹3,000/month, silently gone.
+
+So we built the fix:
+• 0% fee UPI payments — clients pay your QR directly
+• GST invoices done right (CGST/SGST/IGST auto-split)
+• Client portal: approve, sign, pay, download — no account needed
+
+Free today: ujrat.ninety5.in
+First invoice takes 2 minutes. Tell me what's broken.
+
+### X — Sunday Dec 13, 11:00 AM (schedule same way)
+One week ago I asked freelancers what portal fees cost them.
+
+Friday we revealed Ujrat — free GST invoicing + zero-fee UPI payments.
+
+Onboarding our first users personally this week and fixing every rough edge they find.
+
+Losing ~3% to a portal? Try it free: ujrat.ninety5.in
+Tell me your biggest invoicing headache — I read every reply.
+
+### Reddit — r/freelance (post today, no link)
+Title: How much do portal fees actually cost you every month? I calculated mine and I'm annoyed
+Body: Freelance designer/developer here. I billed about ₹1,00,000 last month through a portal app and roughly ₹3,000 never reached my bank. Worked out over a year, that's about ₹36,000 — for what, exactly?
+How do you handle client payments? Direct UPI? An invoicing tool? Do you just price the fee into your quotes?
+Genuinely curious how others deal with this. (Asking partly because I've been quietly building something around it — will share if people think it's useful.)
+
+### Reddit — r/graphic_design (post 2-3 hours later)
+Title: Designers: how are you invoicing clients without losing 3% to portals?
+Body: I do branding/UI work for mostly Indian clients. Invoicing is the messy part: portal takes its cut, then GST paperwork (CGST/SGST vs IGST, HSN/SAC codes) is a separate headache on top.
+Lately I've been wondering how other designers handle it. Do you bill through a portal and eat the fee? Direct UPI + a spreadsheet? An invoicing tool?
+Especially curious about the GST side — what do you put on invoices for design services?
+(Partly asking because I've been building something for exactly this — will share if people think it's useful.)
+
+### Reddit — r/videoediting (post a few hours after the above)
+Title: Video editors: how do you invoice clients without the 3% portal cut?
+Body: Per-project billing as an editor: clients pay, portal skims ~3%, and tracking who paid what (and the GST invoice for it) falls on me.
+₹1L a month billed becomes ~₹3,000/month gone, ~₹36,000 a year. That's a new lens, gone.
+How do you handle payments + invoicing today? Direct UPI with manual tracking? A tool? Do you just fold the fee into your rates?
+Also curious about the GST side for editing services — HSN/SAC, inter-state IGST, all of it.
+(Asking partly because I've been quietly building something around this — happy to share if useful.)
+
+Reddit notes: stagger the three posts by a few hours with different wording (already tailored). No links in Day-0 posts. Disclose founder status in the Friday reveal replies. If a mod removes one, do not repost aggressively — ask in modmail instead.
