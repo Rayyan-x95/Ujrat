@@ -215,6 +215,15 @@ export function evaluateTaxRules(
     isInterstate = true;
   }
 
+  // A GST-registered supplier with no client state cannot know whether the
+  // supply is intra- or inter-state. Default to IGST and say so rather than
+  // silently splitting CGST+SGST on a guess.
+  if (taxScheme === 'regular' && !isExport && !client.is_sez && !clientStateCode && !clientStateStr) {
+    placeOfSupply = 'inter_state';
+    isInterstate = true;
+    warnings.push('Client state is missing, so place of supply defaulted to inter-state (IGST). Add the client state to correct the GST split.');
+  }
+
   if (taxScheme === 'composition') {
     declarations.push('COMPOSITION TAXABLE PERSON, NOT ELIGIBLE TO COLLECT TAX ON SUPPLIES.');
   }
@@ -656,6 +665,9 @@ export class TaxRepository {
         .is('deleted_at', null)
         .gte('invoice_date', startDate)
         .lte('invoice_date', endDate)
+        // Drafts were never issued and cancelled invoices are void; counting
+        // them inflates the filed GSTR-1 numbers.
+        .in('status', ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'])
         .order('id', { ascending: true })
         .range(from, to);
 
@@ -719,7 +731,9 @@ export class TaxRepository {
       totalCessPaise += cess;
 
       const hasGstin = Boolean(inv.client_gstin && inv.client_gstin.trim().length >= 15);
-      const isExp = inv.supply_type?.includes('zero_rated') || inv.supply_type === 'export';
+      // SEZ supplies without payment of IGST are zero-rated exports; SEZ with
+      // tax is a normal B2B supply, so it falls through to the GSTIN bucket.
+      const isExp = inv.supply_type?.includes('zero_rated') || inv.supply_type === 'export' || inv.supply_type === 'sez_without_tax';
       const isNil = inv.supply_type === 'nil_rated' || inv.supply_type === 'exempt';
 
       if (isExp) exportCount++;

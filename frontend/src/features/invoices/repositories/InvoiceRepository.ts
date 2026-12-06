@@ -226,11 +226,10 @@ export class InvoiceRepository {
     return softDeleteRecord('invoices', workspaceId, id);
   }
 
-  static async markInvoicePaidTransactional(workspaceId: string, profileId: string, id: string): Promise<{ success: boolean; invoice?: Invoice; error?: Error }> {
+  static async markInvoicePaidTransactional(workspaceId: string, id: string): Promise<{ success: boolean; invoice?: Invoice; error?: Error }> {
     try {
       const { data, error } = await (supabase.rpc as any)('verify_payment_transactional', {
         p_workspace_id: workspaceId,
-        p_profile_id: profileId,
         p_invoice_id: id,
       });
 

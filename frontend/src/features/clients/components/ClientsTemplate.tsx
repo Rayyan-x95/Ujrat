@@ -6,7 +6,7 @@ import { Badge } from '@/shared/ui/Badge';
 import { Avatar } from '@/shared/ui/Containers';
 import { Button } from '@/shared/ui/Button';
 import { Dialog } from '@/shared/ui/Dialog';
-import { Input, Textarea } from '@/shared/ui/Input';
+import { Input, Textarea, Checkbox } from '@/shared/ui/Input';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { useClients } from '@/features/clients';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -56,6 +56,10 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
   const [phone, setPhone] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [address, setAddress] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [state, setState] = useState('');
+  const [country, setCountry] = useState('');
+  const [isSez, setIsSez] = useState(false);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [nameError, setNameError] = useState('');
@@ -68,6 +72,10 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
     setPhone('');
     setWhatsapp('');
     setAddress('');
+    setGstin('');
+    setState('');
+    setCountry('');
+    setIsSez(false);
     setNotes('');
   };
 
@@ -92,11 +100,12 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
         address: address || null,
         notes: notes || null,
         status: 'active' as const,
-        // The dialog has no GSTIN/state inputs — preserve whatever the client
-        // already has when editing (hardcoding null wiped tax fields on
-        // every save and broke GST invoice tax math), null when adding.
-        gstin: clientToEdit?.gstin ?? null,
-        state: clientToEdit?.state ?? null,
+        // GST identity drives every invoice's place of supply, so these are
+        // real inputs now instead of silently inherited values.
+        gstin: gstin.trim().toUpperCase() || null,
+        state: state.trim() || null,
+        country: country.trim() || null,
+        is_sez: isSez,
       };
       if (clientToEdit) {
         await editClient({ id: clientToEdit.id, ...payload });
@@ -124,6 +133,10 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
     setPhone(client.phone || '');
     setWhatsapp(client.whatsapp || '');
     setAddress(client.address || '');
+    setGstin(client.gstin || '');
+    setState(client.state || '');
+    setCountry(client.country || '');
+    setIsSez(client.is_sez ?? false);
     setNotes(client.notes || '');
     setNameError('');
     setEmailError('');
@@ -374,7 +387,11 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
             <Input label="Phone Number" placeholder="9876543210" value={phone} onChange={e => setPhone(e.target.value)} />
             <Input label="WhatsApp Number" placeholder="9876543210" value={whatsapp} onChange={e => setWhatsapp(e.target.value)} />
             <Input label="Address / Region" placeholder="Bandra West, Mumbai" value={address} onChange={e => setAddress(e.target.value)} />
+            <Input label="GSTIN" placeholder="29ABCDE1234F1Z5" value={gstin} onChange={e => setGstin(e.target.value.toUpperCase())} maxLength={15} />
+            <Input label="State" placeholder="Karnataka" value={state} onChange={e => setState(e.target.value)} />
+            <Input label="Country" placeholder="India" value={country} onChange={e => setCountry(e.target.value)} />
           </div>
+          <Checkbox label="SEZ client (supply under LUT is zero-rated)" checked={isSez} onChange={e => setIsSez(e.target.checked)} />
           <Textarea label="Client Notes (Internal)" placeholder="Preferred payment schedules, GST registration number, brief outline..." value={notes} onChange={e => setNotes(e.target.value)} />
           <div className="flex justify-end gap-2 border-t border-border pt-4 mt-2">
             <Button variant="ghost" size="sm" onClick={() => { setShowAdd(false); setClientToEdit(null); }} type="button">Cancel</Button>

@@ -50,6 +50,11 @@ const AUDIT_SQL = readFileSync(
   path.join(BACKEND, 'supabase/migrations/20261123000001_atomic_settlement_and_payment_guards.sql'),
   'utf8'
 );
+// Audit 3 removed the dead p_profile_id parameter from the RPC surface.
+const AUDIT3_SQL = readFileSync(
+  path.join(BACKEND, 'supabase/migrations/20261206000002_tax_wiring_and_rpc_cleanup.sql'),
+  'utf8'
+);
 const STRIPE_WEBHOOK_SRC = readFileSync(
   path.join(BACKEND, 'supabase/functions/stripe-webhook/index.ts'),
   'utf8'
@@ -317,8 +322,15 @@ describe('Audit 2026-11-23 — atomic settlement & server-side money guards', ()
     expect(fn).toContain('Payment amount exceeds outstanding invoice balance');
     expect(fn).toContain("'payment', to_jsonb(v_payment)");
     expect(fn).toContain('GREATEST(0, v_invoice.total - v_completed_sum)');
-    // The legacy mark-paid alias keeps deployed bundles working.
-    expect(AUDIT_SQL).toContain('SELECT public.verify_payment_transactional(p_workspace_id, p_profile_id, p_invoice_id)');
+  });
+
+  it('the settlement RPC no longer requires a caller-supplied identity', () => {
+    // p_profile_id stays for one release (old bundles still send it) but is
+    // optional: identity is auth.uid(). Removing it is a later, breaking step.
+    expect(AUDIT3_SQL).toMatch(/p_profile_id uuid DEFAULT NULL/);
+    expect(AUDIT3_SQL).toContain('verifier_id = auth.uid()');
+    expect(AUDIT3_SQL).toContain('DROP FUNCTION IF EXISTS public.mark_invoice_paid_transactional(uuid, uuid, uuid)');
+    expect(INVOICE_REPO_SRC).not.toContain('p_profile_id');
   });
 
   it('completed payments can never exceed the invoice total', () => {

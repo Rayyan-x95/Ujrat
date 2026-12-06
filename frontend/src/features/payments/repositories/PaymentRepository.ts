@@ -100,7 +100,6 @@ export class PaymentRepository {
   // returns the DB rows. Concurrent verifiers serialize on the invoice lock.
   static async verifyPaymentTransactional(
     workspaceId: string,
-    verifierId: string,
     invoiceId: string,
     paymentId: string,
     approve: boolean,
@@ -108,7 +107,6 @@ export class PaymentRepository {
   ): Promise<{ payment: Payment; invoice: Invoice }> {
     const { data, error } = await (supabase.rpc as any)('verify_payment_transactional', {
       p_workspace_id: workspaceId,
-      p_profile_id: verifierId,
       p_invoice_id: invoiceId,
       p_payment_id: paymentId,
       p_approve: approve,

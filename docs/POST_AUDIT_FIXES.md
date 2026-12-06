@@ -136,3 +136,43 @@ Checked and deliberately left alone:
 - `prefers-reduced-motion` already collapses every animation and transition in `index.css`, so motion work needed no new guard.
 
 Verification: `typecheck` clean; `lint` clean (only the pre-existing `no-explicit-any` warnings); 361/361 tests; build 14 routes.
+
+## Audit 3 - logic fixes (bug -> impact -> fix)
+
+Severity order from the audit. Each item is the smallest change that removes
+the wrong behaviour; nothing here is a redesign.
+
+| # | Bug | Impact | Fix |
+|---|---|---|---|
+| H1 | `getGSTR1Summary` summed every invoice in the date range, including `draft` and `cancelled` | Filed GSTR-1 totals were inflated by invoices that were never issued or were voided | Added `.in('status', [...])` for the six live statuses before `.range()`, so pagination counts only issued supplies |
+| H2 | `lut_expiry_date` was never read from workspace settings when creating or editing a draft invoice | An expired LUT was still treated as valid, so export invoices stayed zero-rated after the LUT lapsed | Pass `lut_expiry_date` into the tax engine from `WorkspaceService.getSettings` on both `createInvoice` and `editInvoiceDraft`; the engine already demotes an expired LUT to `zero_rated_non_lut` and charges IGST |
+| M1 | A domestic client with no state fell through to intra-state (CGST + SGST) | Wrong tax split on any invoice whose client state was missing | Unknown state now resolves to inter-state (IGST) plus a warning, which is the safe default under GST place-of-supply rules |
+| M2 | `sez_without_tax` was absent from the GSTR-1 export bucket | SEZ supplies made without payment of IGST were not counted as zero-rated exports | Folded `sez_without_tax` into the export bucket; `sez_with_tax` still falls through to the GSTIN (B2B) bucket |
+| L1 | `verify_payment_transactional` required `p_profile_id` and never read it (the actor is `auth.uid()`) | Every caller had to invent an identity value; a spoofed value had no effect but the dead parameter invited misuse | `p_profile_id` is now optional and last (old bundles keep working, new code omits it); the frontend no longer sends it. Dropping it waits until no older bundle is live |
+| L2 | `mark_invoice_paid_transactional` survived as an alias after the frontend moved to `verify_payment_transactional` in November | Two settlement entry points with different guards is a surface nobody should keep | Dropped in the same migration; verified 404 on the live project |
+| L3 | The invoice serial year came from the wall clock | A backdated invoice issued in January took the current year instead of its own financial series | Year is parsed from `invoice_date` with the clock only as a fallback |
+| M3 | Export/SEZ, cess, unit and per-line discount rules existed in the engine but no screen could set them | The tax engine's correctness was unreachable in production | Client dialog now has GSTIN, State, Country and SEZ; line editor has HSN/SAC, Unit, Cess % and Discount (INR); `country` and `is_sez` are persisted on `clients` |
+
+### Migration
+
+`backend/supabase/migrations/20261206000002_tax_wiring_and_rpc_cleanup.sql`:
+
+- `clients.country TEXT`, `clients.is_sez BOOLEAN NOT NULL DEFAULT false`.
+- `verify_payment_transactional` re-created with the same body and the dead
+  `p_profile_id` demoted to an optional trailing argument. The old 6-arg call
+  and the new 5-arg call both resolve, so a tab running the previous bundle is
+  not broken mid-session.
+- `mark_invoice_paid_transactional` dropped.
+
+### Verification
+
+`typecheck` clean; `lint` clean (pre-existing `no-explicit-any` warnings only);
+**368/368** tests; `build` 14 routes; `validate:migrations` (40 files);
+`validate:security` passed.
+
+Live project `ipibagojxiwunazkfkdx` after push:
+
+- `clients` accepts `select=country,is_sez` (columns exist).
+- `rpc/verify_payment_transactional` resolves for both the old 6-arg body and
+  the new 5-arg body (both reach the authorization guard, no 404).
+- `rpc/mark_invoice_paid_transactional` returns 404 (alias gone).

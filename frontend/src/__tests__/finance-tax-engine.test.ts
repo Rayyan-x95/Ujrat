@@ -50,6 +50,18 @@ describe('Tax Engine 2.0 - Comprehensive Statutory Compliance Suite', () => {
       expect(result.is_interstate).toBe(true);
       expect(result.is_zero_rated).toBe(true);
     });
+
+    it('defaults a domestic client with no state to inter-state and warns, instead of guessing CGST+SGST', () => {
+      const result = calculateInvoiceTax({
+        freelancer: { is_gst_registered: true, state: 'Karnataka', gstin: '29AAAAA1111A1Z1' },
+        client: { state: null, gstin: null },
+        items: [item],
+      });
+      expect(result.is_interstate).toBe(true);
+      expect(result.igst).toBe(180);
+      expect(result.cgst).toBe(0);
+      expect(result.warnings.join(' ')).toContain('Client state is missing');
+    });
   });
 
   describe('2. Intrastate GST Splits (CGST + SGST)', () => {

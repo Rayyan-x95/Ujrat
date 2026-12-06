@@ -158,7 +158,7 @@ describe('Sprint 2: Financial System Hardening Test Suite', () => {
         expect(result.data).toEqual(rpcPayment);
       }
       expect(rpcSpy).toHaveBeenCalledWith(
-        'workspace-999', 'verifier-789', 'invoice-123', 'payment-456', true, 'Manual UTR Match verified successfully'
+        'workspace-999', 'invoice-123', 'payment-456', true, 'Manual UTR Match verified successfully'
       );
       // No JS compute-then-write: the invoice is never updated directly.
       expect(InvoiceRepository.update).not.toHaveBeenCalled();
@@ -177,7 +177,7 @@ describe('Sprint 2: Financial System Hardening Test Suite', () => {
       const result = await PaymentService.verifyPayment('workspace-999', 'verifier-789', 'payment-456', 'completed');
 
       expect(result.success).toBe(true);
-      expect(rpcSpy).toHaveBeenCalledWith('workspace-999', 'verifier-789', 'invoice-123', 'payment-456', true, undefined);
+      expect(rpcSpy).toHaveBeenCalledWith('workspace-999', 'invoice-123', 'payment-456', true, undefined);
       expect(InvoiceRepository.update).not.toHaveBeenCalled();
     });
 
@@ -197,7 +197,7 @@ describe('Sprint 2: Financial System Hardening Test Suite', () => {
       expect(result.success).toBe(true);
       if (result.success) expect(result.data.status).toBe('failed');
       expect(rpcSpy).toHaveBeenCalledWith(
-        'workspace-999', 'verifier-789', 'invoice-123', 'payment-456', false, 'UTR not found in bank statement'
+        'workspace-999', 'invoice-123', 'payment-456', false, 'UTR not found in bank statement'
       );
       expect(InvoiceRepository.update).not.toHaveBeenCalled();
     });

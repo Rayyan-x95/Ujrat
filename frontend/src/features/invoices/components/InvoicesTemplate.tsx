@@ -58,7 +58,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [editDate, setEditDate] = useState('');
   const [editDue, setEditDue] = useState('');
   const [editNotes, setEditNotes] = useState('');
-  const [editItems, setEditItems] = useState<Array<{ id: string; description: string; quantity: string; rate: string; gst_rate: string; hsn_code: string }>>([]);
+  const [editItems, setEditItems] = useState<Array<{ id: string; description: string; quantity: string; rate: string; gst_rate: string; hsn_code: string; unit: string; cess_rate: string; discount_amount: string }>>([]);
   const [editSubmitting, setEditSubmitting] = useState(false);
 
   useEffect(() => {
@@ -245,7 +245,10 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           quantity: String(item.quantity ?? 1),
           rate: String(item.rate ?? 0),
           gst_rate: String(item.gst_rate ?? 18),
-          hsn_code: item.hsn_code || '',
+          hsn_code: item.hsn_code || item.sac_code || '',
+          unit: item.unit || 'NOS',
+          cess_rate: String(item.cess_rate ?? 0),
+          discount_amount: String(item.discount_amount ?? 0),
         }))
       );
     } catch (e) {
@@ -279,6 +282,9 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         rate: parseFloat(l.rate) || 0,
         gst_rate: parseFloat(l.gst_rate) || 0,
         hsn_code: l.hsn_code.trim() || null,
+        unit: l.unit.trim() || 'NOS',
+        cess_rate: parseFloat(l.cess_rate) || 0,
+        discount_amount: parseFloat(l.discount_amount) || 0,
       }));
     if (items.length === 0) {
       addToast('warning', 'Validation Warning', 'At least one line item with a description is required.');
@@ -625,7 +631,8 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           <div className="space-y-2">
             <span className="block text-[11px] font-semibold text-muted-foreground">Line Items</span>
             {editItems.map((line, idx) => (
-              <div key={line.id} className="grid grid-cols-12 gap-2 items-end">
+              <div key={line.id} className="space-y-1.5 rounded-md border border-border/60 p-2">
+                <div className="grid grid-cols-12 gap-2 items-end">
                 <div className="col-span-12 sm:col-span-4">
                   <Input label={idx === 0 ? 'Description' : ''} placeholder="Service description" value={line.description} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, description: e.target.value } : l))} />
                 </div>
@@ -641,9 +648,24 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
                 <div className="col-span-2 sm:col-span-1 flex justify-end">
                   <Button type="button" variant="ghost" size="sm" onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))} icon={<X className="h-3.5 w-3.5" />} title="Remove line" />
                 </div>
+                </div>
+                <div className="grid grid-cols-12 gap-2 items-end">
+                  <div className="col-span-5 sm:col-span-4">
+                    <Input label={idx === 0 ? 'HSN / SAC' : ''} placeholder="998314" value={line.hsn_code} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, hsn_code: e.target.value } : l))} />
+                  </div>
+                  <div className="col-span-3 sm:col-span-3">
+                    <Input label={idx === 0 ? 'Unit' : ''} placeholder="NOS" value={line.unit} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, unit: e.target.value } : l))} />
+                  </div>
+                  <div className="col-span-2 sm:col-span-2">
+                    <Input label={idx === 0 ? 'Cess %' : ''} type="number" min="0" value={line.cess_rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, cess_rate: e.target.value } : l))} />
+                  </div>
+                  <div className="col-span-2 sm:col-span-3">
+                    <Input label={idx === 0 ? 'Discount (INR)' : ''} type="number" min="0" value={line.discount_amount} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, discount_amount: e.target.value } : l))} />
+                  </div>
+                </div>
               </div>
             ))}
-            <Button type="button" variant="outline" size="sm" onClick={() => setEditItems([...editItems, { id: crypto.randomUUID(), description: '', quantity: '1', rate: '0', gst_rate: '18', hsn_code: '' }])} icon={<Plus className="h-3.5 w-3.5" />}>
+            <Button type="button" variant="outline" size="sm" onClick={() => setEditItems([...editItems, { id: crypto.randomUUID(), description: '', quantity: '1', rate: '0', gst_rate: '18', hsn_code: '', unit: 'NOS', cess_rate: '0', discount_amount: '0' }])} icon={<Plus className="h-3.5 w-3.5" />}>
               Add Line
             </Button>
           </div>

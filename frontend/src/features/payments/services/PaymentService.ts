@@ -350,7 +350,6 @@ export class PaymentService {
       const { payment: updatedPayment, invoice: updatedInvoice } =
         await PaymentRepository.verifyPaymentTransactional(
           workspaceId,
-          profileId,
           invoice.id,
           paymentId,
           status === 'completed',

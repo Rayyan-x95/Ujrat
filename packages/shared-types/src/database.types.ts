@@ -52,6 +52,8 @@ export type ClientsRow = {
   status: 'active' | 'archived';
   state: string | null;
   gstin: string | null;
+  country: string | null;
+  is_sez: boolean;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

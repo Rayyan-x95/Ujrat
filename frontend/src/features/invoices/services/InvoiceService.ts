@@ -98,10 +98,13 @@ export class InvoiceService {
           gstin: workspaceSettings.gstin,
           tax_scheme: (workspaceSettings.tax_scheme as any) || 'regular',
           lut_number: workspaceSettings.lut_number,
+          lut_expiry_date: workspaceSettings.lut_expiry_date,
         },
         client: {
           state: client.state,
           gstin: client.gstin,
+          country: client.country ?? null,
+          is_sez: client.is_sez ?? false,
         },
         items: validated.items.map(item => ({
           description: item.description,
@@ -141,7 +144,11 @@ export class InvoiceService {
       let prefix = validated.prefix || 'INV';
       let finalInvoiceNumber = validated.invoice_number;
       let serial_number: number = 0;
-      let year: number = new Date().getFullYear();
+      // The invoice number's year must follow the document date, not the wall
+      // clock: a backdated invoice issued in January must stay in its own FY
+      // series instead of jumping a year ahead.
+      const invoiceYear = parseInt(String(validated.invoice_date).slice(0, 4), 10) || new Date().getFullYear();
+      let year: number = invoiceYear;
 
       // Check if candidate invoice number already exists in this workspace
       let isDuplicate = false;
@@ -177,7 +184,7 @@ export class InvoiceService {
           // A user-supplied number must never persist NaN year/serial.
           const parsedYear = parseInt(parts[1] || '', 10);
           const parsedSerial = parseInt(parts[2] || '', 10);
-          year = Number.isFinite(parsedYear) ? parsedYear : new Date().getFullYear();
+          year = Number.isFinite(parsedYear) ? parsedYear : invoiceYear;
           serial_number = Number.isFinite(parsedSerial) ? parsedSerial : 0;
         }
       }
@@ -274,6 +281,10 @@ export class InvoiceService {
         rate: number;
         gst_rate: number;
         hsn_code?: string | null;
+        sac_code?: string | null;
+        unit?: string | null;
+        cess_rate?: number | null;
+        discount_amount?: number | null;
       }[];
     }
   ): Promise<Result<InvoiceWithItems>> {
@@ -307,10 +318,13 @@ export class InvoiceService {
           gstin: workspaceSettings.gstin,
           tax_scheme: (workspaceSettings.tax_scheme as any) || 'regular',
           lut_number: workspaceSettings.lut_number,
+          lut_expiry_date: workspaceSettings.lut_expiry_date,
         },
         client: {
           state: client.state,
           gstin: client.gstin,
+          country: client.country ?? null,
+          is_sez: client.is_sez ?? false,
         },
         items: invoiceData.items.map(item => ({
           description: item.description,
@@ -318,10 +332,10 @@ export class InvoiceService {
           rate: item.rate,
           gst_rate: item.gst_rate,
           hsn_code: item.hsn_code ?? null,
-          sac_code: null,
-          unit: 'NOS',
-          discount_amount: 0,
-          cess_rate: 0,
+          sac_code: item.sac_code ?? null,
+          unit: item.unit || 'NOS',
+          discount_amount: Number(item.discount_amount) || 0,
+          cess_rate: Number(item.cess_rate) || 0,
         })),
         currency: (current.currency as any) || 'INR',
         exchangeRate: current.exchange_rate || 1,
@@ -447,9 +461,9 @@ export class InvoiceService {
   ): Promise<Result<Invoice>> {
     try {
       // 'paid' settles money — it may only be set by the verified-payment
-      // path (markInvoicePaid → mark_invoice_paid_transactional, which
-      // requires completed payments covering the total). A direct UPDATE
-      // here would settle the invoice with zero proof of payment.
+      // path (markInvoicePaid → the atomic settlement RPC, which requires
+      // completed payments covering the total). A direct UPDATE here would
+      // settle the invoice with zero proof of payment.
       if (status === 'paid') {
         throw new Error('Use markInvoicePaid (requires a verified payment) — direct status updates cannot settle invoices');
       }
@@ -483,9 +497,11 @@ export class InvoiceService {
     }
   }
 
-  static async markInvoicePaid(workspaceId: string, profileId: string, id: string): Promise<Result<Invoice>> {
+  static async markInvoicePaid(workspaceId: string, _profileId: string, id: string): Promise<Result<Invoice>> {
     try {
-      const result = await InvoiceRepository.markInvoicePaidTransactional(workspaceId, profileId, id);
+      // The RPC identifies the actor from auth.uid(); the parameter is kept in
+      // the signature only so existing hooks don't have to change.
+      const result = await InvoiceRepository.markInvoicePaidTransactional(workspaceId, id);
       if (!result.success || !result.invoice) {
         throw result.error || new Error('Failed to mark invoice as paid');
       }
