@@ -93,19 +93,6 @@ export function useProjectDetails({
 
   const deliverables = deliverablesResult || [];
 
-  // Email logs query
-  const { data: emailLogsResult } = useQuery({
-    queryKey: ['emailLogs', workspaceId, projectId],
-    queryFn: async () => {
-      const res = await ProjectService.getEmailLogs(workspaceId, projectId);
-      return unwrapResult(res);
-    },
-    enabled: !!projectId && activeTab === 'emails',
-    staleTime: 60000,
-  });
-
-  const emailLogs = emailLogsResult || [];
-
   // Proposal mutations - matching template's expected interface
   const saveProposal = useMutation({
     mutationFn: async (data: { proposalId: string | undefined; proposalData: any; status: 'draft' | 'sent' }) =>
@@ -264,7 +251,6 @@ export function useProjectDetails({
     contract,
     invoices,
     deliverables,
-    emailLogs,
     isLoading,
     error,
     activeTab,

@@ -24,7 +24,7 @@ export class ContractService {
     status: 'draft' | 'sent'
   ): Promise<Result<Contract>> {
     try {
-      const project = await ProjectRepository.getById(workspaceId, projectId);
+      const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
 
       // The caller-supplied contractId is never trusted as the update
@@ -75,7 +75,7 @@ export class ContractService {
         });
       }
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId,

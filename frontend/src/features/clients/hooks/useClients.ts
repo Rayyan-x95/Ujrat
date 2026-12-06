@@ -15,7 +15,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
       if (res.success === false) throw res.error;
       return res.data;
     },
-    enabled: !!workspaceId,
+    enabled: !!workspaceId && options.enabled !== false,
   });
 
   const addClientMutation = useMutation({

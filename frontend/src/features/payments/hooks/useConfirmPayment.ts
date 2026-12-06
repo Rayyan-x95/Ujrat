@@ -17,6 +17,7 @@ export function useConfirmPayment(workspaceId: string, profileId: string, option
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
+      queryClient.invalidateQueries({ queryKey: ['payment-counts', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
       addToast('success', 'Payment Confirmed', 'The invoice has been transitioned to paid.');

@@ -44,13 +44,11 @@ describe('Portal bundle — single RPC', () => {
 
   it('fetches everything with one getBundle call (no legacy fallbacks)', async () => {
     const bundleSpy = vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue(mockBundle() as any);
-    const projectSpy = vi.spyOn(PortalRepository, 'getProject');
     const invoicesSpy = vi.spyOn(PortalRepository, 'getInvoices');
 
     const res = await PortalService.getPortalData('tok');
 
     expect(bundleSpy).toHaveBeenCalledTimes(1);
-    expect(projectSpy).not.toHaveBeenCalled();
     expect(invoicesSpy).not.toHaveBeenCalled();
     expect(res.success).toBe(true);
     if (res.success) {
@@ -63,11 +61,9 @@ describe('Portal bundle — single RPC', () => {
 
   it('fails closed when the bundle RPC is unavailable (no silent fallback)', async () => {
     vi.spyOn(PortalRepository, 'getBundle').mockRejectedValue(new Error('Function not found'));
-    const projectSpy = vi.spyOn(PortalRepository, 'getProject');
 
     const res = await PortalService.getPortalData('tok');
     expect(res.success).toBe(false);
-    expect(projectSpy).not.toHaveBeenCalled();
   });
 
   it('getInvoices no longer throws when the items RPC degrades', async () => {

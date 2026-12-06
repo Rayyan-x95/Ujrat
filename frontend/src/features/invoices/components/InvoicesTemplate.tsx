@@ -1,7 +1,8 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ColumnDef } from '@/shared/ui/Table';
-import Table from '@/shared/ui/Table';
+import Table, { PaginationFooter } from '@/shared/ui/Table';
+import { LoadErrorCard } from '@/shared/ui/Feedback';
 import { InvoiceStatusBadge, Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Metric } from '@/shared/ui/Card';
@@ -11,9 +12,10 @@ import { useInvoices } from '@/features/invoices';
 import { InvoiceService } from '@/features/invoices/services/InvoiceService';
 import { useWorkspaceSettings } from '@/features/settings';
 import type { Invoice, InvoiceWithItems } from '@/shared/types';
-import { Printer, Check, Link, AlertCircle, Coins, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Printer, Check, Link, AlertCircle, Coins, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X } from 'lucide-react';
 import { Input, Textarea, CurrencyInput } from '@/shared/ui/Input';
 import { useProjects } from '@/features/projects';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { exportGstr1Csv } from '@/shared/utils/csvExport';
 import { generateInvoiceWhatsAppUrl } from '@/shared/utils/whatsappShare';
 import { formatIndianDate } from '@/shared/utils/date';
@@ -37,10 +39,12 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000 });
+  const [showPicker, setShowPicker] = useState(false);
+  const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000, enabled: showPicker });
   const [page, setPage] = useState(1);
   const [invoiceSearch, setInvoiceSearch] = useState('');
-  const { invoices, isLoading, error, refetch, metrics, total, totalPages, payInvoice, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: invoiceSearch });
+  const debouncedInvoiceSearch = useDebouncedValue(invoiceSearch);
+  const { invoices, isLoading, error, refetch, metrics, total, totalPages, payInvoice, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: debouncedInvoiceSearch });
   const { settings, isLoading: settingsLoading } = useWorkspaceSettings(workspaceId, profileId);
   const vpa = settings?.upi_id ?? null;
   const [invoiceToVerify, setInvoiceToVerify] = useState<Invoice | null>(null);
@@ -49,7 +53,6 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [rejecting, setRejecting] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [showTaxReports, setShowTaxReports] = useState(false);
-  const [showPicker, setShowPicker] = useState(false);
   const [invoiceToDelete, setInvoiceToDelete] = useState<InvoiceWithItems | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [invoiceToEdit, setInvoiceToEdit] = useState<InvoiceWithItems | null>(null);
@@ -148,15 +151,18 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       // the rest). Drafts were never issued and cancelled invoices are
       // void, so neither belongs in a GSTR-1 file.
       const issued = ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'];
-      const allInvoices: InvoiceWithItems[] = [];
-      let page = 1;
-      let totalPages = 1;
-      while (page <= totalPages) {
-        const res = await InvoiceService.listInvoices(workspaceId, { page, pageSize: 1000 });
-        if (res.success === false) throw res.error;
-        totalPages = res.data.totalPages || 1;
-        allInvoices.push(...res.data.data.filter(i => issued.includes(i.status)));
-        page++;
+      const first = await InvoiceService.listInvoices(workspaceId, { page: 1, pageSize: 1000 });
+      if (first.success === false) throw first.error;
+      const allInvoices: InvoiceWithItems[] = [...first.data.data.filter(i => issued.includes(i.status))];
+      const totalPages = first.data.totalPages || 1;
+      if (totalPages > 1) {
+        const rest = await Promise.all(
+          Array.from({ length: totalPages - 1 }, (_, i) => InvoiceService.listInvoices(workspaceId, { page: i + 2, pageSize: 1000 }))
+        );
+        for (const res of rest) {
+          if (res.success === false) throw res.error;
+          allInvoices.push(...res.data.data.filter(i => issued.includes(i.status)));
+        }
       }
       if (allInvoices.length === 0) {
         addToast('warning', 'No Invoices', 'There are no issued invoices available to export.');
@@ -409,18 +415,11 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           title="Invoices"
           description="Invoices could not be loaded."
         />
-        <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4">
-          <div className="p-3 bg-destructive/10 rounded-full text-destructive">
-            <AlertCircle className="h-6 w-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-body font-bold text-foreground">Failed to Load Invoices</h3>
-            <p className="text-small text-muted-foreground max-w-md">
-              {error instanceof Error ? error.message : 'An error occurred while fetching your invoices. Please try again.'}
-            </p>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => refetch?.()}>Retry Loading</Button>
-        </div>
+        <LoadErrorCard
+          title="Failed to Load Invoices"
+          message={error instanceof Error ? error.message : 'An error occurred while fetching your invoices. Please try again.'}
+          onRetry={() => refetch?.()}
+        />
       </div>
     );
   }
@@ -517,31 +516,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         loading={isLoading}
       />
 
-      {totalPages && totalPages > 1 && (
-        <div className="flex justify-between items-center pt-4 border-t border-border-subtle select-none">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={page <= 1}
-            icon={<ChevronLeft className="h-3.5 w-3.5" />}
-          >
-            Previous
-          </Button>
-          <span className="text-small text-muted-foreground font-medium">
-            Page {page} of {totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-            disabled={page >= totalPages}
-            icon={<ChevronRight className="h-3.5 w-3.5" />}
-          >
-            Next
-          </Button>
-        </div>
-      )}
+      <PaginationFooter page={page} totalPages={totalPages ?? 0} onPage={setPage} />
 
       {/* Confirmation Dialog for Verifying Invoice Settlement */}
       <Dialog

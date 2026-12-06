@@ -37,12 +37,6 @@ export interface PortalBundleRaw {
 }
 
 export class PortalRepository {
-  static async getProject(token: string): Promise<Project | null> {
-    const { data, error } = await supabase.rpc('get_portal_project', { token_val: token });
-    if (error) throw new Error(error.message);
-    return data?.[0] || null;
-  }
-
   static async getContract(token: string): Promise<Contract | null> {
     const { data, error } = await supabase.rpc('get_portal_contract', { token_val: token });
     if (error) throw new Error(error.message);
@@ -65,12 +59,6 @@ export class PortalRepository {
       byInvoice.set(it.invoice_id, arr);
     });
     return invoices.map((inv) => ({ ...inv, invoice_items: byInvoice.get(inv.id) || inv.invoice_items || [] }));
-  }
-
-  static async getDeliverables(token: string): Promise<Deliverable[]> {
-    const { data, error } = await supabase.rpc('get_portal_deliverables', { token_val: token });
-    if (error) throw new Error(error.message);
-    return data || [];
   }
 
   static async getBundle(token: string): Promise<PortalBundleRaw | null> {

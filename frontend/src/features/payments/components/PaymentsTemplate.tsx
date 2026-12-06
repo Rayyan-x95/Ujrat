@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/shared/lib/supabaseClient';
 import { usePayments } from '@/features/payments';
 import { useConfirmPayment } from '@/features/payments';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Dialog } from '@/shared/ui/Dialog';
 import type { ColumnDef } from '@/shared/ui/Table';
-import Table from '@/shared/ui/Table';
+import Table, { PaginationFooter } from '@/shared/ui/Table';
+import { LoadErrorCard } from '@/shared/ui/Feedback';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { Check, Search, ChevronLeft, ChevronRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Check, Search, ShieldCheck } from 'lucide-react';
 import { formatCurrency } from '@/shared/utils/currency';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 
 interface PaymentsTemplateProps {
   workspaceId: string;
@@ -26,18 +30,26 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed' | 'failed'>('all');
   const [paymentToConfirm, setPaymentToConfirm] = useState<any | null>(null);
 
+  const debouncedSearch = useDebouncedValue(search);
+
   const { paymentsResult, isLoading, error, refetch } = usePayments(workspaceId, {
     page,
-    search,
+    search: debouncedSearch,
     filter: {
       status: statusFilter !== 'all' ? statusFilter : undefined,
     },
   });
 
-  const { paymentsResult: pendingCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1, filter: { status: 'pending' } });
-  const { paymentsResult: completedCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1, filter: { status: 'completed' } });
-  const { paymentsResult: failedCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1, filter: { status: 'failed' } });
-  const { paymentsResult: allCountResult } = usePayments(workspaceId, { page: 1, pageSize: 1 });
+  // One counts round trip instead of four pageSize:1 list queries.
+  const { data: paymentCounts } = useQuery({
+    queryKey: ['payment-counts', workspaceId],
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)('get_payment_counts', { p_workspace_id: workspaceId });
+      if (error) throw error;
+      return data as { total: number; pending: number; completed: number; failed: number };
+    },
+    enabled: !!workspaceId,
+  });
 
   const confirmPaymentMutation = useConfirmPayment(workspaceId, profileId, { addToast });
 
@@ -143,18 +155,11 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
           title="Payments Ledger"
           description="Payment records could not be loaded."
         />
-        <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4">
-          <div className="p-3 bg-destructive/10 rounded-full text-destructive">
-            <AlertCircle className="h-6 w-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-body font-bold text-foreground">Failed to Load Payments</h3>
-            <p className="text-small text-muted-foreground max-w-md">
-              {error instanceof Error ? error.message : 'An error occurred while fetching your payment records. Please try again.'}
-            </p>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => refetch?.()}>Retry Loading</Button>
-        </div>
+        <LoadErrorCard
+          title="Failed to Load Payments"
+          message={error instanceof Error ? error.message : 'An error occurred while fetching your payment records. Please try again.'}
+          onRetry={() => refetch?.()}
+        />
       </div>
     );
   }
@@ -180,10 +185,10 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
             >
               {tab}
               <span className="ml-1.5 tabular-nums opacity-70">
-                {tab === 'all' ? (allCountResult?.total ?? '—')
-                  : tab === 'pending' ? (pendingCountResult?.total ?? '—')
-                  : tab === 'completed' ? (completedCountResult?.total ?? '—')
-                  : (failedCountResult?.total ?? '—')}
+                {tab === 'all' ? (paymentCounts?.total ?? '—')
+                  : tab === 'pending' ? (paymentCounts?.pending ?? '—')
+                  : tab === 'completed' ? (paymentCounts?.completed ?? '—')
+                  : (paymentCounts?.failed ?? '—')}
               </span>
             </button>
           ))}
@@ -218,31 +223,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
         }}
       />
 
-      {data && data.totalPages > 1 && (
-        <div className="flex justify-between items-center pt-4 border-t border-border-subtle select-none">
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => setPage(p => Math.max(1, p - 1))} 
-            disabled={page <= 1}
-            icon={<ChevronLeft className="h-3.5 w-3.5" />}
-          >
-            Previous
-          </Button>
-          <span className="text-small text-muted-foreground font-medium">
-            Page {page} of {data.totalPages}
-          </span>
-          <Button 
-            variant="outline" 
-            size="sm" 
-            onClick={() => setPage(p => Math.min(data.totalPages, p + 1))} 
-            disabled={page >= data.totalPages}
-            icon={<ChevronRight className="h-3.5 w-3.5" />}
-          >
-            Next
-          </Button>
-        </div>
-      )}
+      <PaginationFooter page={page} totalPages={data?.totalPages ?? 0} onPage={setPage} />
 
       <Dialog
         open={!!paymentToConfirm}

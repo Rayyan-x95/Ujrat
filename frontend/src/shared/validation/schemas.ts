@@ -111,12 +111,6 @@ export const ProposalSchema = z.object({
   client_feedback: z.string().optional().nullable(),
 });
 
-export const ProposalSectionSchema = z.object({
-  title: z.string().min(1, 'Section title is required'),
-  content: z.string().optional().nullable(),
-  sort_order: z.coerce.number().int().default(0),
-});
-
 // Contract & signature validation
 export const ContractSchema = z.object({
   introduction: z.string().min(10, 'Contract introduction is required'),

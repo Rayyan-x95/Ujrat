@@ -29,7 +29,7 @@ export class ClientService {
       const client = await ClientRepository.create(workspaceId, validated as ClientInsert);
 
       // 3. Log Activity
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         action: 'Client Created',
@@ -51,7 +51,7 @@ export class ClientService {
     try {
       const client = await ClientRepository.update(workspaceId, id, clientData);
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         action: 'Client Updated',
@@ -68,7 +68,7 @@ export class ClientService {
     try {
       await ClientRepository.softDelete(workspaceId, id);
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         action: 'Client Archived',

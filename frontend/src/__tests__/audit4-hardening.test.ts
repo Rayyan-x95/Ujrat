@@ -100,7 +100,7 @@ describe('Audit 4 Wave 4 — auth/workspace', () => {
 describe('Audit 4 Wave 5 — exports and locks', () => {
   it('neutralises spreadsheet formula cells in CSV export', () => {
     const src = read('frontend/src/shared/utils/csvExport.ts');
-    expect(src).toContain("/^[=+\\-@\\t\\r]/");
+    expect(src).toContain("/^\\s*[=+\\-@\\t\\r]/");
   });
 
   it('gates the printable UPI QR to payable statuses', () => {
@@ -132,5 +132,37 @@ describe('Audit 4 Wave 5 — exports and locks', () => {
   it('only logs/emails when portal signing actually inserts', () => {
     expect(SIGNING_SQL).toContain('RETURNING id INTO v_inserted_id');
     expect(SIGNING_SQL).toContain('IF v_inserted_id IS NOT NULL THEN');
+  });
+});
+
+describe('Inherited audit — scale, dead paths, lean', () => {
+  const SCALE_SQL = read('backend/supabase/migrations/20261206000007_inherited_scale_and_dead_email.sql');
+
+  it('throttles portal view rows to one per hour', () => {
+    expect(SCALE_SQL).toContain("AND created_at > now() - interval '1 hour'");
+  });
+
+  it('no longer queues email_logs from portal signing', () => {
+    expect(SCALE_SQL).not.toContain('INSERT INTO public.email_logs');
+  });
+
+  it('batches retention deletes and prunes payment_audit_logs/file_uploads', () => {
+    expect(SCALE_SQL).toContain('LIMIT 5000');
+    expect(SCALE_SQL).toContain('DELETE FROM public.payment_audit_logs');
+    expect(SCALE_SQL).toContain('DELETE FROM public.file_uploads');
+    expect(SCALE_SQL).toContain('idx_payment_audit_logs_created_at');
+  });
+
+  it('does not pre-check deliverable membership on the client before signed URLs', () => {
+    const src = read('frontend/src/features/portal/services/PortalService.ts');
+    expect(src).not.toContain('PortalRepository.getDeliverables');
+    expect(src).not.toContain('PortalRepository.getProject(');
+  });
+
+  it('fetches remaining pages in parallel and slims the guard fetch', () => {
+    const repo = read('frontend/src/shared/utils/repository.ts');
+    expect(repo).toContain('Promise.all(');
+    const projects = read('frontend/src/features/projects/repositories/ProjectRepository.ts');
+    expect(projects).toContain("select('id,name,status,client_id')");
   });
 });

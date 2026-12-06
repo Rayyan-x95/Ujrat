@@ -1,6 +1,5 @@
 import { ProjectRepository } from '../repositories/ProjectRepository';
 import { ClientRepository } from '@/features/clients/repositories/ClientRepository';
-import { EmailLogRepository } from '@/features/auth/repositories/EmailLogRepository';
 import { ProjectSchema } from '@/shared/validation/schemas';
 import { LoggingService } from '@/features/auth/services/LoggingService';
 import { ProjectStateMachine } from '@/shared/utils/StateMachine';
@@ -10,7 +9,6 @@ import type {
   Result,
   QueryOptions,
   PaginatedResult,
-  EmailLog,
   ProjectStatus,
   ProjectInsert,
 } from '@/shared/types';
@@ -80,7 +78,7 @@ export class ProjectService {
 
       const project = await ProjectRepository.create(workspaceId, validated as ProjectInsert);
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId: project.id,
@@ -101,7 +99,7 @@ export class ProjectService {
     projectData: Partial<Project>
   ): Promise<Result<Project>> {
     try {
-      const current = await ProjectRepository.getById(workspaceId, id);
+      const current = await ProjectRepository.getProjectGuard(workspaceId, id);
       if (!current) {
         throw new Error('Project not found');
       }
@@ -115,7 +113,7 @@ export class ProjectService {
 
       const project = await ProjectRepository.update(workspaceId, id, projectData);
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId: id,
@@ -137,7 +135,7 @@ export class ProjectService {
     try {
       await ProjectRepository.softDelete(workspaceId, id);
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId: id,
@@ -158,7 +156,7 @@ export class ProjectService {
     status: Project['status']
   ): Promise<Result<Project>> {
     try {
-      const currentProject = await ProjectRepository.getById(workspaceId, id);
+      const currentProject = await ProjectRepository.getProjectGuard(workspaceId, id);
       if (!currentProject) {
         throw new Error('Project not found');
       }
@@ -175,7 +173,7 @@ export class ProjectService {
       // Log only after the write succeeds — a DB-rejected transition must
       // not leave a false entry in the audit trail.
       if (transition) {
-        await LoggingService.logActivity({
+        void LoggingService.logActivity({
           workspaceId,
           profileId,
           projectId: id,
@@ -189,12 +187,4 @@ export class ProjectService {
     }
   }
 
-  static async getEmailLogs(workspaceId: string, projectId: string): Promise<Result<EmailLog[]>> {
-    try {
-      const data = await EmailLogRepository.getByProjectId(workspaceId, projectId);
-      return { success: true, data };
-    } catch (e) {
-      return { success: false, error: e as Error };
-    }
-  }
 }

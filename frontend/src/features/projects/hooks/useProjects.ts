@@ -15,7 +15,7 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
       if (res.success === false) throw res.error;
       return res.data;
     },
-    enabled: !!workspaceId,
+    enabled: !!workspaceId && options.enabled !== false,
   });
 
   const addProjectMutation = useMutation({

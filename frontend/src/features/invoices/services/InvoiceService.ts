@@ -66,13 +66,10 @@ export class InvoiceService {
     }
   ): Promise<Result<InvoiceWithItems>> {
     try {
-      const project = await ProjectRepository.getById(workspaceId, projectId);
+      const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
       if (!project) throw new Error('Project not found');
 
-      let client: any = Array.isArray(project.clients) ? project.clients[0] : project.clients;
-      if (!client && project.client_id) {
-        client = await ClientRepository.getById(workspaceId, project.client_id);
-      }
+      const client: any = project.client_id ? await ClientRepository.getById(workspaceId, project.client_id) : null;
       if (!client) throw new Error('Client not found');
 
       const clientId = (invoiceData as any).client_id || project.client_id || client?.id;
@@ -298,12 +295,9 @@ export class InvoiceService {
         throw new Error('Only draft invoices can be edited. Void or credit-note them instead.');
       }
 
-      const project = await ProjectRepository.getById(workspaceId, current.project_id);
+      const project = await ProjectRepository.getProjectGuard(workspaceId, current.project_id);
       if (!project) throw new Error('Project not found');
-      let client: any = Array.isArray(project.clients) ? project.clients[0] : project.clients;
-      if (!client && project.client_id) {
-        client = await ClientRepository.getById(workspaceId, project.client_id);
-      }
+      const client: any = project.client_id ? await ClientRepository.getById(workspaceId, project.client_id) : null;
       if (!client) throw new Error('Client not found');
 
       const workspaceSettingsResult = await WorkspaceService.getSettings(workspaceId);
@@ -393,7 +387,7 @@ export class InvoiceService {
         itemsWithGST as any
       );
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId: current.project_id,
@@ -441,7 +435,7 @@ export class InvoiceService {
 
       await InvoiceRepository.softDelete(workspaceId, id);
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId: current.project_id,
@@ -484,7 +478,7 @@ export class InvoiceService {
           invoiceNumber: currentInvoice.invoice_number,
         });
 
-        await LoggingService.logActivity({
+        void LoggingService.logActivity({
           workspaceId,
           profileId,
           action: transition.activityLog.action,

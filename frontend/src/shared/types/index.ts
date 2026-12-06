@@ -17,9 +17,7 @@ export type InvoiceItem = Database['public']['Tables']['invoice_items']['Row'];
 export type Payment = Database['public']['Tables']['payments']['Row'];
 
 export type Deliverable = Database['public']['Tables']['deliverables']['Row'];
-export type FileUpload = Database['public']['Tables']['file_uploads']['Row'];
 export type ActivityLog = Database['public']['Tables']['activity_logs']['Row'];
-export type EmailLog = Database['public']['Tables']['email_logs']['Row'];
 
 // Insert types (without id, created_at, updated_at, deleted_at)
 export type ClientInsert = Database['public']['Tables']['clients']['Insert'];
@@ -37,13 +35,10 @@ export type DeliverableInsert = Database['public']['Tables']['deliverables']['In
 // Update types (partial, without id, created_at, updated_at, deleted_at)
 export type ClientUpdate = Database['public']['Tables']['clients']['Update'];
 export type ProjectUpdate = Database['public']['Tables']['projects']['Update'];
-export type ProjectBriefUpdate = Database['public']['Tables']['project_briefs']['Update'];
 export type ProposalUpdate = Database['public']['Tables']['proposals']['Update'];
 export type ProposalSectionUpdate = Database['public']['Tables']['proposal_sections']['Update'];
 export type ContractUpdate = Database['public']['Tables']['contracts']['Update'];
 export type InvoiceUpdate = Database['public']['Tables']['invoices']['Update'];
-export type PaymentUpdate = Database['public']['Tables']['payments']['Update'];
-export type DeliverableUpdate = Database['public']['Tables']['deliverables']['Update'];
 
 // Status enums - must match StateMachine union types for type safety
 export type InvoiceStatus = 'draft' | 'sent' | 'viewed' | 'pending_verification' | 'paid' | 'partially_paid' | 'overdue' | 'cancelled';
@@ -51,7 +46,6 @@ export type PaymentStatus = 'pending' | 'pending_verification' | 'completed' | '
 export type ProjectStatus = 'lead' | 'proposal' | 'approved' | 'contract_signed' | 'advance_paid' | 'in_progress' | 'delivered' | 'invoice_sent' | 'paid' | 'completed' | 'archived';
 export type ProposalStatus = 'draft' | 'sent' | 'approved' | 'rejected' | 'revision_requested';
 export type ContractStatus = 'draft' | 'sent' | 'signed' | 'void';
-export type ClientStatus = 'active' | 'archived';
 
 // Composite domain model aggregates with proper joined types
 // Using unknown for relations since Supabase doesn't have FK relationships defined
@@ -91,6 +85,7 @@ export interface QueryOptions {
   sortOrder?: 'asc' | 'desc' | undefined;
   search?: string | undefined;
   filter?: Record<string, unknown> | undefined;
+  enabled?: boolean | undefined;
 }
 
 // Universal paginated result wrapper

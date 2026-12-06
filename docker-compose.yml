@@ -8,6 +8,8 @@ services:
         VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-}
         VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY:-}
         VITE_APP_URL: ${VITE_APP_URL:-}
+        VITE_STRIPE_ENABLED: ${VITE_STRIPE_ENABLED:-}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
     image: ujrat:latest
     # No host port / container_name here: replicas sit behind `lb` and the
     # service scales with `--scale app=N` (see docs/DOCKER.md).

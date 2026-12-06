@@ -77,6 +77,22 @@ export class ProjectRepository {
     };
   }
 
+  /**
+   * Slim guard fetch for service actions that only need identity/status.
+   * getById embeds every relation; guards must not pay for that.
+   */
+  static async getProjectGuard(workspaceId: string, id: string): Promise<Pick<Project, 'id' | 'name' | 'status' | 'client_id'> | null> {
+    const { data, error } = await supabase
+      .from('projects')
+      .select('id,name,status,client_id')
+      .eq('id', id)
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data;
+  }
+
   static async create(workspaceId: string, projectData: ProjectInsert): Promise<Project> {
     const { data, error } = await supabase
       .from('projects')

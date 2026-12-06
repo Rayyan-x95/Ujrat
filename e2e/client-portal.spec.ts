@@ -1,46 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { createClient, type Session } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
+import { supabase, signInAsFreelancer, mintPortalToken } from './helpers';
 
-// Load environment variables from .env (root), then the SPA's frontend/.env
-// for the publishable key the legacy anon var retired out of the root file.
-dotenv.config();
-dotenv.config({ path: 'frontend/.env', override: true });
-
-const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-// supabase-js persists the session under this key (see SupabaseClient settings).
-const AUTH_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
-const TEST_EMAIL = 'portal-test@example.com';
-const TEST_PASSWORD = 'password12345';
-
-let session: Session | null = null;
-
-// Supabase auth-js already retries transient fetch errors, but this host's
-// egress to Supabase drops requests for longer than its backoff window.
-async function signInWithRetry() {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await supabase.auth.signInWithPassword({ email: TEST_EMAIL, password: TEST_PASSWORD });
-    if (!res.error) return res;
-    if (attempt === 3) return res;
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-  }
-  throw new Error('unreachable');
-}
-
-// Seed the session instead of driving the login form: headless Chrome
-// occasionally leaves the password POST hanging. The auth spec still covers
-// the real form.
-async function signInAsFreelancer(page: Page) {
-  await page.addInitScript(
-    ([key, value]) => window.localStorage.setItem(key, value),
-    [AUTH_STORAGE_KEY, JSON.stringify(session)] as const,
-  );
-  await page.goto('/dashboard');
-  await expect(page.getByRole('button', { name: 'Dashboard' }).first()).toBeVisible({ timeout: 35000 });
-}
 
 async function clickTab(page: any, tabName: string, isPortal = false) {
   const selector = isPortal
@@ -63,34 +23,13 @@ async function clickTab(page: any, tabName: string, isPortal = false) {
   expect(isActive).toBe(true);
 }
 
-// Portal tokens are hashed at rest (20261107160000): the raw value is
-// mintable but never readable. The test generates one and stores only its
-// hash, exactly like the freelancer's share action does.
-async function mintPortalToken(projectId: string): Promise<string> {
-  const { randomUUID, createHash } = await import('node:crypto');
-  const raw = randomUUID().replace(/-/g, '');
-  const hash = createHash('sha256').update(raw).digest('hex');
-  const { error } = await supabase
-    .from('projects')
-    .update({
-      portal_token_hash: hash,
-      portal_token_expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
-    })
-    .eq('id', projectId);
-  if (error) throw error;
-  return raw;
-}
 
 test.describe('Client Portal Flow', () => {
   test.beforeEach(async ({ page }) => {
     page.on('console', msg => console.log('BROWSER CONSOLE:', msg.text()));
     page.on('pageerror', err => console.log('BROWSER EXCEPTION:', err.message));
 
-    // Authenticate the Node.js test client for RLS-scoped seeding/assertions.
-    const { error: authError } = await signInWithRetry();
-    if (authError) throw authError;
-    session = (await supabase.auth.getSession()).data.session;
-
+    // signInAsFreelancer ensures the shared test session on first use.
     await signInAsFreelancer(page);
 
     // Ensure the workspace_settings has a upi_id configured so the payment panel is rendered in client portal

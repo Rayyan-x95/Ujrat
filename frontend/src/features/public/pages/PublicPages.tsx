@@ -1,5 +1,5 @@
 import React from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { SEOMeta } from '@/shared/ui/SEOMeta';
 import { 
   JSONLD, 
@@ -10,8 +10,7 @@ import {
   getFAQSchema, 
   getPricingOfferSchema 
 } from '@/shared/ui/JSONLD';
-import { UjratLogo } from '@/shared/ui/UjratLogo';
-import { UniversalNavbar } from '@/shared/ui/UniversalNavbar';
+import { UniversalNavbar, PublicFooter } from '@/shared/ui/UniversalNavbar';
 import { Button } from '@/shared/ui/Button';
 import { 
   ShieldCheck, 
@@ -38,47 +37,7 @@ const PublicLayout: React.FC<{ children: React.ReactNode; activePath: string }> 
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-border-subtle bg-card py-12 text-small text-muted-foreground">
-        <div className="mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-5 gap-8">
-          <div className="col-span-2 space-y-4">
-            <UjratLogo size={38} showText={true} />
-            <p className="text-small text-muted-foreground leading-relaxed max-w-xs">
-              Ujrat is the modern freelance workflow engine and GST invoicing portal for Indian freelancers. 100% free.
-            </p>
-            <p className="text-[11px] text-muted-foreground">
-              © {new Date().getFullYear()} Ujrat. All rights reserved.
-            </p>
-          </div>
-          <div>
-            <h3 className="font-semibold text-foreground text-small mb-4">Product</h3>
-            <ul className="space-y-2.5">
-              <li><Link to="/features" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Features</Link></li>
-              <li><Link to="/pricing" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Pricing</Link></li>
-              <li><Link to="/signup" className="hover:text-foreground hover:underline underline-offset-4 transition-colors font-medium text-primary">Start Free</Link></li>
-              <li><Link to="/gst" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">GST Engine</Link></li>
-              <li><Link to="/upi" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">UPI Payouts</Link></li>
-              <li><Link to="/contracts" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">E-Contracts</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-foreground text-small mb-4">Resources</h3>
-            <ul className="space-y-2.5">
-              <li><Link to="/docs" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Documentation</Link></li>
-              <li><Link to="/faq" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">FAQs</Link></li>
-              <li><Link to="/status" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Status</Link></li>
-              <li><Link to="/contact" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Contact</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="font-semibold text-foreground text-small mb-4">Legal</h3>
-            <ul className="space-y-2.5">
-              <li><Link to="/privacy" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Terms of Service</Link></li>
-              <li><Link to="/security" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Security Rules</Link></li>
-            </ul>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter variant="public" tagline="Ujrat is the modern freelance workflow engine and GST invoicing portal for Indian freelancers. 100% free." />
     </div>
   );
 };

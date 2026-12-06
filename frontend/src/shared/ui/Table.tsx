@@ -1,5 +1,7 @@
 import React, { useState, useMemo, useDeferredValue } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { EmptyState } from './Feedback';
+import { Button } from './Button';
 
 export interface ColumnDef<T> {
   key: keyof T | string;
@@ -286,6 +288,39 @@ function Table<T extends object>({
     </div>
   );
 }
+
+export const PaginationFooter: React.FC<{
+  page: number;
+  totalPages: number;
+  onPage: (page: number) => void;
+}> = ({ page, totalPages, onPage }) => {
+  if (totalPages <= 1) return null;
+  return (
+    <div className="flex justify-between items-center pt-4 border-t border-border-subtle select-none">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => onPage(Math.max(1, page - 1))}
+        disabled={page <= 1}
+        icon={<ChevronLeft className="h-3.5 w-3.5" />}
+      >
+        Previous
+      </Button>
+      <span className="text-small text-muted-foreground font-medium">
+        Page {page} of {totalPages}
+      </span>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => onPage(Math.min(totalPages, page + 1))}
+        disabled={page >= totalPages}
+        icon={<ChevronRight className="h-3.5 w-3.5" />}
+      >
+        Next
+      </Button>
+    </div>
+  );
+};
 
 export { Table };
 export default Table;

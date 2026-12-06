@@ -215,3 +215,46 @@ Live project ipibagojxiwunazkfkdx after push + edge deploy:
 ## Owner-only (unchanged)
 
 Supabase plan upgrade, SMTP + mailer_autoconfirm, leaked-password protection toggle, GitHub repo visibility/fork check, Stripe secrets if card payments are enabled, VITE_SENTRY_DSN in hosting envs.
+
+## Inherited-repo audit pass - scale, dead paths, lean (19 findings)
+
+Fixed one by one. Security extras beyond the 19 are marked [S].
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Signing queued email_logs rows forever; no sender, no UI surface (query gated on a nonexistent emails tab) | Email insert removed from submit_portal_signature (migration 20261206000007); EmailLogRepository, getEmailLogs, hook query, prop plumbing deleted |
+| 2 | get_portal_bundle inserted a view row per call and counted all views per read | At most one view row per project per hour (same migration); verified live: viewCount flat across consecutive calls |
+| 3 | getById (four embedded relations) used as a status guard in nine service actions | Slim getProjectGuard (id,name,status,client_id) at all guard sites; invoice create/edit fetch the client directly |
+| 4 | Retention cron: unbounded deletes, no created_at index; payment_audit_logs and file_uploads never pruned | created_at indexes, batched 5,000-row deletes, both tables added to the job (same migration) |
+| 5 | Portal download re-checked membership client-side (two list fetches) before the edge function re-checked everything | Pre-checks deleted (server is sole authority, its denial message is surfaced); now-unused PortalRepository.getProject/getDeliverables deleted |
+| 6 | Docker builds could never set VITE_SENTRY_DSN (no build arg); compose also missed VITE_STRIPE_ENABLED | Args added in Dockerfile, docker-compose.yml, and docker.yml build steps |
+| 7 | 17 awaited activity-log inserts on every mutation; payment verify pre-read three times what the RPC re-checks under lock | Logs are fire-and-forget (void); amount/pending preflight deleted, RPC is sole checker (test updated to the delegation) |
+| 8 | Invoice/payment search queried the server per keystroke | Both searches debounced via the existing useDebouncedValue |
+| 9 | Pickers fetched 1,000 rows on mount (silently dropping row 1001+); payments page mounted four count queries refetching on every confirm | Pickers gated on dialog-open (enabled option added to useClients/useProjects and QueryOptions); counts folded into get_payment_counts RPC (same migration), invalidated on confirm |
+| 10 | Backup/GSTR-1 aggregation moved whole datasets sequentially through the browser | fetchAllPages and both export loops fetch remaining pages in parallel after page 1; workspace JSON no longer pretty-printed |
+| 11 | Dead speculative types (~102 lines): PaymentTypes file, four GSTR entry interfaces, GST_RATES, ProposalSectionSchema, five shared aliases | Deleted, grep-verified across the tree including tests |
+| 12 | Load-error card copied 5x, pagination footer 4x | LoadErrorCard (shared/ui/Feedback) and PaginationFooter (shared/ui/Table, self-hides at one page) replace all nine sites |
+| 13 | Near-identical public footers in LandingPage and PublicPages | One PublicFooter with landing/public variants (link differences preserved by variant, taglines by prop) |
+| 14 | WhatsApp portal/reminder helpers kept alive only by tests | Deleted with their tests; invoice share helper kept |
+| 15 | formatFriendlyDate dead; ProposalTab re-implemented deadline formatting | formatDeadline moved verbatim into shared/utils/date; dead helper and its test removed |
+| 16 | e2e preambles duplicated in three specs | e2e/helpers.ts (client, session seeding, portal-token minting); specs rewired, 95 tests still listed |
+| 17 | Duplicate Toast types forced an `as any` at the renderer | Store type is canonical (gains duration); duplicate deleted, cast dropped |
+| 18 | Error-dedupe map in LoggingService never evicted | Expired entries pruned opportunistically past 500 keys |
+| 19 | oxlint declared in both root and frontend devDependencies | Frontend copy removed; lockfile synced (one-line diff) |
+
+Security extras this pass:
+
+- [S] Spreadsheet formula injection: escapeCsvCell now also neutralises cells with leading whitespace before = + - @ (some readers trim before evaluating). This is the only CSV builder in the app; no XLSX generation exists anywhere. Workspace backup is JSON (no formula surface).
+- [S] Upload MIME allowlist: an empty/missing file.type no longer bypasses per-bucket allowlists in StorageService.validateFile.
+- [S] CI hardening: top-level `permissions: contents: read` added to ci.yml and supabase-functions.yml (docker.yml already had it). The two failures behind the notification mail were old runs (0240587 on Dec 5 and an older Docker run); every run since is green, and npm audit reports 0 vulnerabilities. The single innerHTML sink (env.ts overlay) interpolates only fixed variable names - verified safe, left unchanged.
+- Folder cleanup: removed generated artifacts (playwright-report, test-results, frontend/dist, frontend/dist-ssr, stray root supabase/.temp). backend/supabase/.temp kept (CLI link state).
+
+### Verification
+
+typecheck clean; lint clean (warnings only, pre-existing); **379 passed + 1 skipped** tests (18 new/deleted-case adjustments included); build 14 routes; typecheck:edge unchanged; validate:migrations (45 files); validate:security passed; npm audit 0 vulnerabilities.
+
+Live project ipibagojxiwunazkfkdx after migration 20261206000007:
+
+- rpc/get_payment_counts returns {total:20, pending:0, completed:12, failed:8} for the test workspace.
+- Two consecutive get_portal_bundle calls leave viewCount unchanged (hourly throttle works); bundle still returns proposal pricing.
+- submit_portal_signature with a bogus token reaches the new body (invalid-token error).

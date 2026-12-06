@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { generateInvoiceWhatsAppUrl, generatePortalWhatsAppUrl } from '@/shared/utils/whatsappShare';
+import { generateInvoiceWhatsAppUrl } from '@/shared/utils/whatsappShare';
 import { COMMON_FREELANCE_SAC_CODES } from '@/features/invoices/constants/sacCodes';
 
 describe('Quality of Life (QoL) Suite', () => {
@@ -33,13 +33,6 @@ describe('Quality of Life (QoL) Suite', () => {
       expect(decoded).toContain('₹50,000');
     });
 
-    it('generates portal link WhatsApp sharing URL', () => {
-      const url = generatePortalWhatsAppUrl('E-commerce Mobile App', '+91-9988776655', 'https://ujrat.ninety5.in/portal/xyz');
-      expect(url.startsWith('https://wa.me/919988776655?text=')).toBe(true);
-      const decoded = decodeURIComponent(url);
-      expect(decoded).toContain('E-commerce Mobile App');
-      expect(decoded).toContain('https://ujrat.ninety5.in/portal/xyz');
-    });
   });
 
   describe('Indian Freelancer SAC Presets', () => {

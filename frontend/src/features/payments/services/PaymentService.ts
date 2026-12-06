@@ -10,7 +10,6 @@ import type { Result, QueryOptions, PaginatedResult, Payment, InvoiceStatus } fr
 import { UTR_REGEX } from '../constants/PaymentConstants';
 import { PaymentStateMachine, InvoiceStateMachine } from '@/shared/utils/StateMachine';
 import { LoggingService } from '@/features/auth/services/LoggingService';
-import { toPaise } from '@/shared/utils/currency';
 
 export class PaymentService {
   /**
@@ -325,24 +324,9 @@ export class PaymentService {
         throw new Error('Invoice not found');
       }
 
-      // Fast UX preflight only — the RPC re-checks every guard under the
-      // invoice row lock, so a stale pre-read can never corrupt the balance.
-      if (status === 'completed') {
-        const allPayments = await PaymentRepository.getByInvoiceId(workspaceId, invoice.id);
-        const otherPending = allPayments.filter(
-          p => p.id !== payment.id && (p.status === 'pending' || p.status === 'pending_verification')
-        );
-        if (otherPending.length > 0) {
-          throw new Error('Other payment attempts are still pending verification for this invoice.');
-        }
-        const invoiceTotalPaise = toPaise(Number(invoice.total || 0));
-        const otherCompletedSumPaise = allPayments
-          .filter(p => p.id !== payment.id && p.status === 'completed')
-          .reduce((sum, p) => sum + toPaise(Number(p.amount)), 0);
-        if (toPaise(Number(payment.amount)) > invoiceTotalPaise - otherCompletedSumPaise) {
-          throw new Error('Payment amount exceeds outstanding invoice balance.');
-        }
-      }
+      // No client preflight beyond the reads above: the RPC re-checks every
+      // guard (other pending claims, outstanding cap) under the invoice row
+      // lock and returns the real DB rows.
 
       // One atomic RPC for approve AND reject, partial AND full: it locks the
       // invoice, moves exactly this payment, recomputes the balance from the
@@ -356,7 +340,7 @@ export class PaymentService {
           notes
         );
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         action: transitionPayment.activityLog.action,
@@ -369,7 +353,7 @@ export class PaymentService {
           updatedInvoice.status as InvoiceStatus,
           { invoiceId: invoice.id, invoiceNumber: invoice.invoice_number }
         );
-        await LoggingService.logActivity({
+        void LoggingService.logActivity({
           workspaceId,
           profileId,
           action: transitionInvoice.activityLog.action,

@@ -48,18 +48,19 @@ export function toPaginatedResult<T>(
 export async function fetchAllPages<T>(
   fetchPage: (page: number) => Promise<PaginatedResult<T>>,
 ): Promise<PaginatedResult<T>> {
-  const rows: T[] = [];
-  let page = 1;
-  let total = 0;
-  let totalPages = 1;
+  const first = await fetchPage(1);
+  const rows: T[] = [...first.data];
+  const total = first.total;
+  const totalPages = first.totalPages;
 
-  do {
-    const result = await fetchPage(page);
-    rows.push(...result.data);
-    total = result.total;
-    totalPages = result.totalPages;
-    page += 1;
-  } while (page <= totalPages);
+  if (totalPages > 1) {
+    // Page 1 already reported the exact total, so the rest can go in
+    // parallel instead of one round trip per page.
+    const rest = await Promise.all(
+      Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 2))
+    );
+    for (const result of rest) rows.push(...result.data);
+  }
 
   return { data: rows, total, page: 1, pageSize: rows.length, totalPages: 1 };
 }

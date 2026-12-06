@@ -651,39 +651,45 @@ export class TaxRepository {
     const fyLabel = computeFinancialYearLabel(startDate);
 
     const pageSize = 1000;
-    let page = 0;
-    let hasMore = true;
+    const fetchPage = (page: number) => (supabase.from('invoices') as any)
+      .select('id, taxable_amount, subtotal, cgst, sgst, igst, cess_amount, tds_amount, supply_type, client_state, client_gstin', { count: 'exact' })
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .gte('invoice_date', startDate)
+      .lte('invoice_date', endDate)
+      // Drafts were never issued and cancelled invoices are void; counting
+      // them inflates the filed GSTR-1 numbers.
+      .in('status', ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'])
+      .order('id', { ascending: true })
+      .range(page * pageSize, page * pageSize + pageSize - 1);
+
     const allInvoices: any[] = [];
+    const first = await fetchPage(0);
+    if (first.error) {
+      throw new Error(`Database error aggregating GSTR-1 summary: ${first.error.message}`);
+    }
+    allInvoices.push(...(first.data ?? []));
 
-    while (hasMore) {
-      const from = page * pageSize;
-      const to = from + pageSize - 1;
-
-      const { data, error } = await (supabase.from('invoices') as any)
-        .select('id, taxable_amount, subtotal, cgst, sgst, igst, cess_amount, tds_amount, supply_type, client_state, client_gstin')
-        .eq('workspace_id', workspaceId)
-        .is('deleted_at', null)
-        .gte('invoice_date', startDate)
-        .lte('invoice_date', endDate)
-        // Drafts were never issued and cancelled invoices are void; counting
-        // them inflates the filed GSTR-1 numbers.
-        .in('status', ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'])
-        .order('id', { ascending: true })
-        .range(from, to);
-
-      if (error) {
-        throw new Error(`Database error aggregating GSTR-1 summary: ${error.message}`);
-      }
-
-      if (data && data.length > 0) {
-        allInvoices.push(...data);
-        if (data.length < pageSize) {
-          hasMore = false;
-        } else {
-          page++;
+    if (first.count != null) {
+      // Exact total from page 1: fetch the remaining pages in parallel.
+      const totalPages = Math.ceil(first.count / pageSize);
+      if (totalPages > 1) {
+        const rest = await Promise.all(Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 1)));
+        for (const r of rest) {
+          if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
+          allInvoices.push(...(r.data ?? []));
         }
-      } else {
-        hasMore = false;
+      }
+    } else {
+      // No count reported: fall back to sequential paging.
+      let page = 1;
+      let lastLen = (first.data ?? []).length;
+      while (lastLen === pageSize) {
+        const r = await fetchPage(page);
+        if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
+        allInvoices.push(...(r.data ?? []));
+        lastLen = (r.data ?? []).length;
+        page++;
       }
     }
 

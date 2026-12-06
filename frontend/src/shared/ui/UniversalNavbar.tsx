@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Button } from './Button';
+import { UjratLogo } from './UjratLogo';
 import { Menu, X, ArrowRight } from 'lucide-react';
 
 interface UniversalNavbarProps {
@@ -174,5 +175,53 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
     </header>
   );
 };
+
+export const PublicFooter: React.FC<{ tagline: string; variant: 'landing' | 'public' }> = ({ tagline, variant }) => (
+  <footer className="border-t border-border-subtle bg-card py-12 text-small text-muted-foreground">
+    <div className="mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-5 gap-8">
+      <div className="col-span-2 space-y-4">
+        <UjratLogo size={38} showText={true} />
+        <p className="text-small text-muted-foreground leading-relaxed max-w-xs">{tagline}</p>
+        <p className="text-[11px] text-muted-foreground">
+          © {new Date().getFullYear()} Ujrat. All rights reserved.
+        </p>
+      </div>
+      <div>
+        <h3 className="font-semibold text-foreground text-small mb-4">Product</h3>
+        <ul className="space-y-2.5">
+          <li><Link to="/features" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Features</Link></li>
+          <li><Link to="/pricing" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Pricing</Link></li>
+          {variant === 'public' && (
+            <li><Link to="/signup" className="hover:text-foreground hover:underline underline-offset-4 transition-colors font-medium text-primary">Start Free</Link></li>
+          )}
+          <li><Link to="/gst" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">GST Engine</Link></li>
+          <li><Link to="/upi" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">UPI Payouts</Link></li>
+          {variant === 'public' && (
+            <li><Link to="/contracts" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">E-Contracts</Link></li>
+          )}
+        </ul>
+      </div>
+      <div>
+        <h3 className="font-semibold text-foreground text-small mb-4">Resources</h3>
+        <ul className="space-y-2.5">
+          <li><Link to="/docs" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Documentation</Link></li>
+          <li><Link to="/faq" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">FAQs</Link></li>
+          <li><Link to="/status" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Status</Link></li>
+          {variant === 'public' && (
+            <li><Link to="/contact" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Contact</Link></li>
+          )}
+        </ul>
+      </div>
+      <div>
+        <h3 className="font-semibold text-foreground text-small mb-4">Legal</h3>
+        <ul className="space-y-2.5">
+          <li><Link to="/privacy" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Privacy Policy</Link></li>
+          <li><Link to="/terms" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Terms of Service</Link></li>
+          <li><Link to="/security" className="hover:text-foreground hover:underline underline-offset-4 transition-colors">Security Rules</Link></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+);
 
 export default UniversalNavbar;

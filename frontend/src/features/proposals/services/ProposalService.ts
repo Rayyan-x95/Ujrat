@@ -24,7 +24,7 @@ export class ProposalService {
     status: 'draft' | 'sent'
   ): Promise<Result<Proposal>> {
     try {
-      const project = await ProjectRepository.getById(workspaceId, projectId);
+      const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
 
       // Once the workflow has moved past approval, re-sending the proposal
@@ -91,7 +91,7 @@ export class ProposalService {
         proposal = await ProposalRepository.create(workspaceId, fullProposalData);
       }
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId,

@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Badge } from '@/shared/ui/Badge';
-import { DashboardSkeleton } from '@/shared/ui/Feedback';
+import { DashboardSkeleton, LoadErrorCard } from '@/shared/ui/Feedback';
 import { formatCurrency } from '@/shared/utils/currency';
 import { useDashboard } from '@/features/dashboard';
 import { useWorkspaceSettings } from '@/features/settings';
@@ -22,7 +22,6 @@ import {
   X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '@/shared/ui/Button';
 
 interface DashboardTemplateProps {
   workspaceId: string;
@@ -260,18 +259,12 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
 
   if (isError && !metrics) {
     return (
-      <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4 my-8">
-        <div className="p-3 bg-destructive/10 rounded-full text-destructive">
-          <AlertCircle className="h-6 w-6" />
-        </div>
-        <div className="space-y-1">
-          <h3 className="text-body font-bold text-foreground">Failed to Load Dashboard</h3>
-          <p className="text-small text-muted-foreground max-w-md">
-            {error instanceof Error ? error.message : 'An error occurred while fetching your dashboard metrics.'}
-          </p>
-        </div>
-        <Button variant="outline" size="sm" onClick={() => refetch()}>Retry Loading</Button>
-      </div>
+      <LoadErrorCard
+        title="Failed to Load Dashboard"
+        message={error instanceof Error ? error.message : 'An error occurred while fetching your dashboard metrics.'}
+        onRetry={() => refetch()}
+        className="my-8"
+      />
     );
   }
 

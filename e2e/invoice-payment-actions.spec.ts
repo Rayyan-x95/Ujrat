@@ -1,48 +1,7 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { createClient, type Session } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
 import { readFileSync } from 'node:fs';
+import { supabase, ensureSession, openAsFreelancer } from './helpers';
 
-// Load environment variables from .env (root), then the SPA's frontend/.env
-// for the publishable key the legacy anon var retired out of the root file.
-dotenv.config();
-dotenv.config({ path: 'frontend/.env', override: true });
-
-const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-// supabase-js persists the session under this key (see SupabaseClient settings).
-const AUTH_STORAGE_KEY = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
-
-const TEST_EMAIL = 'portal-test@example.com';
-const TEST_PASSWORD = 'password12345';
-
-let session: Session | null = null;
-
-// Supabase auth-js already retries transient fetch errors, but this host's
-// egress to Supabase drops requests for longer than its backoff window.
-async function signInWithRetry() {
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await supabase.auth.signInWithPassword({ email: TEST_EMAIL, password: TEST_PASSWORD });
-    if (!res.error) return res;
-    if (attempt === 3) return res;
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-  }
-  throw new Error('unreachable');
-}
-
-// Seed the session instead of driving the login form: headless Chromium
-// occasionally leaves the password POST hanging with no timeout, which made
-// this spec flaky for reasons unrelated to the product.
-async function openAsFreelancer(page: Page) {
-  await page.addInitScript(
-    ([key, value]) => window.localStorage.setItem(key, value),
-    [AUTH_STORAGE_KEY, JSON.stringify(session)] as const,
-  );
-  await page.goto('/dashboard');
-  await expect(page.getByRole('button', { name: 'Dashboard' }).first()).toBeVisible({ timeout: 35000 });
-}
 
 // The client portal is public: a fresh context guarantees no freelancer session.
 async function openPortal(browser: Browser, token: string) {
@@ -107,10 +66,8 @@ test.describe('Invoice payment actions (reject / share) & contract draft', () =>
   let portalToken = '';
 
   test.beforeAll(async () => {
-    const { data: auth, error: authError } = await signInWithRetry();
-    if (authError) throw authError;
-    session = auth.session;
-    const user = auth.user!;
+    const session = await ensureSession();
+    const user = session.user;
 
     const { data: workspaces } = await supabase
       .from('workspaces')

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ColumnDef } from '@/shared/ui/Table';
-import Table from '@/shared/ui/Table';
+import Table, { PaginationFooter } from '@/shared/ui/Table';
 import { ProjectStatusBadge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
 import { Avatar } from '@/shared/ui/Containers';
-import { ProgressBar } from '@/shared/ui/Feedback';
+import { ProgressBar, LoadErrorCard } from '@/shared/ui/Feedback';
 import { Dialog } from '@/shared/ui/Dialog';
 import { Input, Select, CurrencyInput } from '@/shared/ui/Input';
 import { PageHeader } from '@/shared/ui/PageHeader';
@@ -15,7 +15,7 @@ import { useClients } from '@/features/clients';
 import { PROJECT_PROGRESS } from '@/features/projects/workflowProgress';
 import { formatCurrency } from '@/shared/utils/currency';
 import type { ProjectWithClient, ProjectStatus } from '@/shared/types';
-import { Plus, Calendar1 as Calendar, Coins, ArrowRight, FolderClosed, Users, AlertCircle, Briefcase, Pencil, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Calendar1 as Calendar, Coins, ArrowRight, FolderClosed, Users, AlertCircle, Briefcase, Pencil, Trash2 } from 'lucide-react';
 
 interface ProjectsTemplateProps {
   workspaceId: string;
@@ -42,7 +42,8 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
     sortBy: sort.key ?? undefined,
     sortOrder: sort.dir ?? undefined,
   });
-  const { clients } = useClients(workspaceId, profileId, { pageSize: 1000 });
+  const [showAdd, setShowAdd] = useState(false);
+  const { clients } = useClients(workspaceId, profileId, { pageSize: 1000, enabled: showAdd });
 
   // Deleting the last row of the last page shrinks totalPages; clamp back
   // into range instead of stranding the user on an empty page.
@@ -51,8 +52,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
       setPage(projectsResult.totalPages);
     }
   }, [projectsResult, page]);
-  
-  const [showAdd, setShowAdd] = useState(false);
+
   const [projectToEdit, setProjectToEdit] = useState<ProjectWithClient | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<ProjectWithClient | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -270,18 +270,11 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           title="Projects"
           description="Projects could not be loaded."
         />
-        <div className="flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4">
-          <div className="p-3 bg-destructive/10 rounded-full text-destructive">
-            <AlertCircle className="h-6 w-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-body font-bold text-foreground">Failed to Load Projects</h3>
-            <p className="text-small text-muted-foreground max-w-md">
-              {error instanceof Error ? error.message : 'An error occurred while fetching your projects. Please try again.'}
-            </p>
-          </div>
-          <Button variant="outline" size="sm" onClick={() => refetch?.()}>Retry Loading</Button>
-        </div>
+        <LoadErrorCard
+          title="Failed to Load Projects"
+          message={error instanceof Error ? error.message : 'An error occurred while fetching your projects. Please try again.'}
+          onRetry={() => refetch?.()}
+        />
       </div>
     );
   }
@@ -347,31 +340,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
         loading={isLoading}
       />
 
-      {projectsResult && projectsResult.totalPages > 1 && (
-        <div className="flex justify-between items-center pt-4 border-t border-border-subtle select-none">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage(p => Math.max(1, p - 1))}
-            disabled={page <= 1}
-            icon={<ChevronLeft className="h-3.5 w-3.5" />}
-          >
-            Previous
-          </Button>
-          <span className="text-small text-muted-foreground font-medium">
-            Page {page} of {projectsResult.totalPages}
-          </span>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage(p => Math.min(projectsResult.totalPages, p + 1))}
-            disabled={page >= projectsResult.totalPages}
-            icon={<ChevronRight className="h-3.5 w-3.5" />}
-          >
-            Next
-          </Button>
-        </div>
-      )}
+      <PaginationFooter page={page} totalPages={projectsResult?.totalPages ?? 0} onPage={setPage} />
 
       <Dialog open={showAdd} onClose={() => { setShowAdd(false); setProjectToEdit(null); }} title={projectToEdit ? 'Edit Project' : 'Initialize New Project Pipeline'} size="md">
         <form onSubmit={handleAddProject} className="space-y-4 pt-2">

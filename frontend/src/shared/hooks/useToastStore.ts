@@ -5,6 +5,7 @@ export interface Toast {
   type: 'success' | 'info' | 'warning' | 'error';
   message: string;
   description?: string;
+  duration?: number;
 }
 
 interface ToastStore {

@@ -40,7 +40,8 @@ export class StorageService {
     }
 
     const allowed = ALLOWED_MIME_TYPES[bucket];
-    if (allowed && file.type && !allowed.includes(file.type)) {
+    // An empty/missing MIME type must not bypass the allowlist.
+    if (allowed && !allowed.includes(file.type)) {
       return { valid: false, error: `File type '${file.type}' is not allowed for '${bucket}'. Allowed types: ${allowed.join(', ')}` };
     }
 

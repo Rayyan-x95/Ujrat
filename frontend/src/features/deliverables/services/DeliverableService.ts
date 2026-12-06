@@ -25,7 +25,7 @@ export class DeliverableService {
     }
   ): Promise<Result<Deliverable>> {
     try {
-      const project = await ProjectRepository.getById(workspaceId, projectId);
+      const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
       if (project.status === 'archived' || project.status === 'completed') {
         throw new Error('Deliverables are locked for archived or completed projects');
@@ -42,7 +42,7 @@ export class DeliverableService {
         downloaded_at: null,
       });
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId,
@@ -64,7 +64,7 @@ export class DeliverableService {
     linkUrl: string
   ): Promise<Result<Deliverable>> {
     try {
-      const project = await ProjectRepository.getById(workspaceId, projectId);
+      const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
       if (project.status === 'archived' || project.status === 'completed') {
         throw new Error('Deliverables are locked for archived or completed projects');
@@ -95,7 +95,7 @@ export class DeliverableService {
         downloaded_at: null,
       });
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         projectId,
@@ -117,7 +117,7 @@ export class DeliverableService {
     try {
       await DeliverableRepository.softDelete(workspaceId, id);
 
-      await LoggingService.logActivity({
+      void LoggingService.logActivity({
         workspaceId,
         profileId,
         action: 'Deliverable Removed',

@@ -57,6 +57,11 @@ export class LoggingService {
       if (recentClientErrorKeys.get(key) && now - (recentClientErrorKeys.get(key) as number) < 60_000) {
         return;
       }
+      if (recentClientErrorKeys.size > 500) {
+        for (const [k, v] of recentClientErrorKeys) {
+          if (now - v >= 60_000) recentClientErrorKeys.delete(k);
+        }
+      }
       recentClientErrorKeys.set(key, now);
       await supabase.from('activity_logs').insert({
         workspace_id: workspaceId,

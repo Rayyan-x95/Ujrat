@@ -1,15 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { createClient } from '@supabase/supabase-js';
-import dotenv from 'dotenv';
+import { supabase, mintPortalToken } from './helpers';
 
-dotenv.config();
-// The legacy anon key retired from the root .env; the SPA's publishable key
-// (same var name) lives in frontend/.env and is what the API-seeding here needs.
-dotenv.config({ path: 'frontend/.env', override: true });
-
-const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';
-const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 // One unique user per run — reusing a fixed email made reruns collide.
 const timestamp = Date.now();
@@ -85,25 +76,11 @@ async function createProjectViaAPI(
   }).select().single();
 }
 
-async function getPortalToken(projectId: string) {
-  // Tokens are hashed at rest (20261107170000): the raw value is mintable but
-  // never readable. The test generates one and stores only its hash.
-  const { randomUUID, createHash } = await import('node:crypto');
-  const raw = randomUUID().replace(/-/g, '');
-  const hash = createHash('sha256').update(raw).digest('hex');
-  const { error } = await supabase
-    .from('projects')
-    .update({ portal_token_hash: hash, portal_token_expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString() })
-    .eq('id', projectId);
-  if (error) throw error;
-  return raw;
-}
-
 // Portal tokens are hashed at rest and the UI rotates them whenever the
 // freelancer opens a portal link (reveal-once). Refresh before each portal
 // visit so the test does not depend on a link an earlier UI action retired.
 async function freshPortalUrl() {
-  portalUrl = `/portal/${await getPortalToken(projectId)}`;
+  portalUrl = `/portal/${await mintPortalToken(projectId)}`;
   return portalUrl;
 }
 
@@ -178,7 +155,7 @@ test.describe('Complete Freelancer Business Lifecycle', () => {
       projectId = projectResult.data.id;
       expect(projectId).toBeTruthy();
 
-      portalToken = await getPortalToken(projectId);
+      portalToken = await mintPortalToken(projectId);
       expect(portalToken).toBeTruthy();
       portalUrl = `/portal/${portalToken}`;
     } finally {

@@ -213,20 +213,18 @@ describe('Sprint 2: Financial System Hardening Test Suite', () => {
       expect(rpcSpy).not.toHaveBeenCalled();
     });
 
-    it('blocks approval while another claim is pending (pending_verification included)', async () => {
+    it('delegates the other-pending-claim guard to the RPC (no client preflight)', async () => {
       vi.spyOn(InvoiceRepository, 'getById').mockResolvedValue(mockInvoice as any);
       vi.spyOn(PaymentRepository, 'getById').mockResolvedValue(mockPayment as any);
-      vi.spyOn(PaymentRepository, 'getByInvoiceId').mockResolvedValue([
-        mockPayment,
-        { ...mockPayment, id: 'payment-other', status: 'pending_verification' },
-      ] as any);
-      const rpcSpy = vi.spyOn(PaymentRepository, 'verifyPaymentTransactional');
+      const rpcSpy = vi.spyOn(PaymentRepository, 'verifyPaymentTransactional').mockRejectedValue(
+        new Error('Other payment attempts are still pending verification for this invoice.')
+      );
 
       const result = await PaymentService.verifyPayment('workspace-999', 'verifier-789', 'payment-456', 'completed');
 
       expect(result.success).toBe(false);
       if (!result.success) expect(result.error.message).toContain('still pending verification');
-      expect(rpcSpy).not.toHaveBeenCalled();
+      expect(rpcSpy).toHaveBeenCalledTimes(1);
     });
 
     it('surfaces the RPC error instead of writing around it', async () => {

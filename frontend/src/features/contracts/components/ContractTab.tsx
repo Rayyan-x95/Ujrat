@@ -9,7 +9,6 @@ interface ContractTabProps {
   contract: any;
   projectStatus: string;
   budget: number;
-  emailLogs?: any[];
   projectId?: string;
   onSave: (content: string, status: 'draft' | 'sent') => Promise<void>;
   onViewProposal: () => void;
@@ -19,7 +18,6 @@ export const ContractTab: React.FC<ContractTabProps> = ({
   contract,
   projectStatus,
   budget,
-  emailLogs: _emailLogs = [],
   projectId,
   onSave,
   onViewProposal,

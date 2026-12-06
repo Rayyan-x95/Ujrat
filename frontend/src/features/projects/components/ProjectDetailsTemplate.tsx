@@ -36,7 +36,6 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
     project,
     deliverables,
     invoices,
-    emailLogs,
     isLoading,
     activeTab,
     setActiveTab,
@@ -482,7 +481,6 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
             projectId={project.id}
             projectStatus={project.status}
             budget={project.budget}
-            emailLogs={emailLogs}
             onSave={handleSaveContract}
             onViewProposal={() => setActiveTab('proposal')}
           />

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseLocalDate, formatIndianDate, formatFriendlyDate, isPastDate } from '@/shared/utils/date';
-import { formatDeadline } from '@/features/proposals/components/ProposalTab';
+import { parseLocalDate, formatIndianDate, isPastDate } from '@/shared/utils/date';
+import { formatDeadline } from '@/shared/utils/date';
 
 describe('Date Utility Functions', () => {
   it('parses date-only strings as local calendar days (no UTC off-by-one)', () => {
@@ -15,14 +15,6 @@ describe('Date Utility Functions', () => {
       // Depending on locale interpretation, local timezone offset can change it. Let's test with a string as well.
       // But we can check standard day/month/year parts.
       expect(formatted).toMatch(/\d{2}\/\d{2}\/\d{4}/);
-    });
-  });
-
-  describe('formatFriendlyDate', () => {
-    it('should format date to reader friendly format', () => {
-      const date = new Date('2026-07-04T00:00:00Z');
-      const formatted = formatFriendlyDate(date);
-      expect(formatted).toContain('2026');
     });
   });
 

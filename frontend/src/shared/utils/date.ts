@@ -21,15 +21,25 @@ export function formatIndianDate(date: string | Date): string {
 }
 
 /**
- * Formats a date string or Date object into user friendly descriptive format (e.g. 29 Jun 2026).
+ * Formats a brief deadline as "Target Delivery: <date>". Date-only strings
+ * keep their exact calendar day (UTC branch); other parseable strings use
+ * local formatting; unparseable input passes through unchanged.
  */
-export function formatFriendlyDate(date: string | Date): string {
-  const d = parseLocalDate(date);
-  return d.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
+export function formatDeadline(deadlineStr: string): string {
+  if (!deadlineStr) return '';
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(deadlineStr.trim());
+  if (dateOnlyMatch && dateOnlyMatch[1] && dateOnlyMatch[2] && dateOnlyMatch[3]) {
+    const year = parseInt(dateOnlyMatch[1], 10);
+    const month = parseInt(dateOnlyMatch[2], 10) - 1;
+    const day = parseInt(dateOnlyMatch[3], 10);
+    const d = new Date(Date.UTC(year, month, day));
+    return `Target Delivery: ${d.toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' })}`;
+  }
+  const d = new Date(deadlineStr);
+  if (!isNaN(d.getTime())) {
+    return `Target Delivery: ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+  }
+  return deadlineStr;
 }
 
 /**

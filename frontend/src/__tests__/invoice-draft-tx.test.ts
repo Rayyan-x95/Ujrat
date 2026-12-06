@@ -4,6 +4,7 @@ import path from 'node:path';
 import { InvoiceService } from '@/features/invoices/services/InvoiceService';
 import { InvoiceRepository } from '@/features/invoices/repositories/InvoiceRepository';
 import { ProjectRepository } from '@/features/projects/repositories/ProjectRepository';
+import { ClientRepository } from '@/features/clients/repositories/ClientRepository';
 import { WorkspaceService } from '@/features/workspace/services/WorkspaceService';
 import { LoggingService } from '@/features/auth/services/LoggingService';
 
@@ -39,6 +40,18 @@ beforeEach(() => {
     id: 'proj-1',
     client_id: 'cli-1',
     clients: { id: 'cli-1', name: 'Acme', state: 'KA', gstin: null },
+  } as any);
+  vi.spyOn(ProjectRepository, 'getProjectGuard').mockResolvedValue({
+    id: 'proj-1',
+    client_id: 'cli-1',
+    status: 'in_progress',
+    name: 'Project',
+  } as any);
+  vi.spyOn(ClientRepository, 'getById').mockResolvedValue({
+    id: 'cli-1',
+    name: 'Acme',
+    state: 'KA',
+    gstin: null,
   } as any);
   vi.spyOn(WorkspaceService, 'getSettings').mockResolvedValue({
     success: true,
@@ -92,10 +105,11 @@ describe('InvoiceService.editInvoiceDraft uses one atomic write', () => {
 describe('Audit 3 — tax settings actually reach the engine', () => {
   const captureHeader = async (overrides: { settings?: any; client?: any; items?: any[] } = {}) => {
     if (overrides.client) {
-      vi.spyOn(ProjectRepository, 'getById').mockResolvedValue({
-        id: 'proj-1',
-        client_id: 'cli-1',
-        clients: { id: 'cli-1', name: 'Acme', gstin: null, ...overrides.client },
+      vi.spyOn(ClientRepository, 'getById').mockResolvedValue({
+        id: 'cli-1',
+        name: 'Acme',
+        gstin: null,
+        ...overrides.client,
       } as any);
     }
     if (overrides.settings) {

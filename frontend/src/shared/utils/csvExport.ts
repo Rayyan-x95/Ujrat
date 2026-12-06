@@ -5,8 +5,9 @@ function escapeCsvCell(val: any): string {
   if (val === null || val === undefined) return '""';
   let str = String(val).replace(/"/g, '""');
   // Spreadsheet formula injection: a leading = + - @ executes when the CSV
-  // is opened, even quoted. Force such cells to text with a leading '.
-  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
+  // is opened, even quoted. Leading whitespace/tabs are stripped by some
+  // readers before evaluation, so they don't bypass this. Force text with '.
+  if (/^\s*[=+\-@\t\r]/.test(str)) str = `'${str}`;
   return `"${str}"`;
 }
 
@@ -54,7 +55,7 @@ export function exportGstr1Csv(invoices: Invoice[]): void {
 }
 
 export function exportWorkspaceJson(data: Record<string, any>, filename = 'ujrat_workspace_backup.json'): void {
-  const jsonContent = JSON.stringify(data, null, 2);
+  const jsonContent = JSON.stringify(data);
   const blob = new Blob([jsonContent], { type: 'application/json;charset=utf-8;' });
   triggerDownload(blob, filename);
 }

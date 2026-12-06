@@ -205,21 +205,19 @@ export class PortalService {
 
   static async getSignedDownloadUrl(token: string, fileUrl: string): Promise<Result<string>> {
     try {
-      const project = await PortalRepository.getProject(token);
-      if (!project) {
-        throw new Error('Unauthorized portal token');
-      }
-      const deliverables = await PortalRepository.getDeliverables(token);
-      const hasDeliverable = deliverables.some(d => d.file_url === fileUrl);
-      if (!hasDeliverable) {
-        throw new Error('Access denied: Deliverable does not belong to this project');
-      }
-      // Call Edge Function to safely generate signed URL via admin privileges server-side
+      // No client-side pre-check: the edge function already verifies token,
+      // project membership, path prefix, and the unpaid-invoice escrow.
+      // Re-fetching the deliverable list here only duplicated that work.
       const { data, error } = await supabase.functions.invoke('create-signed-url', {
         body: { token, filePath: fileUrl, bucket: 'deliverables' }
       });
       if (error || !data?.signedUrl) {
-        throw new Error(error?.message || 'Failed to generate signed URL');
+        let message = error?.message || 'Failed to generate signed URL';
+        try {
+          const body = await (error as any)?.context?.json();
+          if (body?.error) message = body.error;
+        } catch { /* keep the generic message */ }
+        throw new Error(message);
       }
       return { success: true, data: data.signedUrl };
     } catch (e: any) {

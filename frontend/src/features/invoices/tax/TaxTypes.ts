@@ -151,45 +151,6 @@ export interface TaxBreakdownResult {
   warnings: string[];
 }
 
-export interface GSTR1B2BEntry {
-  gstin: string;
-  receiverName: string;
-  invoiceNumber: string;
-  invoiceDate: string;
-  invoiceValue: number;
-  placeOfSupply: string;
-  reverseCharge: 'Y' | 'N';
-  rate: number;
-  taxableValue: number;
-  cessAmount: number;
-}
-
-export interface GSTR1B2CSummary {
-  placeOfSupply: string;
-  rate: number;
-  taxableValue: number;
-  cessAmount: number;
-  type: 'OE'; // Other than E-Commerce
-}
-
-export interface GSTR1NilSummary {
-  nilRatedSupplies: number;
-  exemptedSupplies: number;
-  nonGstSupplies: number;
-}
-
-export interface GSTR1ExportSummary {
-  exportType: 'WOPAY' | 'WPAY'; // Without Payment / With Payment of Tax
-  invoiceNumber: string;
-  invoiceDate: string;
-  invoiceValue: number;
-  portCode: string;
-  shippingBillNumber: string;
-  shippingBillDate: string;
-  rate: number;
-  taxableValue: number;
-}
-
 export interface GSTR1Summary {
   period: string; // e.g. "2024-25"
   totalOutwardSupplies: number;
@@ -257,8 +218,6 @@ export const STATE_NAME_TO_CODE: Record<string, string> = Object.entries(GST_STA
   },
   {} as Record<string, string>
 );
-
-export const GST_RATES = [0, 5, 12, 18, 28] as const;
 
 export const TDS_SECTIONS: Record<string, TDSSectionInfo> = {
   '194J': {

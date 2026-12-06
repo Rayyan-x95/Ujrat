@@ -129,16 +129,23 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
   });
 
   describe('Signed URL Deliverable Authorization', () => {
-    it('rejects signed URL generation for deliverable files not belonging to the project', async () => {
-      vi.spyOn(PortalRepository, 'getProject').mockResolvedValue({ id: 'proj-1' } as any);
-      vi.spyOn(PortalRepository, 'getDeliverables').mockResolvedValue([
-        { id: 'deliv-1', file_url: 'deliverables/proj-1/valid-asset.zip' } as any,
-      ]);
+    it('surfaces the edge function denial for files outside the project', async () => {
+      // Authorization now lives in create-signed-url; the client passes the
+      // edge function's error message through instead of pre-checking lists.
+      const { supabase } = await import('@/shared/lib/supabaseClient');
+      // supabase.functions is a getter (new client per access), so spy on the prototype.
+      vi.spyOn(Object.getPrototypeOf(supabase.functions), 'invoke').mockResolvedValue({
+        data: null,
+        error: {
+          message: 'Edge Function returned a non-2xx status code',
+          context: { json: async () => ({ error: 'Access denied: file does not belong to this project portal' }) },
+        },
+      } as any);
 
       const result = await PortalService.getSignedDownloadUrl(validToken, 'deliverables/foreign-project/secret.pdf');
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toContain('Access denied: Deliverable does not belong to this project');
+        expect(result.error.message).toContain('Access denied: file does not belong to this project portal');
       }
     });
   });

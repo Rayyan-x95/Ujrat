@@ -1,5 +1,7 @@
 import React, { useEffect } from 'react';
-import { useToastStore } from '@/shared/hooks/useToastStore';
+import { AlertCircle } from 'lucide-react';
+import { Button } from '@/shared/ui/Button';
+import { useToastStore, type Toast } from '@/shared/hooks/useToastStore';
 
 /* ── Spinner ─────────────────────────────────────────────────────────────── */
 
@@ -104,6 +106,24 @@ const alertConfig: Record<
     path:    'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z',
   },
 };
+
+export const LoadErrorCard: React.FC<{
+  title: string;
+  message: string;
+  onRetry?: () => void;
+  className?: string;
+}> = ({ title, message, onRetry, className }) => (
+  <div className={`flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4 ${className ?? ''}`}>
+    <div className="p-3 bg-destructive/10 rounded-full text-destructive">
+      <AlertCircle className="h-6 w-6" />
+    </div>
+    <div className="space-y-1">
+      <h3 className="text-body font-bold text-foreground">{title}</h3>
+      <p className="text-small text-muted-foreground max-w-md">{message}</p>
+    </div>
+    {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry Loading</Button>}
+  </div>
+);
 
 export const AlertBanner: React.FC<{
   variant?: AlertVariant;
@@ -311,14 +331,6 @@ export const ClientPortalSkeleton: React.FC = () => (
 
 /* ── Toast System ────────────────────────────────────────────────────────── */
 
-export interface Toast {
-  id: string;
-  message: string;
-  description?: string;
-  type?: AlertVariant;
-  duration?: number;
-}
-
 interface ToastItemProps {
   toast: Toast;
   onDismiss: (id: string) => void;
@@ -395,7 +407,7 @@ export const ToastContainer: React.FC = () => {
     <div className="fixed bottom-5 right-5 z-100 flex flex-col gap-2 pointer-events-none">
       {toasts.map(t => (
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        <ToastItem key={t.id} toast={t as any} onDismiss={dismiss} />
+        <ToastItem key={t.id} toast={t} onDismiss={dismiss} />
       ))}
     </div>
   );

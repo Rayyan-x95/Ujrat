@@ -64,6 +64,8 @@ jobs:
             VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
             VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
             VITE_APP_URL=${{ vars.VITE_APP_URL }}
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            VITE_STRIPE_ENABLED=${{ vars.VITE_STRIPE_ENABLED }}
 
       - name: Smoke test container
         shell: bash
@@ -113,3 +115,5 @@ jobs:
             VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
             VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
             VITE_APP_URL=${{ vars.VITE_APP_URL }}
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            VITE_STRIPE_ENABLED=${{ vars.VITE_STRIPE_ENABLED }}
