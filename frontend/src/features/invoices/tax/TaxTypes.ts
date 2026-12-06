@@ -69,7 +69,7 @@ export interface InvoiceTaxCalculationInput {
   } | undefined;
   tds?: {
     section: string;
-    rate: number;
+    rate?: number;
   } | undefined;
   isReverseCharge?: boolean | undefined;
   currency?: SupportedCurrency | undefined;
@@ -199,6 +199,7 @@ export interface GSTR1Summary {
   totalIGST: number;
   totalCess: number;
   totalTax: number;
+  totalTdsAmount: number;
   b2bInvoicesCount: number;
   b2cInvoicesCount: number;
   exportInvoicesCount: number;

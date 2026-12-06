@@ -44,6 +44,10 @@ export class ProjectService {
    */
   static async getProjectPortalToken(workspaceId: string, projectId: string): Promise<Result<string | null>> {
     try {
+      // Tokens are hashed at rest, so revealing one means rotating it.
+      // shortcut: only the immediately previous link survives (30-day grace);
+      // a second reveal retires the originally shared link. Per-link tokens
+      // would fix this properly — see the grace migration note.
       const project = await ProjectRepository.regeneratePortalToken(workspaceId, projectId);
       return { success: true, data: project.portal_token || null };
     } catch (e) {
@@ -51,9 +55,9 @@ export class ProjectService {
     }
   }
 
-  static async regeneratePortalToken(workspaceId: string, projectId: string): Promise<Result<string>> {
+  static async regeneratePortalToken(workspaceId: string, projectId: string, revokePrevious = false): Promise<Result<string>> {
     try {
-      const project = await ProjectRepository.regeneratePortalToken(workspaceId, projectId);
+      const project = await ProjectRepository.regeneratePortalToken(workspaceId, projectId, { revokePrevious });
       if (!project.portal_token) throw new Error('Could not generate a unique portal token');
       return { success: true, data: project.portal_token };
     } catch (e) {
@@ -160,11 +164,17 @@ export class ProjectService {
       }
 
       const currentStatus = currentProject.status;
-      if (currentStatus !== status) {
-        const transition = ProjectStateMachine.transition(currentStatus as ProjectStatus, status as ProjectStatus, {
-          projectName: currentProject.name,
-        });
+      const transition = currentStatus !== status
+        ? ProjectStateMachine.transition(currentStatus as ProjectStatus, status as ProjectStatus, {
+            projectName: currentProject.name,
+          })
+        : null;
 
+      const project = await ProjectRepository.update(workspaceId, id, { status });
+
+      // Log only after the write succeeds — a DB-rejected transition must
+      // not leave a false entry in the audit trail.
+      if (transition) {
         await LoggingService.logActivity({
           workspaceId,
           profileId,
@@ -173,8 +183,6 @@ export class ProjectService {
           details: transition.activityLog.details,
         });
       }
-
-      const project = await ProjectRepository.update(workspaceId, id, { status });
       return { success: true, data: project };
     } catch (e) {
       return { success: false, error: e as Error };

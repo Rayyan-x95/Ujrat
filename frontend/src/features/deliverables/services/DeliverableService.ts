@@ -27,6 +27,9 @@ export class DeliverableService {
     try {
       const project = await ProjectRepository.getById(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
+      if (project.status === 'archived' || project.status === 'completed') {
+        throw new Error('Deliverables are locked for archived or completed projects');
+      }
 
       const deliverable = await DeliverableRepository.addDeliverable(workspaceId, {
         workspace_id: workspaceId,
@@ -63,6 +66,9 @@ export class DeliverableService {
     try {
       const project = await ProjectRepository.getById(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
+      if (project.status === 'archived' || project.status === 'completed') {
+        throw new Error('Deliverables are locked for archived or completed projects');
+      }
 
       if (!linkUrl || typeof linkUrl !== 'string') {
         throw new Error('Link URL is required');

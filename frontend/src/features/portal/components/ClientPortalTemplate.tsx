@@ -250,10 +250,10 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
             <div className="space-y-4">
               {[
                 { title: 'Project Brief Outline', desc: 'Alignment on core specifications', done: true },
-                { title: 'Proposal Approved', desc: 'Scope, execution timeline, and pricing agreement', done: ['approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid'].includes(project.status) },
-                { title: 'Contract Signed', desc: 'Identity verification & legal execution', done: ['contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid'].includes(project.status) },
-                { title: 'Project Output Review', desc: 'Inspect work deliverables and file assets', done: ['delivered', 'invoice_sent', 'paid'].includes(project.status) },
-                { title: 'Milestone Settled', desc: 'GST compliant invoices payments and closing', done: project.status === 'paid' },
+                { title: 'Proposal Approved', desc: 'Scope, execution timeline, and pricing agreement', done: ['approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status) },
+                { title: 'Contract Signed', desc: 'Identity verification & legal execution', done: ['contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status) },
+                { title: 'Project Output Review', desc: 'Inspect work deliverables and file assets', done: ['delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status) },
+                { title: 'Milestone Settled', desc: 'GST compliant invoices payments and closing', done: project.status === 'paid' || invoices.some(inv => inv.status === 'paid') },
               ].map((s, index) => (
                 <div key={index} className="flex gap-4">
                   <div className="flex flex-col items-center shrink-0 select-none">

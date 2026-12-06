@@ -65,11 +65,23 @@ export const ContractTab: React.FC<ContractTabProps> = ({
     }
   };
 
-  const isContractSigned = projectStatus === 'contract_signed' || 
-                           projectStatus === 'in_progress' || 
-                           projectStatus === 'delivered' || 
-                           projectStatus === 'completed' || 
+  const isContractSigned = projectStatus === 'contract_signed' ||
+                           projectStatus === 'advance_paid' ||
+                           projectStatus === 'in_progress' ||
+                           projectStatus === 'delivered' ||
+                           projectStatus === 'invoice_sent' ||
+                           projectStatus === 'paid' ||
+                           projectStatus === 'completed' ||
                            projectStatus === 'archived';
+
+  // The signature lives on contract_signatures (signature_name/date/ip),
+  // joined by ContractRepository.getByProjectId — never on the contract row.
+  const signature = contract?.contract_signatures && !Array.isArray(contract.contract_signatures)
+    ? contract.contract_signatures
+    : contract?.contract_signatures?.[0];
+  const signedAt = signature?.signature_date || contract?.signed_at;
+  const signerName = signature?.signature_name || contract?.signer_name;
+  const signerIp = signature?.ip_address || contract?.signer_ip;
 
   const isProposalApproved = projectStatus === 'approved' || isContractSigned;
 
@@ -167,23 +179,23 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                 <span>Status:</span>
                 <span className="capitalize text-foreground font-medium">{contract.status}</span>
               </div>
-              {contract.signed_at && (
+              {signedAt && (
                 <div className="flex justify-between">
                   <span>Signed At:</span>
-                  <span className="text-foreground">{new Date(contract.signed_at).toLocaleDateString()}</span>
+                  <span className="text-foreground">{new Date(signedAt).toLocaleDateString()}</span>
                 </div>
               )}
-              {contract.signer_name && (
+              {signerName && (
                 <div className="flex justify-between">
                   <span>Signer:</span>
-                  <span className="text-foreground font-medium">{contract.signer_name}</span>
+                  <span className="text-foreground font-medium">{signerName}</span>
                 </div>
               )}
-              {contract.signer_ip && (
+              {signerIp && (
                 <div className="flex justify-between">
                   <span>Signer IP:</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="font-mono text-[11px] bg-muted px-1.5 py-0.5 rounded text-foreground">{contract.signer_ip}</span>
+                    <span className="font-mono text-[11px] bg-muted px-1.5 py-0.5 rounded text-foreground">{signerIp}</span>
                     <span className="text-[11px] text-success font-medium">Recorded</span>
                   </div>
                 </div>

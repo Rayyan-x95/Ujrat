@@ -218,7 +218,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                   size="sm" 
                   onClick={() => onShowInvoice(inv.id)} 
                   className="grow text-xs font-semibold"
-                  title="Opens the client portal invoice (issues a fresh portal link; previously shared links stop working)"
+                  title="Opens the client portal invoice (issues a fresh portal link; the previously shared link keeps a 30-day grace window)"
                   icon={<Printer className="h-3.5 w-3.5" />}
                 >
                   View

@@ -252,7 +252,9 @@ export const InvoicePrintView: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
           {/* UPI and Banking Details */}
           <div className="border border-neutral-200 rounded-xl p-4 bg-neutral-50/50 flex gap-4 print:border-neutral-200">
-            {settings?.upi_id && (
+            {/* Payable UPI QR only while the invoice can actually settle —
+                a cancelled/paid invoice's QR invites money nowhere. */}
+            {settings?.upi_id && ['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'].includes(invoice.status) && (
               <div className="shrink-0 flex flex-col items-center gap-1.5">
                 <div className="h-28 w-28 bg-white border border-neutral-200 p-1.5 rounded-lg flex items-center justify-center">
                   <QRCodeSVG value={upiUrl} size={96} className="h-full w-full object-contain" />

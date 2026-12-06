@@ -106,6 +106,10 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
         state: state.trim() || null,
         country: country.trim() || null,
         is_sez: isSez,
+        // No dialog inputs for these yet — preserve on edit, null on add.
+        pan: clientToEdit?.pan ?? null,
+        billing_address: clientToEdit?.billing_address ?? null,
+        currency: clientToEdit?.currency ?? null,
       };
       if (clientToEdit) {
         await editClient({ id: clientToEdit.id, ...payload });

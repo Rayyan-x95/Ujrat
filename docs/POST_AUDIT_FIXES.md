@@ -176,3 +176,42 @@ Live project `ipibagojxiwunazkfkdx` after push:
 - `rpc/verify_payment_transactional` resolves for both the old 6-arg body and
   the new 5-arg body (both reach the authorization guard, no 404).
 - `rpc/mark_invoice_paid_transactional` returns 404 (alias gone).
+
+## Audit 4 - portal truth, settlement guards, dashboard metrics (bug -> impact -> fix)
+
+Severity order. Approved scope: all waves.
+
+| # | Bug | Impact | Fix |
+|---|---|---|---|
+| H1 | Portal bundle proposal projection dropped pricing/timeline/terms | Client approved a proposal showing Rs 0 with no timeline or terms | Projected again in get_portal_bundle (migration 20261206000003); verified live: bundle returns pricing for the test workspace proposal |
+| H2 | Revision-request feedback wrote to project_briefs, which no surface renders; proposals.client_feedback and revision_requested existed but were never written | Client negotiation notes silently lost; success toast lied, including on a zero-row update | submit_portal_brief_feedback now updates the sent proposal (status revision_requested) and raises when there is none |
+| H3 | "New portal link" promised immediate revocation but the old link lived 30 days in the grace slot; merely viewing an invoice rotated the token (reveal = rotate because tokens are hashed) | Leaked links stayed valid after users believed them dead; shared links died after two views | Explicit New Link now clears the grace slot (revokePrevious threaded repository -> service -> hook); share/reveal copy and toasts now state the 30-day grace truthfully. Reveal-rotates is inherent to hashed tokens; only one previous link survives - documented shortcut at getProjectPortalToken |
+| M1 | Dashboard active/pipeline counts computed from the LIMIT 10 recent sample; "Unpaid Invoices" counted projects, not invoices | Wrong headline counts above 10 projects (live test workspace: 19 active) | Counts computed in SQL over all rows; true unpaid_invoice_count; dead p_profile_id send removed (param optional one release for old bundles) |
+| M2 | Dashboard and invoice metrics summed all currencies raw and displayed rupees | Multi-currency totals arithmetically meaningless | INR-only aggregates (payments joined to invoice currency); get_invoice_metrics filtered likewise (migration 20261206000005) |
+| M3 | Revenue buckets were UTC current-calendar-year; UI wrapped 8 months into future zeros Jan-Mar; week view was monthly/30 repeated; future payments counted as earned | Wrong trend chart, comparison badge, earned figure, aging for 5.5h daily plus every Jan-Mar | Trailing-12 IST months with labels, trailing-7 IST days, IST aging, bounded earned-this-month (same migration) |
+| M4 | create-signed-url invoices bucket authorized any path copied into a caller-owned pdf_url; rate limit applied only after token verification (validity oracle) | Cross-tenant invoice PDF disclosure if the victim path is known; unlimited token probing | Workspace prefix required for invoice paths too; IP rate limit before the token RPC (edge redeployed) |
+| M5 | reconcile_gateway_payment settled draft (never-issued) invoices | Gateway money booked against an unissued GST document | Draft denied in the RPC after the idempotency check, and in stripe-webhook pre-check (migration 20261206000004 + edge redeploy) |
+| M6 | Workspace fallback insert omitted NOT NULL slug; failure swallowed into an infinite spinner | Permanently stuck accounts (legacy/trigger-failure/soft-deleted workspace) | Slug generated on insert; WorkspaceView shows a retryable error after 6s |
+| M7 | payment-webhook guessed amount units (integer = paise, decimal = rupees) | 100x mis-settlement (15.00 parses as integer 15 -> Rs 0.15); no currency check | Bare decimals without an explicit unit are rejected; payload/invoice currency must be INR (edge redeployed) |
+| M8 | GSTR-1 CSV export fetched one 1000-row page and exported draft/cancelled too; CSV cells could start spreadsheet formulas | Silent truncation past 1000 invoices; void invoices in the filed export; formula execution on open | Page through all results, filter to issued statuses, prefix formula-leading cells with an apostrophe |
+| M9 | Password recovery redirected to guest-only /login?mode=reset and raced supabase-js hash parsing; PASSWORD_RECOVERY unhandled | Intermittent unusable reset flow | redirectTo /reset directly; hook handles PASSWORD_RECOVERY; hash-peek removed |
+| M10 | Printable UPI QR rendered for cancelled/paid invoices (gated only on upi_id) | Clients could pay real money against dead invoices, recorded nowhere | QR only for payable statuses |
+| M11 | approve_portal_proposal set project approved unconditionally; proposal re-sendable after approval | Client approval died on a raw transition error; pricing mutable after signing | RPC project update guarded to status proposal with a readable exception; ProposalService blocks sent saves past proposal stage |
+| M12 | Draft proposals and draft/void contracts readable in the portal | Unsent pricing/agreements visible to the client | Bundle read filters: proposal not draft, contract sent/signed |
+| M13 | Deliverables unlocked for archived/completed projects (UI and service) | Post-archive uploads appeared in the client portal | Locked in UI and enforced in DeliverableService |
+
+Lows fixed in the same pass: TDS claimed "automatically logged" while never wired (default_tds_section now reaches the engine; TDS tab shows real period totals and says certificates come from the deductor); workspace backup now includes invoice_items, contracts, signatures, deliverables, proposals, briefs, payment_attempts; projects header counts total not page and page clamps after last-row delete; portal checklist no longer regresses after archive/complete; portal re-signing no longer duplicates logs/emails with an unstored signer name (migration 20261206000006); project status logs after the write; proposal/contract saves verify project ownership (no cross-project re-parenting); contract tab reads the real signature fields and treats later project statuses as signed; soft-deleted client names no longer show in the projects list; ClientsRow/WorkspacesRow type drift corrected (pan, billing_address, currency, slug).
+
+### Verification
+
+typecheck clean; lint clean (pre-existing no-explicit-any warnings only); **386/386** tests (18 new Audit 4 asserts); build 14 routes; typecheck:edge clean; validate:migrations (44 files); validate:security passed.
+
+Live project ipibagojxiwunazkfkdx after push + edge deploy:
+
+- get_dashboard_data answers the new 1-arg call (month_labels=12, daily_revenue=7, active_projects=19, unpaid_invoice_count=6) and still answers the old 2-arg call.
+- get_invoice_metrics returns INR-only totals.
+- get_portal_bundle with a rotated test token returns proposal pricing/timeline/terms (previously absent).
+
+## Owner-only (unchanged)
+
+Supabase plan upgrade, SMTP + mailer_autoconfirm, leaked-password protection toggle, GitHub repo visibility/fork check, Stripe secrets if card payments are enabled, VITE_SENTRY_DSN in hosting envs.

@@ -143,12 +143,23 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
   const handleExportCsv = async () => {
     try {
-      // The table is server-paginated; GSTR-1 needs the full set, fetched on demand.
-      const res = await InvoiceService.listInvoices(workspaceId, { page: 1, pageSize: 1000 });
-      if (res.success === false) throw res.error;
-      const allInvoices = res.data.data;
+      // The table is server-paginated; GSTR-1 needs the full issued set,
+      // fetched on demand page by page (one 1000-row page silently drops
+      // the rest). Drafts were never issued and cancelled invoices are
+      // void, so neither belongs in a GSTR-1 file.
+      const issued = ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'];
+      const allInvoices: InvoiceWithItems[] = [];
+      let page = 1;
+      let totalPages = 1;
+      while (page <= totalPages) {
+        const res = await InvoiceService.listInvoices(workspaceId, { page, pageSize: 1000 });
+        if (res.success === false) throw res.error;
+        totalPages = res.data.totalPages || 1;
+        allInvoices.push(...res.data.data.filter(i => issued.includes(i.status)));
+        page++;
+      }
       if (allInvoices.length === 0) {
-        addToast('warning', 'No Invoices', 'There are no invoices available to export.');
+        addToast('warning', 'No Invoices', 'There are no issued invoices available to export.');
         return;
       }
       exportGstr1Csv(allInvoices);

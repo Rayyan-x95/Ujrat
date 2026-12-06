@@ -27,6 +27,13 @@ export class ProposalService {
       const project = await ProjectRepository.getById(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
 
+      // Once the workflow has moved past approval, re-sending the proposal
+      // only breaks the client's approve action (the RPC now refuses it
+      // because the project is no longer in 'proposal').
+      if (status === 'sent' && ['approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed'].includes(project.status)) {
+        throw new Error('Proposal is locked once the project moves past the proposal stage');
+      }
+
       const validated = ProposalSchema.parse({
         introduction: proposalData.introduction || '',
         scope: proposalData.scope || '',
@@ -57,11 +64,17 @@ export class ProposalService {
 
       const existingProposal = await ProposalRepository.getByProjectId(workspaceId, projectId);
       if (existingProposal) {
+        if (proposalId && proposalId !== existingProposal.id) {
+          throw new Error('Proposal does not belong to this project');
+        }
         resolvedProposalId = existingProposal.id;
         currentStatus = existingProposal.status as ProposalStatus;
       } else if (proposalId) {
         const currentProposal = await ProposalRepository.getByProposalId(workspaceId, proposalId);
         if (currentProposal) {
+          if (currentProposal.project_id !== projectId) {
+            throw new Error('Proposal does not belong to this project');
+          }
           currentStatus = currentProposal.status as ProposalStatus;
         }
       }

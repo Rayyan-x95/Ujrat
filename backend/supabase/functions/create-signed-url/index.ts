@@ -78,16 +78,15 @@ serve(async (req) => {
       return json({ error: 'Unsupported storage bucket' }, 400)
     }
 
-    // 1. Verify project access by token using get_portal_project RPC
-    const { data: projectData, error: projErr } = await supabase.rpc('get_portal_project', { token_val: token })
-    if (projErr || !projectData || projectData.length === 0) {
-      return json({ error: 'Invalid token or project not found' }, 401)
-    }
-
+    // Rate limit by caller IP before any token verification: limiting only
+    // valid tokens turns the endpoint into a token-validity oracle.
+    // The edge proxy appends the real client IP last, so the last entry is
+    // the one the client cannot spoof via its own x-forwarded-for header.
+    const clientIp = req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown'
     const rateLimit = await consumeRateLimit(supabase, {
       functionName: 'create-signed-url',
       maxRequests: SIGNED_URL_RATE_LIMIT_MAX_REQUESTS,
-      principal: token,
+      principal: clientIp,
       windowSeconds: SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS,
     })
     if ('error' in rateLimit) {
@@ -101,6 +100,12 @@ serve(async (req) => {
         429,
         { 'Retry-After': String(rateLimit.retryAfterSeconds) },
       )
+    }
+
+    // 1. Verify project access by token using get_portal_project RPC
+    const { data: projectData, error: projErr } = await supabase.rpc('get_portal_project', { token_val: token })
+    if (projErr || !projectData || projectData.length === 0) {
+      return json({ error: 'Invalid token or project not found' }, 401)
     }
 
     // 2. Depending on bucket type, verify if the file belongs to this project
@@ -129,12 +134,11 @@ serve(async (req) => {
     }
 
     // Defense in depth: the authorized file must be a plain storage path
-    // (no leading slash, not empty) and, for project-scoped buckets, live
-    // inside this project's folder prefix. Uploads are stored by
-    // StorageService as `<workspaceId>/<projectId>/<uuid>-<file>`; invoice
-    // PDFs are keyed by invoice, and the token->project RPC above already
-    // restricts which invoice rows (and their pdf_url values) this caller can
-    // name, so an exact pdf_url match is sufficient there.
+    // (no leading slash, not empty) and live inside this workspace's folder
+    // prefix. Uploads are stored by StorageService as
+    // `<workspaceId>/...`; pdf_url is a row value the workspace owner can
+    // rewrite, so an exact pdf_url match alone would authorize another
+    // tenant's path that was copied into it.
     if (isAuthorized) {
       const safePath = filePath.replace(/^\/+/, '')
       const isPlainPath = safePath !== '' && safePath === filePath
@@ -146,6 +150,11 @@ serve(async (req) => {
           ? `${project.workspace_id}/${project.id}/`
           : null
         if (!requiredPrefix || !safePath.startsWith(requiredPrefix)) {
+          isAuthorized = false
+        }
+      } else if (bucket === 'invoices') {
+        const project = (projectData as Array<{ workspace_id?: string }>)?.[0]
+        if (!project?.workspace_id || !safePath.startsWith(`${project.workspace_id}/`)) {
           isAuthorized = false
         }
       }

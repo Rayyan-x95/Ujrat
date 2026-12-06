@@ -171,7 +171,7 @@ export class AuthService {
   static async resetPassword(email: string): Promise<Result<any>> {
     try {
       const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/login?mode=reset`
+        redirectTo: `${window.location.origin}/reset`
       });
       if (error) return { success: false, error: new Error(error.message) };
       return { success: true, data };

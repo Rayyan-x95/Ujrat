@@ -43,6 +43,14 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
     sortOrder: sort.dir ?? undefined,
   });
   const { clients } = useClients(workspaceId, profileId, { pageSize: 1000 });
+
+  // Deleting the last row of the last page shrinks totalPages; clamp back
+  // into range instead of stranding the user on an empty page.
+  useEffect(() => {
+    if (projectsResult && projectsResult.totalPages > 0 && page > projectsResult.totalPages) {
+      setPage(projectsResult.totalPages);
+    }
+  }, [projectsResult, page]);
   
   const [showAdd, setShowAdd] = useState(false);
   const [projectToEdit, setProjectToEdit] = useState<ProjectWithClient | null>(null);
@@ -282,7 +290,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
     <div className="space-y-6.5 animate-slide-up">
       <PageHeader
         title="Projects"
-        description={isLoading ? 'Loading pipeline...' : `${projects.length} project pipeline${projects.length === 1 ? '' : 's'} active`}
+        description={isLoading ? 'Loading pipeline...' : `${projectsResult?.total ?? projects.length} project pipeline${(projectsResult?.total ?? projects.length) === 1 ? '' : 's'} active`}
         actions={
           <Button 
             variant="primary" 

@@ -106,6 +106,7 @@ export class InvoiceService {
           country: client.country ?? null,
           is_sez: client.is_sez ?? false,
         },
+        tds: workspaceSettings.default_tds_section ? { section: workspaceSettings.default_tds_section } : undefined,
         items: validated.items.map(item => ({
           description: item.description,
           quantity: item.quantity,
@@ -326,6 +327,7 @@ export class InvoiceService {
           country: client.country ?? null,
           is_sez: client.is_sez ?? false,
         },
+        tds: workspaceSettings.default_tds_section ? { section: workspaceSettings.default_tds_section } : undefined,
         items: invoiceData.items.map(item => ({
           description: item.description,
           quantity: item.quantity,

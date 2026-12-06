@@ -116,12 +116,24 @@ serve(async (req: Request) => {
 
     if (payload.invoice_id && payload.amount && payload.transaction_id) {
       invoiceId = payload.invoice_id
-      // Normalize to paise integer: supports explicit unit flags or paise integers.
-      const isExplicitRupees = payload.amount_unit === 'INR' || payload.amount_unit === 'rupees' || payload.currency_unit === 'INR' || payload.currency_unit === 'rupees' || payload.amount_in_rupees != null;
-      const rawAmount = Number(payload.amount_in_rupees ?? payload.amount);
-      amountPaise = isExplicitRupees || !Number.isInteger(rawAmount)
-        ? Math.round(rawAmount * 100)
-        : Math.round(rawAmount);
+      // Normalize to paise integer. Accepted forms: explicit rupees
+      // (amount_unit/currency_unit 'INR'|'rupees', or amount_in_rupees), or
+      // the documented paise-integer contract (bare integers are paise).
+      // A bare decimal is ambiguous (1500.50 rupees vs paise?) and is
+      // rejected below instead of guessed — guessing mis-settled by 100x.
+      const unit = String(payload.amount_unit ?? payload.currency_unit ?? '').toLowerCase()
+      const isExplicitRupees = payload.amount_in_rupees != null || unit === 'inr' || unit === 'rupees'
+      const rawAmount = Number(payload.amount_in_rupees ?? payload.amount)
+      const payloadCurrency = payload.currency != null ? String(payload.currency).toLowerCase() : null
+      if (payloadCurrency !== null && payloadCurrency !== 'inr') {
+        amountPaise = undefined
+      } else if (isExplicitRupees) {
+        amountPaise = Math.round(rawAmount * 100)
+      } else if (Number.isInteger(rawAmount)) {
+        amountPaise = Math.round(rawAmount)
+      } else {
+        amountPaise = undefined
+      }
       transactionId = payload.transaction_id
       gateway = payload.gateway || 'upi'
     }
@@ -132,6 +144,20 @@ serve(async (req: Request) => {
         message: 'Event ignored: Missing required invoice or transaction mapping',
         event: payload.event 
       }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+
+    // The RPC stores amounts in the invoice's currency units, so an INR
+    // callback must never reconcile a foreign-currency invoice.
+    const { data: invoiceRow } = await adminClient
+      .from('invoices')
+      .select('currency')
+      .eq('id', invoiceId)
+      .maybeSingle()
+    if (invoiceRow && String(invoiceRow.currency || 'INR').toUpperCase() !== 'INR') {
+      return new Response(JSON.stringify({ received: true, message: 'Invoice currency is not INR' }), {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       })

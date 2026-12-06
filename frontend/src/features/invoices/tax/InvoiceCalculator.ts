@@ -660,7 +660,7 @@ export class TaxRepository {
       const to = from + pageSize - 1;
 
       const { data, error } = await (supabase.from('invoices') as any)
-        .select('id, taxable_amount, subtotal, cgst, sgst, igst, cess_amount, supply_type, client_state, client_gstin')
+        .select('id, taxable_amount, subtotal, cgst, sgst, igst, cess_amount, tds_amount, supply_type, client_state, client_gstin')
         .eq('workspace_id', workspaceId)
         .is('deleted_at', null)
         .gte('invoice_date', startDate)
@@ -697,6 +697,7 @@ export class TaxRepository {
         totalIGST: 0,
         totalCess: 0,
         totalTax: 0,
+        totalTdsAmount: 0,
         b2bInvoicesCount: 0,
         b2cInvoicesCount: 0,
         exportInvoicesCount: 0,
@@ -710,6 +711,7 @@ export class TaxRepository {
     let totalSGSTPaise = 0;
     let totalIGSTPaise = 0;
     let totalCessPaise = 0;
+    let totalTdsPaise = 0;
     let b2bCount = 0;
     let b2cCount = 0;
     let exportCount = 0;
@@ -721,6 +723,7 @@ export class TaxRepository {
       const sgst = toPaise(Number(inv.sgst ?? 0));
       const igst = toPaise(Number(inv.igst ?? 0));
       const cess = toPaise(Number(inv.cess_amount ?? 0));
+      const tds = toPaise(Number(inv.tds_amount ?? 0));
       const invoiceVal = taxable + cgst + sgst + igst + cess;
 
       totalOutwardPaise += invoiceVal;
@@ -729,6 +732,7 @@ export class TaxRepository {
       totalSGSTPaise += sgst;
       totalIGSTPaise += igst;
       totalCessPaise += cess;
+      totalTdsPaise += tds;
 
       const hasGstin = Boolean(inv.client_gstin && inv.client_gstin.trim().length >= 15);
       // SEZ supplies without payment of IGST are zero-rated exports; SEZ with
@@ -761,6 +765,7 @@ export class TaxRepository {
       totalIGST: igstVal,
       totalCess: cessVal,
       totalTax: totalTaxVal,
+      totalTdsAmount: fromPaise(totalTdsPaise),
       b2bInvoicesCount: b2bCount,
       b2cInvoicesCount: b2cCount,
       exportInvoicesCount: exportCount,

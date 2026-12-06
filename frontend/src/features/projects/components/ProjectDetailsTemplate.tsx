@@ -146,13 +146,14 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
   };
 
   // Tokens are hashed at rest — the raw value exists only when generated.
-  // "Share Portal" regenerates a fresh link on every share and copies it
-  // (previous shared links stop working immediately).
+  // "Share Portal" regenerates a fresh link on every share and copies it;
+  // the previous link keeps working in a 30-day grace window, the one
+  // before that stops. "New Link" (below) revokes immediately.
   const copyPortalLink = async () => {
     if (!project) return;
-    const token = await regeneratePortalToken();
+    const token = await regeneratePortalToken(false);
     await copyLinkToClipboard(`${window.location.origin}/portal/${token}`);
-    addToast('success', 'Portal Link Generated & Copied', 'Fresh link issued for the client. Any previously shared link no longer works.');
+    addToast('success', 'Portal Link Generated & Copied', 'Fresh link issued for the client. The previous link keeps working for up to 30 days.');
   };
 
   const copyLinkToClipboard = async (link: string) => {
@@ -177,7 +178,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
 
   const handleRegeneratePortalLink = async () => {
     try {
-      const token = await regeneratePortalToken();
+      const token = await regeneratePortalToken(true);
       await copyLinkToClipboard(`${window.location.origin}/portal/${token}`);
       addToast('success', 'New Portal Link Generated', 'Copied to clipboard. The previous link is now invalid.');
     } catch {
@@ -520,7 +521,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
             portalUrl={undefined}
             onGetPortalUrl={async () => {
               try {
-                const token = await regeneratePortalToken();
+                const token = await regeneratePortalToken(false);
                 return `${window.location.origin}/portal/${token}`;
               } catch {
                 return undefined;

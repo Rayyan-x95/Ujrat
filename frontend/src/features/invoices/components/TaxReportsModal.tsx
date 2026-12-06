@@ -298,8 +298,13 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
             )}
 
             {activeReport === 'tds' && (
-              <div className="p-6 text-center border border-dashed border-neutral-300 dark:border-neutral-700 rounded-xl text-xs text-neutral-500">
-                TDS Certificate (Form 16A) tracking active for FY {year}-{Number(year) + 1}. All TDS deductions under Section 194J/194C are automatically logged when clients remit payments.
+              <div className="p-6 border border-dashed border-neutral-300 dark:border-neutral-700 rounded-xl text-xs text-neutral-500 space-y-2">
+                <p>
+                  TDS recorded on issued invoices in this period: <span className="font-bold text-neutral-900 dark:text-white">{formatINR(summary?.totalTdsAmount || 0)}</span>
+                </p>
+                <p>
+                  Amounts are the section/rate recorded on each invoice (194J/194C basis). Form 16A certificates are issued by the deductor (your client) — reconcile them against these totals; Ujrat does not issue certificates.
+                </p>
               </div>
             )}
 

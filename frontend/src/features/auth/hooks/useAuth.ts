@@ -150,16 +150,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [ensureWorkspace]);
 
   useEffect(() => {
-    // Check if recovery in query params or url hash
-    const params = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.replace('#', '?'));
-    if (params.get('type') === 'recovery' || hashParams.get('type') === 'recovery') {
-      if (addToast) {
-        addToast('info', 'Recovery Mode Activated', 'Please enter your new workspace password.');
-      }
-      navigate('/reset', { replace: true });
-    }
-
+    // Password recovery lands directly on /reset (see AuthService
+    // redirectTo); the PASSWORD_RECOVERY event below routes there. The old
+    // hash-peek at this layer raced supabase-js hash parsing and could drop
+    // the tokens on the guest-only /login route.
     let isMounted = true;
     let subscription: { unsubscribe: () => void } | null = null;
     let idleId: number | undefined;
@@ -171,8 +165,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Run initial session check
       fetchSession();
 
-      const { data } = AuthService.onAuthChange(async (_event: string, session: unknown) => {
+      const { data } = AuthService.onAuthChange(async (event: string, session: unknown) => {
         if (!isMounted) return;
+        if (event === 'PASSWORD_RECOVERY') {
+          if (addToast) {
+            addToast('info', 'Recovery Mode Activated', 'Please enter your new workspace password.');
+          }
+          navigate('/reset', { replace: true });
+        }
         setAuthLoading(true);
         const typedSession = session as { user: User } | null;
         if (typedSession?.user) {

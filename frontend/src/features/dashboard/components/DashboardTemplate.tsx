@@ -144,24 +144,29 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
   // ─── Chart Computations ─────────────────────────────────────────────────────
   const { points, pathD, areaD, gridLines } = useMemo(() => {
     const monthlyRevenue = metrics?.monthlyRevenue || new Array(12).fill(0);
-    const now = new Date();
-    const currentMonthIndex = now.getMonth();
 
     const count = chartRange === 'week' ? 7 : 8;
     const chartMonthsList: string[] = [];
     const chartValuesList: number[] = [];
 
-    for (let i = count - 1; i >= 0; i--) {
-      if (chartRange === 'month') {
-        const mIdx = (currentMonthIndex - i + 12) % 12;
-        const d = new Date(now.getFullYear(), mIdx, 1);
-        chartMonthsList.push(d.toLocaleString('en-IN', { month: 'short' }));
-        chartValuesList.push(monthlyRevenue[mIdx] || 0);
-      } else {
+    if (chartRange === 'month') {
+      // Trailing-12 IST months from the RPC, oldest first; labels travel
+      // with the values so year boundaries cannot wrap into future zeros.
+      const labels = metrics?.monthLabels || [];
+      const values = monthlyRevenue.slice(-count);
+      for (let i = 0; i < count; i++) {
+        chartMonthsList.push(labels[labels.length - count + i] || '');
+        chartValuesList.push(values[i] || 0);
+      }
+    } else {
+      // Real daily buckets from the RPC; weekday labels are the only
+      // client-side computation.
+      const daily = metrics?.dailyRevenue || [];
+      for (let i = count - 1; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
         chartMonthsList.push(d.toLocaleString('en-IN', { weekday: 'short' }));
-        chartValuesList.push(monthlyRevenue[d.getMonth()] ? Math.round(monthlyRevenue[d.getMonth()] / 30) : 0);
+        chartValuesList.push(daily[daily.length - count + (count - 1 - i)] || 0);
       }
     }
 
@@ -221,15 +226,14 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
     });
 
     return { points: pts, pathD: pd, areaD: ad, gridLines: gl };
-  }, [metrics?.monthlyRevenue, chartRange]);
+  }, [metrics?.monthlyRevenue, metrics?.monthLabels, metrics?.dailyRevenue, chartRange]);
 
   // ─── Revenue Comparison ─────────────────────────────────────────────────────
   const revenueComparison = useMemo(() => {
-    const rev = metrics?.monthlyRevenue || new Array(12).fill(0);
-    const currentM = new Date().getMonth();
-    const prevM = (currentM - 1 + 12) % 12;
+    const rev = metrics?.monthlyRevenue || [];
+    // monthlyRevenue is trailing-12 oldest-first: last month is second-last.
     const thisMonthRev = metrics?.earnedThisMonth || 0;
-    const lastMonthRev = rev[prevM] || 0;
+    const lastMonthRev = rev.length >= 2 ? rev[rev.length - 2] || 0 : 0;
     if (lastMonthRev > 0 && thisMonthRev === 0) {
       return { hasComparison: false, isPositive: true, pctLabel: '—', diffLabel: 'No revenue recorded this month' };
     }
@@ -279,7 +283,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
   const firstName = metrics.profileName.split(' ')[0] || metrics.profileName;
   const hasActions = actionItems.length > 0;
   const outstandingProposalsCount = metrics.pipeline.find(p => p.label === 'Proposal Sent')?.count || 0;
-  const unpaidInvoicesCount = metrics.pipeline.find(p => p.label === 'Invoice Shared')?.count || 0;
+  const unpaidInvoicesCount = metrics.unpaidInvoiceCount ?? (metrics.pipeline.find(p => p.label === 'Invoice Shared')?.count || 0);
   const totalPipelineItems = actionItems.reduce((s, i) => s + i.count, 0);
 
   // Onboarding hides once the user has clients + projects — outstanding

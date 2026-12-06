@@ -20,9 +20,13 @@ export class WorkspaceService {
 
   static async createWorkspace(profileId: string, name: string = 'My Workspace'): Promise<Result<Workspace>> {
     try {
+      // slug is NOT NULL with no default; the signup trigger supplies one,
+      // so this fallback path must too or the insert always fails.
+      const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'workspace';
+      const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
       const { data, error } = await supabase
         .from('workspaces')
-        .insert({ profile_id: profileId, name })
+        .insert({ profile_id: profileId, name, slug })
         .select()
         .single();
 

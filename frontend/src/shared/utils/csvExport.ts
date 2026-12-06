@@ -3,7 +3,10 @@ import { formatIndianDate } from '@/shared/utils/date';
 
 function escapeCsvCell(val: any): string {
   if (val === null || val === undefined) return '""';
-  const str = String(val).replace(/"/g, '""');
+  let str = String(val).replace(/"/g, '""');
+  // Spreadsheet formula injection: a leading = + - @ executes when the CSV
+  // is opened, even quoted. Force such cells to text with a leading '.
+  if (/^[=+\-@\t\r]/.test(str)) str = `'${str}`;
   return `"${str}"`;
 }
 

@@ -68,7 +68,7 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
     }
   };
 
-  const isLocked = projectStatus === 'lead' || projectStatus === 'proposal' || projectStatus === 'approved' || projectStatus === 'contract_signed';
+  const isLocked = projectStatus === 'lead' || projectStatus === 'proposal' || projectStatus === 'approved' || projectStatus === 'contract_signed' || projectStatus === 'completed' || projectStatus === 'archived';
 
   return (
     <div className="space-y-6.5 animate-slide-up">

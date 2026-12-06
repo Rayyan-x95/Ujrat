@@ -135,7 +135,7 @@ serve(async (req: Request) => {
     // manual refund in the Stripe dashboard (money was captured).
     // pending_verification is included: a UPI claim submitted after the
     // checkout session was created must not be double-settled by the card.
-    if (invoice.status === 'paid' || invoice.status === 'cancelled' || invoice.status === 'pending_verification') {
+    if (invoice.status === 'paid' || invoice.status === 'cancelled' || invoice.status === 'draft' || invoice.status === 'pending_verification') {
       await recordConflict(adminClient, invoice, invoiceId, session, `invoice_${invoice.status}`)
       return json({ received: true, message: 'Invoice is not payable' }, 200)
     }

@@ -12,6 +12,7 @@ export type WorkspacesRow = {
   id: string;
   profile_id: string;
   name: string;
+  slug: string;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;
@@ -52,6 +53,9 @@ export type ClientsRow = {
   status: 'active' | 'archived';
   state: string | null;
   gstin: string | null;
+  pan: string | null;
+  billing_address: string | null;
+  currency: string | null;
   country: string | null;
   is_sez: boolean;
   created_at: string;
@@ -1034,7 +1038,7 @@ export type Database = {
       get_dashboard_data: {
         Args: {
           p_workspace_id: string;
-          p_profile_id: string;
+          p_profile_id?: string;
         };
         Returns: unknown;
       };

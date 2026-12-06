@@ -5,7 +5,7 @@ import type { Project, ProjectWithClient, ProjectInsert, ProjectUpdate, QueryOpt
 
 // List columns only — detail rows come from getById.
 export const PROJECT_LIST_COLUMNS =
-  'id,name,status,budget,timeline_start,timeline_end,client_id,created_at,clients(id,name)';
+  'id,name,status,budget,timeline_start,timeline_end,client_id,created_at,clients(id,name,deleted_at)';
 
 export class ProjectRepository {
   static async getAll(
@@ -39,7 +39,10 @@ export class ProjectRepository {
     const sortOrder = options.sortOrder || 'desc';
     query = query.order(sortBy, { ascending: sortOrder === 'asc' });
 
-    return (await getListPage(query, options)) as unknown as PaginatedResult<ProjectWithClient>;
+    const result = (await getListPage(query, options)) as unknown as PaginatedResult<ProjectWithClient>;
+    // Same rule as getById: a soft-deleted client's name must not surface.
+    result.data = result.data.map(p => (p.clients as { deleted_at?: string | null } | null)?.deleted_at ? { ...p, clients: null } : p);
+    return result;
   }
 
   static async getById(workspaceId: string, id: string): Promise<ProjectWithClient | null> {
@@ -112,7 +115,11 @@ export class ProjectRepository {
    * The raw value is revealed once here and then unrecoverable; callers must
    * copy/return it right away.
    */
-  static async regeneratePortalToken(workspaceId: string, id: string): Promise<Project> {
+  static async regeneratePortalToken(
+    workspaceId: string,
+    id: string,
+    options?: { revokePrevious?: boolean }
+  ): Promise<Project> {
     for (let attempt = 0; attempt < 2; attempt++) {
       const raw = crypto.randomUUID().replace(/-/g, '');
       try {
@@ -120,6 +127,14 @@ export class ProjectRepository {
           portal_token: raw,
           portal_token_expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
         });
+        if (options?.revokePrevious) {
+          // Explicit "new link": the grace slot the trigger just filled is
+          // cleared so the previous link dies now, as the UI promises.
+          await this.update(workspaceId, id, {
+            portal_token_prev_hash: null,
+            portal_token_prev_expires_at: null,
+          } as any);
+        }
         return { ...row, portal_token: raw };
       } catch (e: any) {
         // Retry once on the unique index: randomUUID collisions are

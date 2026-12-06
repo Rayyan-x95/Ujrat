@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DashboardLayout } from '@/app/layouts/DashboardLayout';
 import { Spinner } from '@/shared/ui/Feedback';
@@ -36,6 +36,19 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
   const addToast = useToastStore((state) => state.addToast);
 
   const { user, workspaceId, profileId, authLoading, signOut: handleSignOut } = useAuth();
+
+  // Workspace resolution normally finishes in well under a second. If it
+  // has not after 6s it has failed (creation error swallowed upstream), so
+  // surface a retry instead of spinning forever.
+  const [workspaceStuck, setWorkspaceStuck] = useState(false);
+  useEffect(() => {
+    if (!user || workspaceId) {
+      setWorkspaceStuck(false);
+      return;
+    }
+    const t = setTimeout(() => setWorkspaceStuck(true), 6000);
+    return () => clearTimeout(t);
+  }, [user, workspaceId]);
 
   // getPortalToken and getInvoiceDetails are called directly via services
   // inside event handlers rather than pre-loading full collections via hooks,
@@ -102,7 +115,18 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
           profileId={profileId}
           onQuickAction={handleQuickAction}
         >
-          <div className="flex items-center justify-center p-24"><Spinner size="lg" /></div>
+          {workspaceStuck ? (
+            <div className="flex flex-col items-center justify-center gap-3 p-24 text-center">
+              <p className="text-sm font-semibold text-foreground m-0">We couldn't set up your workspace</p>
+              <p className="text-xs text-muted-foreground m-0">Something went wrong while preparing your workspace. Retrying usually fixes it.</p>
+              <div className="flex gap-2">
+                <Button size="sm" onClick={() => window.location.reload()}>Retry</Button>
+                <Button size="sm" variant="outline" onClick={() => handleSignOut()}>Sign out</Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-center p-24"><Spinner size="lg" /></div>
+          )}
         </DashboardLayout>
       </div>
     );

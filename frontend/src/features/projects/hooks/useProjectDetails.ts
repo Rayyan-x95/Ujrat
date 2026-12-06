@@ -245,10 +245,14 @@ export function useProjectDetails({
   });
 
   const regeneratePortalToken = useMutation({
-    mutationFn: async () => unwrapResult(await ProjectService.regeneratePortalToken(workspaceId, projectId)),
-    onSuccess: (token) => {
+    mutationFn: async (revokePrevious?: boolean) => unwrapResult(await ProjectService.regeneratePortalToken(workspaceId, projectId, revokePrevious ?? false)),
+    onSuccess: (token, revokePrevious) => {
       queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
-      addToast('success', 'New portal link generated', 'The previous link no longer works.');
+      // Only the explicit revoke path kills the old link; share/reveal
+      // rotations keep it alive in the 30-day grace window.
+      if (revokePrevious) {
+        addToast('success', 'New portal link generated', 'The previous link no longer works.');
+      }
       return token;
     },
     onError: (e: any) => addToast('error', 'Could not regenerate link', e.message),

@@ -27,11 +27,17 @@ export class ContractService {
       const project = await ProjectRepository.getById(workspaceId, projectId);
       if (!project) throw new Error('Unauthorized project workspace access');
 
-      let resolvedContractId = contractId;
+      // The caller-supplied contractId is never trusted as the update
+      // target: only this project's own contract (looked up below) may be
+      // updated, so a foreign id cannot rewrite another project's contract.
+      let resolvedContractId: string | undefined;
       let currentStatus: ContractStatus = 'draft';
 
       const existingContract = await ContractRepository.getByProjectId(workspaceId, projectId);
       if (existingContract) {
+        if (contractId && contractId !== existingContract.id) {
+          throw new Error('Contract does not belong to this project');
+        }
         resolvedContractId = existingContract.id;
         currentStatus = existingContract.status as ContractStatus;
       }
