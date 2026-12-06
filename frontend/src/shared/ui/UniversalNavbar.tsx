@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useHasStoredSession } from '@/shared/hooks/useHasStoredSession';
 import { Button } from './Button';
 import { UjratLogo } from './UjratLogo';
 import { Menu, X, ArrowRight } from 'lucide-react';
@@ -11,7 +11,7 @@ interface UniversalNavbarProps {
 
 export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '' }) => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const hasSession = useHasStoredSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -30,7 +30,8 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
           <Link to="/" className="flex items-center gap-2.5 group select-none">
             <img
               src="/favicon.svg"
-              alt="Ujrat"
+              alt=""
+              aria-hidden="true"
               width={32}
               height={32}
               className="h-8 w-8 object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
@@ -66,7 +67,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
 
         {/* Right: Auth / Action Buttons */}
         <div className="hidden md:flex items-center gap-3">
-          {user ? (
+          {hasSession ? (
             <Button
               variant="primary"
               size="sm"
@@ -131,7 +132,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({ activePath = '
           </nav>
 
           <div className="pt-3 border-t border-border/60 flex flex-col gap-2.5">
-            {user ? (
+            {hasSession ? (
               <Button
                 variant="primary"
                 size="md"

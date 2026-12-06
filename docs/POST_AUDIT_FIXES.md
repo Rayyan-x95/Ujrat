@@ -258,3 +258,21 @@ Live project ipibagojxiwunazkfkdx after migration 20261206000007:
 - rpc/get_payment_counts returns {total:20, pending:0, completed:12, failed:8} for the test workspace.
 - Two consecutive get_portal_bundle calls leave viewCount unchanged (hourly throttle works); bundle still returns proposal pricing.
 - submit_portal_signature with a bogus token reaches the new body (invalid-token error).
+
+## Performance + SEO pass (Lighthouse-verified)
+
+Baseline (live, mobile emulation): Performance 67, Accessibility 95, Best Practices 96, SEO 100. LCP 4.5s, Speed Index 9.8s. Desktop was already 100.
+
+Diagnosis: the landing page downloaded the Supabase client (51KB transferred, 83% unused) and Zod validation (24KB) just to render the navbar CTA, because the auth provider initialized on every route. CSS was render-blocking but small (13KB gz, ~150ms simulated). Remaining unused JS after the fix is vendor-react (~55KB of react-dom never executed on the static landing) — inherent to the SPA, accepted.
+
+Fixes:
+
+- AuthProvider skips initialization entirely on public marketing routes until first navigation to an app/auth route (location-aware effect). Navbar/landing CTA uses useHasStoredSession, a localStorage hint hook that never loads the Supabase chain. Public pages no longer request vendor-supabase or vendor-validation.
+- Light primary darkened (HSL lightness 53% -> 44%) and dark primary lightened with a dark foreground (58% -> 66% / foreground 10%), so small primary text and primary buttons clear WCAG AA in both themes. Lighthouse color-contrast went from failing to passing in both modes; accessibility 95 -> 100.
+- Redundant alt on the navbar logo image removed (alt="" + aria-hidden; adjacent text carries the name).
+- apple-touch-icon resized from 378x495/154KB to a center-cropped 180x180/26KB.
+- theme-color updated to the new primary.
+
+After (local production build, mobile emulation): Performance 94-96 (dark/light), Accessibility 100, Best Practices 100, SEO 100. LCP 2.7s, FCP ~2.0s, Speed Index ~2.0s, CLS 0, TBT ~20ms. Real-network TTFB measured 231ms (home) / 453ms (pricing) from this machine; desktop Lighthouse remains 100.
+
+Promotion plan (assets, launch sequence, measurement step 0) lives in docs/PROMOTION_PLAN.md. Note: the app currently has no product analytics - step 0 of that plan.

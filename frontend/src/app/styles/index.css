@@ -33,7 +33,8 @@
   --muted-foreground:    220 9% 40%;
 
   /* ── Brand ──────────────────────────────────────────────────────────────── */
-  --primary:             221 83% 53%;
+  /* Darkened (L 53% -> 44%) so small primary text/buttons clear WCAG AA on light — Lighthouse color-contrast. */
+  --primary:             221 83% 44%;
   --primary-foreground:  0 0% 100%;
   --primary-subtle:      221 83% 97%;  /* very light tint for selected states  */
   --primary-muted:       221 83% 96%;
@@ -59,9 +60,9 @@
   /* ── Structure ───────────────────────────────────────────────────────────── */
   --border:          220 9% 89%;       /* standard dividers                    */
   --border-subtle:   220 9% 93%;       /* table rows, very light               */
-  --border-focus:    221 83% 53%;      /* same as --primary                    */
+  --border-focus:    221 83% 44%;      /* same as --primary                    */
   --input:           220 9% 89%;
-  --ring:            221 83% 53%;
+  --ring:            221 83% 44%;
 
   /* ── Overlay ─────────────────────────────────────────────────────────────── */
   --overlay:         220 40% 6%;
@@ -102,8 +103,9 @@
   --foreground-muted:    220 9% 62%;
   --muted-foreground:    220 9% 56%;
 
-  --primary:             221 83% 58%;
-  --primary-foreground:  0 0% 100%;
+  /* Lightened (58% -> 66%) so small primary text clears AA on dark surfaces; foreground goes dark so white-on-primary buttons stay AA too. */
+  --primary:             221 83% 66%;
+  --primary-foreground:  221 83% 10%;
   --primary-subtle:      221 83% 14%;
   --primary-muted:       221 83% 14%;
 
@@ -124,9 +126,9 @@
 
   --border:          220 13% 19%;
   --border-subtle:   220 13% 16%;
-  --border-focus:    221 83% 58%;
+  --border-focus:    221 83% 66%;
   --input:           220 13% 19%;
-  --ring:            221 83% 58%;
+  --ring:            221 83% 66%;
 
   --overlay:         220 40% 4%;
 

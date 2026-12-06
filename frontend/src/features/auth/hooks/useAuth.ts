@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import type { Result } from '@/shared/types';
@@ -65,8 +65,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profileId, setProfileId] = useState<string>('');
   const [authLoading, setAuthLoading] = useState(true);
   const activeWorkspaceInitRef = useRef<Map<string, Promise<string>>>(new Map());
+  const authInitializedRef = useRef(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
   const ensureWorkspace = useCallback(async (userId: string): Promise<string> => {
     if (!userId) return '';
@@ -197,19 +199,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       subscription = data.subscription;
     };
 
-    // Public marketing routes only need the session for the header CTA:
-    // defer the auth chunk + getUser() call until idle so first paint,
-    // hydration, and crawlers don't pay for it. App routes init immediately.
-    const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (PUBLIC_PATHS.has(path)) {
-      if ('requestIdleCallback' in window) {
-        idleId = (window as any).requestIdleCallback(() => { void initAuth(); }, { timeout: 3000 });
-      } else {
-        timerId = setTimeout(() => { void initAuth(); }, 1500);
-      }
-    } else {
-      void initAuth();
+    // Public marketing routes don't init auth at all: the Supabase chain
+    // (client + Zod schemas) stays out of the landing load, and the header
+    // CTA uses the storage hint instead. First navigation to an app/auth
+    // route re-runs this effect (location dep) and initializes for real.
+    const path = location.pathname.replace(/\/+$/, '') || '/';
+    if (PUBLIC_PATHS.has(path) && !authInitializedRef.current) {
+      setAuthLoading(false);
+      return () => { isMounted = false; };
     }
+    authInitializedRef.current = true;
+    void initAuth();
 
     return () => {
       isMounted = false;
@@ -217,7 +217,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (idleId !== undefined) (window as any).cancelIdleCallback?.(idleId);
       if (timerId) clearTimeout(timerId);
     };
-  }, [fetchSession, navigate, addToast, ensureWorkspace]);
+  }, [fetchSession, navigate, addToast, ensureWorkspace, location.pathname]);
 
   const signOut = useCallback(async () => {
     const { AuthService } = await loadAuthService();

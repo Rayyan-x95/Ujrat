@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useHasStoredSession } from '@/shared/hooks/useHasStoredSession';
 import { SEOMeta } from '@/shared/ui/SEOMeta';
 import { JSONLD, getOrganizationSchema, getWebsiteSchema, getSoftwareApplicationSchema } from '@/shared/ui/JSONLD';
 import { Button } from '@/shared/ui/Button';
@@ -59,12 +59,12 @@ const FAQS = [
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const hasSession = useHasStoredSession();
   const [activeStep, setActiveStep] = useState<number>(0);
   const [emailInput, setEmailInput] = useState('');
 
   const handleCTAClick = () => {
-    if (user) {
+    if (hasSession) {
       navigate('/dashboard');
     } else {
       navigate('/signup');
@@ -238,7 +238,7 @@ export const LandingPage: React.FC = () => {
               The all-in-one freelance operating system built for India. Manage clients, send digital contracts with a documented acceptance trail, automate GST invoicing, and keep 100% of your earnings with direct UPI payouts.
             </p>
 
-            {user ? (
+            {hasSession ? (
               <Button
                 variant="primary"
                 size="lg"
