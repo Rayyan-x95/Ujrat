@@ -92,7 +92,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
               <h3 className="text-base font-semibold">Contract Agreement Text</h3>
               {isDirty && !isContractSigned && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
-                  <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-warning" />
                   Unsaved terms
                 </span>
               )}

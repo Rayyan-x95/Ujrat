@@ -109,7 +109,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
         <DashboardLayout
           currentView={view === 'project-details' ? 'projects' : view}
           onViewChange={handleViewChange}
-          breadcrumbs={['Ujrat Workspace', view.toUpperCase()]}
+          breadcrumbs={['Ujrat Workspace', view.charAt(0).toUpperCase() + view.slice(1)]}
           user={user}
           workspaceId={workspaceId}
           profileId={profileId}
@@ -137,7 +137,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
       <DashboardLayout
         currentView={view === 'project-details' ? 'projects' : view}
         onViewChange={handleViewChange}
-        breadcrumbs={['Ujrat Workspace', view.toUpperCase()]}
+        breadcrumbs={['Ujrat Workspace', view.charAt(0).toUpperCase() + view.slice(1)]}
         user={user}
         workspaceId={workspaceId}
         profileId={profileId}

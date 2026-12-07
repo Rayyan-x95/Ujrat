@@ -192,7 +192,7 @@ export const BriefTab: React.FC<BriefTabProps> = ({
             <div>
               {isDirty && (
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-warning bg-warning/10 px-2.5 py-0.5 rounded-full">
-                  <span className="h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-warning" />
                   Unsaved changes
                 </span>
               )}
