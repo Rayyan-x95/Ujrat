@@ -28,7 +28,7 @@ const getEnvVars = () => {
 
     const msg =
       `[Ujrat Config Error] Missing or invalid environment variables: ${missing.join(', ')}.\n` +
-      `If deploying on Vercel: go to Project Settings -> Environment Variables and ensure both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set for Production and Preview environments.`;
+      `If deploying on Cloudflare Pages: go to the project Settings -> Environment variables (Production and Preview) and ensure both VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set.`;
     console.error(msg);
 
     // Build-time prerender has no browser to show an overlay in. Placeholders keep
@@ -60,12 +60,12 @@ const getEnvVars = () => {
                   ${missing.map((m) => `<div>• ${m}</div>`).join('')}
                 </div>
                 <div style="background:#141416;border:1px solid #27272a;border-radius:8px;padding:16px;font-size:13px;color:#d4d4d8;line-height:1.6;">
-                  <strong style="color:#ffffff;">How to resolve on Vercel:</strong><br/>
-                  1. Open your project on <a href="https://vercel.com/dashboard" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">Vercel Dashboard</a><br/>
-                  2. Go to <strong>Settings &rarr; Environment Variables</strong><br/>
+                  <strong style="color:#ffffff;">How to resolve on Cloudflare Pages:</strong><br/>
+                  1. Open your project on <a href="https://dash.cloudflare.com" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">Cloudflare Dashboard</a> &rarr; Workers &amp; Pages &rarr; ujrat<br/>
+                  2. Go to <strong>Settings &rarr; Environment variables</strong><br/>
                   3. Add <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code><br/>
-                  4. Select <strong>Production</strong> &amp; <strong>Preview</strong><br/>
-                  5. Trigger a <strong>Redeploy</strong> under Deployments
+                  4. Add them to <strong>Production</strong> &amp; <strong>Preview</strong><br/>
+                  5. Trigger a new <strong>deployment</strong> under Deployments
                 </div>
               </div>
             </div>

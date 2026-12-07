@@ -295,3 +295,18 @@ Checklist outcomes, each verified in code or against the live database:
 - **Packages** — npm audit: 0 vulnerabilities.
 - **Webhooks/headers** — signature verification re-confirmed in both webhooks (raw-body, constant-time, fail-closed when secret unset); security headers mirror-verified between vercel.json and docker/security-headers.conf.
 - **Adversarial review of this diff** (adversarial-reviewer skill, three personas): one real defect found and fixed pre-merge — Turnstile script tag could be appended repeatedly on remounts; now deduped. Remaining accepted risks are documented above (CAPTCHA activation sequencing; fail-closed behaviour for script-blocker users).
+
+## Cloudflare Pages migration (from Vercel)
+
+Hosting for ujrat.ninety5.in moved from Vercel to Cloudflare Pages.
+
+- **Repo:** deleted `vercel.json`; added `frontend/public/_headers` (CSP/HSTS/cache/security headers + noindex for app/404 shells) and `frontend/public/_redirects` (waitlist 301, app-route rewrites to `/app.html` 200) — both copied into `dist/` by Vite and mirror the former Vercel + nginx rules exactly. Added root `wrangler.toml` (project `ujrat`, output `frontend/dist`). User-visible "Vercel" copy swapped to Cloudflare Pages (docs page meta, prerender description, missing-env overlay). Docker/nginx deployment untouched except comments now point at `_headers`/`_redirects`.
+- **Cloudflare (via MCP, account 62924fe8808e548529304b34754d8366):** Pages project `ujrat` created (`ujrat.pages.dev`) with build config `npm ci && npm run build` → `frontend/dist` and production+preview env vars (VITE_SUPABASE_URL/ANON_KEY/APP_URL/SENTRY_DSN, STRIPE_ENABLED=false). Custom domain `ujrat.ninety5.in` added — status pending until DNS points at it.
+- **Git integration:** `pages_source_connect` to GitHub Rayyan-x95/Ujrat returned Cloudflare 401 (the Cloudflare GitHub App is not installed on this account). Deploy path instead: `.github/workflows/cloudflare-pages.yml` (build + `wrangler pages deploy`), guarded so pushes stay green until the token secret exists. Project build_config env vars remain as a record/fallback.
+- **Vercel:** project deletion deferred until DNS flips (deleting first would take the live site down). This session's Vercel MCP token lists zero projects, so deletion is a dashboard action by the owner after step 2 below.
+- **Zoho/DNS:** ninety5.in DNS stays at Zoho (NS zn s-53; MX/SPF/DMARC verified present in public DNS, DKIM still absent — pre-existing). Zoho MCP domain-admin calls (fetch domains, verify MX/SPF/DKIM) return 401 "Operation not permitted" with this token, and the MCP has no DNS-record editor at all, so the one record change below is done in the Zoho DNS console. Root and www records are a different site and were not touched.
+- **OWNER STEPS (in order):**
+  1. Cloudflare → My Profile → API Tokens → create token with Pages Edit for this account; add repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID=62924fe8808e548529304b34754d8366`; run the "Deploy to Cloudflare Pages" workflow (or push to master).
+  2. Zoho DNS console → ninety5.in → Records: change the `ujrat` CNAME target from `38e0764a7b9b821f.vercel-dns-017.com` to `ujrat.pages.dev`.
+  3. Wait a few minutes, confirm `https://ujrat.ninety5.in` serves the site (Pages domain status becomes active).
+  4. Delete the old Vercel project in the Vercel dashboard.

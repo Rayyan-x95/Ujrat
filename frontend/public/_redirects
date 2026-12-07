@@ -1,0 +1,18 @@
+# Cloudflare Pages routing (mirrors the former vercel.json rewrites +
+# docker/nginx.conf). Marketing routes are prerendered files served directly;
+# app routes hydrate against the empty SPA shell (app.html); unknown paths
+# fall through to the prerendered 404.html.
+/waitlist /signup 301
+/login /app.html 200
+/signup /app.html 200
+/forgot /app.html 200
+/reset /app.html 200
+/dashboard /app.html 200
+/clients /app.html 200
+/projects /app.html 200
+/projects/* /app.html 200
+/invoices /app.html 200
+/payments /app.html 200
+/settings /app.html 200
+/settings/* /app.html 200
+/portal/* /app.html 200

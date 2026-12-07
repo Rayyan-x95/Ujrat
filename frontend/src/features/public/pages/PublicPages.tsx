@@ -483,14 +483,14 @@ export const DocsPage: React.FC = () => (
   <PublicLayout activePath="/docs">
     <SEOMeta 
       title="Developer Documentation | Ujrat" 
-      description="Technical implementation guide for the Ujrat platform: React 19, Vercel, Supabase, and Row-Level Security." 
+      description="Technical implementation guide for the Ujrat platform: React 19, Cloudflare Pages, Supabase, and Row-Level Security." 
       canonicalPath="/docs" 
     />
     <JSONLD schema={[
       getOrganizationSchema(),
       getTechArticleSchema(
         'Ujrat Developer Documentation',
-        'Technical implementation guide for the Ujrat platform: React 19, Vercel, Supabase, and Row-Level Security.',
+        'Technical implementation guide for the Ujrat platform: React 19, Cloudflare Pages, Supabase, and Row-Level Security.',
         '/docs'
       )
     ]} />
@@ -503,7 +503,7 @@ export const DocsPage: React.FC = () => (
           <li>Install dependencies: <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">npm install</code></li>
           <li>Apply database migrations from <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">/supabase/migrations</code> to the project's Supabase instance.</li>
           <li>Configure your environment variables in <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">.env</code> (<code className="text-primary text-[11px]">VITE_SUPABASE_URL</code> and <code className="text-primary text-[11px]">VITE_SUPABASE_ANON_KEY</code>).</li>
-          <li>Run locally with <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">npm run dev</code>; production deploys go through the Ujrat team's Vercel project.</li>
+          <li>Run locally with <code className="text-primary text-[11px] bg-primary/5 px-1 py-0.5 rounded">npm run dev</code>; production deploys go through the Ujrat team's Cloudflare Pages project.</li>
         </ol>
       </div>
     </article>

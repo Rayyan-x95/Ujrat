@@ -1,0 +1,7 @@
+# Cloudflare Pages project config. Git builds set the build command and
+# output dir in the project build_config; this file covers `wrangler pages
+# deploy` direct uploads. Build-time VITE_* values live in the Pages
+# project's environment variables (production + preview).
+name = "ujrat"
+pages_build_output_dir = "frontend/dist"
+compatibility_date = "2024-11-01"

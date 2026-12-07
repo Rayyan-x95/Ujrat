@@ -20,7 +20,7 @@ const ROUTES = [
   { path: '/gst', title: 'Indian GST Invoicing for Freelancers — CGST, SGST, IGST & SAC 998314', description: 'GST calculation for freelancers: place-of-supply routing for CGST + SGST vs IGST, HSN/SAC codes, and Section 194J TDS handling.' },
   { path: '/upi', title: 'Zero-Fee UPI QR & Intent Payment Invoicing for Freelancers | Ujrat', description: 'Accept freelance client payments with 0% payment gateway commission. Generate dynamic UPI QR codes and intent links compatible with GPay, PhonePe, and Paytm.' },
   { path: '/contracts', title: 'Freelance Contracts & Signature Audit Trails | Ujrat', description: 'Create freelance agreements in India with a tamper-evident signature audit trail: signer email, UTC timestamp, IP address, and browser metadata.' },
-  { path: '/docs', title: 'Developer Documentation | Ujrat', description: 'Technical implementation guide for the Ujrat platform: React 19, Vercel, Supabase, and Row-Level Security.' },
+  { path: '/docs', title: 'Developer Documentation | Ujrat', description: 'Technical implementation guide for the Ujrat platform: React 19, Cloudflare Pages, Supabase, and Row-Level Security.' },
   { path: '/contact', title: 'Contact & Support | Ujrat', description: 'Connect with the Ujrat team for assistance, developer feedback, and product support.' },
   { path: '/status', title: 'System Status & Service Health | Ujrat', description: 'Check uptime status for the Ujrat database, authentication API, and storage services.' },
   { path: '/faq', title: 'Freelance Invoicing & Tax FAQs — GST, UPI, Contracts | Ujrat', description: 'Frequently asked questions about Indian freelance invoicing, CGST/SGST/IGST tax rates, zero-fee UPI QR codes, and digital contracts.' },

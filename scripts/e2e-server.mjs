@@ -3,7 +3,7 @@
 //   - directory -> index.html (prerendered pages)
 //   - SPA routes (no file match) -> index.html (BrowserRouter fallback)
 //   - truly-missing -> 404.html (404 status, matching deployed behaviour)
-// Not used at runtime; production hosting stays on Vercel.
+// Not used at runtime; production hosting is Cloudflare Pages.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -17,7 +17,7 @@ const TYPES = {
   '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json',
 };
 
-// SPA app routes (see vercel.json rewrites) — anything else missing is a
+// SPA app routes (see frontend/public/_redirects) — anything else missing is a
 // true 404 via 404.html.
 const SPA_PREFIXES = ['/login', '/signup', '/forgot', '/reset', '/dashboard', '/clients', '/projects', '/invoices', '/payments', '/settings', '/portal'];
 

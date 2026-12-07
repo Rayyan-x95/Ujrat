@@ -1,0 +1,66 @@
+name: Deploy to Cloudflare Pages
+
+# Production hosting is Cloudflare Pages (project: ujrat). This workflow is
+# the deploy path: build with the same repo Variables the Docker workflow
+# uses, then upload with Wrangler. Required repo secrets:
+#   CLOUDFLARE_API_TOKEN  - token with Pages: Edit on the ujrat account
+#   CLOUDFLARE_ACCOUNT_ID - the Cloudflare account id
+# DNS is managed at Zoho (ninety5.in zone): ujrat CNAME -> ujrat.pages.dev.
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - frontend/**
+      - packages/**
+      - scripts/**
+      - backend/supabase/functions/_shared/**
+      - package.json
+      - package-lock.json
+      - wrangler.toml
+      - .github/workflows/cloudflare-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Production build
+        run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          VITE_APP_URL: ${{ vars.VITE_APP_URL }}
+          VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_STRIPE_ENABLED: ${{ vars.VITE_STRIPE_ENABLED }}
+
+      - name: Deploy to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy frontend/dist --project-name=ujrat
+
+      - name: Deploy skipped (no token secret yet)
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::CLOUDFLARE_API_TOKEN secret not set - build succeeded but nothing was deployed. See docs/POST_AUDIT_FIXES.md (Cloudflare Pages migration)."
