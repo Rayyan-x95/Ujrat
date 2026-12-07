@@ -130,14 +130,15 @@ export class AuthService {
     }
   }
 
-  static async signIn(email: string, password: string): Promise<Result<any>> {
+  static async signIn(email: string, password: string, captchaToken?: string): Promise<Result<any>> {
     try {
       if (!password) {
         return { success: false, error: new Error('Password is required') };
       }
-      const { data, error } = await supabase.auth.signInWithPassword({ 
-        email, 
-        password 
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        ...(captchaToken ? { options: { captchaToken } } : {}),
       });
       if (error) return { success: false, error: new Error(error.message) };
       return { success: true, data: data.user };
@@ -146,7 +147,7 @@ export class AuthService {
     }
   }
 
-  static async signUp(email: string, password: string, fullName?: string): Promise<Result<any>> {
+  static async signUp(email: string, password: string, fullName?: string, captchaToken?: string): Promise<Result<any>> {
     try {
       if (!password) {
         return { success: false, error: new Error('Password is required') };
@@ -158,7 +159,8 @@ export class AuthService {
         email,
         password,
         options: {
-          data: { full_name: fullName || email.split('@')[0] }
+          data: { full_name: fullName || email.split('@')[0] },
+          ...(captchaToken ? { captchaToken } : {}),
         }
       });
       if (error) return { success: false, error: new Error(error.message) };

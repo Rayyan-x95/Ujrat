@@ -4,6 +4,7 @@ import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 import { useAuth } from '../hooks/useAuth';
+import { CaptchaWidget, CAPTCHA_REQUIRED } from '@/shared/ui/CaptchaWidget';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import { SEOMeta } from '@/shared/ui/SEOMeta';
 
@@ -42,12 +43,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   const [authName, setAuthName] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authConfirmPassword, setAuthConfirmPassword] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (mode !== 'reset' && !authEmail.trim()) {
       addToast('warning', 'Validation Warning', 'Email address is required.');
+      return;
+    }
+
+    if ((mode === 'signin' || mode === 'signup') && CAPTCHA_REQUIRED && !captchaToken) {
+      addToast('warning', 'Captcha Required', 'Please complete the captcha verification.');
       return;
     }
     
@@ -68,7 +76,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
     try {
       if (mode === 'signup') {
         setAuthLoading(true);
-        const res = await signUp(authEmail, authPassword, authName);
+        const res = await signUp(authEmail, authPassword, authName, captchaToken ?? undefined);
         if (res.success) {
           addToast('success', 'Account Created', 'Check your email to confirm registration or sign in.');
           navigate('/login');
@@ -77,7 +85,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         }
       } else if (mode === 'signin') {
         setAuthLoading(true);
-        const res = await signIn(authEmail, authPassword);
+        const res = await signIn(authEmail, authPassword, captchaToken ?? undefined);
         if (res.success) {
           addToast('success', 'Welcome back!');
           await fetchSession();
@@ -104,6 +112,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         }
       }
     } catch (e) {
+      // CAPTCHA tokens are single-use: force a fresh widget after any failure.
+      setCaptchaToken(null);
+      setCaptchaResetKey((k) => k + 1);
       addToast('error', 'Authentication Failed', (e as Error).message);
     } finally {
       setAuthLoading(false);
@@ -194,6 +205,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           </div>
 
           <div className="space-y-3 pt-3">
+            {(mode === 'signin' || mode === 'signup') && (
+              <CaptchaWidget key={captchaResetKey} onToken={setCaptchaToken} />
+            )}
             <Button variant="primary" className="w-full font-semibold" type="submit" loading={authLoading}>
               {mode === 'signin' && 'Sign In'}
               {mode === 'signup' && 'Create Workspace'}

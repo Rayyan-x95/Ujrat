@@ -70,7 +70,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
 
   const handleShowInvoiceForProject = useCallback(async (invoiceId: string) => {
     try {
-      const tokenRes = await ProjectService.getProjectPortalToken(workspaceId, projectId || '');
+      const tokenRes = await ProjectService.getProjectPortalToken(workspaceId, projectId || '', profileId);
       if (tokenRes.success && tokenRes.data) {
         window.open(`/portal/${tokenRes.data}/invoice/${invoiceId}/print`, '_blank', 'noopener,noreferrer');
       } else {
@@ -85,7 +85,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
     try {
       const invoiceRes = await InvoiceService.getInvoiceDetails(workspaceId, invoiceId);
       if (invoiceRes.success && invoiceRes.data?.project_id) {
-        const tokenRes = await ProjectService.getProjectPortalToken(workspaceId, invoiceRes.data.project_id);
+        const tokenRes = await ProjectService.getProjectPortalToken(workspaceId, invoiceRes.data.project_id, profileId);
         if (tokenRes.success && tokenRes.data) {
           navigate(`/portal/${tokenRes.data}`);
         }

@@ -232,7 +232,7 @@ export function useProjectDetails({
   });
 
   const regeneratePortalToken = useMutation({
-    mutationFn: async (revokePrevious?: boolean) => unwrapResult(await ProjectService.regeneratePortalToken(workspaceId, projectId, revokePrevious ?? false)),
+    mutationFn: async (revokePrevious?: boolean) => unwrapResult(await ProjectService.regeneratePortalToken(workspaceId, projectId, revokePrevious ?? false, profileId)),
     onSuccess: (token, revokePrevious) => {
       queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
       // Only the explicit revoke path kills the old link; share/reveal

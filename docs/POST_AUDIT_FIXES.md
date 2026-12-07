@@ -276,3 +276,22 @@ Fixes:
 After (local production build, mobile emulation): Performance 94-96 (dark/light), Accessibility 100, Best Practices 100, SEO 100. LCP 2.7s, FCP ~2.0s, Speed Index ~2.0s, CLS 0, TBT ~20ms. Real-network TTFB measured 231ms (home) / 453ms (pricing) from this machine; desktop Lighthouse remains 100.
 
 Promotion plan (assets, launch sequence, measurement step 0) lives in docs/PROMOTION_PLAN.md. Note: the app currently has no product analytics - step 0 of that plan.
+
+## Security hardening pass (live-verified)
+
+Checklist outcomes, each verified in code or against the live database:
+
+- **RLS everywhere** — all 28 public tables have row-level security enabled with policies (live pg_class/pg_policies query). The only permissive `true` policy is service_role-only on waitlist, by design. This is also the IDOR backstop: every table policy is workspace-owner scoped, so even a client query missing its workspace filter cannot cross tenants.
+- **API auth** — edge functions verify first (Stripe HMAC over raw body, generic webhook HMAC constant-time compare, portal token hash lookup, rate limit before processing in all three internet-facing functions). RPCs derive identity from auth.uid(), never from caller-supplied ids (dead p_profile_id removed in Audit 3).
+- **Rate limiting** — consumeRateLimit on create-signed-url (IP-first), stripe-checkout, stripe-webhook, payment-webhook; 5-per-10-min throttle inside submit_portal_payment; Supabase Auth built-in limits on sign-in endpoints.
+- **Parameterized queries / input sanitization** — all data access via PostgREST bound parameters; search terms pass sanitizeSearchTerm before .or() interpolation; writes validate through Zod schemas. Added: portal feedback capped at 5,000 chars server-side (migration 20261206000008).
+- **CORS** — allowlist fail-closed in _shared/cors.ts (ALLOWED_ORIGINS / APP_URL, localhost only outside production); already in place, verified.
+- **HTTPS** — Vercel terminates TLS + HSTS on both stacks (vercel.json and docker/security-headers.conf). Docker image itself serves HTTP behind the operator's load balancer; terminate TLS there.
+- **Debug in production** — zero console.log in frontend/src; no sourcemaps in the production build (Vite default off).
+- **CAPTCHA (public forms)** — Cloudflare Turnstile widget added to sign-in/sign-up, gated by VITE_CAPTCHA_SITE_KEY, wired through useAuth/AuthService as captchaToken, reset after every failed attempt. OWNER TODO to activate: create Turnstile keys, enable Bot/CAPTCHA protection in Supabase Dashboard (Authentication settings), set VITE_CAPTCHA_SITE_KEY, redeploy. Until then behavior is unchanged. CSP in vercel.json and docker/security-headers.conf now allow challenges.cloudflare.com script+frame. Adversarial review note: with the widget env set but Supabase-side protection off, the widget is cosmetic — the dashboard toggle is the actual enforcement; and if a visitor blocks the Turnstile script, sign-in fails closed (by design).
+- **Admin-action logging** — deletes already logged (client/project/invoice/deliverable). Added: portal-link regeneration (with revoke flag) and workspace-settings updates (changed field names only, never values — UPI/bank/GSTIN stay out of the activity feed).
+- **Storage buckets** — contracts/invoices/proposals/deliverables are private. avatars/branding are public by design (client-facing logos/avatars), but branding allowed image/svg+xml server-side while the UI never did: removed (stored-XSS via direct upload). Deliverables size limit aligned to the UI's 10 MB (was 50 MB). Bucket changes verified live after migration 20261206000008.
+- **Admin pages** — none exist; every app route is auth-gated in the router and, more importantly, RLS-enforced at the database, so hiding is not load-bearing.
+- **Packages** — npm audit: 0 vulnerabilities.
+- **Webhooks/headers** — signature verification re-confirmed in both webhooks (raw-body, constant-time, fail-closed when secret unset); security headers mirror-verified between vercel.json and docker/security-headers.conf.
+- **Adversarial review of this diff** (adversarial-reviewer skill, three personas): one real defect found and fixed pre-merge — Turnstile script tag could be appended repeatedly on remounts; now deduped. Remaining accepted risks are documented above (CAPTCHA activation sequencing; fail-closed behaviour for script-blocker users).

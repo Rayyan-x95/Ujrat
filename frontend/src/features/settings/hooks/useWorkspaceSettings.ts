@@ -34,7 +34,7 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
       // Validate with Zod
       WorkspaceSettingsSchema.parse(settingsData);
       
-      const res = await WorkspaceService.updateSettings(workspaceId, settingsData);
+      const res = await WorkspaceService.updateSettings(workspaceId, settingsData, profileId);
       if (res.success === false) throw res.error;
       return res.data;
     },

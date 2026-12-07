@@ -167,7 +167,7 @@ export function useInvoices(
 
   // Templates go through the hook, not services directly (layering).
   const regeneratePortalToken = (projectId: string) =>
-    ProjectService.regeneratePortalToken(workspaceId, projectId);
+    ProjectService.regeneratePortalToken(workspaceId, projectId, false, profileId);
   const generateUpiLink = (params: Parameters<typeof PaymentService.generateUpiLink>[0]) =>
     PaymentService.generateUpiLink(params);
 

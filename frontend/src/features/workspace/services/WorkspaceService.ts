@@ -1,5 +1,6 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import type { Workspace, WorkspaceSettings, Result } from '@/shared/types';
+import { LoggingService } from '@/features/auth/services/LoggingService';
 // ponytail: lazy-load WorkspaceSettingsSchema in updateSettings — keeps zod off the auth startup path
 
 export class WorkspaceService {
@@ -75,7 +76,7 @@ export class WorkspaceService {
     }
   }
 
-  static async updateSettings(workspaceId: string, settingsData: Partial<WorkspaceSettings>): Promise<Result<WorkspaceSettings>> {
+  static async updateSettings(workspaceId: string, settingsData: Partial<WorkspaceSettings>, profileId?: string): Promise<Result<WorkspaceSettings>> {
     try {
       const { WorkspaceSettingsSchema } = await import('@/shared/validation/schemas');
       const validated = WorkspaceSettingsSchema.partial().parse(settingsData);
@@ -107,6 +108,16 @@ export class WorkspaceService {
           success: false,
           error: error instanceof Error ? error : new Error(error?.message || 'Settings update failed'),
         };
+      }
+      if (profileId) {
+        // Audit-log changed field NAMES only — never values (UPI/bank/GSTIN
+        // must not land in the activity feed).
+        void LoggingService.logActivity({
+          workspaceId,
+          profileId,
+          action: 'Workspace Settings Updated',
+          details: { fields: Object.keys(validated) },
+        });
       }
       return { success: true, data };
     } catch (e: any) {

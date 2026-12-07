@@ -12,8 +12,8 @@ interface AuthState {
   setAuthLoading: (v: boolean) => void;
   fetchSession: () => Promise<void>;
   signOut: () => Promise<void>;
-  signUp: (email: string, pass: string, name: string) => Promise<Result<any>>;
-  signIn: (email: string, pass: string) => Promise<Result<any>>;
+  signUp: (email: string, pass: string, name: string, captchaToken?: string) => Promise<Result<any>>;
+  signIn: (email: string, pass: string, captchaToken?: string) => Promise<Result<any>>;
   resetPassword: (email: string) => Promise<Result<any>>;
   updatePassword: (pass: string) => Promise<Result<any>>;
 }
@@ -237,14 +237,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     navigate('/login');
   }, [addToast, navigate]);
 
-  const signUp = useCallback(async (email: string, pass: string, name: string) => {
+  const signUp = useCallback(async (email: string, pass: string, name: string, captchaToken?: string) => {
     const { AuthService } = await loadAuthService();
-    return AuthService.signUp(email, pass, name);
+    return AuthService.signUp(email, pass, name, captchaToken);
   }, []);
 
-  const signIn = useCallback(async (email: string, pass: string) => {
+  const signIn = useCallback(async (email: string, pass: string, captchaToken?: string) => {
     const { AuthService } = await loadAuthService();
-    return AuthService.signIn(email, pass);
+    return AuthService.signIn(email, pass, captchaToken);
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
