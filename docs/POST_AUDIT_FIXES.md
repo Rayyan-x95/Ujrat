@@ -310,3 +310,34 @@ Hosting for ujrat.ninety5.in moved from Vercel to Cloudflare Pages.
   2. Zoho DNS console → ninety5.in → Records: change the `ujrat` CNAME target from `38e0764a7b9b821f.vercel-dns-017.com` to `ujrat.pages.dev`.
   3. Wait a few minutes, confirm `https://ujrat.ninety5.in` serves the site (Pages domain status becomes active).
   4. Delete the old Vercel project in the Vercel dashboard.
+
+  Steps 2-4 are done: `ujrat.ninety5.in` is live on Cloudflare Pages. Step 1 is still open.
+
+## Production audit follow-ups (`5f863b9`, `4eb6d4c`) - owner steps
+
+Everything code-side is committed and green (typecheck, lint, 386 tests, build + 15 prerendered routes, migration/security/db-type validators). Two things need the owner:
+
+**1. Unblock the deploy workflow** (a master push fails loudly until this exists):
+
+- Repo secret `CLOUDFLARE_API_TOKEN` - Pages: Edit on this account.
+- Repo secret `CLOUDFLARE_ACCOUNT_ID` = `62924fe8808e548529304b34754d8366`
+  (or the same name as a repo variable).
+- Repo variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
+  `VITE_SENTRY_DSN`, `VITE_STRIPE_ENABLED`, `VITE_CAPTCHA_SITE_KEY`.
+  `VITE_APP_URL` is gone from the codebase; do not add it back.
+
+**2. Apply the four new migrations** (`backend/supabase/migrations/2026120812*`).
+All four were dry-run against the live project inside `BEGIN … ROLLBACK`
+(rolled back, nothing changed), and on live data: 74 invoices get snapshotted,
+`public.waitlist` has 0 rows so the drop is lossless, and the new length limits
+are `NOT VALID` so legacy rows are not scanned.
+
+| Migration | What it changes |
+|---|---|
+| `20261208120000_analytics_retention` | Analytics insert policy (event-name shape + field lengths); retention job also prunes `analytics_events`, batched 20x5000 |
+| `20261208120100_invoice_snapshots` | Invoice party/bank snapshots + fill trigger + backfill; `get_portal_bundle` narrows the client projection and returns `brief`, caps lists at 500 |
+| `20261208120200_portal_limits_bucket_mime` | `NOT VALID` length caps on signatures/attempts; server-side bucket MIME + 10 MB limits |
+| `20261208120300_profile_email_sync` | Auth email change syncs `profiles.email` + `workspace_settings.email`; drops empty `waitlist` |
+
+Apply them together with the frontend deploy - the snapshot columns are what
+make reprints immutable, and the narrowed portal projection assumes the new UI.
