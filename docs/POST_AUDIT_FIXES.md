@@ -322,8 +322,11 @@ Everything code-side is committed and green (typecheck, lint, 386 tests, build +
 - Repo secret `CLOUDFLARE_API_TOKEN` - Pages: Edit on this account.
 - Repo secret `CLOUDFLARE_ACCOUNT_ID` = `62924fe8808e548529304b34754d8366`
   (or the same name as a repo variable).
-- Repo variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`,
-  `VITE_SENTRY_DSN`, `VITE_STRIPE_ENABLED`, `VITE_CAPTCHA_SITE_KEY`.
+- Repo variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (required -
+  a production push fails loudly without them, because the build would
+  otherwise ship the config-error overlay), plus `VITE_SENTRY_DSN`,
+  `VITE_STRIPE_ENABLED`, `VITE_CAPTCHA_SITE_KEY` (optional; unset means no
+  error tracking, UPI-only, no Turnstile widget).
   `VITE_APP_URL` is gone from the codebase; do not add it back.
 
 **2. Apply the four new migrations** (`backend/supabase/migrations/2026120812*`).
