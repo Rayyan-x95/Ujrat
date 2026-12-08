@@ -11,7 +11,7 @@ This runbook covers operational routines, emergency incident responses, security
 1. Navigate to **Supabase Dashboard** > **Project Settings** > **API**.
 2. Under **Project API keys**, click **Generate new key / Rotate Key**.
 3. Update environment variables across deployments:
-   - **Vercel / Frontend**: `VITE_SUPABASE_ANON_KEY`
+   - **Cloudflare Pages / Frontend**: `VITE_SUPABASE_ANON_KEY`
    - **Supabase Edge Functions**: `SUPABASE_SERVICE_ROLE_KEY`
 4. Redeploy frontend and Edge functions:
    ```bash

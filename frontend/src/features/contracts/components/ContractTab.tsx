@@ -10,7 +10,7 @@ interface ContractTabProps {
   projectStatus: string;
   budget: number;
   projectId?: string;
-  onSave: (content: string, status: 'draft' | 'sent') => Promise<void>;
+  onSave: (content: string, status: 'draft' | 'sent', fields?: { payment_schedule?: string | undefined; terms?: string | undefined }) => Promise<void>;
   onViewProposal: () => void;
 }
 
@@ -23,6 +23,8 @@ export const ContractTab: React.FC<ContractTabProps> = ({
   onViewProposal,
 }: ContractTabProps) => {
   const [contractContent, setContractContent] = useState<string>('');
+  const [paymentSchedule, setPaymentSchedule] = useState<string>('');
+  const [contractTerms, setContractTerms] = useState<string>('');
   const [loadingDraft, setLoadingDraft] = useState(false);
   const [loadingSent, setLoadingSent] = useState(false);
 
@@ -44,7 +46,9 @@ export const ContractTab: React.FC<ContractTabProps> = ({
     } else {
       setContractContent(defaultContractText);
     }
-  }, [projectIdentifier, contract?.id, contract?.introduction, contract?.content, defaultContractText]);
+    setPaymentSchedule(contract?.payment_schedule || '');
+    setContractTerms(contract?.terms || '');
+  }, [projectIdentifier, contract?.id, contract?.introduction, contract?.content, contract?.payment_schedule, contract?.terms, defaultContractText]);
 
   const isDirty = useMemo(() => {
     const saved = contract?.introduction ?? contract?.content ?? defaultContractText;
@@ -56,7 +60,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
     else setLoadingSent(true);
 
     try {
-      await onSave(contractContent, status);
+      await onSave(contractContent, status, { payment_schedule: paymentSchedule.trim() || undefined, terms: contractTerms.trim() || undefined });
     } finally {
       setLoadingDraft(false);
       setLoadingSent(false);
@@ -112,6 +116,24 @@ export const ContractTab: React.FC<ContractTabProps> = ({
             rows={14}
             className="font-mono text-xs leading-relaxed"
             placeholder="Write the terms of service for this project..."
+          />
+
+          <Textarea
+            label="Payment Schedule"
+            value={paymentSchedule}
+            onChange={(e) => setPaymentSchedule(e.target.value)}
+            disabled={isContractSigned || !isProposalApproved}
+            rows={3}
+            placeholder="e.g. 50% advance, 50% on delivery"
+          />
+
+          <Textarea
+            label="Terms & Conditions"
+            value={contractTerms}
+            onChange={(e) => setContractTerms(e.target.value)}
+            disabled={isContractSigned || !isProposalApproved}
+            rows={4}
+            placeholder="Additional terms shown to the client in the portal"
           />
 
           {!isProposalApproved && (

@@ -54,7 +54,11 @@ export class ProjectRepository {
       .is('deleted_at', null)
       .single();
 
-    if (error || !data) return null;
+    if (error) {
+      if (error.code === 'PGRST116') return null;
+      throw new Error(error.message);
+    }
+    if (!data) return null;
     const result = data as unknown as ProjectWithClient;
     // Embedded relations don't inherit the parent's soft-delete filter, so
     // null out any soft-deleted child record (clients/briefs/etc. all have

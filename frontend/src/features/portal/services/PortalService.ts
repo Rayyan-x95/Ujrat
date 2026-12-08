@@ -1,6 +1,6 @@
 import { PortalRepository } from '@/features/portal';
 import type { Project, Client, Proposal, Contract, InvoiceWithItems, Deliverable, Result } from '@/shared/types';
-import type { PortalSettings } from '@/features/portal';
+import type { PortalBrief, PortalSettings } from '@/features/portal';
 import { PaymentSchema, ContractSignatureSchema } from '@/shared/validation/schemas';
 import { supabase } from '@/shared/lib/supabaseClient';
 
@@ -10,6 +10,7 @@ export interface PortalData {
   settings: PortalSettings | null;
   proposal: Proposal | null;
   contract: Contract | null;
+  brief: PortalBrief | null;
   invoices: InvoiceWithItems[];
   deliverables: Deliverable[];
   lastViewedAt?: string | null;
@@ -37,6 +38,7 @@ export class PortalService {
           settings: bundle.settings ?? null,
           proposal: bundle.proposal ?? null,
           contract: bundle.contract ?? null,
+          brief: bundle.brief ?? null,
           invoices: bundle.invoices ?? [],
           deliverables: bundle.deliverables ?? [],
           lastViewedAt: bundle.lastViewedAt ?? null,
@@ -66,6 +68,10 @@ export class PortalService {
       const nextStatus = 'signed';
       if (!ContractStateMachine.validate(contract.status as any, nextStatus as any)) {
         throw new Error(`Invalid contract transition from '${contract.status}' to '${nextStatus}'`);
+      }
+
+      if (signatureData.signatureImage && signatureData.signatureImage.length > 524288) {
+        throw new Error('Signature image is too large. Please sign again.');
       }
 
       // Validate digital signature data using Zod

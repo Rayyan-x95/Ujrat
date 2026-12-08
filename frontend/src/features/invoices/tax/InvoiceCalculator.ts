@@ -4,7 +4,6 @@
  */
 
 import { supabase } from '@/shared/lib/supabaseClient';
-import { LoggingService } from '@/features/auth/services/LoggingService';
 import {
   GST_STATE_CODES,
   STATE_NAME_TO_CODE,
@@ -610,39 +609,6 @@ function computeFinancialYearLabel(startDate: string): string {
 }
 
 export class TaxRepository {
-  static async logTaxAuditEvent(
-    workspaceId: string,
-    invoiceId: string | null,
-    eventType: string,
-    changes: Record<string, unknown>,
-    userId?: string
-  ): Promise<void> {
-    try {
-      const { error } = await (supabase as any).from('tax_audit_logs').insert({
-        workspace_id: workspaceId,
-        invoice_id: invoiceId,
-        event_type: eventType,
-        changes,
-        actor_id: userId || null,
-      });
-      if (error) {
-        LoggingService.logWarning(`Tax audit log insert failed: ${error.message}`, {
-          workspaceId,
-          invoiceId,
-          eventType,
-          error: error.message,
-        });
-      }
-    } catch (err: any) {
-      LoggingService.logWarning(`Tax audit log exception: ${err?.message || String(err)}`, {
-        workspaceId,
-        invoiceId,
-        eventType,
-        error: err?.message || String(err),
-      });
-    }
-  }
-
   static async getGSTR1Summary(
     workspaceId: string,
     startDate: string,
@@ -663,54 +629,6 @@ export class TaxRepository {
       .order('id', { ascending: true })
       .range(page * pageSize, page * pageSize + pageSize - 1);
 
-    const allInvoices: any[] = [];
-    const first = await fetchPage(0);
-    if (first.error) {
-      throw new Error(`Database error aggregating GSTR-1 summary: ${first.error.message}`);
-    }
-    allInvoices.push(...(first.data ?? []));
-
-    if (first.count != null) {
-      // Exact total from page 1: fetch the remaining pages in parallel.
-      const totalPages = Math.ceil(first.count / pageSize);
-      if (totalPages > 1) {
-        const rest = await Promise.all(Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 1)));
-        for (const r of rest) {
-          if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
-          allInvoices.push(...(r.data ?? []));
-        }
-      }
-    } else {
-      // No count reported: fall back to sequential paging.
-      let page = 1;
-      let lastLen = (first.data ?? []).length;
-      while (lastLen === pageSize) {
-        const r = await fetchPage(page);
-        if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
-        allInvoices.push(...(r.data ?? []));
-        lastLen = (r.data ?? []).length;
-        page++;
-      }
-    }
-
-    if (!allInvoices || allInvoices.length === 0) {
-      return {
-        period: fyLabel,
-        totalOutwardSupplies: 0,
-        totalTaxableValue: 0,
-        totalCGST: 0,
-        totalSGST: 0,
-        totalIGST: 0,
-        totalCess: 0,
-        totalTax: 0,
-        totalTdsAmount: 0,
-        b2bInvoicesCount: 0,
-        b2cInvoicesCount: 0,
-        exportInvoicesCount: 0,
-        nilExemptCount: 0,
-      };
-    }
-
     let totalOutwardPaise = 0;
     let totalTaxablePaise = 0;
     let totalCGSTPaise = 0;
@@ -723,7 +641,10 @@ export class TaxRepository {
     let exportCount = 0;
     let nilCount = 0;
 
-    for (const inv of allInvoices) {
+    // Aggregate page by page and discard rows: memory stays at one page
+    // even for a quarter with very many invoices.
+    const absorb = (rows: any[]) => {
+    for (const inv of rows) {
       const taxable = toPaise(Number(inv.taxable_amount ?? inv.subtotal ?? 0));
       const cgst = toPaise(Number(inv.cgst ?? 0));
       const sgst = toPaise(Number(inv.sgst ?? 0));
@@ -750,6 +671,36 @@ export class TaxRepository {
       else if (isNil) nilCount++;
       else if (hasGstin) b2bCount++;
       else b2cCount++;
+    }
+    };
+
+    const first = await fetchPage(0);
+    if (first.error) {
+      throw new Error(`Database error aggregating GSTR-1 summary: ${first.error.message}`);
+    }
+    absorb(first.data ?? []);
+
+    if (first.count != null) {
+      const totalPages = Math.ceil(first.count / pageSize);
+      for (let start = 1; start < totalPages; start += 5) {
+        const batch = await Promise.all(
+          Array.from({ length: Math.min(5, totalPages - start) }, (_, i) => fetchPage(start + i))
+        );
+        for (const r of batch) {
+          if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
+          absorb(r.data ?? []);
+        }
+      }
+    } else {
+      let page = 1;
+      let lastLen = (first.data ?? []).length;
+      while (lastLen === pageSize) {
+        const r = await fetchPage(page);
+        if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
+        absorb(r.data ?? []);
+        lastLen = (r.data ?? []).length;
+        page++;
+      }
     }
 
     const totalTaxPaise = totalCGSTPaise + totalSGSTPaise + totalIGSTPaise + totalCessPaise;

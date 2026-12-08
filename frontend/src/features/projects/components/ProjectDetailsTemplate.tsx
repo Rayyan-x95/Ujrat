@@ -83,7 +83,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
   const client = unwrapFirst(project?.clients);
   const brief = unwrapFirst(project?.project_briefs);
 
-  const handleSaveProposal = async (proposalData: { pricing: number; scope: string; timeline: string; terms: string }, status: 'draft' | 'sent') => {
+  const handleSaveProposal = async (proposalData: { pricing: number; scope: string; timeline: string; terms: string; introduction?: string | undefined }, status: 'draft' | 'sent') => {
     try {
       if (status === 'sent') {
         await sendProposal({
@@ -104,12 +104,12 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
     }
   };
 
-  const handleSaveContract = async (content: string, status: 'draft' | 'sent') => {
+  const handleSaveContract = async (content: string, status: 'draft' | 'sent', fields?: { payment_schedule?: string | undefined; terms?: string | undefined }) => {
     try {
       if (status === 'sent') {
-        await sendContract([content, status]);
+        await sendContract([content, status, fields]);
       } else {
-        await saveContract([content, status]);
+        await saveContract([content, status, fields]);
       }
     } catch (e: any) {
       console.error('[ProjectDetails] Save contract failed:', e?.message || e);
@@ -123,6 +123,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
       addToast('success', 'File Uploaded', `${file.name} added to deliverables.`);
     } catch (e: any) {
       addToast('error', 'Upload Failed', e.message);
+      throw e;
     }
   };
 
@@ -138,7 +139,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
   const handleGenerateInvoice = async (invoiceNo: string, amount: number, note: string) => {
     try {
       await generateInvoice([invoiceNo, amount, note]);
-      addToast('success', 'Invoice Generated & Shared', `GST compliance splits calculated.`);
+      addToast('success', 'Invoice Generated', `Draft created — issue it to share with the client.`);
     } catch (e: any) {
       addToast('error', 'Invoice Generation Failed', e.message);
     }

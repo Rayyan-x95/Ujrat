@@ -115,7 +115,7 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
               role="menuitem"
               disabled={item.disabled}
               onClick={() => { setOpen(false); item.onClick(); }}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+              className={`flex w-full min-h-[44px] items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
                 item.danger ? 'text-destructive hover:bg-destructive-subtle' : 'text-foreground hover:bg-surface-raised/80'
               }`}
             >

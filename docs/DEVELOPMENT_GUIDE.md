@@ -42,7 +42,7 @@ The web application will be available at `http://localhost:5173`.
 | :--- | :--- | :--- | :--- |
 | `VITE_SUPABASE_URL` | Supabase project API URL | Yes | `https://xxxx.supabase.co` |
 | `VITE_SUPABASE_ANON_KEY` | Public anonymous client API key | Yes | `eyJhbGciOi...` |
-| `VITE_APP_URL` | Application base URL | Yes | `https://ujrat.ninety5.in` |
+| `VITE_CAPTCHA_SITE_KEY` | Cloudflare Turnstile site key; CAPTCHA is skipped when unset | No | `0x4AAA...` |
 
 ### Server-Side Secrets (Never bundle with `VITE_`)
 
@@ -68,24 +68,18 @@ The web application will be available at `http://localhost:5173`.
 
 ---
 
-## 5. Deployment Guide (Vercel)
+## 5. Deployment Guide (Cloudflare Pages)
 
-Ujrat is optimized for zero-config edge deployments on **Vercel**:
+Ujrat deploys as a static SPA on **Cloudflare Pages** (project `ujrat`), with Supabase as the backend:
 
-1. Connect your repository to Vercel.
-2. Ensure Build Settings are configured:
+1. Connect the repository in the Cloudflare Pages dashboard (or let the `Deploy to Cloudflare Pages` workflow do it).
+2. Build settings:
    * **Framework Preset**: `Vite`
    * **Build Command**: `npm run build`
-   * **Output Directory**: `dist`
-3. Add Environment Variables:
+   * **Output Directory**: `frontend/dist`
+3. Add Environment Variables (production + preview):
    * `VITE_SUPABASE_URL`
    * `VITE_SUPABASE_ANON_KEY`
-   * `VITE_APP_URL`
-4. The included `vercel.json` automatically handles client-side SPA route rewrites and security headers:
-   ```json
-   {
-     "rewrites": [
-       { "source": "/(.*)", "destination": "/index.html" }
-     ]
-   }
-   ```
+   * `VITE_CAPTCHA_SITE_KEY` (optional)
+   * `VITE_STRIPE_ENABLED`, `VITE_SENTRY_DSN` (optional)
+4. `frontend/public/_redirects` handles SPA route rewrites (app routes → `/app.html`) and `frontend/public/_headers` owns CSP/security headers and caching; both are copied into `dist/` by Vite.

@@ -23,6 +23,16 @@ export interface PortalSettings {
   lut_number: string | null;
 }
 
+export interface PortalBrief {
+  id: string;
+  description: string | null;
+  goals: string | null;
+  deadline: string | null;
+  budget: number | null;
+  references: string | null;
+  submitted_at: string | null;
+}
+
 /** Raw single-call portal payload from get_portal_bundle. */
 export interface PortalBundleRaw {
   project: Project | null;
@@ -30,6 +40,7 @@ export interface PortalBundleRaw {
   settings: PortalSettings | null;
   proposal: Proposal | null;
   contract: Contract | null;
+  brief?: PortalBrief | null;
   invoices: InvoiceWithItems[];
   deliverables: Deliverable[];
   lastViewedAt?: string | null;
@@ -62,7 +73,7 @@ export class PortalRepository {
   }
 
   static async getBundle(token: string): Promise<PortalBundleRaw | null> {
-    const { data, error } = await (supabase.rpc as any)('get_portal_bundle', { token_val: token });
+    const { data, error } = await supabase.rpc('get_portal_bundle', { token_val: token });
     if (error) throw new Error(error.message);
     if (!data) return null;
     return (Array.isArray(data) ? data[0] : data) as PortalBundleRaw;

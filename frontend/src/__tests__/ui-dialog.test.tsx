@@ -89,6 +89,20 @@ describe('Dialog accessibility', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('does not steal focus when the parent passes a new onClose identity', () => {
+    renderDialog(true, () => {}, <input aria-label="Name" />, { title: 'Edit name' });
+
+    const input = container.querySelector<HTMLInputElement>('input');
+    if (!input) throw new Error('Dialog input was not rendered.');
+    act(() => input.focus());
+    expect(document.activeElement).toBe(input);
+
+    // Inline onClose props are recreated on every parent render (e.g. each
+    // keystroke). That identity change must not rerun focus management.
+    renderDialog(true, () => {}, <input aria-label="Name" />, { title: 'Edit name' });
+    expect(document.activeElement).toBe(input);
+  });
+
   it('keeps focus on the dialog when it has no focusable descendants', () => {
     renderDialog(true, vi.fn(), <p>Read-only status</p>, { ariaLabel: 'Status' });
 

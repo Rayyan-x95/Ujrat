@@ -9,23 +9,26 @@ import { track } from '@/shared/lib/analytics';
 export function useInvoices(
   workspaceId: string,
   profileId: string,
-  options: { page?: number; search?: string } = {},
+  options: { page?: number; search?: string; sortBy?: string | undefined; sortOrder?: 'asc' | 'desc' | undefined } = {},
 ) {
   const queryClient = useQueryClient();
   const page = options.page ?? 1;
   const search = options.search ?? '';
+  const sortBy = options.sortBy;
+  const sortOrder = options.sortOrder;
 
   // Server-paginated: the page only ships the visible rows; header money
   // metrics come from the get_invoice_metrics RPC, and the GSTR-1 export
   // fetches the full set on demand. (Mutation invalidations keyed on
   // ['invoices', workspaceId] prefix-match both queries below.)
   const invoicesQuery = useQuery({
-    queryKey: ['invoices', workspaceId, page, search],
+    queryKey: ['invoices', workspaceId, page, search, sortBy, sortOrder],
     queryFn: async (): Promise<PaginatedResult<InvoiceWithItems>> => {
       const res = await InvoiceService.listInvoices(workspaceId, {
         page,
         pageSize: 10,
         ...(search ? { search } : {}),
+        ...(sortBy ? { sortBy, sortOrder } : {}),
       });
       if (res.success === false) throw res.error;
       return res.data;

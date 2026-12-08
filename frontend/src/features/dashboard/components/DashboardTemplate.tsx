@@ -297,7 +297,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           {settings?.upi_id && (
             <button
               type="button"
-              onClick={() => navigate('/settings/payments')}
+              onClick={() => navigate('/settings/banking')}
               className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-[12px] text-foreground shadow-2xs hover:border-foreground/20 transition-colors cursor-pointer"
             >
               <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
@@ -311,7 +311,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
       {!settingsLoading && !settings?.upi_id && (
         <button
           type="button"
-          onClick={() => navigate('/settings')}
+          onClick={() => navigate('/settings/banking')}
           className="w-full flex items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-subtle px-4 py-3 text-left cursor-pointer group transition-colors hover:border-warning/50"
         >
           <div className="flex items-center gap-2.5 min-w-0">

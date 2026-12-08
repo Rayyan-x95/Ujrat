@@ -1,6 +1,6 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
-import { getPaginationBounds, toPaginatedResult, softDeleteRecord } from '@/shared/utils/repository';
+import { getPaginationBounds, toPaginatedResult } from '@/shared/utils/repository';
 import type { Payment, PaymentInsert, Invoice, QueryOptions, PaginatedResult } from '@/shared/types';
 
 export class PaymentRepository {
@@ -64,10 +64,26 @@ export class PaymentRepository {
       .select('*')
       .eq('invoice_id', invoiceId)
       .eq('workspace_id', workspaceId)
-      .is('deleted_at', null);
+      .is('deleted_at', null)
+      .order('created_at', { ascending: true });
 
     if (error) throw new Error(error.message);
     return (data as Payment[]) || [];
+  }
+
+  static async getLatestAttempt(
+    workspaceId: string,
+    invoiceId: string
+  ): Promise<{ utr_number: string; amount: number; screenshot_url: string | null; notes: string | null } | null> {
+    const { data, error } = await (supabase.from('payment_attempts') as any)
+      .select('utr_number, amount, screenshot_url, notes')
+      .eq('invoice_id', invoiceId)
+      .eq('workspace_id', workspaceId)
+      .order('attempted_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data ?? null;
   }
 
   static async create(workspaceId: string, paymentData: PaymentInsert): Promise<Payment> {
@@ -115,9 +131,5 @@ export class PaymentRepository {
 
     if (error) throw new Error(error.message);
     return { payment: data?.payment as Payment, invoice: data?.invoice as Invoice };
-  }
-
-  static async softDelete(workspaceId: string, id: string): Promise<void> {
-    return softDeleteRecord('payments', workspaceId, id);
   }
 }

@@ -26,6 +26,8 @@ export const Dialog: React.FC<DialogProps> = ({
   const overlayRef  = useRef<HTMLDivElement>(null);
   const dialogRef   = useRef<HTMLDivElement>(null);
   const prevElRef   = useRef<HTMLElement | null>(null);
+  const onCloseRef  = useRef(onClose);
+  onCloseRef.current = onClose;
   const titleId     = useId();
   const descId      = useId();
 
@@ -45,7 +47,7 @@ export const Dialog: React.FC<DialogProps> = ({
     (focusable[0] ?? dialogRef.current)?.focus();
 
     const handler = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { onClose(); return; }
+      if (e.key === 'Escape') { onCloseRef.current(); return; }
       if (e.key !== 'Tab') return;
       const els = getFocusable();
       if (!els.length) { e.preventDefault(); return; }
@@ -68,7 +70,7 @@ export const Dialog: React.FC<DialogProps> = ({
       window.removeEventListener('keydown', handler);
       prevElRef.current?.focus();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

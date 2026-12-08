@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useClients } from '@/features/clients';
 import { useProjects } from '@/features/projects';
+import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -15,7 +16,6 @@ interface CommandItem {
   category: 'Navigation' | 'Actions' | 'Clients' | 'Projects';
   title: string;
   subtitle?: string;
-  shortcut?: string;
   action: () => void;
 }
 
@@ -26,11 +26,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   profileId,
 }) => {
   const navigate = useNavigate();
-  const { clients } = useClients(workspaceId, profileId, { pageSize: 1000, enabled: open });
-  const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000, enabled: open });
-
   const [search, setSearch] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const debouncedSearch = useDebouncedValue(search);
+  const { clients } = useClients(workspaceId, profileId, { pageSize: 100, search: debouncedSearch || undefined, enabled: open });
+  const { projects } = useProjects(workspaceId, profileId, { pageSize: 100, search: debouncedSearch || undefined, enabled: open });
 
   const overlayRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,7 +51,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Navigation',
       title: 'Go to Dashboard',
       subtitle: 'View key metrics and attention pipeline',
-      shortcut: 'G D',
       action: () => {
         navigate('/dashboard');
         onClose();
@@ -62,7 +61,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Navigation',
       title: 'Go to Clients',
       subtitle: 'Manage client details and contacts',
-      shortcut: 'G C',
       action: () => {
         navigate('/clients');
         onClose();
@@ -73,7 +71,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Navigation',
       title: 'Go to Projects',
       subtitle: 'Track active, lead, and complete projects',
-      shortcut: 'G P',
       action: () => {
         navigate('/projects');
         onClose();
@@ -84,7 +81,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Navigation',
       title: 'Go to Invoices',
       subtitle: 'Review GST compliance and invoice status',
-      shortcut: 'G I',
       action: () => {
         navigate('/invoices');
         onClose();
@@ -95,7 +91,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Navigation',
       title: 'Go to Payments',
       subtitle: 'Verify UPI payments and transactions',
-      shortcut: 'G Y',
       action: () => {
         navigate('/payments');
         onClose();
@@ -106,7 +101,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Navigation',
       title: 'Go to Settings',
       subtitle: 'Configure GST settings, UPI ID, and profiles',
-      shortcut: 'G S',
       action: () => {
         navigate('/settings');
         onClose();
@@ -117,7 +111,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Actions',
       title: 'Create New Project',
       subtitle: 'Draft milestone deliverables & proposals',
-      shortcut: 'C P',
       action: () => {
         navigate('/projects?create=true');
         onClose();
@@ -128,7 +121,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Actions',
       title: 'Create New Client',
       subtitle: 'Add client profile & billing details',
-      shortcut: 'C C',
       action: () => {
         navigate('/clients?create=true');
         onClose();
@@ -139,7 +131,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       category: 'Actions',
       title: 'Create New Invoice',
       subtitle: 'Generate compliant milestone invoice',
-      shortcut: 'C I',
       action: () => {
         navigate('/invoices?create=true');
         onClose();
@@ -180,6 +171,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       (item.subtitle && item.subtitle.toLowerCase().includes(term))
     );
   });
+  // Render/nav only the first screenful; the full list stays in the count.
+  const visibleItems = filteredItems.slice(0, 50);
 
   // Handle arrow key navigation
   useEffect(() => {
@@ -188,14 +181,14 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev + 1) % filteredItems.length);
+        setSelectedIndex(prev => (visibleItems.length ? (prev + 1) % visibleItems.length : 0));
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
-        setSelectedIndex(prev => (prev - 1 + filteredItems.length) % filteredItems.length);
+        setSelectedIndex(prev => (visibleItems.length ? (prev - 1 + visibleItems.length) % visibleItems.length : 0));
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        if (filteredItems[selectedIndex]) {
-          filteredItems[selectedIndex].action();
+        if (visibleItems[selectedIndex]) {
+          visibleItems[selectedIndex].action();
         }
       } else if (e.key === 'Escape') {
         e.preventDefault();
@@ -205,7 +198,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [open, selectedIndex, filteredItems, onClose]);
+  }, [open, selectedIndex, visibleItems, onClose]);
 
   // Adjust scroll when selection changes
   useEffect(() => {
@@ -268,10 +261,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
               No results found for "{search}"
             </div>
           ) : (
-            filteredItems.map((item, idx) => {
+            visibleItems.map((item, idx) => {
               const isSelected = idx === selectedIndex;
               // Show category header if it's the first item of this category
-              const showCategory = idx === 0 || filteredItems[idx - 1]?.category !== item.category;
+              const showCategory = idx === 0 || visibleItems[idx - 1]?.category !== item.category;
 
               return (
                 <div key={item.id} className="flex flex-col">
@@ -298,13 +291,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         </p>
                       )}
                     </div>
-                    {item.shortcut && (
-                      <span className={`text-[10px] font-semibold border px-1.5 py-0.5 rounded shrink-0 font-mono ${
-                        isSelected ? 'border-primary/20 bg-primary/10 text-primary' : 'border-border bg-surface text-muted-foreground/80'
-                      }`}>
-                        {item.shortcut}
-                      </span>
-                    )}
                   </div>
                 </div>
               );

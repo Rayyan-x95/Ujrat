@@ -1,6 +1,6 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { supabase, ensureSession, openAsFreelancer } from './helpers';
+import { supabase, ensureSession, openAsFreelancer, mintPortalToken } from './helpers';
 
 
 // The client portal is public: a fresh context guarantees no freelancer session.
@@ -34,23 +34,6 @@ async function clickTab(page: Page, tabName: string, isPortal = false) {
     await page.waitForTimeout(500);
   }
   expect(isActive).toBe(true);
-}
-
-// Portal tokens are hashed at rest: the raw value is mintable but never
-// readable, exactly like the freelancer's share action does.
-async function mintPortalToken(projectId: string): Promise<string> {
-  const { randomUUID, createHash } = await import('node:crypto');
-  const raw = randomUUID().replace(/-/g, '');
-  const hash = createHash('sha256').update(raw).digest('hex');
-  const { error } = await supabase
-    .from('projects')
-    .update({
-      portal_token_hash: hash,
-      portal_token_expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
-    })
-    .eq('id', projectId);
-  if (error) throw error;
-  return raw;
 }
 
 async function projectStatus(projectId: string): Promise<string | undefined> {

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 declare global {
   interface Window {
@@ -21,10 +21,15 @@ export const CaptchaWidget: React.FC<{
   onToken: (token: string | null) => void;
 }> = ({ onToken }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     if (!SITE_KEY || !ref.current) return;
     let widgetId: string | undefined;
+    const handleLoadFailure = () => {
+      setLoadFailed(true);
+      onToken(null);
+    };
     const render = () => {
       if (window.turnstile && ref.current && !ref.current.firstChild) {
         widgetId = window.turnstile.render(ref.current, {
@@ -41,11 +46,13 @@ export const CaptchaWidget: React.FC<{
       const existing = document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]');
       if (existing) {
         existing.addEventListener('load', render);
+        existing.addEventListener('error', handleLoadFailure);
       } else {
         const script = document.createElement('script');
         script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
         script.async = true;
         script.onload = render;
+        script.onerror = handleLoadFailure;
         document.head.appendChild(script);
       }
     }
@@ -59,5 +66,12 @@ export const CaptchaWidget: React.FC<{
   }, []);
 
   if (!SITE_KEY) return null;
-  return <div ref={ref} className="flex justify-center" />;
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <div ref={ref} className="flex justify-center" />
+      {loadFailed && (
+        <p className="text-[11px] text-destructive">Captcha failed to load. Check your connection and reload the page.</p>
+      )}
+    </div>
+  );
 };

@@ -24,18 +24,30 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawingRef = useRef(false);
+  const hasDrawnRef = useRef(false);
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Initialize canvas with proper resolution
-  const setupCanvas = useCallback(() => {
+  // Initialize canvas with proper resolution. `preserve` (resize only)
+  // redraws the existing strokes into the new bitmap; a fresh setup
+  // (mount / mode switch) always starts blank and resets hasDrawn, so a
+  // cleared canvas can never be submitted as a signature.
+  const setupCanvas = useCallback((preserve = false) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    let snapshot: HTMLCanvasElement | null = null;
+    if (preserve && hasDrawnRef.current && canvas.width > 0) {
+      snapshot = document.createElement('canvas');
+      snapshot.width = canvas.width;
+      snapshot.height = canvas.height;
+      snapshot.getContext('2d')?.drawImage(canvas, 0, 0);
+    }
+
     const rect = canvas.getBoundingClientRect();
     const dpr = window.devicePixelRatio || 1;
-    
+
     // Scale for high DPI
     canvas.width = rect.width * dpr;
     canvas.height = rect.height * dpr;
@@ -49,12 +61,24 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
 
     // Clear
     ctx.clearRect(0, 0, rect.width, rect.height);
+    setHasDrawn(false);
+    hasDrawnRef.current = false;
+
+    if (snapshot) {
+      ctx.drawImage(snapshot, 0, 0, rect.width, rect.height);
+      setHasDrawn(true);
+      hasDrawnRef.current = true;
+    }
   }, []);
 
   useEffect(() => {
     if (mode === 'drawn') {
-      setupCanvas();
+      setupCanvas(false);
+      const onResize = () => setupCanvas(true);
+      window.addEventListener('resize', onResize);
+      return () => window.removeEventListener('resize', onResize);
     }
+    return undefined;
   }, [mode, setupCanvas]);
 
   const handleClear = () => {
@@ -64,6 +88,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     setHasDrawn(false);
+    hasDrawnRef.current = false;
   };
 
   const getCanvasCoordinates = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -106,7 +131,10 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     ctx.stroke();
 
     lastPointRef.current = coords;
-    if (!hasDrawn) setHasDrawn(true);
+    if (!hasDrawnRef.current) {
+      hasDrawnRef.current = true;
+      setHasDrawn(true);
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -181,7 +209,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             <span>Client Electronic Signature</span>
           </h3>
           <p className="text-[11px] text-muted-foreground m-0">
-            Sign digitally to execute this contract. Your signature will be cryptographically logged.
+            Sign digitally to execute this contract. Your signature is recorded with a timestamp and IP address.
           </p>
         </div>
 

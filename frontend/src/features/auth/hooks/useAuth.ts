@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import { clearPersistedQueryCache } from '@/shared/lib/queryPersistence';
@@ -60,6 +61,7 @@ function writeWorkspaceCache(userId: string, id: string) {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const addToast = useToastStore((state) => state.addToast);
   const [user, setUser] = useState<User | null>(null);
   const [workspaceId, setWorkspaceId] = useState<string>('');
@@ -67,6 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
   const activeWorkspaceInitRef = useRef<Map<string, Promise<string>>>(new Map());
   const authInitializedRef = useRef(false);
+  const prevUserIdRef = useRef<string | null>(null);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -101,7 +104,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       try {
         const { WorkspaceService } = await loadWorkspaceService();
         const workspacesRes = await WorkspaceService.getWorkspaces(userId);
-        if (workspacesRes.success && workspacesRes.data.length > 0) {
+        // A failed read is not an empty workspace: creating here would
+        // strand the user in a fresh workspace with no settings row.
+        if (!workspacesRes.success) return '';
+        if (workspacesRes.data.length > 0) {
           const id = workspacesRes.data[0]?.id || '';
           writeWorkspaceCache(userId, id);
           return id;
@@ -176,9 +182,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
           navigate('/reset', { replace: true });
         }
-        setAuthLoading(true);
         const typedSession = session as { user: User } | null;
+        // Token refreshes happen hourly; never flip the whole app into its
+        // loading gate (or re-resolve the workspace) for one.
+        if (event === 'TOKEN_REFRESHED' && typedSession?.user) {
+          setUser(typedSession.user);
+          setProfileId(typedSession.user.id);
+          prevUserIdRef.current = typedSession.user.id;
+          return;
+        }
+        setAuthLoading(true);
         if (typedSession?.user) {
+          if (prevUserIdRef.current && prevUserIdRef.current !== typedSession.user.id) {
+            try { clearPersistedQueryCache(); } catch { /* storage unavailable */ }
+            queryClient.clear();
+          }
+          prevUserIdRef.current = typedSession.user.id;
           setUser(typedSession.user);
           setProfileId(typedSession.user.id);
           // A different user's cached workspace resolves to '' here, so an
@@ -191,6 +210,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             .catch(() => { if (isMounted) setWorkspaceId(''); });
           return;
         } else {
+          // Session ended without the Sign Out button (revoked/expired/
+          // other tab): drop persisted + in-memory caches too.
+          try { clearPersistedQueryCache(); } catch { /* storage unavailable */ }
+          queryClient.clear();
+          prevUserIdRef.current = null;
           setUser(null);
           setWorkspaceId('');
           setProfileId('');

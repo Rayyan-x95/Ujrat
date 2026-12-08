@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ujrat-v5';
+const CACHE_NAME = 'ujrat-v6';
 const PRECACHE_ASSETS = [
   '/',
   '/offline.html',

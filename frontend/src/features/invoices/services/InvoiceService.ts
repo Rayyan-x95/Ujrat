@@ -1,7 +1,7 @@
 import { InvoiceRepository } from '../repositories/InvoiceRepository';
 import { ProjectRepository } from '@/features/projects/repositories/ProjectRepository';
 import { ClientRepository } from '@/features/clients/repositories/ClientRepository';
-import { InvoiceSchema } from '@/shared/validation/schemas';
+import { InvoiceItemSchema, InvoiceSchema } from '@/shared/validation/schemas';
 import type { Invoice, InvoiceWithItems, Result, QueryOptions, PaginatedResult, InvoiceStatus } from '@/shared/types';
 import { InvoiceStateMachine } from '@/shared/utils/StateMachine';
 import { WorkspaceService } from '@/features/workspace/services/WorkspaceService';
@@ -40,6 +40,77 @@ export class InvoiceService {
     } catch (e) {
       return { success: false, error: e as Error };
     }
+  }
+
+  // Shared by create and draft-edit: run the tax engine once and map its
+  // paise-precise line results onto repository rows.
+  private static buildInvoiceTax(
+    workspaceSettings: any,
+    client: any,
+    items: Array<{
+      description: string;
+      quantity: number;
+      rate: number;
+      gst_rate: number;
+      hsn_code?: string | null | undefined;
+      sac_code?: string | null | undefined;
+      unit?: string | null | undefined;
+      discount_amount?: number | string | null | undefined;
+      cess_rate?: number | string | null | undefined;
+    }>,
+    currency: string,
+    exchangeRate: number
+  ) {
+    const { breakdown, lineItems } = calculateInvoiceTax({
+      freelancer: {
+        is_gst_registered: workspaceSettings.is_gst_registered || false,
+        state: workspaceSettings.state,
+        gstin: workspaceSettings.gstin,
+        tax_scheme: workspaceSettings.tax_scheme || 'regular',
+        lut_number: workspaceSettings.lut_number,
+        lut_expiry_date: workspaceSettings.lut_expiry_date,
+      },
+      client: {
+        state: client.state,
+        gstin: client.gstin,
+        country: client.country ?? null,
+        is_sez: client.is_sez ?? false,
+      },
+      tds: workspaceSettings.default_tds_section ? { section: workspaceSettings.default_tds_section } : undefined,
+      items: items.map(item => ({
+        description: item.description,
+        quantity: item.quantity,
+        rate: item.rate,
+        gst_rate: item.gst_rate,
+        hsn_code: item.hsn_code ?? null,
+        sac_code: item.sac_code ?? null,
+        unit: item.unit || 'NOS',
+        discount_amount: Number(item.discount_amount) || 0,
+        cess_rate: Number(item.cess_rate) || 0,
+      })),
+      currency: currency as any,
+      exchangeRate,
+    });
+
+    const itemsWithGST = lineItems.map((li, idx) => ({
+      description: items[idx]?.description ?? li.description,
+      quantity: items[idx]?.quantity ?? li.quantity,
+      rate: items[idx]?.rate ?? li.rate,
+      gst_rate: items[idx]?.gst_rate ?? li.gst_rate,
+      hsn_code: li.hsn_code || null,
+      sac_code: li.sac_code || null,
+      unit: li.unit || 'NOS',
+      cess_rate: li.cess_rate,
+      cess_amount: li.cess_amount,
+      discount_amount: li.discount_amount,
+      taxable_amount: li.taxable_amount,
+      cgst: li.cgst_amount,
+      sgst: li.sgst_amount,
+      igst: li.igst_amount,
+      amount: li.line_total,
+    }));
+
+    return { breakdown, itemsWithGST };
   }
 
   static async createInvoice(
@@ -88,55 +159,13 @@ export class InvoiceService {
       }
       const workspaceSettings = workspaceSettingsResult.data;
 
-      const { breakdown, lineItems } = calculateInvoiceTax({
-        freelancer: {
-          is_gst_registered: workspaceSettings.is_gst_registered || false,
-          state: workspaceSettings.state,
-          gstin: workspaceSettings.gstin,
-          tax_scheme: (workspaceSettings.tax_scheme as any) || 'regular',
-          lut_number: workspaceSettings.lut_number,
-          lut_expiry_date: workspaceSettings.lut_expiry_date,
-        },
-        client: {
-          state: client.state,
-          gstin: client.gstin,
-          country: client.country ?? null,
-          is_sez: client.is_sez ?? false,
-        },
-        tds: workspaceSettings.default_tds_section ? { section: workspaceSettings.default_tds_section } : undefined,
-        items: validated.items.map(item => ({
-          description: item.description,
-          quantity: item.quantity,
-          rate: item.rate,
-          gst_rate: item.gst_rate,
-          hsn_code: item.hsn_code ?? null,
-          sac_code: item.sac_code ?? null,
-          unit: item.unit || 'NOS',
-          discount_amount: item.discount_amount || 0,
-          cess_rate: item.cess_rate || 0,
-        })),
-        currency: (validated.currency as any) || 'INR',
-        exchangeRate: validated.exchange_rate || 1,
-      });
-
-      const itemsWithGST = lineItems.map((li, idx) => ({
-        description: validated.items[idx]?.description ?? li.description,
-        quantity: validated.items[idx]?.quantity ?? li.quantity,
-        rate: validated.items[idx]?.rate ?? li.rate,
-        gst_rate: validated.items[idx]?.gst_rate ?? li.gst_rate,
-        hsn_code: li.hsn_code || null,
-        sac_code: li.sac_code || null,
-        unit: li.unit || 'NOS',
-        cess_rate: li.cess_rate,
-        discount_amount: li.discount_amount,
-        // Use the engine's paise-precise taxable value instead of recomputing
-        // it from the line in floating point.
-        taxable_amount: li.taxable_amount,
-        cgst: li.cgst_amount,
-        sgst: li.sgst_amount,
-        igst: li.igst_amount,
-        amount: li.line_total,
-      }));
+      const { breakdown, itemsWithGST } = this.buildInvoiceTax(
+        workspaceSettings,
+        client,
+        validated.items,
+        (validated.currency as any) || 'INR',
+        validated.exchange_rate || 1
+      );
 
       // Generate invoice number with prefix, year, and serial
       let prefix = validated.prefix || 'INV';
@@ -200,7 +229,6 @@ export class InvoiceService {
           invoice_date: validated.invoice_date,
           due_date: validated.due_date,
           notes: validated.notes ?? null,
-          gstin: validated.gstin ?? null,
           subtotal: breakdown.subtotal,
           taxable_amount: breakdown.taxable_amount,
           discount_amount: breakdown.discount_amount,
@@ -225,6 +253,7 @@ export class InvoiceService {
           total: breakdown.grand_total,
           status: 'draft',
           pdf_url: null,
+          gstin: null,
           freelancer_gstin: workspaceSettings?.gstin,
           client_gstin: client.gstin,
           freelancer_state: workspaceSettings?.state,
@@ -294,6 +323,14 @@ export class InvoiceService {
       if (current.status !== 'draft') {
         throw new Error('Only draft invoices can be edited. Void or credit-note them instead.');
       }
+      if (!invoiceData.invoice_date || !invoiceData.due_date) {
+        throw new Error('Invoice date and due date are required.');
+      }
+      // Same item rules as create: positive quantity, sane GST/cess rates.
+      const validatedItems = invoiceData.items.map(item => InvoiceItemSchema.parse(item));
+      if (validatedItems.length === 0) {
+        throw new Error('At least one line item is required.');
+      }
 
       const project = await ProjectRepository.getProjectGuard(workspaceId, current.project_id);
       if (!project) throw new Error('Project not found');
@@ -306,53 +343,13 @@ export class InvoiceService {
       }
       const workspaceSettings = workspaceSettingsResult.data;
 
-      const { breakdown, lineItems } = calculateInvoiceTax({
-        freelancer: {
-          is_gst_registered: workspaceSettings.is_gst_registered || false,
-          state: workspaceSettings.state,
-          gstin: workspaceSettings.gstin,
-          tax_scheme: (workspaceSettings.tax_scheme as any) || 'regular',
-          lut_number: workspaceSettings.lut_number,
-          lut_expiry_date: workspaceSettings.lut_expiry_date,
-        },
-        client: {
-          state: client.state,
-          gstin: client.gstin,
-          country: client.country ?? null,
-          is_sez: client.is_sez ?? false,
-        },
-        tds: workspaceSettings.default_tds_section ? { section: workspaceSettings.default_tds_section } : undefined,
-        items: invoiceData.items.map(item => ({
-          description: item.description,
-          quantity: item.quantity,
-          rate: item.rate,
-          gst_rate: item.gst_rate,
-          hsn_code: item.hsn_code ?? null,
-          sac_code: item.sac_code ?? null,
-          unit: item.unit || 'NOS',
-          discount_amount: Number(item.discount_amount) || 0,
-          cess_rate: Number(item.cess_rate) || 0,
-        })),
-        currency: (current.currency as any) || 'INR',
-        exchangeRate: current.exchange_rate || 1,
-      });
-
-      const itemsWithGST = lineItems.map((li, idx) => ({
-        description: invoiceData.items[idx]?.description ?? li.description,
-        quantity: invoiceData.items[idx]?.quantity ?? li.quantity,
-        rate: invoiceData.items[idx]?.rate ?? li.rate,
-        gst_rate: invoiceData.items[idx]?.gst_rate ?? li.gst_rate,
-        hsn_code: li.hsn_code || null,
-        sac_code: li.sac_code || null,
-        unit: li.unit || 'NOS',
-        cess_rate: li.cess_rate,
-        discount_amount: li.discount_amount,
-        taxable_amount: li.taxable_amount,
-        cgst: li.cgst_amount,
-        sgst: li.sgst_amount,
-        igst: li.igst_amount,
-        amount: li.line_total,
-      }));
+      const { breakdown, itemsWithGST } = this.buildInvoiceTax(
+        workspaceSettings,
+        client,
+        validatedItems,
+        (current.currency as any) || 'INR',
+        current.exchange_rate || 1
+      );
 
       const updated = await InvoiceRepository.updateDraftTransactional(
         workspaceId,
@@ -470,14 +467,18 @@ export class InvoiceService {
       }
 
       const currentStatus = currentInvoice.status as InvoiceStatus;
-      if (currentStatus !== status) {
+      const transition = currentStatus !== status
+        ? InvoiceStateMachine.transition(currentStatus as InvoiceStatus, status as InvoiceStatus, {
+            invoiceId: id,
+            invoiceNumber: currentInvoice.invoice_number,
+          })
+        : null;
 
+      const invoice = await InvoiceRepository.update(workspaceId, id, { status });
 
-        const transition = InvoiceStateMachine.transition(currentStatus as InvoiceStatus, status as InvoiceStatus, {
-          invoiceId: id,
-          invoiceNumber: currentInvoice.invoice_number,
-        });
-
+      // Log only after the write succeeds, so a rejected transition never
+      // leaves a false entry in the audit trail.
+      if (transition) {
         void LoggingService.logActivity({
           workspaceId,
           profileId,
@@ -486,7 +487,6 @@ export class InvoiceService {
         });
       }
 
-      const invoice = await InvoiceRepository.update(workspaceId, id, { status });
       return { success: true, data: invoice };
     } catch (e) {
       return { success: false, error: e as Error };

@@ -10,6 +10,7 @@ import { PageHeader } from '@/shared/ui/PageHeader';
 import { Dialog } from '@/shared/ui/Dialog';
 import { useInvoices } from '@/features/invoices';
 import { InvoiceService } from '@/features/invoices/services/InvoiceService';
+import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { useWorkspaceSettings } from '@/features/settings';
 import { track } from '@/shared/lib/analytics';
 import type { Invoice, InvoiceWithItems } from '@/shared/types';
@@ -41,14 +42,29 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [showPicker, setShowPicker] = useState(false);
-  const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000, enabled: showPicker });
+  const [projectSearch, setProjectSearch] = useState('');
+  const debouncedProjectSearch = useDebouncedValue(projectSearch);
+  const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000, search: debouncedProjectSearch || undefined, enabled: showPicker });
   const [page, setPage] = useState(1);
   const [invoiceSearch, setInvoiceSearch] = useState('');
+  const [sort, setSort] = useState<{ key: string | null; dir: 'asc' | 'desc' | null }>({ key: null, dir: null });
   const debouncedInvoiceSearch = useDebouncedValue(invoiceSearch);
-  const { invoices, isLoading, error, refetch, metrics, total, totalPages, payInvoice, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: debouncedInvoiceSearch });
+  const { invoices, isLoading, error, refetch, metrics, total, totalPages, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: debouncedInvoiceSearch, sortBy: sort.key ?? undefined, sortOrder: sort.dir ?? undefined });
   const { settings, isLoading: settingsLoading } = useWorkspaceSettings(workspaceId, profileId);
   const vpa = settings?.upi_id ?? null;
   const [invoiceToVerify, setInvoiceToVerify] = useState<Invoice | null>(null);
+  const [pendingAttempt, setPendingAttempt] = useState<{ utr_number: string; amount: number; screenshot_url: string | null; notes: string | null } | null>(null);
+
+  const openVerify = useCallback(async (row: Invoice) => {
+    setInvoiceToVerify(row);
+    setPendingAttempt(null);
+    try {
+      const attempt = await PaymentRepository.getLatestAttempt(workspaceId, row.id);
+      setPendingAttempt(attempt);
+    } catch {
+      // Dialog still opens with invoice totals; claim details stay hidden.
+    }
+  }, [workspaceId]);
   const [invoiceToReject, setInvoiceToReject] = useState<Invoice | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [rejecting, setRejecting] = useState(false);
@@ -156,11 +172,11 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       if (first.success === false) throw first.error;
       const allInvoices: InvoiceWithItems[] = [...first.data.data.filter(i => issued.includes(i.status))];
       const totalPages = first.data.totalPages || 1;
-      if (totalPages > 1) {
-        const rest = await Promise.all(
-          Array.from({ length: totalPages - 1 }, (_, i) => InvoiceService.listInvoices(workspaceId, { page: i + 2, pageSize: 1000 }))
+      for (let start = 2; start <= totalPages; start += 5) {
+        const batch = await Promise.all(
+          Array.from({ length: Math.min(5, totalPages - start + 1) }, (_, i) => InvoiceService.listInvoices(workspaceId, { page: start + i, pageSize: 1000 }))
         );
-        for (const res of rest) {
+        for (const res of batch) {
           if (res.success === false) throw res.error;
           allInvoices.push(...res.data.data.filter(i => issued.includes(i.status)));
         }
@@ -239,14 +255,16 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     }
   };
 
-  const handleMarkPaid = useCallback(async (row: InvoiceWithItems) => {
+  const handlePrintInvoice = useCallback(async (row: InvoiceWithItems) => {
     try {
-      await payInvoice(row.id);
-      addToast('success', 'Marked as Paid', `Invoice ${row.invoice_number} is now marked as Paid.`);
-    } catch (e) {
-      addToast('error', 'Mark Paid Failed', (e as Error).message);
+      const tokenRes = await regeneratePortalToken(row.project_id);
+      if (!tokenRes.success) throw tokenRes.error || new Error('Could not open print view');
+      if (!tokenRes.data) throw new Error('Could not open print view');
+      window.open(`/portal/${tokenRes.data}/invoice/${row.id}/print`, '_blank', 'noopener,noreferrer');
+    } catch (e: any) {
+      addToast('error', 'Print Failed', e?.message || 'Could not open print view');
     }
-  }, [payInvoice, addToast]);
+  }, [regeneratePortalToken, addToast]);
 
   const startEditInvoice = useCallback(async (row: InvoiceWithItems) => {
     try {
@@ -371,18 +389,16 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           { label: 'Share payment link', icon: <Share2 className="h-3.5 w-3.5" />, disabled: settingsLoading, onClick: () => void handleShareUpi(row) },
           { label: 'Share on WhatsApp', icon: <MessageSquareShare className="h-3.5 w-3.5 text-success" />, onClick: () => handleWhatsAppShare(row) },
           { label: 'View details', icon: <Link className="h-3.5 w-3.5" />, onClick: () => onShowInvoiceDetail(row.id) },
-          { label: 'Print', icon: <Printer className="h-3.5 w-3.5" />, onClick: () => window.print() },
+          { label: 'Print', icon: <Printer className="h-3.5 w-3.5" />, onClick: () => void handlePrintInvoice(row) },
         ];
         if (row.status === 'draft') {
           secondary.push(
-            { label: 'Mark paid', icon: <Check className="h-3.5 w-3.5" />, onClick: () => void handleMarkPaid(row) },
             { label: 'Edit draft', icon: <Pencil className="h-3.5 w-3.5" />, onClick: () => void startEditInvoice(row) },
             { label: 'Delete draft', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToDelete(row) },
           );
         }
         if (row.status === 'pending_verification') {
           secondary.push(
-            { label: 'Mark paid', icon: <Check className="h-3.5 w-3.5" />, onClick: () => void handleMarkPaid(row) },
             { label: 'Reject payment', icon: <X className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToReject(row) },
           );
         }
@@ -394,13 +410,8 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
               </Button>
             )}
             {row.status === 'pending_verification' && (
-              <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => setInvoiceToVerify(row)} icon={<Check className="h-3 w-3" />}>
+              <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => void openVerify(row)} icon={<Check className="h-3 w-3" />}>
                 Verify
-              </Button>
-            )}
-            {row.status !== 'paid' && row.status !== 'draft' && row.status !== 'pending_verification' && (
-              <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => void handleMarkPaid(row)} icon={<Check className="h-3 w-3" />} title="Mark paid">
-                Mark paid
               </Button>
             )}
             <OverflowMenu label={`Actions for invoice ${row.invoice_number}`} items={secondary} />
@@ -494,6 +505,10 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         searchable
         search={invoiceSearch}
         onSearchChange={(value) => { setInvoiceSearch(value); setPage(1); }}
+        sortKey={sort.key}
+        sortDir={sort.dir}
+        onSortChange={(key, dir) => { setSort({ key, dir }); setPage(1); }}
+        totalCount={total}
         searchPlaceholder="Search invoices by invoice code..."
         emptyState={{
           icon: <FileText className="h-5 w-5" />,
@@ -523,7 +538,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       {/* Confirmation Dialog for Verifying Invoice Settlement */}
       <Dialog
         open={!!invoiceToVerify}
-        onClose={() => setInvoiceToVerify(null)}
+        onClose={() => { setInvoiceToVerify(null); setPendingAttempt(null); }}
         title="Confirm Payment Settlement"
         size="sm"
       >
@@ -537,6 +552,30 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
               <span className="text-muted-foreground">Total Amount:</span>
               <span className="font-mono font-bold text-foreground">{invoiceToVerify?.total != null ? formatCurrency(invoiceToVerify.total) : '—'}</span>
             </div>
+            {pendingAttempt && (
+              <>
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">Claim Amount:</span>
+                  <span className="font-mono font-bold text-success">{formatCurrency(pendingAttempt.amount)}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground">UTR Number:</span>
+                  <span className="font-mono font-semibold text-foreground">{pendingAttempt.utr_number}</span>
+                </div>
+                {pendingAttempt.notes && (
+                  <div className="flex justify-between items-start gap-4">
+                    <span className="text-muted-foreground shrink-0">Client Notes:</span>
+                    <span className="text-foreground text-right">{pendingAttempt.notes}</span>
+                  </div>
+                )}
+                {pendingAttempt.screenshot_url && (
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">Screenshot:</span>
+                    <a href={pendingAttempt.screenshot_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">View proof</a>
+                  </div>
+                )}
+              </>
+            )}
           </div>
           <p className="text-small text-muted-foreground leading-relaxed">
             Verifying this payment updates the invoice balance and revenue metrics. A payment covering the full total releases escrowed project deliverables for the client.
@@ -678,6 +717,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         size="md"
       >
         <div className="space-y-2 pt-1">
+          <Input label="Search projects" placeholder="Type to filter projects" value={projectSearch} onChange={e => setProjectSearch(e.target.value)} />
           {projects.length === 0 ? (
             <div className="space-y-3">
               <p className="text-small text-muted-foreground m-0">No projects yet. Create a project first, then generate an invoice from it.</p>

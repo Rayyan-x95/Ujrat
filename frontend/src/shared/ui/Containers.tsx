@@ -44,7 +44,7 @@ interface FileUploadProps {
   label?: string;
   accept?: string;
   maxSizeMB?: number;
-  onFile?: (file: File) => void;
+  onFile?: (file: File) => void | Promise<void>;
   loading?: boolean;
   hint?: string;
 }
@@ -62,21 +62,26 @@ export const FileUploadZone: React.FC<FileUploadProps> = ({
   const [fileName, setFileName] = useState('');
   const inputRef                = useRef<HTMLInputElement>(null);
 
-  const handleFile = (file: File) => {
+  const handleFile = async (file: File) => {
     setError('');
     if (file.size > maxSizeMB * 1024 * 1024) {
       setError(`File too large. Max ${maxSizeMB} MB.`);
       return;
     }
-    setFileName(file.name);
-    onFile?.(file);
+    try {
+      await onFile?.(file);
+      setFileName(file.name);
+    } catch {
+      setFileName('');
+      setError('Upload failed. Please try again.');
+    }
   };
 
   const onDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setDrag(false);
     const file = e.dataTransfer.files[0];
-    if (file) handleFile(file);
+    if (file) void handleFile(file);
   };
 
   return (
@@ -102,7 +107,12 @@ export const FileUploadZone: React.FC<FileUploadProps> = ({
           type="file"
           accept={accept}
           className="sr-only"
-          onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+          onChange={e => {
+            const f = e.target.files?.[0];
+            // Clear so picking the same file again still fires onChange.
+            e.target.value = '';
+            if (f) void handleFile(f);
+          }}
         />
         {loading ? (
           <Spinner size="md" />

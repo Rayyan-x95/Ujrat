@@ -130,4 +130,8 @@ for (const route of ROUTES) {
   writeFileSync(out, html);
   console.log(`[prerender] ${route.path} -> ${out}`);
 }
+if (isDefaultDist && withContent < ROUTES.length) {
+  console.error(`[prerender] ERROR: only ${withContent}/${ROUTES.length} routes rendered with content; refusing to ship blank pages`);
+  process.exit(1);
+}
 console.log(`[prerender] wrote ${ROUTES.length} routes (${withContent} with static content)`);

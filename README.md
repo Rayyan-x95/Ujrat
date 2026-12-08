@@ -247,7 +247,7 @@ Automatic emails for
 
 ## Infrastructure
 
-* Vercel (Frontend SPA Hosting & Strict CSP)
+* Cloudflare Pages (Frontend SPA Hosting & Strict CSP)
 * Supabase Storage & Database
 
 ---
@@ -447,8 +447,8 @@ VITE_SUPABASE_URL=your-supabase-url
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
 SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 
-# Application URL (Required)
-VITE_APP_URL=http://localhost:5173
+# Cloudflare Turnstile site key (Optional; CAPTCHA skipped when unset)
+# VITE_CAPTCHA_SITE_KEY=
 
 # Email is not wired up: no send-email function exists, so no transport
 # secrets are needed. See docs/OPERATIONS_RUNBOOK.md before adding any.

@@ -41,31 +41,14 @@ export function useProjectDetails({
 
   const project = projectResult || null;
 
-  // Proposal query
-  const { data: proposalResult } = useQuery({
-    queryKey: ['proposal', workspaceId, projectId],
-    queryFn: async () => {
-      const res = await ProposalService.getProposal(workspaceId, projectId);
-      return unwrapResult(res);
-    },
-    enabled: !!projectId && activeTab === 'proposal',
-    staleTime: 5 * 60_000,
-  });
-
-  const proposal = proposalResult || null;
-
-  // Contract query
-  const { data: contractResult } = useQuery({
-    queryKey: ['contract', workspaceId, projectId],
-    queryFn: async () => {
-      const res = await ContractService.getContract(workspaceId, projectId);
-      return unwrapResult(res);
-    },
-    enabled: !!projectId && activeTab === 'contract',
-    staleTime: 5 * 60_000,
-  });
-
-  const contract = contractResult || null;
+  // Proposal/contract come from the project embed above (one row each,
+  // enforced by unique project_id). Separate tab queries duplicated that
+  // fetch and the template ignored their results. Embeds are typed as a
+  // single row (unique FK) but PostgREST returns arrays for these joins.
+  const firstEmbed = <T,>(value: T | T[] | null | undefined): T | null =>
+    Array.isArray(value) ? value[0] ?? null : value ?? null;
+  const proposal = firstEmbed(project?.proposals);
+  const contract = firstEmbed(project?.contracts);
 
   // Invoices query
   const { data: invoicesResult } = useQuery({
@@ -120,8 +103,8 @@ export function useProjectDetails({
 
   // Contract mutations - matching template's expected interface (content, status)
   const saveContract = useMutation({
-    mutationFn: async (args: [string, 'draft' | 'sent']) =>
-      unwrapResult(await ContractService.saveContract(workspaceId, profileId, projectId, contract?.id, args[0], args[1])),
+    mutationFn: async (args: [string, 'draft' | 'sent', ({ payment_schedule?: string | undefined; terms?: string | undefined } | undefined)?]) =>
+      unwrapResult(await ContractService.saveContract(workspaceId, profileId, projectId, contract?.id, args[0], args[1], args[2])),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contract', workspaceId, projectId] });
       addToast('success', 'Contract Draft Saved');
@@ -130,8 +113,8 @@ export function useProjectDetails({
   });
 
   const sendContract = useMutation({
-    mutationFn: async (args: [string, 'draft' | 'sent']) =>
-      unwrapResult(await ContractService.saveContract(workspaceId, profileId, projectId, contract?.id, args[0], args[1])),
+    mutationFn: async (args: [string, 'draft' | 'sent', ({ payment_schedule?: string | undefined; terms?: string | undefined } | undefined)?]) =>
+      unwrapResult(await ContractService.saveContract(workspaceId, profileId, projectId, contract?.id, args[0], args[1], args[2])),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contract', workspaceId, projectId] });
       queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
@@ -146,12 +129,18 @@ export function useProjectDetails({
     mutationFn: async (file: File) => {
       const uploadRes = await StorageService.uploadFile(workspaceId, 'deliverables', `${projectId}/${crypto.randomUUID()}-${file.name}`, file);
       if (!uploadRes.success) throw uploadRes.error;
-      return DeliverableService.addDeliverable(workspaceId, profileId, projectId, {
+      const created = await DeliverableService.addDeliverable(workspaceId, profileId, projectId, {
         name: file.name,
         file_url: uploadRes.data.path,
         file_type: file.type,
         file_size: file.size,
       });
+      if (!created.success) {
+        // The DB row is the only pointer to the object; remove the orphan.
+        await StorageService.deleteFile('deliverables', uploadRes.data.path);
+        throw created.error;
+      }
+      return created.data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });

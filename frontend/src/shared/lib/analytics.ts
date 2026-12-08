@@ -27,7 +27,7 @@ export function track(event: string, userId?: string): void {
       sessionStorage.setItem(LANDING_KEY, '1');
     }
     const params = new URLSearchParams(window.location.search);
-    void (supabase as any)
+    void supabase
       .from('analytics_events')
       .insert({
         event,

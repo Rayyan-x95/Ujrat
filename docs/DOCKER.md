@@ -1,9 +1,9 @@
 # Docker & Delivery Pipelines
 
-Production today runs on **Vercel** (frontend, git-triggered deploys) +
+Production today runs on **Cloudflare Pages** (frontend, git-triggered deploys) +
 **Supabase** (database, auth, storage, edge functions). Docker is an
 additional, optional delivery path for the static frontend — it does not
-replace Vercel, and nothing in this setup changes the live deployment
+replace Cloudflare Pages, and nothing in this setup changes the live deployment
 unless you choose to roll the image out yourself.
 
 ## What exists
@@ -26,7 +26,7 @@ unless you choose to roll the image out yourself.
 docker build \
   --build-arg VITE_SUPABASE_URL=https://<project>.supabase.co \
   --build-arg VITE_SUPABASE_ANON_KEY=<anon-key> \
-  --build-arg VITE_APP_URL=https://ujrat.ninety5.in \
+  --build-arg VITE_CAPTCHA_SITE_KEY=<turnstile-site-key> \
   -t ujrat .
 
 docker run -d --name ujrat -p 8080:80 ujrat
@@ -55,7 +55,7 @@ database/API pooling server-side.
   `ghcr.io/rayyan-x95/ujrat` (`latest` + `sha-<commit>`) additionally
   requires the repo variable `VITE_SUPABASE_URL` to be set
   (Settings → Secrets and variables → Actions → Variables, alongside
-  `VITE_SUPABASE_ANON_KEY` / `VITE_APP_URL`) — the workflow deliberately
+  `VITE_SUPABASE_ANON_KEY` / `VITE_CAPTCHA_SITE_KEY`) — the workflow deliberately
   refuses to publish an unconfigured image.
 - **Edge-function deploys** are manual: Actions → "Deploy Edge Functions
   (manual)" → Run workflow. Requires the `SUPABASE_ACCESS_TOKEN` secret.

@@ -3,8 +3,10 @@ import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
 import { getListPage, softDeleteRecord } from '@/shared/utils/repository';
 import type { Client, ClientInsert, ClientUpdate, QueryOptions, PaginatedResult } from '@/shared/types';
 
-// List columns only — detail rows come from getById.
-export const CLIENT_LIST_COLUMNS = 'id,name,email,company,created_at';
+// List must include every field the edit form round-trips; omitting a
+// column makes the form show it blank and save null over real data.
+export const CLIENT_LIST_COLUMNS =
+  'id,name,email,company,phone,whatsapp,address,notes,status,state,gstin,pan,billing_address,currency,country,is_sez,created_at,updated_at,deleted_at';
 
 export class ClientRepository {
   static async getAll(
@@ -44,7 +46,10 @@ export class ClientRepository {
       .is('deleted_at', null)
       .single();
 
-    if (error) return null;
+    if (error) {
+      if (error.code === 'PGRST116') return null;
+      throw new Error(error.message);
+    }
     return data;
   }
 

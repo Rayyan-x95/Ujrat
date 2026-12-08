@@ -55,12 +55,6 @@ export const ProjectSchema = z.object({
   budget: z.coerce.number().nonnegative('Budget cannot be negative'),
   timeline_start: z.string().optional().nullable(),
   timeline_end: z.string().optional().nullable(),
-  deliverables: z.array(z.object({
-    id: z.string().uuid(),
-    title: z.string(),
-    description: z.string().optional(),
-    status: z.enum(['pending', 'completed']).default('pending'),
-  })).default([]),
   notes: z.string().optional().nullable(),
   status: z.enum([
     'lead',

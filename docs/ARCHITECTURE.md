@@ -42,7 +42,7 @@ Ujrat follows a **Feature-Driven Modular Architecture** combined with **Clean Do
 ```text
 ujrat/ (repo root)
 ├── package.json                   # Root orchestrator (npm workspaces: ["frontend", "packages/*"])
-├── vercel.json                    # Vercel deployment & security headers (outputDirectory: frontend/dist)
+├── wrangler.toml                  # Cloudflare Pages config (output: frontend/dist)
 ├── .github/workflows/ci.yml       # Workspace-aware CI verification pipeline
 │
 ├── frontend/                      # @ujrat/frontend (React 19 + TypeScript + Vite SPA)
@@ -55,7 +55,7 @@ ujrat/ (repo root)
 │       ├── app/                   # Shell, layouts, router, global styles
 │       ├── features/              # Feature-driven DDD modules (auth, clients, invoices, etc.)
 │       ├── shared/                # Cross-cutting UI, hooks, and Supabase client
-│       ├── __tests__/             # 227 unit & integration tests
+│       ├── __tests__/             # Vitest unit & integration tests
 │       └── main.tsx               # Entry bootstrap
 │
 ├── backend/                       # Supabase infrastructure (migrations, edge functions, validators, k6)
@@ -127,5 +127,5 @@ ujrat/ (repo root)
 ## 5. Performance & Bundle Optimization
 
 - **Route Lazy-Loading**: All feature views are lazily loaded with `React.lazy()` and gated by `Suspense` (`src/app/router/App.tsx`).
-- **Zero-Layout-Shift Fonts**: Google Fonts (`Inter` and `Outfit`) preconnected with `font-display` swap via print-media `onload` (`index.html`). Font origins must be allow-listed in both `style-src`/`font-src` **and** `connect-src` in `vercel.json`, or the service worker font fetch is CSP-blocked in production.
+- **Zero-Layout-Shift Fonts**: Self-hosted WOFF2 (`Inter`, `Plus Jakarta Sans`, `Newsreader`, `JetBrains Mono`) preloaded from `/fonts` with `font-display: swap`; no third-party font origins, so CSP `font-src 'self'` is sufficient.
 - **Client-Side Cache**: TanStack React Query with `staleTime: 60s`, `gcTime: 5 min`, `retry: 1`, `refetchOnWindowFocus: false` (`src/app/router/App.tsx`).

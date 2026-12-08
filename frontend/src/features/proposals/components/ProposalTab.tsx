@@ -12,7 +12,7 @@ interface ProposalTabProps {
   projectStatus: string;
   brief?: any | null;
   projectBudget?: number;
-  onSave: (data: { pricing: number; scope: string; timeline: string; terms: string }, status: 'draft' | 'sent') => Promise<void>;
+  onSave: (data: { pricing: number; scope: string; timeline: string; terms: string; introduction?: string | undefined }, status: 'draft' | 'sent') => Promise<void>;
 }
 
 export const ProposalTab: React.FC<ProposalTabProps> = ({
@@ -23,6 +23,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
   onSave,
 }) => {
   const [pricing, setPricing] = useState<string>('0');
+  const [introduction, setIntroduction] = useState<string>('');
   const [scope, setScope] = useState<string>('');
   const [timeline, setTimeline] = useState<string>('');
   const [terms, setTerms] = useState<string>('');
@@ -32,6 +33,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
   useEffect(() => {
     if (proposal) {
       setPricing(String(proposal.pricing || '0'));
+      setIntroduction(proposal.introduction || '');
       setScope(proposal.scope || '');
       setTimeline(proposal.timeline || '');
       setTerms(proposal.terms || '');
@@ -54,15 +56,16 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
   // Check for unsaved changes
   const isDirty = useMemo(() => {
     if (!proposal) {
-      return pricing !== '0' || scope.trim() !== '' || timeline.trim() !== '' || terms.trim() !== '';
+      return pricing !== '0' || introduction.trim() !== '' || scope.trim() !== '' || timeline.trim() !== '' || terms.trim() !== '';
     }
     return (
       pricing !== String(proposal.pricing || '0') ||
+      introduction !== (proposal.introduction || '') ||
       scope !== (proposal.scope || '') ||
       timeline !== (proposal.timeline || '') ||
       terms !== (proposal.terms || '')
     );
-  }, [proposal, pricing, scope, timeline, terms]);
+  }, [proposal, pricing, introduction, scope, timeline, terms]);
 
   const handleImportFromBrief = () => {
     if (brief || projectBudget) {
@@ -84,7 +87,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
 
     try {
       const budgetNum = parseFloat(pricing) || 0;
-      await onSave({ pricing: budgetNum, scope, timeline, terms }, status);
+      await onSave({ pricing: budgetNum, introduction: introduction.trim() || undefined, scope, timeline, terms }, status);
     } finally {
       setLoadingDraft(false);
       setLoadingSent(false);
@@ -129,6 +132,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
             </div>
             <div className="space-y-4">
               <CurrencyInput label="Price (INR)" value={pricing} onChange={e => setPricing(e.target.value)} />
+              <Textarea label="Introduction" placeholder="A short opening line shown to the client above the scope." value={introduction} onChange={e => setIntroduction(e.target.value)} rows={2} />
               <Textarea label="Work included" placeholder="Describe the work and files the client will receive." value={scope} onChange={e => setScope(e.target.value)} rows={5} />
               <Input label="Timeline" placeholder="For example, 3 weeks" value={timeline} onChange={e => setTimeline(e.target.value)} />
               <Textarea label="Payment and revision terms" placeholder="For example, 50% upfront and two rounds of revisions." value={terms} onChange={e => setTerms(e.target.value)} rows={3} />

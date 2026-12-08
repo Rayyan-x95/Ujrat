@@ -77,13 +77,6 @@ export class AuthService {
       if (parsed.data.avatar_url !== undefined) payload.avatar_url = parsed.data.avatar_url ?? null;
       payload.updated_at = new Date().toISOString();
 
-      if (parsed.data.full_name) {
-        const { error: metaError } = await supabase.auth.updateUser({
-          data: { full_name: parsed.data.full_name }
-        });
-        if (metaError) return { success: false, error: new Error(metaError.message) };
-      }
-
       const { data, error } = await (supabase
         .from('profiles') as any)
         .update(payload)
@@ -93,7 +86,8 @@ export class AuthService {
 
       if (error) return { success: false, error: new Error(error.message) };
 
-      if (!data) {
+      let savedProfile = data as Profile | null;
+      if (!savedProfile) {
         // 0 rows updated (profile row missing): upsert, but return only the
         // DB row — never a client-fabricated object.
         const { data: authUserData } = await supabase.auth.getUser();
@@ -107,10 +101,21 @@ export class AuthService {
 
         if (upsertError) return { success: false, error: new Error(upsertError.message) };
         if (!upsertData) return { success: false, error: new Error('Profile could not be saved') };
-        return { success: true, data: upsertData as Profile };
+        savedProfile = upsertData as Profile;
       }
 
-      return { success: true, data: data as Profile };
+      // Auth metadata mirrors the saved profile name. Sync it only after
+      // the DB write succeeds, and never fail a saved profile over it.
+      if (parsed.data.full_name) {
+        const { error: metaError } = await supabase.auth.updateUser({
+          data: { full_name: parsed.data.full_name }
+        });
+        if (metaError) {
+          console.warn('[AuthService] profile saved but metadata sync failed:', metaError.message);
+        }
+      }
+
+      return { success: true, data: savedProfile };
     } catch (e) {
       return { success: false, error: e as Error };
     }

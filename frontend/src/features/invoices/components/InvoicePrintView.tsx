@@ -62,6 +62,25 @@ export const InvoicePrintView: React.FC = () => {
   const settings = data.settings;
   const client = data.client;
 
+  // Party/payment details come from the invoice snapshot taken at issue
+  // time (fill_invoice_snapshot trigger). Live settings/client rows are
+  // only a fallback for rows created before snapshots existed.
+  const snap = invoice as any;
+  const hasSnapshot = snap.freelancer_name != null || snap.client_name != null;
+  const supplierName = hasSnapshot ? (snap.freelancer_name || 'Freelancer / Studio') : (settings?.company_name || 'Freelancer / Studio');
+  const supplierAddress = hasSnapshot ? snap.freelancer_address : settings?.address;
+  const supplierPhone = hasSnapshot ? snap.freelancer_phone : settings?.phone;
+  const supplierState = invoice.freelancer_state || settings?.state;
+  const billName = hasSnapshot ? snap.client_name : client?.name;
+  const billCompany = hasSnapshot ? snap.client_company : client?.company;
+  const billAddress = hasSnapshot ? snap.client_address : client?.address;
+  const billPhone = hasSnapshot ? snap.client_phone : client?.phone;
+  const billState = invoice.client_state || client?.state;
+  const snapUpiId = hasSnapshot ? snap.upi_id : settings?.upi_id;
+  const snapBankName = hasSnapshot ? snap.bank_name : settings?.bank_name;
+  const snapBankAccount = hasSnapshot ? snap.bank_account_no : settings?.bank_account_no;
+  const snapBankIfsc = hasSnapshot ? snap.bank_ifsc : settings?.bank_ifsc;
+
   // Every printed figure comes from the stored invoice columns. Recomputing
   // here would rewrite an issued invoice from today's client/settings rows -
   // a client that registered later, or a line discount, silently changed the
@@ -122,8 +141,8 @@ export const InvoicePrintView: React.FC = () => {
   const inrTotal = Number(invoice.inr_total ?? 0);
   const upiAmount = Number(invoice.outstanding_balance ?? invoice.total ?? grandTotal);
 
-  const upiId = settings?.upi_id || '';
-  const merchantName = settings?.company_name || 'Freelancer';
+  const upiId = snapUpiId || '';
+  const merchantName = supplierName || 'Freelancer';
   // Reuse the validated NPCI builder (VPA/amount checks + real currency).
   const upiUrl = (() => {
     try {
@@ -163,15 +182,15 @@ export const InvoicePrintView: React.FC = () => {
         {/* Header Section */}
         <div className="grid grid-cols-2 gap-8 mb-8 pb-6 border-b border-neutral-200">
           <div>
-            <h2 className="text-lg font-bold text-neutral-900 mb-1">{settings?.company_name || 'Freelancer / Studio'}</h2>
-            {settings?.address && <p className="text-neutral-600 whitespace-pre-line">{settings.address}</p>}
-            {settings?.phone && <p className="text-neutral-500 mt-0.5">Phone: {settings.phone}</p>}
+            <h2 className="text-lg font-bold text-neutral-900 mb-1">{supplierName}</h2>
+            {supplierAddress && <p className="text-neutral-600 whitespace-pre-line">{supplierAddress}</p>}
+            {supplierPhone && <p className="text-neutral-500 mt-0.5">Phone: {supplierPhone}</p>}
             {(invoice.freelancer_gstin) && (
               <p className="text-neutral-700 font-semibold mt-1">
                 GSTIN: <span className="font-mono">{invoice.freelancer_gstin}</span>
               </p>
             )}
-            {settings?.state && <p className="text-neutral-500">State: {settings.state}</p>}
+            {supplierState && <p className="text-neutral-500">State: {supplierState}</p>}
           </div>
           <div className="text-right">
             <h1 className="text-xl font-bold text-neutral-900 mb-2">Tax invoice</h1>
@@ -202,16 +221,16 @@ export const InvoicePrintView: React.FC = () => {
         <div className="grid grid-cols-2 gap-8 mb-8 border-b border-neutral-100 pb-6">
           <div>
             <h2 className="text-neutral-400 font-bold text-[11px] mb-2">Bill to</h2>
-            <div className="text-neutral-900 font-bold">{client?.name}</div>
-            {client?.company && <div className="text-neutral-700">{client.company}</div>}
-            <p className="text-neutral-500 mt-1 max-w-xs whitespace-pre-wrap">{client?.address || ''}</p>
-            {client?.phone && <div className="text-neutral-500 mt-0.5">Phone: {client.phone}</div>}
+            <div className="text-neutral-900 font-bold">{billName}</div>
+            {billCompany && <div className="text-neutral-700">{billCompany}</div>}
+            <p className="text-neutral-500 mt-1 max-w-xs whitespace-pre-wrap">{billAddress || ''}</p>
+            {billPhone && <div className="text-neutral-500 mt-0.5">Phone: {billPhone}</div>}
             {(invoice.client_gstin) && (
               <div className="text-neutral-700 font-semibold mt-1">
                 GSTIN: <span className="font-mono">{invoice.client_gstin}</span>
               </div>
             )}
-            {client?.state && <div className="text-neutral-500">State: {client.state}</div>}
+            {billState && <div className="text-neutral-500">State: {billState}</div>}
           </div>
           <div className="text-right">
             <h2 className="text-neutral-400 font-bold text-[11px] mb-2">Project reference</h2>
@@ -254,7 +273,7 @@ export const InvoicePrintView: React.FC = () => {
           <div className="border border-neutral-200 rounded-xl p-4 bg-neutral-50/50 flex gap-4 print:border-neutral-200">
             {/* Payable UPI QR only while the invoice can actually settle —
                 a cancelled/paid invoice's QR invites money nowhere. */}
-            {settings?.upi_id && ['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'].includes(invoice.status) && (
+            {upiId && ['sent', 'viewed', 'partially_paid', 'overdue'].includes(invoice.status) && (
               <div className="shrink-0 flex flex-col items-center gap-1.5">
                 <div className="h-28 w-28 bg-white border border-neutral-200 p-1.5 rounded-lg flex items-center justify-center">
                   <QRCodeSVG value={upiUrl} size={96} className="h-full w-full object-contain" />
@@ -264,18 +283,18 @@ export const InvoicePrintView: React.FC = () => {
             )}
             <div className="space-y-2 text-neutral-600">
               <h3 className="text-[11px] font-bold text-neutral-700 mb-1">Banking details</h3>
-              {settings?.bank_name && (
+              {snapBankName && (
                 <div className="grid grid-cols-3 gap-x-2 gap-y-0.5 text-[11px]">
                   <span className="text-neutral-400">Bank:</span>
-                  <span className="col-span-2 font-medium text-neutral-900">{settings.bank_name}</span>
+                  <span className="col-span-2 font-medium text-neutral-900">{snapBankName}</span>
                   <span className="text-neutral-400">A/C No:</span>
-                  <span className="col-span-2 font-mono font-medium text-neutral-900">{settings.bank_account_no}</span>
+                  <span className="col-span-2 font-mono font-medium text-neutral-900">{snapBankAccount}</span>
                   <span className="text-neutral-400">IFSC:</span>
-                  <span className="col-span-2 font-mono font-medium text-neutral-900">{settings.bank_ifsc}</span>
-                  {settings.upi_id && (
+                  <span className="col-span-2 font-mono font-medium text-neutral-900">{snapBankIfsc}</span>
+                  {upiId && (
                     <>
                       <span className="text-neutral-400">UPI ID:</span>
-                      <span className="col-span-2 font-mono font-medium text-neutral-900">{settings.upi_id}</span>
+                      <span className="col-span-2 font-mono font-medium text-neutral-900">{upiId}</span>
                     </>
                   )}
                 </div>
@@ -341,7 +360,7 @@ export const InvoicePrintView: React.FC = () => {
 
             {tdsAmount > 0 && (
               <div className="flex justify-between text-amber-700 text-[11px] pt-1">
-                <span>TDS Withheld ({TDS_SECTIONS[tdsSection || '']?.name || tdsSection} @ {tdsRate}%):</span>
+                <span>TDS (if applicable) ({TDS_SECTIONS[tdsSection || '']?.name || tdsSection} @ {tdsRate}%):</span>
                 <span className="font-mono">-{formatCurrency(tdsAmount, currency)}</span>
               </div>
             )}

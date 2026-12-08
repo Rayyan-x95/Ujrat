@@ -1,10 +1,7 @@
 import { supabase } from '@/shared/lib/supabaseClient';
-import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
-import { getPaginationBounds, toPaginatedResult, softDeleteRecord } from '@/shared/utils/repository';
-import type { Contract, ContractInsert, ContractUpdate, ContractSignature, ContractSignatureInsert, ContractWithSignature, QueryOptions, PaginatedResult } from '@/shared/types';
+import type { Contract, ContractInsert, ContractUpdate, ContractWithSignature } from '@/shared/types';
 
 export class ContractRepository {
-  private static readonly sortableColumns = new Set(['created_at', 'updated_at', 'status']);
 
   static async getByProjectId(workspaceId: string, projectId: string): Promise<ContractWithSignature | null> {
     const { data: contract, error } = await supabase
@@ -15,58 +12,24 @@ export class ContractRepository {
       .is('deleted_at', null)
       .single();
 
-    if (error || !contract) return null;
+    if (error) {
+      if (error.code === 'PGRST116') return null;
+      throw new Error(error.message);
+    }
+    if (!contract) return null;
 
-    const { data: signature } = await supabase
+    const { data: signature, error: signatureError } = await supabase
       .from('contract_signatures')
       .select('*')
       .eq('contract_id', contract.id)
       .eq('workspace_id', workspaceId)
       .maybeSingle();
+    if (signatureError) throw new Error(signatureError.message);
 
     return {
       ...contract,
       contract_signatures: signature || null,
     };
-  }
-
-  static async getAll(
-    workspaceId: string,
-    options: QueryOptions = {}
-  ): Promise<PaginatedResult<Contract>> {
-    const { page, pageSize, from, to } = getPaginationBounds(options);
-
-    let query = supabase
-      .from('contracts')
-      .select('*', { count: 'exact' })
-      .eq('workspace_id', workspaceId)
-      .is('deleted_at', null);
-
-    if (options.search) {
-      const searchTerm = sanitizeSearchTerm(options.search);
-      if (searchTerm) {
-        query = query.or(`introduction.ilike.%${searchTerm}%,payment_schedule.ilike.%${searchTerm}%,terms.ilike.%${searchTerm}%`);
-      }
-    }
-
-    if (options.filter?.status) {
-      query = query.eq('status', String(options.filter.status));
-    }
-
-    if (options.filter?.project_id) {
-      query = query.eq('project_id', String(options.filter.project_id));
-    }
-
-    const sortBy = options.sortBy && this.sortableColumns.has(options.sortBy)
-      ? options.sortBy
-      : 'created_at';
-    const sortOrder = options.sortOrder || 'desc';
-    query = query.order(sortBy, { ascending: sortOrder === 'asc' });
-
-    const { data, error, count } = await query.range(from, to);
-    if (error) throw new Error(error.message);
-
-    return toPaginatedResult(data, count, page, pageSize);
   }
 
   static async create(workspaceId: string, contractData: ContractInsert): Promise<Contract> {
@@ -116,40 +79,5 @@ export class ContractRepository {
 
     if (error) throw new Error(error.message);
     return data;
-  }
-
-  static async addSignature(workspaceId: string, signatureData: ContractSignatureInsert): Promise<ContractSignature> {
-    // The insert carries the caller's workspace_id but references a contract —
-
-    // verify the contract belongs to this workspace first, or signatures can
-    // be attached to another tenant's contract (RLS won't catch it: the
-    // insert row itself carries the caller's workspace).
-    const { data: contract, error: contractError } = await supabase
-      .from('contracts')
-      .select('id')
-      .eq('id', signatureData.contract_id)
-      .eq('workspace_id', workspaceId)
-      .is('deleted_at', null)
-      .maybeSingle();
-    if (contractError || !contract) {
-      throw new Error('Contract not found in workspace');
-    }
-
-    const { data, error } = await supabase
-      .from('contract_signatures')
-      .insert({
-        ...signatureData,
-        workspace_id: workspaceId,
-        signature_date: new Date().toISOString(),
-      })
-      .select()
-      .single();
-
-    if (error) throw new Error(error.message);
-    return data;
-  }
-
-  static async softDelete(workspaceId: string, id: string): Promise<void> {
-    return softDeleteRecord('contracts', workspaceId, id);
   }
 }

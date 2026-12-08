@@ -57,9 +57,17 @@ export class LoggingService {
       if (recentClientErrorKeys.get(key) && now - (recentClientErrorKeys.get(key) as number) < 60_000) {
         return;
       }
-      if (recentClientErrorKeys.size > 500) {
+      if (recentClientErrorKeys.size >= 500) {
+        const cutoff = now - 60_000;
         for (const [k, v] of recentClientErrorKeys) {
-          if (now - v >= 60_000) recentClientErrorKeys.delete(k);
+          if (v <= cutoff) recentClientErrorKeys.delete(k);
+        }
+        // Still full (a burst of unique fresh errors): drop oldest so the
+        // map never grows without bound.
+        while (recentClientErrorKeys.size >= 500) {
+          const oldest = recentClientErrorKeys.keys().next().value;
+          if (oldest === undefined) break;
+          recentClientErrorKeys.delete(oldest);
         }
       }
       recentClientErrorKeys.set(key, now);

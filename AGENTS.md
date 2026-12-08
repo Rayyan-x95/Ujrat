@@ -41,8 +41,8 @@ Ujrat is organized as an npm-workspaces monorepo:
 
 ## Env & deploy
 
-- Dev requires `.env` (copy `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_URL`.
-- `vercel.json` owns SPA rewrites and a strict CSP/security headers. Any new external origin (API host, CDN, font/image source) must be added to the matching CSP directive there, or it breaks in production only.
+- Dev requires `.env` (copy `.env.example`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (optional: `VITE_CAPTCHA_SITE_KEY`, `VITE_STRIPE_ENABLED`, `VITE_SENTRY_DSN`).
+- `frontend/public/_headers` owns Cloudflare Pages security headers (CSP etc.) and caching. Any new external origin (API host, CDN, font/image source) must be added to the matching CSP directive there, or it breaks in production only.
 
 ## Conventions & gotchas
 

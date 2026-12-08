@@ -212,6 +212,17 @@ export type InvoicesRow = {
   client_gstin: string | null;
   freelancer_state: string | null;
   client_state: string | null;
+  freelancer_name?: string | null;
+  freelancer_address?: string | null;
+  freelancer_phone?: string | null;
+  client_name?: string | null;
+  client_company?: string | null;
+  client_address?: string | null;
+  client_phone?: string | null;
+  bank_name?: string | null;
+  bank_account_no?: string | null;
+  bank_ifsc?: string | null;
+  upi_id?: string | null;
   is_interstate: boolean;
   is_zero_rated: boolean;
   is_reverse_charge: boolean;
@@ -328,27 +339,6 @@ export type FinancialAuditTrailRow = {
   created_at: string;
 };
 
-export type PortalVerificationsRow = {
-  id: string;
-  project_id: string;
-  email: string;
-  code_hash: string;
-  attempts: number;
-  max_attempts: number;
-  expires_at: string;
-  last_sent_at: string;
-  verified: boolean;
-  created_at: string;
-};
-
-export type WaitlistRow = {
-  id: string;
-  name: string;
-  email: string;
-  service: string;
-  created_at: string;
-};
-
 export type PaymentRequestsRow = {
   id: string;
   workspace_id: string;
@@ -430,6 +420,19 @@ export type TaxAuditLogsRow = {
   event_type: string;
   changes: unknown;
   actor_id: string | null;
+  created_at: string;
+};
+
+export type AnalyticsEventsRow = {
+  id: number;
+  event: string;
+  path: string | null;
+  referrer: string | null;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  anon_id: string | null;
+  user_id: string | null;
   created_at: string;
 };
 
@@ -786,6 +789,12 @@ export type Database = {
           }
         ];
       };
+      analytics_events: {
+        Row: AnalyticsEventsRow;
+        Insert: Omit<AnalyticsEventsRow, 'id' | 'created_at'>;
+        Update: Partial<Omit<AnalyticsEventsRow, 'id' | 'created_at'>>;
+        Relationships: [];
+      };
       deliverables: {
         Row: DeliverablesRow;
         Insert: Omit<DeliverablesRow, 'id' | 'created_at' | 'deleted_at'>;
@@ -863,39 +872,11 @@ export type Database = {
           }
         ];
       };
-      portal_verifications: {
-        Row: PortalVerificationsRow;
-        Insert: Omit<PortalVerificationsRow, 'id' | 'created_at'>;
-        Update: Partial<Omit<PortalVerificationsRow, 'id' | 'created_at'>>;
-        Relationships: [
-          {
-            foreignKeyName: 'portal_verifications_project_id_fkey';
-            columns: ['project_id'];
-            isOneToOne: false;
-            referencedRelation: 'projects';
-            referencedColumns: ['id'];
-          }
-        ];
-      };
-      waitlist: {
-        Row: WaitlistRow;
-        Insert: Omit<WaitlistRow, 'id' | 'created_at'>;
-        Update: Partial<Omit<WaitlistRow, 'id' | 'created_at'>>;
-        Relationships: [];
-      };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      get_next_invoice_serial: {
-        Args: {
-          p_workspace_id: string;
-          p_prefix: string;
-          p_date: string;
-        };
-        Returns: number;
-      };
       get_portal_project: {
         Args: {
           token_val: string;
@@ -966,11 +947,10 @@ export type Database = {
           token_val: string;
           sig_name: string;
           ip_addr?: string | null;
-          email_verified?: boolean;
           sig_image?: string | null;
           sig_type?: string | null;
         };
-        Returns: void;
+        Returns: string | null;
       };
       submit_portal_payment: {
         Args: {
@@ -979,6 +959,8 @@ export type Database = {
           amt: number;
           pay_method: string;
           tx_ref: string;
+          p_screenshot_url?: string | null;
+          p_notes?: string | null;
         };
         Returns: void;
       };
@@ -995,19 +977,6 @@ export type Database = {
         };
         Returns: void;
       };
-      generate_portal_verification: {
-        Args: {
-          token_val: string;
-        };
-        Returns: string;
-      };
-      verify_portal_code: {
-        Args: {
-          token_val: string;
-          input_code: string;
-        };
-        Returns: boolean;
-      };
       create_invoice_transactional: {
         Args: {
           p_workspace_id: string;
@@ -1019,21 +988,66 @@ export type Database = {
       verify_payment_transactional: {
         Args: {
           p_workspace_id: string;
-          p_profile_id: string;
           p_invoice_id: string;
           p_payment_id?: string | null;
           p_approve?: boolean;
           p_notes?: string | null;
+          p_profile_id?: string | null;
         };
         Returns: VerifyPaymentTransactionResult;
       };
-      mark_invoice_paid_transactional: {
+      get_portal_bundle: {
+        Args: {
+          token_val: string;
+        };
+        Returns: unknown;
+      };
+      get_invoice_metrics: {
         Args: {
           p_workspace_id: string;
-          p_profile_id: string;
-          p_invoice_id: string;
         };
-        Returns: InvoicePaymentTransactionResult;
+        Returns: { total_invoiced: number; gst_collected: number; outstanding: number }[];
+      };
+      get_payment_counts: {
+        Args: {
+          p_workspace_id: string;
+        };
+        Returns: unknown;
+      };
+      update_invoice_draft_transactional: {
+        Args: {
+          p_workspace_id: string;
+          p_invoice_id: string;
+          p_invoice_data: unknown;
+          p_invoice_items: unknown;
+        };
+        Returns: unknown;
+      };
+      reconcile_gateway_payment: {
+        Args: {
+          p_invoice_id: string;
+          p_amount: number;
+          p_transaction_id: string;
+          p_gateway: string;
+          p_metadata?: unknown;
+        };
+        Returns: unknown;
+      };
+      consume_edge_rate_limit: {
+        Args: {
+          p_scope: string;
+          p_max_requests: number;
+          p_window_seconds: number;
+        };
+        Returns: { allowed: boolean; retry_after_seconds?: number; window_reset_at?: string }[];
+      };
+      create_invoice_transactional_service: {
+        Args: {
+          p_workspace_id: string;
+          p_invoice_data: unknown;
+          p_invoice_items: unknown;
+        };
+        Returns: InvoiceTransactionResult;
       };
       get_dashboard_data: {
         Args: {

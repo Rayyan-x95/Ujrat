@@ -4,7 +4,7 @@
  * Replaces the previous `Access-Control-Allow-Origin: '*'` wildcard. The
  * allow-list is built from (in order):
  *   1. `ALLOWED_ORIGINS` env (comma-separated, e.g. "https://ujrat.ninety5.in")
- *   2. `APP_URL` / `VITE_APP_URL` env
+ *   2. `APP_URL` env
  *   3. `http://localhost:5173` (local dev fallback — only when
  *      ENVIRONMENT is not production)
  *
@@ -27,7 +27,6 @@ export function getCorsHeaders(req: Request, extraHeaders = ''): Record<string, 
     .filter(Boolean);
   const appUrls = [
     Deno.env.get('APP_URL'),
-    Deno.env.get('VITE_APP_URL'),
     isProduction ? null : 'http://localhost:5173',
   ].filter((v): v is string => !!v);
   const allowlist = [...new Set([...configured, ...appUrls].map(normalizeOrigin))];

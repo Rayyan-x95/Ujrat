@@ -151,7 +151,7 @@ export const PrivacyPage: React.FC = () => (
           3. User Rights, Erasure &amp; Database Security
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
-          All workspace data is strictly isolated using PostgreSQL Row-Level Security (RLS) policies. Users retain rights to access, rectify, export, or erase their personal data (such as profile details and non-statutory account information) via workspace Settings. Invoice and other legally required GST billing records are retained for the applicable statutory retention period (e.g., up to 6 years under Indian GST laws). Retained records remain access-restricted and are anonymized or deleted once statutory retention requirements expire. Deliverables uploaded to storage buckets remain encrypted and inaccessible to unauthorized parties.
+          All workspace data is strictly isolated using PostgreSQL Row-Level Security (RLS) policies. You can access, correct, and export your profile and workspace data from workspace Settings. To request erasure of personal data (such as profile details and non-statutory account information), email us at support@ninety5.in and we will action the request subject to the retention rules below. Invoice and other legally required GST billing records are retained for the applicable statutory retention period (e.g., up to 6 years under Indian GST laws). Retained records remain access-restricted and are anonymized or deleted once statutory retention requirements expire. Deliverables uploaded to storage buckets remain encrypted and inaccessible to unauthorized parties.
         </p>
       </section>
 
@@ -945,22 +945,22 @@ export const StatusPage: React.FC = () => (
     header={
       <PublicHeader
         eyebrow="Status"
-        title="System Status & Service Health"
-        description="Real-time operational health for Ujrat database, authentication API, and encrypted storage services."
+        title="Service Status"
+        description="Ujrat runs on managed Cloudflare and Supabase infrastructure. Report an outage or degraded service to support@ninety5.in."
       />
     }
   >
     <SEOMeta
-      title="System Status & Real-Time Service Health | Ujrat"
-      description="Check real-time uptime status for Ujrat database, authentication API, and storage services."
+      title="Service Status | Ujrat"
+      description="Ujrat service status information and how to report an outage."
       canonicalPath="/status"
     />
     <JSONLD schema={[getOrganizationSchema()]} />
     <article className="mx-auto max-w-3xl space-y-6">
-      <div className="p-5 border border-[#BBF7D0] bg-[#ECFDF5] rounded-[6px] flex items-center gap-3">
-        <Activity className="h-5 w-5 text-[#15803D]" aria-hidden="true" />
-        <span className="text-[14px] font-semibold text-[#15803D]">
-          All Systems Operational — 100% Cloud Uptime
+      <div className="p-5 border border-[#BBF7D0] bg-[#ECFDF5] rounded-[6px] flex items-start gap-3">
+        <Activity className="h-5 w-5 text-[#15803D] shrink-0 mt-0.5" aria-hidden="true" />
+        <span className="text-[14px] font-medium text-[#15803D] leading-relaxed">
+          No platform-wide incidents are currently known. If something is not working for your account, email support@ninety5.in with the time and page involved so we can investigate.
         </span>
       </div>
     </article>

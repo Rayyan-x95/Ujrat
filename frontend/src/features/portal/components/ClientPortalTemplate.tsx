@@ -34,8 +34,9 @@ interface ClientPortalProps {
 }
 
 // Only these statuses can actually settle — cancelled/draft invoices must
-// not render a payable UPI card (clients could pay dead invoices).
-const PAYABLE_STATUSES = ['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'];
+// not render a payable UPI card (clients could pay dead invoices), and a
+// pending_verification invoice already has a claim under review.
+const PAYABLE_STATUSES = ['sent', 'viewed', 'partially_paid', 'overdue'];
 // Card checkout is blocked while a UPI claim is pending; the edge function
 // enforces the same list.
 const CARD_PAYABLE_STATUSES = ['sent', 'viewed', 'partially_paid', 'overdue'];
@@ -84,6 +85,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
   const settings = portalData?.settings || null;
   const proposal = portalData?.proposal || null;
   const contract = portalData?.contract || null;
+  const brief = portalData?.brief || null;
   const invoices = portalData?.invoices || [];
   const deliverables = portalData?.deliverables || [];
   // Escrow: the edge function enforces this too; the UI just explains it.
@@ -250,7 +252,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
             
             <div className="space-y-4">
               {[
-                { title: 'Project Brief Outline', desc: 'Alignment on core specifications', done: true },
+                { title: 'Project Brief Outline', desc: 'Alignment on core specifications', done: !!brief },
                 { title: 'Proposal Approved', desc: 'Scope, execution timeline, and pricing agreement', done: ['approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status) },
                 { title: 'Contract Signed', desc: 'Identity verification & legal execution', done: ['contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status) },
                 { title: 'Project Output Review', desc: 'Inspect work deliverables and file assets', done: ['delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status) },
@@ -272,6 +274,31 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                 </div>
               ))}
             </div>
+
+            {brief && (
+              <div className="border-t border-border-subtle pt-4 space-y-3">
+                <h3 className="text-small font-bold text-foreground m-0">Project Brief</h3>
+                {brief.description && (
+                  <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed m-0">{brief.description}</p>
+                )}
+                {brief.goals && (
+                  <div>
+                    <p className="text-[11px] font-semibold text-muted-foreground m-0">Goals</p>
+                    <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed mt-1 m-0">{brief.goals}</p>
+                  </div>
+                )}
+                <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+                  {brief.budget != null && <span>Budget: <span className="text-foreground font-medium">{formatCurrency(brief.budget)}</span></span>}
+                  {brief.deadline && <span>Deadline: <span className="text-foreground font-medium">{brief.deadline}</span></span>}
+                </div>
+                {brief.references && (
+                  <div>
+                    <p className="text-[11px] font-semibold text-muted-foreground m-0">References</p>
+                    <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed mt-1 m-0">{brief.references}</p>
+                  </div>
+                )}
+              </div>
+            )}
           </Card>
         )}
 
@@ -290,6 +317,9 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                     <span className="text-[11px] font-semibold text-muted-foreground block select-none">Project Value</span>
                     <p className="text-xl font-bold text-foreground mt-0.5 m-0 font-mono">{formatCurrency(proposal.pricing || 0)}</p>
                   </div>
+                  {proposal.introduction && (
+                    <p className="text-xs text-foreground whitespace-pre-wrap leading-relaxed m-0">{proposal.introduction}</p>
+                  )}
                   {proposal.scope && (
                     <div>
                       <span className="text-[11px] font-semibold text-muted-foreground block select-none">Scope & Features</span>
@@ -462,7 +492,6 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                   <div className="space-y-4">
                     {settings?.upi_id ? (
                       <UPIPaymentCard
-                        workspaceId={project?.workspace_id || ''}
                         invoiceId={selectedInvoice.id}
                         invoiceNumber={selectedInvoice.invoice_number}
                         amount={selectedInvoice.outstanding_balance ?? selectedInvoice.total}
@@ -491,6 +520,8 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                   </div>
                 ) : selectedInvoice.status === 'paid' ? (
                   <AlertBanner variant="success" title="Milestone Settled" message="This invoice reference has been verified and marked as fully paid." />
+                ) : selectedInvoice.status === 'pending_verification' ? (
+                  <AlertBanner variant="warning" title="Payment under verification" message="We have your payment claim. Please do not pay again — the freelancer is verifying it." />
                 ) : (
                   <p className="text-xs text-muted-foreground m-0">This invoice is not payable.</p>
                 )}

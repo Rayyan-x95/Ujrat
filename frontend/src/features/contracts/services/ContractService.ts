@@ -6,22 +6,14 @@ import { LoggingService } from '@/features/auth/services/LoggingService';
 import { ContractStateMachine, ProjectStateMachine } from '@/shared/utils/StateMachine';
 
 export class ContractService {
-  static async getContract(workspaceId: string, projectId: string): Promise<Result<Contract | null>> {
-    try {
-      const data = await ContractRepository.getByProjectId(workspaceId, projectId);
-      return { success: true, data };
-    } catch (e) {
-      return { success: false, error: e as Error };
-    }
-  }
-
   static async saveContract(
     workspaceId: string,
     profileId: string,
     projectId: string,
     contractId: string | undefined,
     content: string,
-    status: 'draft' | 'sent'
+    status: 'draft' | 'sent',
+    fields?: { payment_schedule?: string | undefined; terms?: string | undefined }
   ): Promise<Result<Contract>> {
     try {
       const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
@@ -51,8 +43,8 @@ export class ContractService {
         workspace_id: workspaceId,
         project_id: projectId,
         introduction: content,
-        payment_schedule: existingContract?.payment_schedule ?? '',
-        terms: existingContract?.terms ?? '',
+        payment_schedule: fields?.payment_schedule ?? existingContract?.payment_schedule ?? '',
+        terms: fields?.terms ?? existingContract?.terms ?? '',
         status,
       });
 
@@ -61,8 +53,8 @@ export class ContractService {
         contract = await ContractRepository.update(workspaceId, resolvedContractId, {
           introduction: validated.introduction,
           status: validated.status,
-          ...(existingContract?.payment_schedule !== undefined ? { payment_schedule: existingContract.payment_schedule } : {}),
-          ...(existingContract?.terms !== undefined ? { terms: existingContract.terms } : {}),
+          payment_schedule: validated.payment_schedule ?? null,
+          terms: validated.terms ?? null,
         });
       } else {
         contract = await ContractRepository.create(workspaceId, {

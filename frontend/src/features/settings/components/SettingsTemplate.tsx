@@ -13,6 +13,7 @@ import { AuthService, useAuth } from '@/features/auth';
 import { exportWorkspaceJson } from '@/shared/utils/csvExport';
 import { fetchAllPages, getListPage } from '@/shared/utils/repository';
 import { supabase } from '@/shared/lib/supabaseClient';
+import { TDS_SECTIONS } from '@/features/invoices/tax/TaxTypes';
 import { Database, HardDriveDownload } from 'lucide-react';
 
 // One PostgREST request returns at most 1000 rows; a backup must be
@@ -70,6 +71,8 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   const [upiVpa, setUpiVpa] = useState('');
   const [address, setAddress] = useState('');
   const [lutNumber, setLutNumber] = useState('');
+  const [lutExpiryDate, setLutExpiryDate] = useState('');
+  const [defaultTdsSection, setDefaultTdsSection] = useState('');
 
   useEffect(() => {
     if (profile) {
@@ -92,6 +95,8 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       setAddress(settings.address || '');
       setProfilePhone(settings.phone || '');
       setLutNumber(settings.lut_number || '');
+      setLutExpiryDate(settings.lut_expiry_date || '');
+      setDefaultTdsSection(settings.default_tds_section || '');
       const scheme = settings.tax_scheme || (settings.is_gst_registered ? 'regular' : 'non_gst');
       setGstType(scheme === 'non_gst' ? 'unregistered' : scheme);
     }
@@ -106,17 +111,21 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         email: profileEmail.trim(),
       });
       
+      // Do not write profiles.email yet: Auth may require confirmation, and
+      // an unconfirmed address must not become the stored account email.
       await updateProfile({
         full_name: validated.full_name ?? null,
-        email: validated.email,
       });
 
       if (user?.email && validated.email && validated.email.toLowerCase() !== user.email.toLowerCase()) {
         const authRes = await AuthService.updateEmail(validated.email);
         if (!authRes.success) {
-          addToast('warning', 'Email Confirmation Required', 'A verification link was sent to your new email address to complete the change.');
-        } else {
+          addToast('error', 'Email Update Failed', authRes.error?.message || 'The email address could not be changed.');
+        } else if (authRes.data?.user?.email?.toLowerCase() === validated.email.toLowerCase()) {
+          await updateProfile({ email: validated.email });
           addToast('success', 'Profile & Email Updated', 'Your profile details and primary email have been updated.');
+        } else {
+          addToast('warning', 'Email Confirmation Required', 'A verification link was sent to your new email address to complete the change.');
         }
       } else {
         addToast('success', 'Profile Updated Successfully', 'Your profile details have been saved.');
@@ -167,8 +176,10 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         is_gst_registered: gstType !== 'unregistered',
         tax_scheme: taxScheme,
         lut_number: lutNumber || null,
+        lut_expiry_date: lutExpiryDate || null,
+        default_tds_section: defaultTdsSection || null,
       });
-      
+
       await updateSettings({
         gstin: validated.gstin ?? null,
         address: validated.address ?? null,
@@ -176,6 +187,8 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         is_gst_registered: validated.is_gst_registered ?? false,
         tax_scheme: validated.tax_scheme,
         lut_number: validated.lut_number ?? null,
+        lut_expiry_date: validated.lut_expiry_date ?? null,
+        default_tds_section: validated.default_tds_section ?? null,
       });
       addToast('success', 'Tax & Branding Settings Saved');
     } catch (e: any) {
@@ -333,6 +346,8 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
                   { value: 'unregistered', label: 'Non-GST Registered Freelancer' },
                 ]} value={gstType} onChange={e => setGstType(e.target.value)} />
                 <Input label="LUT Number (For Zero-Rated Exports)" placeholder="e.g. AD290324000123L" value={lutNumber} onChange={e => setLutNumber(e.target.value)} hint="Required for zero-rated foreign export invoices" />
+                <Input label="LUT Expiry Date" type="date" value={lutExpiryDate} onChange={e => setLutExpiryDate(e.target.value)} hint="Exports use IGST after this date" />
+                <Select label="Default TDS Section" options={[{ value: '', label: 'None' }, ...Object.values(TDS_SECTIONS).map(s => ({ value: s.code, label: `${s.code} — ${s.defaultRate}%` }))]} value={defaultTdsSection} onChange={e => setDefaultTdsSection(e.target.value)} />
                 <Input label="Office Phone Number" placeholder="e.g. 9876543210" value={profilePhone} onChange={e => setProfilePhone(e.target.value)} />
               </div>
               <Textarea label="Registered Office Address" placeholder="Street name, landmark, City, State, PIN code" value={address} onChange={e => setAddress(e.target.value)} />

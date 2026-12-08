@@ -105,7 +105,8 @@ describe('Audit 4 Wave 5 — exports and locks', () => {
 
   it('gates the printable UPI QR to payable statuses', () => {
     const src = read('frontend/src/features/invoices/components/InvoicePrintView.tsx');
-    expect(src).toContain("'sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'");
+    expect(src).toContain("'sent', 'viewed', 'partially_paid', 'overdue'");
+    expect(src).not.toContain("'sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'");
   });
 
   it('locks proposal re-sends and cross-project proposal/contract saves', () => {

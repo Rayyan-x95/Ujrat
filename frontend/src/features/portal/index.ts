@@ -4,4 +4,4 @@
 export { useClientPortal } from './hooks/useClientPortal';
 export { PortalService } from './services/PortalService';
 export { PortalRepository } from './repositories/PortalRepository';
-export type { PortalSettings } from './repositories/PortalRepository';
+export type { PortalBrief, PortalSettings } from './repositories/PortalRepository';

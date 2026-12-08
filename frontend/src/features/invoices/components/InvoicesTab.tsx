@@ -195,34 +195,38 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                 </div>
               </div>
               <div className="flex flex-wrap gap-2 mt-4">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => handleWhatsAppShare(inv)}
-                  icon={<MessageSquareShare className="h-3 w-3 text-success" />}
-                  title="Share invoice on WhatsApp"
-                >
-                  WhatsApp
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                {inv.status !== 'draft' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleWhatsAppShare(inv)}
+                    icon={<MessageSquareShare className="h-3 w-3 text-success" />}
+                    title="Share invoice on WhatsApp"
+                  >
+                    WhatsApp
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => handleDuplicate(inv)}
                   icon={<Copy className="h-3 w-3" />}
                   title="Clone invoice specifications"
                 >
                   Duplicate
                 </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => onShowInvoice(inv.id)} 
-                  className="grow text-xs font-semibold"
-                  title="Opens the client portal invoice (issues a fresh portal link; the previously shared link keeps a 30-day grace window)"
-                  icon={<Printer className="h-3.5 w-3.5" />}
-                >
-                  View
-                </Button>
+                {inv.status !== 'draft' && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => onShowInvoice(inv.id)}
+                    className="grow text-xs font-semibold"
+                    title="Opens the client portal invoice (issues a fresh portal link; the previously shared link keeps a 30-day grace window)"
+                    icon={<Printer className="h-3.5 w-3.5" />}
+                  >
+                    View
+                  </Button>
+                )}
                 {inv.status === 'draft' && onIssueInvoice && (
                   <Button
                     variant="primary"

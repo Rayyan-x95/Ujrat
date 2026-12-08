@@ -8,20 +8,18 @@ import { PortalService } from '@/features/portal/services/PortalService';
 import { formatCurrency } from '@/shared/utils/currency';
 
 interface UPIPaymentCardProps {
-  workspaceId: string;
   invoiceId: string;
   invoiceNumber: string;
   amount: number;
   currency?: string;
   payeeVpa: string;
   payeeName: string;
-  portalToken?: string;
+  portalToken: string;
   onPaymentSubmitted?: () => void;
   addToast?: (type: 'success' | 'info' | 'warning' | 'error', message: string, desc?: string) => void;
 }
 
 export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
-  workspaceId,
   invoiceId,
   invoiceNumber,
   amount,
@@ -103,36 +101,19 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
 
     try {
       setSubmitting(true);
-      if (portalToken) {
-        const res = await PortalService.submitPayment(portalToken, {
-          invoiceId,
-          amount,
-          paymentMethod: 'UPI',
-          transactionReference: utrNumber.trim(),
-          screenshotUrl: screenshotUrl.trim() || null,
-          notes: notes.trim() || null,
-        });
-        if (res.success) {
-          if (addToast) addToast('success', 'Payment Submitted', 'Transaction UTR submitted for verification.');
-          if (onPaymentSubmitted) onPaymentSubmitted();
-        } else {
-          if (addToast) addToast('error', 'Submission Failed', res?.error?.message || 'Submission failed');
-        }
+      const res = await PortalService.submitPayment(portalToken, {
+        invoiceId,
+        amount,
+        paymentMethod: 'UPI',
+        transactionReference: utrNumber.trim(),
+        screenshotUrl: screenshotUrl.trim() || null,
+        notes: notes.trim() || null,
+      });
+      if (res.success) {
+        if (addToast) addToast('success', 'Payment Submitted', 'Transaction UTR submitted for verification.');
+        if (onPaymentSubmitted) onPaymentSubmitted();
       } else {
-        const res = await PaymentService.submitClientPaymentAttempt(workspaceId, {
-          invoiceId,
-          utrNumber: utrNumber.trim(),
-          amount,
-          screenshotUrl: screenshotUrl.trim() || null,
-          notes: notes.trim() || null,
-        });
-
-        if (res?.success) {
-          if (addToast) addToast('success', 'Payment Submitted', res.data?.message || 'Submitted successfully');
-          if (onPaymentSubmitted) onPaymentSubmitted();
-        } else {
-          if (addToast) addToast('error', 'Submission Failed', res?.error?.message || 'Submission failed');
-        }
+        if (addToast) addToast('error', 'Submission Failed', res?.error?.message || 'Submission failed');
       }
     } catch (err: any) {
       if (addToast) addToast('error', 'Submission Failed', err?.message || 'Submission failed');
@@ -255,6 +236,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
             placeholder="https://..."
             value={screenshotUrl}
             onChange={e => setScreenshotUrl(e.target.value)}
+            maxLength={2048}
           />
 
           <Input
@@ -262,6 +244,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
             placeholder="Payment remarks or bank name..."
             value={notes}
             onChange={e => setNotes(e.target.value)}
+            maxLength={1000}
           />
         </div>
 

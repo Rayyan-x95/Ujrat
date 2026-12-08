@@ -255,7 +255,7 @@ describe('Form errors + UPI readiness (Track B)', () => {
       const banner = Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('Add UPI ID to enable QR payments'));
       expect(banner).not.toBeUndefined();
       act(() => { banner?.click(); });
-      expect(testState.navigate).toHaveBeenCalledWith('/settings');
+      expect(testState.navigate).toHaveBeenCalledWith('/settings/banking');
     } finally {
       cleanup(container, root);
     }
@@ -326,7 +326,7 @@ describe('Track E: FAB hide-on-scroll + 44px touch targets', () => {
     }
   });
 
-  it('FAB main button and invoice row actions meet 44px touch targets', () => {
+  it('FAB main button and invoice row actions meet 44px touch targets', async () => {
     const { container, root } = render(
       <MobileLayout currentView="dashboard" onViewChange={() => {}} workspaceId="ws" profileId="p">
         <div>hi</div>
@@ -356,13 +356,22 @@ describe('Track E: FAB hide-on-scroll + 44px touch targets', () => {
       <InvoicesTemplate workspaceId="ws" profileId="p" onShowInvoiceDetail={() => {}} addToast={() => {}} />
     );
     try {
-      const rowBtns = Array.from(inv.container.querySelectorAll('button')).filter(b =>
-        b.textContent?.includes('Copy UPI ID') || b.textContent?.includes('WhatsApp') || b.textContent?.includes('Mark paid')
+      const triggers = Array.from(inv.container.querySelectorAll('button')).filter(
+        b => b.getAttribute('aria-label') === 'Actions for invoice INV-1',
       );
-      expect(rowBtns.length).toBeGreaterThan(0);
-      for (const b of rowBtns) {
+      expect(triggers.length).toBe(1);
+      for (const b of triggers) {
+        expect(b.className).toContain('h-11');
+        expect(b.className).toContain('w-11');
+      }
+
+      await act(async () => {
+        (triggers[0] as HTMLButtonElement).click();
+      });
+      const menuItems = Array.from(document.body.querySelectorAll('button[role="menuitem"]'));
+      expect(menuItems.length).toBeGreaterThan(0);
+      for (const b of menuItems) {
         expect(b.className).toContain('min-h-[44px]');
-        expect(b.className).toContain('min-w-[44px]');
       }
     } finally {
       cleanup(inv.container, inv.root);

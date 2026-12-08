@@ -44,7 +44,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
   const { data: paymentCounts } = useQuery({
     queryKey: ['payment-counts', workspaceId],
     queryFn: async () => {
-      const { data, error } = await (supabase.rpc as any)('get_payment_counts', { p_workspace_id: workspaceId });
+      const { data, error } = await supabase.rpc('get_payment_counts', { p_workspace_id: workspaceId });
       if (error) throw error;
       return data as { total: number; pending: number; completed: number; failed: number };
     },

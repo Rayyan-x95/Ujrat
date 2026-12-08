@@ -54,6 +54,7 @@ describe('DashboardService RPC-Only Logic', () => {
         profile_name: 'Jane Doe',
         metrics: {
           total_clients: 3,
+          active_projects: 1,
           outstanding: 5000,
           earned_this_month: 1500,
           monthly_revenue: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],

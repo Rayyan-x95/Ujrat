@@ -99,5 +99,31 @@ export class StorageService {
       return { success: false, error: e as Error };
     }
   }
+
+  static async getSignedUrl(
+    bucket: 'avatars' | 'contracts' | 'proposals' | 'invoices' | 'deliverables' | 'branding',
+    filePath: string
+  ): Promise<Result<string>> {
+    try {
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(filePath, 60 * 60);
+      if (error) return { success: false, error: new Error(error.message) };
+      return { success: true, data: data.signedUrl };
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
+
+  static async deleteFile(
+    bucket: 'avatars' | 'contracts' | 'proposals' | 'invoices' | 'deliverables' | 'branding',
+    filePath: string
+  ): Promise<Result<void>> {
+    try {
+      const { error } = await supabase.storage.from(bucket).remove([filePath]);
+      if (error) return { success: false, error: new Error(error.message) };
+      return { success: true, data: undefined };
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
 }
 

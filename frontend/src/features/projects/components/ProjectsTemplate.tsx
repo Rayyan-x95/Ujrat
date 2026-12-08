@@ -43,7 +43,9 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
     sortOrder: sort.dir ?? undefined,
   });
   const [showAdd, setShowAdd] = useState(false);
-  const { clients } = useClients(workspaceId, profileId, { pageSize: 1000, enabled: showAdd });
+  const [clientSearch, setClientSearch] = useState('');
+  const debouncedClientSearch = useDebouncedValue(clientSearch);
+  const { clients } = useClients(workspaceId, profileId, { pageSize: 1000, search: debouncedClientSearch || undefined, enabled: showAdd });
 
   // Deleting the last row of the last page shrinks totalPages; clamp back
   // into range instead of stranding the user on an empty page.
@@ -107,7 +109,6 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           timeline_end: endDate || null,
           notes: '',
           status: 'lead',
-          deliverables: [],
         });
         addToast('success', 'Project Created', `${name} project added to pipeline.`);
       }
@@ -390,7 +391,9 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           )}
 
           <Input label="Project Name" placeholder="E.g., Brand Strategy & React App" value={name} onChange={e => { setName(e.target.value); setNameError(''); }} error={nameError} required />
-          
+
+          <Input label="Search clients" placeholder="Type to filter the client list" value={clientSearch} onChange={e => setClientSearch(e.target.value)} />
+
           <Select
             label="Target Client"
             options={clientOptions}

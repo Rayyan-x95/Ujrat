@@ -54,12 +54,14 @@ export async function fetchAllPages<T>(
   const totalPages = first.totalPages;
 
   if (totalPages > 1) {
-    // Page 1 already reported the exact total, so the rest can go in
-    // parallel instead of one round trip per page.
-    const rest = await Promise.all(
-      Array.from({ length: totalPages - 1 }, (_, i) => fetchPage(i + 2))
-    );
-    for (const result of rest) rows.push(...result.data);
+    // Page 1 reported the exact total, so the rest can fetch in parallel —
+    // in small batches, not one request per page all at once.
+    for (let start = 2; start <= totalPages; start += 5) {
+      const batch = await Promise.all(
+        Array.from({ length: Math.min(5, totalPages - start + 1) }, (_, i) => fetchPage(start + i))
+      );
+      for (const result of batch) rows.push(...result.data);
+    }
   }
 
   return { data: rows, total, page: 1, pageSize: rows.length, totalPages: 1 };

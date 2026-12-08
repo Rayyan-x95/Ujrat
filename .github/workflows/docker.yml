@@ -63,9 +63,9 @@ jobs:
           build-args: |
             VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
             VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
-            VITE_APP_URL=${{ vars.VITE_APP_URL }}
             VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
             VITE_STRIPE_ENABLED=${{ vars.VITE_STRIPE_ENABLED }}
+            VITE_CAPTCHA_SITE_KEY=${{ vars.VITE_CAPTCHA_SITE_KEY }}
 
       - name: Smoke test container
         shell: bash
@@ -114,6 +114,6 @@ jobs:
           build-args: |
             VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
             VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
-            VITE_APP_URL=${{ vars.VITE_APP_URL }}
             VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
             VITE_STRIPE_ENABLED=${{ vars.VITE_STRIPE_ENABLED }}
+            VITE_CAPTCHA_SITE_KEY=${{ vars.VITE_CAPTCHA_SITE_KEY }}

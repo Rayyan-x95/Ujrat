@@ -9,8 +9,6 @@ const getEnvVars = () => {
     import.meta.env.VITE_SUPABASE_ANON_KEY ||
     (isTest ? 'test-anon-key' : undefined);
 
-  const appUrl = import.meta.env.VITE_APP_URL || 'http://localhost:5173';
-
   // Card payments stay hidden until the owner opts in at build time.
   const stripeEnabled = import.meta.env.VITE_STRIPE_ENABLED === 'true';
 
@@ -37,7 +35,6 @@ const getEnvVars = () => {
       return {
         VITE_SUPABASE_URL: 'https://placeholder.supabase.co',
         VITE_SUPABASE_ANON_KEY: 'placeholder-anon-key',
-        VITE_APP_URL: appUrl,
         VITE_STRIPE_ENABLED: stripeEnabled,
       };
     }
@@ -86,7 +83,6 @@ const getEnvVars = () => {
   return {
     VITE_SUPABASE_URL: supabaseUrl as string,
     VITE_SUPABASE_ANON_KEY: supabaseAnonKey as string,
-    VITE_APP_URL: appUrl,
     VITE_STRIPE_ENABLED: stripeEnabled,
   };
 };

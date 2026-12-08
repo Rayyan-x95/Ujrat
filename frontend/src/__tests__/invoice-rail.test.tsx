@@ -287,20 +287,9 @@ describe('InvoicesTemplate money rail', () => {
     expect(url).toContain('tok-fresh');
   });
 
-  it('mark paid calls payInvoice', async () => {
-    clickButton(container, 'Mark paid');
-    await act(async () => {
-      await new Promise(r => setTimeout(r, 0));
-    });
-    expect(payInvoiceMock).toHaveBeenCalled();
-    expect(payInvoiceMock.mock.calls[0]?.[0]).toBeDefined();
-  });
-
-  it('does not render Mark paid for already paid rows', () => {
-    // Inline primary only where it is the obvious next step (overdue + sent);
-    // pending_verification keeps Mark paid in the overflow menu, paid rows never.
+  it('never renders a Mark paid action (payments are client-claimed, not freelancer-asserted)', () => {
     const markPaid = Array.from(container.querySelectorAll('button')).filter(b => b.textContent?.trim() === 'Mark paid');
-    expect(markPaid.length).toBe(2);
+    expect(markPaid.length).toBe(0);
     openRowMenu(container, 'INV-2026-103');
     const menuLabels = Array.from(document.body.querySelectorAll('button[role="menuitem"]')).map(b => b.textContent);
     expect(menuLabels.some(t => t?.includes('Mark paid'))).toBe(false);

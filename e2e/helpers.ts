@@ -4,9 +4,9 @@ import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 
 // Load environment variables from .env (root), then the SPA's frontend/.env
-// for the publishable key the legacy anon var retired out of the root file.
+// for any values the root file does not define (default: existing env wins).
 dotenv.config();
-dotenv.config({ path: 'frontend/.env', override: true });
+dotenv.config({ path: 'frontend/.env' });
 
 const supabaseUrl = process.env.VITE_SUPABASE_URL || '';
 const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY || '';

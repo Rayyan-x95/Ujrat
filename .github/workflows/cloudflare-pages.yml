@@ -70,6 +70,9 @@ jobs:
       - name: Security invariant validation (RLS / payments / webhook / storage)
         run: npm run validate:security
 
+      - name: DB types drift check
+        run: npm run check:db-types
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -105,8 +108,11 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             echo "value=pr-${{ github.event.number }}" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "${{ github.ref }}" = "refs/heads/master" ] || [ "${{ github.ref }}" = "refs/heads/main" ]; then
             echo "value=master" >> "$GITHUB_OUTPUT"
+          else
+            # Manual dispatch from any other branch must never reach production.
+            echo "value=manual-preview" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install Node dependencies
@@ -117,7 +123,6 @@ jobs:
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_APP_URL: ${{ vars.VITE_APP_URL }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
           VITE_STRIPE_ENABLED: ${{ vars.VITE_STRIPE_ENABLED }}
           VITE_CAPTCHA_SITE_KEY: ${{ vars.VITE_CAPTCHA_SITE_KEY }}
@@ -138,10 +143,10 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != ''
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            URL="https://pr-${{ github.event.number }}.ujrat.pages.dev"
-          else
+          if [ "${{ steps.branch.outputs.value }}" = "master" ]; then
             URL="https://ujrat.ninety5.in"
+          else
+            URL="https://${{ steps.branch.outputs.value }}.ujrat.pages.dev"
           fi
           {
             echo "### Deployed to Cloudflare Pages"

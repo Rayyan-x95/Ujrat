@@ -73,11 +73,15 @@ export function useHeroScrollParallax(sectionRef: React.RefObject<HTMLElement | 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     let raf = 0;
+    let maxScroll = Math.max(480, el.offsetHeight * 0.85);
     const update = () => {
       raf = 0;
-      const maxScroll = Math.max(480, el.offsetHeight * 0.85);
       const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
       el.style.setProperty('--hero-scroll', progress.toFixed(4));
+    };
+    const onResize = () => {
+      maxScroll = Math.max(480, el.offsetHeight * 0.85);
+      update();
     };
 
     update();
@@ -86,89 +90,11 @@ export function useHeroScrollParallax(sectionRef: React.RefObject<HTMLElement | 
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [sectionRef]);
 }
-
-interface AnimatedNumberProps {
-  value: number;
-  formatter?: (n: number) => string;
-  durationMs?: number;
-}
-
-/**
- * Smooth ease-out numeric counter for KPI metrics & savings calculator values.
- */
-export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
-  value,
-  formatter = (n) => String(Math.round(n)),
-  durationMs = 560,
-}) => {
-  const spanRef = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState<number>(value);
-  const prevValueRef = useRef<number>(value);
-  const hasPlayedRef = useRef(false);
-
-  useEffect(() => {
-    const el = spanRef.current;
-    if (!el || typeof window === 'undefined') {
-      setDisplay(value);
-      return;
-    }
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDisplay(value);
-      prevValueRef.current = value;
-      return;
-    }
-
-    const animateFromTo = (fromVal: number, toVal: number) => {
-      const start = performance.now();
-      let raf = 0;
-      const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / durationMs);
-        const eased = 1 - Math.pow(1 - t, 3);
-        setDisplay(fromVal + (toVal - fromVal) * eased);
-        if (t < 1) {
-          raf = requestAnimationFrame(tick);
-        } else {
-          prevValueRef.current = toVal;
-        }
-      };
-      raf = requestAnimationFrame(tick);
-      return () => cancelAnimationFrame(raf);
-    };
-
-    if (hasPlayedRef.current) {
-      return animateFromTo(prevValueRef.current, value);
-    }
-
-    if (typeof IntersectionObserver === 'undefined') {
-      hasPlayedRef.current = true;
-      setDisplay(value);
-      return;
-    }
-
-    let cleanupAnim: (() => void) | undefined;
-    const obs = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          hasPlayedRef.current = true;
-          cleanupAnim = animateFromTo(0, value);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    obs.observe(el);
-
-    return () => {
-      obs.disconnect();
-      if (cleanupAnim) cleanupAnim();
-    };
-  }, [value, durationMs]);
-
-  return <span ref={spanRef}>{formatter(display)}</span>;
-};

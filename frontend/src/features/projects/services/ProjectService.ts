@@ -76,7 +76,7 @@ export class ProjectService {
   static async addProject(
     workspaceId: string,
     profileId: string,
-    projectData: Omit<Project, 'id' | 'workspace_id' | 'portal_token' | 'portal_token_hash' | 'created_at' | 'updated_at' | 'deleted_at'>
+    projectData: Omit<Project, 'id' | 'workspace_id' | 'portal_token' | 'portal_token_hash' | 'deliverables' | 'created_at' | 'updated_at' | 'deleted_at'>
   ): Promise<Result<Project>> {
     try {
       const validated = ProjectSchema.parse(projectData);
