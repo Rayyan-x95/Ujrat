@@ -3,10 +3,6 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@/app/styles/index.css'
 import App, { type PreloadedPublicPages } from '@/app/router/App.tsx'
 
-import { initTheme } from '@/shared/lib/theme';
-
-initTheme();
-
 // Error tracking: lazy chunk, only when a DSN is configured — builds without
 // one pay nothing and never break on SDK load failure.
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;

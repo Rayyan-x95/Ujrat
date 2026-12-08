@@ -75,8 +75,8 @@ export const Dialog: React.FC<DialogProps> = ({
   return (
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
-      style={{ backgroundColor: 'hsl(var(--overlay) / 0.65)' }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-[3px] animate-fade-in"
+      style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}
       onClick={e => { if (e.target === overlayRef.current) onClose(); }}
     >
       <div
@@ -91,15 +91,15 @@ export const Dialog: React.FC<DialogProps> = ({
       >
         {/* Header */}
         {(title || description) && (
-          <div className="flex items-start justify-between gap-4 px-5 pt-5 pb-4 border-b border-border-subtle shrink-0">
+          <div className="flex items-start justify-between gap-4 px-5 sm:px-6 pt-5 pb-4 border-b border-border-subtle shrink-0">
             <div className="space-y-0.5 min-w-0">
               {title && (
-                <h2 id={titleId} className="text-[15px] font-semibold text-foreground m-0 tracking-tight">
+                <h2 id={titleId} className="font-display text-[15.5px] font-semibold text-foreground m-0 tracking-[-0.015em]">
                   {title}
                 </h2>
               )}
               {description && (
-                <p id={descId} className="text-[13px] text-muted-foreground m-0">
+                <p id={descId} className="text-[13px] text-muted-foreground m-0 leading-relaxed">
                   {description}
                 </p>
               )}
@@ -107,7 +107,7 @@ export const Dialog: React.FC<DialogProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="shrink-0 h-8 w-8 flex items-center justify-center rounded-full hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+              className="shrink-0 h-8 w-8 flex items-center justify-center rounded-lg hover:bg-surface-raised text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               aria-label="Close dialog"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -118,11 +118,11 @@ export const Dialog: React.FC<DialogProps> = ({
         )}
 
         {/* Body */}
-        <div className="px-5 py-4 flex-1 overflow-y-auto">{children}</div>
+        <div className="px-5 sm:px-6 py-4.5 flex-1 overflow-y-auto">{children}</div>
 
         {/* Footer */}
         {footer && (
-          <div className="px-5 py-4 flex items-center justify-end gap-2 border-t border-border-subtle shrink-0">
+          <div className="px-5 sm:px-6 py-3.5 bg-surface/60 rounded-b-xl flex items-center justify-end gap-2 border-t border-border-subtle shrink-0">
             {footer}
           </div>
         )}

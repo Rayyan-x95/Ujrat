@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { User } from '@supabase/supabase-js';
 import { useToastStore } from '@/shared/hooks/useToastStore';
+import { clearPersistedQueryCache } from '@/shared/lib/queryPersistence';
 import type { Result } from '@/shared/types';
 
 interface AuthState {
@@ -229,6 +230,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     try {
       localStorage.removeItem(WORKSPACE_CACHE_KEY);
+      clearPersistedQueryCache();
     } catch {}
     setUser(null);
     setWorkspaceId('');

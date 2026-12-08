@@ -42,10 +42,10 @@ describe('index.html SEO', () => {
 });
 
 describe('sitemap/robots/manifest', () => {
-  it('13 public routes, no login/signup or protected routes', () => {
+  it('14 public routes, no login/signup or protected routes', () => {
     const xml = read('public/sitemap.xml');
     const locs = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
-    expect(locs).toHaveLength(13);
+    expect(locs).toHaveLength(14);
     expect(xml).not.toContain('2026-08-20');
     for (const p of ['/faq', '/privacy', '/terms', '/security', '/contact', '/status']) {
       expect(xml).toContain(`https://ujrat.ninety5.in${p}</loc>`);

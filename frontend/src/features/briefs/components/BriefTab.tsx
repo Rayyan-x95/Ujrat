@@ -92,7 +92,7 @@ export const BriefTab: React.FC<BriefTabProps> = ({
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-slide-up">
       {/* Read-only metadata summary card */}
       <div className="space-y-4">
-        <Section title="Project Metadata" description="Current active reference limits">
+        <Section title="Project details" description="Reference information for this project">
           <div className="border border-border bg-card rounded-xl p-4.5 shadow-xs space-y-4">
             <div className="flex items-start gap-3">
               <IndianRupee className="h-4.5 w-4.5 text-muted-foreground shrink-0 mt-0.5" />
@@ -147,7 +147,7 @@ export const BriefTab: React.FC<BriefTabProps> = ({
               {briefData ? 'Edit Project Brief Outline' : 'Outline Project Brief'}
             </h3>
             <p className="text-[11px] text-muted-foreground mt-1 m-0">
-              The project brief is shared passwordless with the client. Establish specifications and alignments.
+              This brief is shared with your client in their project portal.
             </p>
           </div>
 
@@ -168,7 +168,7 @@ export const BriefTab: React.FC<BriefTabProps> = ({
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
-                label="Timeline Date Limit"
+                label="Target completion date"
                 type="date"
                 value={deadline}
                 onChange={e => setDeadline(e.target.value)}
@@ -180,8 +180,8 @@ export const BriefTab: React.FC<BriefTabProps> = ({
               />
             </div>
             <Textarea
-              label="References & Inspo Links"
-              placeholder="Competitor URLs, brand folders, moodboard pins..."
+              label="Reference links"
+              placeholder="Add links to files, examples, or shared folders."
               value={references}
               onChange={e => setReferences(e.target.value)}
               rows={2}

@@ -1,12 +1,14 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 
 // UI Components
 import { Spinner, ToastContainer } from '@/shared/ui/Feedback';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { useAuth, AuthProvider } from '@/features/auth/hooks/useAuth';
 import { RoutingRedirects } from './RoutingRedirects';
+import { track } from '@/shared/lib/analytics';
+import { persistQueryCache } from '@/shared/lib/queryPersistence';
 import type * as PublicPagesModule from '@/features/public/pages/PublicPages';
 import type { LandingPage as LandingPageComponent } from '@/features/landing/pages/LandingPage';
 
@@ -28,6 +30,7 @@ const LazyTermsPage = lazyPage('TermsPage');
 const LazySecurityPage = lazyPage('SecurityPage');
 const LazyPricingPage = lazyPage('PricingPage');
 const LazyFeaturesPage = lazyPage('FeaturesPage');
+const LazyUseCasesPage = lazyPage('UseCasesPage');
 const LazyGSTPage = lazyPage('GSTPage');
 const LazyUPIPage = lazyPage('UPIPage');
 const LazyContractsPage = lazyPage('ContractsPage');
@@ -45,7 +48,7 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,           // data is fresh for 60s — no refetch on mount
-      gcTime: 5 * 60_000,          // keep cache 5 min after all subscribers unmount
+      gcTime: 30 * 60_000,         // keep cache 30 min (matches query persistence max-age)
       retry: 1,                    // retry once on failure (default is 3)
       refetchOnWindowFocus: false, // don't refetch when switching browser tabs
     },
@@ -70,6 +73,7 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
     SecurityPage = LazySecurityPage,
     PricingPage = LazyPricingPage,
     FeaturesPage = LazyFeaturesPage,
+    UseCasesPage = LazyUseCasesPage,
     GSTPage = LazyGSTPage,
     UPIPage = LazyUPIPage,
     ContractsPage = LazyContractsPage,
@@ -79,6 +83,9 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
     FAQPage = LazyFAQPage,
     NotFoundPage = LazyNotFoundPage,
   } = preloaded ?? {};
+
+  const location = useLocation();
+  useEffect(() => { track('landing_view'); }, [location.pathname]);
 
   // Public routes (landing, portal, print) render immediately.
   // Auth-gated routes get a spinner only while the session resolves.
@@ -116,6 +123,7 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
         <Route path="/security" element={<SecurityPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/features" element={<FeaturesPage />} />
+        <Route path="/use-cases" element={<UseCasesPage />} />
         <Route path="/gst" element={<GSTPage />} />
         <Route path="/upi" element={<UPIPage />} />
         <Route path="/contracts" element={<ContractsPage />} />
@@ -157,6 +165,7 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
 // Everything above the router. The prerenderer renders this same tree inside a
 // MemoryRouter so the server markup matches what the client hydrates.
 export function AppShell({ preloaded }: { preloaded?: PreloadedPublicPages | undefined } = {}) {
+  useEffect(() => persistQueryCache(queryClient), []);
   return (
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary>

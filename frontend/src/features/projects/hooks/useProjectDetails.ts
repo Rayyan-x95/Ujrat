@@ -36,7 +36,7 @@ export function useProjectDetails({
       return unwrapResult(res);
     },
     enabled: !!projectId,
-    staleTime: 30000,
+    staleTime: 5 * 60_000,
   });
 
   const project = projectResult || null;
@@ -49,7 +49,7 @@ export function useProjectDetails({
       return unwrapResult(res);
     },
     enabled: !!projectId && activeTab === 'proposal',
-    staleTime: 30000,
+    staleTime: 5 * 60_000,
   });
 
   const proposal = proposalResult || null;
@@ -62,7 +62,7 @@ export function useProjectDetails({
       return unwrapResult(res);
     },
     enabled: !!projectId && activeTab === 'contract',
-    staleTime: 30000,
+    staleTime: 5 * 60_000,
   });
 
   const contract = contractResult || null;
@@ -75,7 +75,7 @@ export function useProjectDetails({
       return unwrapResult(res);
     },
     enabled: !!projectId && activeTab === 'invoices',
-    staleTime: 30000,
+    staleTime: 5 * 60_000,
   });
 
   const invoices = invoicesResult?.data || [];
@@ -88,7 +88,7 @@ export function useProjectDetails({
       return unwrapResult(res);
     },
     enabled: !!projectId && activeTab === 'deliverables',
-    staleTime: 30000,
+    staleTime: 5 * 60_000,
   });
 
   const deliverables = deliverablesResult || [];

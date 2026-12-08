@@ -89,7 +89,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
         <Card className="p-6 space-y-4 border border-border rounded-xl">
           <div className="flex flex-wrap justify-between items-center gap-2">
             <div className="flex items-center gap-2">
-              <h3 className="text-base font-semibold">Contract Agreement Text</h3>
+              <h3 className="text-base font-semibold m-0">Service agreement</h3>
               {isDirty && !isContractSigned && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
                   <span className="h-1.5 w-1.5 rounded-full bg-warning" />
@@ -111,7 +111,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
             disabled={isContractSigned || !isProposalApproved}
             rows={14}
             className="font-mono text-xs leading-relaxed"
-            placeholder="Type or paste the service agreement terms..."
+            placeholder="Write the terms of service for this project..."
           />
 
           {!isProposalApproved && (
@@ -170,28 +170,28 @@ export const ContractTab: React.FC<ContractTabProps> = ({
           {contract ? (
             <div className="space-y-2 text-xs text-muted-foreground">
               <div className="flex justify-between">
-                <span>Contract ID:</span>
+                <span>Agreement ID</span>
                 <span className="font-mono text-[11px] select-all">{contract.id?.slice(0, 8)}...</span>
               </div>
               <div className="flex justify-between">
-                <span>Status:</span>
+                <span>Status</span>
                 <span className="capitalize text-foreground font-medium">{contract.status}</span>
               </div>
               {signedAt && (
                 <div className="flex justify-between">
-                  <span>Signed At:</span>
+                  <span>Signed</span>
                   <span className="text-foreground">{new Date(signedAt).toLocaleDateString()}</span>
                 </div>
               )}
               {signerName && (
                 <div className="flex justify-between">
-                  <span>Signer:</span>
+                  <span>Signed by</span>
                   <span className="text-foreground font-medium">{signerName}</span>
                 </div>
               )}
               {signerIp && (
                 <div className="flex justify-between">
-                  <span>Signer IP:</span>
+                  <span>Recorded IP</span>
                   <div className="flex items-center gap-1.5">
                     <span className="font-mono text-[11px] bg-muted px-1.5 py-0.5 rounded text-foreground">{signerIp}</span>
                     <span className="text-[11px] text-success font-medium">Recorded</span>

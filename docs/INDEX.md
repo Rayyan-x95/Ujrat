@@ -9,11 +9,8 @@ Welcome to the comprehensive documentation portal for **Ujrat** — India's zero
 | Document | Description | Target Audience |
 | :--- | :--- | :--- |
 | **[Architecture Documentation](ARCHITECTURE.md)** | Modular monolith, clean DDD layering, state machines, and multi-tenant security boundary. | Software Engineers, Architects |
-| **[API & Database Schema](API_AND_DATABASE_SCHEMA.md)** | PostgreSQL relational schema, Row-Level Security (RLS) policies, and RPC procedures. | Backend Developers, DBA |
-| **[Indian GST & UPI Payments Guide](TAX_AND_PAYMENTS_GUIDE.md)** | Interstate/Intrastate GST calculation rules, TDS rates, and NPCI UPI deep link specifications. | Financial Engineers, Compliance |
 | **[UX & Design System Guidelines](UX_DESIGN_SYSTEM.md)** | Design tokens, HSL palette, typography hierarchy, WCAG 2.1 AA, and Day-0 onboarding. | UI/UX Designers, Frontend Devs |
-| **[Testing & Security Infrastructure](TESTING_AND_SECURITY.md)** | Zero-trust authentication, RLS boundary, input sanitization, and 22-suite Vitest test harness. | QA, Security Auditors |
-| **[Developer Onboarding Guide](DEVELOPMENT_GUIDE.md)** | Getting started, environment variables, local scripts, and Vercel edge deployment. | New Contributors, DevOps |
+| **[Developer Onboarding Guide](DEVELOPMENT_GUIDE.md)** | Getting started, environment variables, local scripts, and Cloudflare Pages deployment. | New Contributors, DevOps |
 | **[Operations Runbook](OPERATIONS_RUNBOOK.md)** | Incident response, monitoring, database backups, and health checks. | DevOps, SRE |
 | **[Migration Rollback Strategy](ROLLBACK_STRATEGY.md)** | Rollback policy, DOWN-block templates, and the production rollback checklist. | DevOps, DBA |
 
@@ -34,8 +31,8 @@ Welcome to the comprehensive documentation portal for **Ujrat** — India's zero
 # Start Development Server(s)
 npm run dev          # Frontend SPA (http://localhost:5173)
 
-# Run Vitest Suite (22 test files, 160 tests)
-npm test             # Vitest test suite (25 test files, 234 tests)
+# Run Vitest Suite (45 test files, 380 tests)
+npm test             # Vitest test suite
 
 # TypeScript Project Reference Type Check
 npm run typecheck

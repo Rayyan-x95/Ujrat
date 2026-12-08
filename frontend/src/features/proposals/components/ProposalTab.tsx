@@ -104,7 +104,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
               <div>
                 <h3 className="text-small font-bold text-foreground m-0 flex items-center gap-2">
                   <FileEdit className="h-4.5 w-4.5 text-primary" />
-                  <span>Create Proposal</span>
+                  <span>{proposal ? 'Edit proposal' : 'New proposal'}</span>
                   {isDirty && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-warning bg-warning/10 px-2 py-0.5 rounded-full">
                       <span className="h-1.5 w-1.5 rounded-full bg-warning" />
@@ -112,7 +112,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
                     </span>
                   )}
                 </h3>
-                <p className="text-[11px] text-muted-foreground mt-1 m-0">Specify project pricing structure, scope list, and feedback revisions limits.</p>
+                <p className="text-[11px] text-muted-foreground mt-1 m-0">Set the price, describe the work, and agree on timing and revisions.</p>
               </div>
               {brief && (
                 <Button 
@@ -128,10 +128,10 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
               )}
             </div>
             <div className="space-y-4">
-              <CurrencyInput label="Proposal Base Pricing (INR)" value={pricing} onChange={e => setPricing(e.target.value)} />
-              <Textarea label="Project Scope & Deliverables Outline" placeholder="Detailed description of features, pages, assets, or code components..." value={scope} onChange={e => setScope(e.target.value)} rows={5} />
-              <Input label="Proposed Execution Timeline" placeholder="3 Weeks / Delivery by September 1" value={timeline} onChange={e => setTimeline(e.target.value)} />
-              <Textarea label="Revisions & Feedback Limits" placeholder="E.g., Up to 3 cycles of design adjustments included..." value={terms} onChange={e => setTerms(e.target.value)} rows={3} />
+              <CurrencyInput label="Price (INR)" value={pricing} onChange={e => setPricing(e.target.value)} />
+              <Textarea label="Work included" placeholder="Describe the work and files the client will receive." value={scope} onChange={e => setScope(e.target.value)} rows={5} />
+              <Input label="Timeline" placeholder="For example, 3 weeks" value={timeline} onChange={e => setTimeline(e.target.value)} />
+              <Textarea label="Payment and revision terms" placeholder="For example, 50% upfront and two rounds of revisions." value={terms} onChange={e => setTerms(e.target.value)} rows={3} />
             </div>
             <div className="flex justify-end gap-2 border-t border-border pt-4 mt-2 items-center">
               <Button variant="outline" size="sm" onClick={() => handleAction('draft')} loading={loadingDraft}>Save Draft</Button>

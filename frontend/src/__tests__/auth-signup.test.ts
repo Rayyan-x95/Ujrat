@@ -56,27 +56,27 @@ describe('Auth Signup Verification', () => {
     expect(wsSrc).toContain(".select('id,name,profile_id,created_at')");
   });
 
-  it('getCurrentUser validates against the auth server (getUser, not getSession)', async () => {
+  it('getCurrentUser reads the local session for bootstrap (getSession, no network call)', async () => {
     const mockUser = { id: 'user-123', email: 'test@example.com' };
-    const getUserSpy = vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
-      data: { user: mockUser as any },
+    const getSessionSpy = vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: { user: mockUser } as any },
       error: null,
     });
-    const getSessionSpy = vi.spyOn(supabase.auth, 'getSession');
+    const getUserSpy = vi.spyOn(supabase.auth, 'getUser');
 
     const res = await AuthService.getCurrentUser();
 
     expect(res.success).toBe(true);
     if (res.success) expect(res.data).toEqual(mockUser);
-    expect(getUserSpy).toHaveBeenCalled();
-    expect(getSessionSpy).not.toHaveBeenCalled();
+    expect(getSessionSpy).toHaveBeenCalled();
+    expect(getUserSpy).not.toHaveBeenCalled();
   });
 
   it('getCurrentUser treats a missing session as logged-out, not an error', async () => {
-    vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
-      data: { user: null },
-      error: { name: 'AuthSessionMissingError', message: 'Auth session missing!' } as any,
-    });
+    vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({
+      data: { session: null },
+      error: null,
+    } as any);
 
     const res = await AuthService.getCurrentUser();
 

@@ -1,63 +1,34 @@
-# 🎨 UX & Design System Guidelines
+# Ujrat UI system
 
-Ujrat's design system adheres to the **StyleSeed** and **`ui-ux-pro-max`** design standards: high-contrast Swiss typography, accessible color tokens, subtle micro-animations, and zero layout shift.
+Ujrat uses a warm paper canvas framed by the same confident cobalt and editorial typography as its public landing page. The signed-in workspace uses cobalt navigation and section headers, serif page titles, quiet white data surfaces, and blue primary actions. Content remains focused on client work rather than marketing decoration.
 
----
+## Tokens
 
-## 1. Design Tokens & Color Palette
+Semantic HSL tokens live in `frontend/src/app/styles/index.css`:
 
-Ujrat uses HSL semantic color variables defined in `src/app/styles/index.css`:
+| Role | Value | Use |
+|---|---|---|
+| Background | `220 25% 98.4%` | Main application canvas |
+| Surface | `220 20% 96%` | Sidebar and quiet group backgrounds |
+| Raised surface | `220 16% 93%` | Hover and pressed surfaces |
+| Card | white | Forms and distinct content blocks |
+| Foreground | `222 22% 10%` | Main text |
+| Muted foreground | `220 11% 42%` | Supporting labels and descriptions |
+| Border | `220 16% 90.5%` | Control and panel boundaries |
+| Primary | `221 82% 46%` | Main action, links and selection |
+| Success | `145 70% 28%` | Settled and complete state only |
+| Warning | `32 88% 36%` | Due-soon and attention states |
+| Destructive | `0 72% 45%` | Errors and destructive actions |
 
-```css
-:root {
-  /* Canvas & Surfaces */
-  --background: 0 0% 100%;           /* Pure White */
-  --surface: 220 14% 97%;            /* Subtle Gray / Sidebar canvas */
-  --card: 0 0% 100%;                 /* Clean Card background */
-  
-  /* Brand Accent */
-  --primary: 221 83% 53%;            /* Electric Sapphire Blue (#2563EB) */
-  --primary-foreground: 210 40% 98%; /* High contrast text on primary */
-  
-  /* Borders & Dividers */
-  --border: 220 13% 91%;             /* Crisp Card Borders */
-  --border-subtle: 220 13% 95%;      /* Light Table/Row dividers */
-  
-  /* Status Colors */
-  --success: 142 71% 45%;            /* Emerald Green (#10B981) */
-  --warning: 38 92% 50%;             /* Amber (#F59E0B) */
-  --destructive: 0 84% 60%;          /* Rose Red (#EF4444) */
-}
-```
+Plus Jakarta Sans is self-hosted for body/UI text, Newsreader is the editorial display face, Inter handles tabular numbers, and JetBrains Mono is used selectively for identifiers. All fonts (including ₹ glyphs) are served locally. Source of truth: `frontend/src/app/styles/index.css`.
 
----
+## Layout and interaction
 
-## 2. Typography Scale
-
-* **Primary Body & Tabular**: `Inter`, `-apple-system`, `BlinkMacSystemFont`, `sans-serif`
-* **Headings & Display**: `Outfit`, `Inter`, `sans-serif`
-* **Numbers & Invoices**: `ui-monospace`, `SFMono-Regular`, `Menlo`, `monospace` with `font-variant-numeric: tabular-nums`
-
-| Role | Class / Size | Weight | Line Height | Usage |
-| :--- | :--- | :--- | :--- | :--- |
-| **Hero Title** | `text-4xl sm:text-5xl` | `700` (Bold) | `1.05` | Landing Page Hero |
-| **Section Title** | `text-2xl sm:text-3xl` | `700` (Bold) | `1.2` | Workspace Greetings, Page Headers |
-| **Card Metric** | `text-2xl sm:text-3xl font-mono` | `700` (Bold) | `1.1` | KPI Amounts, Currency totals |
-| **Card Subtitle**| `text-xs text-muted-foreground` | `500` (Medium) | `1.4` | Metadata, Descriptions |
-| **Badge Label** | `text-[10px] font-bold` | `700` (Bold) | `1.0` | Status Pills, Tags |
-
----
-
-## 3. Empty State ("Day 0") UX Rules
-
-1. **Never Show Deceptive Mock Data**: Never fill an empty account with fake figures (e.g. ₹1,84,000) that could confuse or deceive the freelancer.
-2. **Predictable Scaling**: Charts with ₹0 revenue must use baseline benchmark intervals (`₹0` → `₹13k` → `₹25k` → `₹38k` → `₹50k`) to avoid broken decimal axis labels (`₹1, ₹1, ₹1`).
-3. **Action-Oriented Setup Guide**: When all metrics are zero, render a 3-step setup guide with direct CTA links to create a client, project, or invoice.
-
----
-
-## 4. Accessibility & Micro-Interactions
-
-* **Contrast Ratios**: All text must meet WCAG 2.1 AA (`>= 4.5:1` for normal text, `>= 3:1` for large headers and icons).
-* **Keyboard Navigation**: All interactive items must have visible focus rings (`focus-visible:ring-2 focus-visible:ring-primary`).
-* **Motion Duration**: Transitions are bounded between `120ms` and `200ms` with `ease-out` curves to feel instantaneous and snappy.
+- Use the cobalt reference palette for navigation and page entry points; keep long-form work areas light and readable.
+- Use hairline borders and spacing before shadows. Keep controls and content surfaces at modest 8–12px radii.
+- Keep one clear primary action per section. Secondary actions should read as links or neutral buttons.
+- Use one restrained icon style. Reserve color for state or a meaningful workflow distinction.
+- Keep gradients attached to a real workflow moment. Avoid grain, purple, glows, decorative blobs, and animated full-screen scroll scenes.
+- Preserve routes, handlers, persisted settings, RLS boundaries, RPC calls, and lifecycle behavior during visual changes.
+- Maintain AA contrast for normal text, visible keyboard focus, practical mobile targets, and reduced-motion support.
+- Empty workspaces show a direct next step, not sample data that can be mistaken for a user's records.

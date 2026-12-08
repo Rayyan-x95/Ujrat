@@ -39,13 +39,14 @@ export const CreateMenu: React.FC<CreateMenuProps> = ({ onSelectAction, classNam
   return (
     <div className={`relative inline-block ${className}`} ref={menuRef}>
       <Button
+        type="button"
         variant="primary"
         size="sm"
         onClick={() => setIsOpen(prev => !prev)}
         aria-expanded={isOpen}
         aria-haspopup="true"
-        className="font-semibold rounded-full px-4 shadow-xs whitespace-nowrap"
-        icon={<Plus className="h-4 w-4" />}
+        className="font-medium whitespace-nowrap"
+        icon={<Plus className="h-3.5 w-3.5" />}
         iconRight={
           <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-150 ${isOpen ? 'rotate-180' : ''}`} />
         }
@@ -56,7 +57,7 @@ export const CreateMenu: React.FC<CreateMenuProps> = ({ onSelectAction, classNam
       {isOpen && (
         <div className="absolute right-0 mt-2 w-64 rounded-xl border border-border bg-card p-1.5 shadow-lg animate-fade-in z-50 select-none">
           <div className="px-3 py-1.5 mb-1 border-b border-border-subtle">
-            <p className="text-[10px] font-bold text-muted-foreground m-0">Quick Actions</p>
+            <p className="text-[11px] font-semibold text-muted-foreground m-0">Quick actions</p>
           </div>
 
           <button

@@ -12,5 +12,9 @@ Disallow: /payments
 Disallow: /settings
 Disallow: /portal
 Disallow: /api/
+Disallow: /login
+Disallow: /signup
+Disallow: /forgot
+Disallow: /reset
 
 Sitemap: https://ujrat.ninety5.in/sitemap.xml

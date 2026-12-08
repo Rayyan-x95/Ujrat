@@ -147,13 +147,13 @@ export const InvoicePrintView: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-100 py-8 px-4 print:bg-white print:p-0 print:min-h-0">
+    <div className="min-h-screen bg-background py-8 px-4 print:bg-white print:p-0 print:min-h-0">
       {/* Print Action Bar */}
-      <div className="max-w-4xl mx-auto mb-6 flex justify-between items-center print:hidden bg-white p-4 rounded-xl border border-border shadow-sm">
-        <Button variant="outline" onClick={() => navigate(-1)}>
+      <div className="max-w-4xl mx-auto mb-6 flex justify-between items-center print:hidden bg-card p-4 rounded-xl border border-border shadow-xs">
+        <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
           ← Back to Portal
         </Button>
-        <Button variant="primary" onClick={handlePrint}>
+        <Button variant="primary" size="sm" onClick={handlePrint}>
           Print / Save PDF
         </Button>
       </div>
@@ -174,7 +174,7 @@ export const InvoicePrintView: React.FC = () => {
             {settings?.state && <p className="text-neutral-500">State: {settings.state}</p>}
           </div>
           <div className="text-right">
-            <h1 className="text-xl font-bold uppercase tracking-wide text-neutral-900 mb-2">TAX INVOICE</h1>
+            <h1 className="text-xl font-bold text-neutral-900 mb-2">Tax invoice</h1>
             <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-neutral-600 text-right justify-end ml-auto">
               <span className="font-medium text-neutral-500">Invoice No:</span>
               <span className="font-mono font-semibold text-neutral-900">{invoice.invoice_number}</span>
@@ -201,7 +201,7 @@ export const InvoicePrintView: React.FC = () => {
         {/* Bill To & Project Reference */}
         <div className="grid grid-cols-2 gap-8 mb-8 border-b border-neutral-100 pb-6">
           <div>
-            <h2 className="text-neutral-400 font-bold uppercase text-[10px] tracking-wider mb-2">BILL TO</h2>
+            <h2 className="text-neutral-400 font-bold text-[11px] mb-2">Bill to</h2>
             <div className="text-neutral-900 font-bold">{client?.name}</div>
             {client?.company && <div className="text-neutral-700">{client.company}</div>}
             <p className="text-neutral-500 mt-1 max-w-xs whitespace-pre-wrap">{client?.address || ''}</p>
@@ -214,7 +214,7 @@ export const InvoicePrintView: React.FC = () => {
             {client?.state && <div className="text-neutral-500">State: {client.state}</div>}
           </div>
           <div className="text-right">
-            <h2 className="text-neutral-400 font-bold uppercase text-[10px] tracking-wider mb-2">PROJECT REFERENCE</h2>
+            <h2 className="text-neutral-400 font-bold text-[11px] mb-2">Project reference</h2>
             <div className="text-neutral-900 font-semibold">{data.project.name}</div>
             <div className="text-neutral-500 mt-1">Currency: {currency}</div>
           </div>
@@ -223,7 +223,7 @@ export const InvoicePrintView: React.FC = () => {
         {/* Item Table */}
         <table className="w-full mb-8 text-left border-collapse">
           <thead>
-            <tr className="border-b-2 border-neutral-200 text-neutral-500 text-[10px] uppercase font-bold tracking-wider">
+            <tr className="border-b-2 border-neutral-200 text-neutral-500 text-[11px] font-bold">
               <th className="py-2 pl-1">Description</th>
               <th className="py-2 text-center">HSN/SAC</th>
               <th className="py-2 text-right">Qty</th>
@@ -259,11 +259,11 @@ export const InvoicePrintView: React.FC = () => {
                 <div className="h-28 w-28 bg-white border border-neutral-200 p-1.5 rounded-lg flex items-center justify-center">
                   <QRCodeSVG value={upiUrl} size={96} className="h-full w-full object-contain" />
                 </div>
-                <span className="text-[8px] text-neutral-500 font-bold uppercase tracking-wider">Scan & Pay via UPI</span>
+                <span className="text-[11px] text-neutral-500 font-bold">Scan & Pay via UPI</span>
               </div>
             )}
             <div className="space-y-2 text-neutral-600">
-              <h3 className="text-[10px] font-bold text-neutral-700 uppercase tracking-wider mb-1">BANKING DETAILS</h3>
+              <h3 className="text-[11px] font-bold text-neutral-700 mb-1">Banking details</h3>
               {settings?.bank_name && (
                 <div className="grid grid-cols-3 gap-x-2 gap-y-0.5 text-[11px]">
                   <span className="text-neutral-400">Bank:</span>
@@ -368,7 +368,7 @@ export const InvoicePrintView: React.FC = () => {
         {/* Statutory Declarations Section */}
         {declarations.length > 0 && (
           <div className="border border-neutral-200 rounded-xl p-3 bg-neutral-50 text-[10px] text-neutral-700 mb-6 space-y-1">
-            <span className="font-bold text-neutral-900 uppercase block tracking-wider mb-1">STATUTORY DECLARATIONS:</span>
+            <span className="font-bold text-neutral-900 block mb-1">Statutory declarations:</span>
             {declarations.map((decl, i) => (
               <p key={i} className="font-mono">• {decl}</p>
             ))}
@@ -379,12 +379,15 @@ export const InvoicePrintView: React.FC = () => {
         <div className="border-t border-neutral-200 pt-6 mt-6 text-[10px] text-neutral-500 space-y-2">
           {invoice.notes && (
             <div>
-              <span className="font-bold text-neutral-700 uppercase tracking-wider block mb-1">Notes / Terms:</span>
+              <span className="font-bold text-neutral-700 block mb-1">Notes / Terms:</span>
               <p className="whitespace-pre-line">{invoice.notes}</p>
             </div>
           )}
           <div className="text-center pt-4 text-neutral-400">
             Thank you for your business. This is a computer-generated tax invoice.
+          </div>
+          <div className="text-center pt-1 text-neutral-400">
+            Powered by Ujrat — free for freelancers (ujrat.ninety5.in)
           </div>
         </div>
       </div>

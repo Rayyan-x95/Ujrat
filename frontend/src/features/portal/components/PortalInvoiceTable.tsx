@@ -55,24 +55,24 @@ export const PortalInvoiceTable: React.FC<PortalInvoiceTableProps> = ({
         <div
           key={inv.id}
           onClick={() => onSelect(inv)}
-          className={`flex justify-between items-center p-3 border rounded-lg cursor-pointer transition-colors ${
+          className={`flex flex-wrap justify-between items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
             selectedId === inv.id
-              ? 'border-primary bg-primary-muted/20'
-              : 'border-border bg-card hover:bg-surface/30'
+              ? 'border-primary bg-primary-subtle/50 shadow-xs'
+              : 'border-border bg-card hover:bg-surface/60'
           }`}
         >
           <div className="space-y-1">
-            <p className="text-xs font-semibold text-primary font-mono m-0">{inv.invoice_number}</p>
-            <p className="text-[10px] text-muted-foreground m-0 select-none">Due date: {formatIndianDate(inv.due_date)}</p>
+            <p className="text-[13px] font-semibold text-primary font-mono m-0">{inv.invoice_number}</p>
+            <p className="text-[11.5px] text-muted-foreground m-0 select-none">Due date: {formatIndianDate(inv.due_date)}</p>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-foreground font-mono">{formatCurrency(inv.total)}</span>
+            <span className="text-[13.5px] font-semibold text-foreground font-mono tabular-amount">{formatCurrency(inv.total)}</span>
             <InvoiceStatusBadge status={inv.status} />
             {upiLink && (
               <a
                 href={upiLink}
                 onClick={e => e.stopPropagation()}
-                className="text-xs font-semibold text-primary underline"
+                className="text-[12px] font-semibold text-primary hover:underline"
               >
                 Pay via UPI
               </a>

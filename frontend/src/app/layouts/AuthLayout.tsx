@@ -1,74 +1,135 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, Check } from 'lucide-react';
 import { UjratLogo } from '@/shared/ui/UjratLogo';
-import { Check } from 'lucide-react';
 
-const PANEL_POINTS = [
-  'GST invoices — CGST, SGST & IGST handled',
-  '0% commission payouts, direct to your UPI VPA',
-  'Contracts with a tamper-evident acceptance trail',
-];
-
-const PANEL_STATS = [
-  { value: '₹0', label: 'Gateway commission' },
-  { value: 'SAC 998314', label: 'Pre-configured codes' },
-  { value: 'RLS', label: 'Workspace-isolated data' },
+const BENEFITS = [
+  'Projects, proposals and agreements in one place',
+  'CGST and SGST or IGST shown on each invoice',
+  'Private client links without another account',
 ];
 
 export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="grid min-h-screen bg-background lg:grid-cols-2">
-    {/* Brand panel (desktop) */}
-    {/* Pinned dark surface: --foreground inverts in dark mode, which would turn
-        this brand panel into a white slab beside the dark form. */}
-    <aside className="relative hidden flex-col justify-between overflow-hidden bg-neutral-950 p-10 text-white lg:flex xl:p-14">
-      <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-white p-1.5">
-          <img src="/favicon.svg" alt="" className="h-full w-full object-contain" />
-        </span>
-        <span className="font-display text-xl font-bold tracking-tight">Ujrat</span>
+  <div className="auth-flow-layout grid min-h-screen w-full bg-background lg:grid-cols-2">
+    <aside className="auth-flow-brand relative hidden overflow-hidden border-r border-border bg-surface px-10 py-9 text-foreground lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-11">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-dot-grid opacity-55"
+        style={{
+          maskImage: 'radial-gradient(ellipse 90% 80% at 35% 45%, #000 30%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 90% 80% at 35% 45%, #000 30%, transparent 100%)',
+        }}
+      />
+      <div className="relative z-10 flex items-center justify-between gap-4">
+        <Link to="/" className="inline-flex items-center" aria-label="Back to Ujrat home">
+          <UjratLogo size={26} showText forceDark />
+        </Link>
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 rounded-[3px] border border-white/35 bg-transparent px-3 py-1.5 text-[12px] font-medium text-white transition-colors hover:bg-white/10"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          Back to home
+        </Link>
       </div>
 
-      <div className="max-w-md space-y-8">
-        <div className="space-y-4">
-          <h2 className="font-display text-4xl font-bold leading-[1.1] tracking-tight">
-            Freelance billing, minus the friction.
-          </h2>
-          <p className="text-base leading-relaxed text-white/70">
-            Clients, contracts, GST invoices, and zero-fee UPI payouts in one quiet workspace.
-          </p>
-        </div>
-        <ul className="space-y-3 text-sm">
-          {PANEL_POINTS.map((point) => (
-            <li key={point} className="flex items-center gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
-                <Check className="h-3.5 w-3.5" />
+      <div className="relative z-10 my-auto max-w-[500px] py-12">
+        <p className="auth-flow-kicker mb-3.5 flex items-center gap-2 font-mono text-[12px] font-semibold text-primary">
+          <span className="h-px w-4 bg-primary" aria-hidden="true" />
+          Ujrat workspace
+        </p>
+        <h2 className="m-0 max-w-[460px] font-display text-[36px] font-bold leading-[1.08] tracking-[-0.032em] text-foreground xl:text-[42px]">
+          More time for the work. Less time chasing it.
+        </h2>
+        <p className="auth-flow-copy mb-0 mt-4 max-w-[420px] text-[14.5px] leading-[1.65] text-muted-foreground">
+          Manage client work, issue clear GST invoices and keep payment records together.
+        </p>
+
+        <div className="mt-8 bezel-outer">
+          <div className="bezel-inner overflow-hidden">
+            <div className="flex items-start justify-between gap-4 px-5 py-4.5">
+              <div>
+                <p className="m-0 font-mono text-[11px] font-medium text-muted-foreground">
+                  Invoice UJ-0268 · Kaya Studio
+                </p>
+                <p className="mb-0 mt-2 tabular-amount text-[28px] font-semibold tracking-[-0.03em] text-foreground">
+                  ₹41,300.00
+                </p>
+              </div>
+              <span className="mt-1 rounded-full border border-primary/20 bg-primary-subtle px-2.5 py-1 text-[12px] font-semibold text-primary">
+                Ready to pay
               </span>
-              <span>{point}</span>
+            </div>
+            <div className="flex justify-between border-t border-border-subtle bg-surface/50 px-5 py-3 text-[11.5px]">
+              <span className="text-muted-foreground">Direct UPI</span>
+              <span className="tabular-amount font-semibold text-success">₹0 Ujrat commission</span>
+            </div>
+          </div>
+        </div>
+
+        <ul className="auth-flow-benefits mt-7 space-y-3 p-0 text-[13px] text-foreground">
+          {BENEFITS.map((item) => (
+            <li key={item} className="flex list-none items-center gap-2.5">
+              <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md bg-success-subtle text-success">
+                <Check className="h-3 w-3" aria-hidden="true" />
+              </span>
+              <span>{item}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="flex flex-wrap gap-x-10 gap-y-4 border-t border-white/15 pt-6">
-        {PANEL_STATS.map((stat) => (
-          <div key={stat.label}>
-            <p className="font-display text-lg font-bold m-0">{stat.value}</p>
-            <p className="mt-0.5 text-[11px] font-medium text-white/60 m-0">{stat.label}</p>
-          </div>
-        ))}
+      <div className="relative z-10 flex items-center justify-between gap-3 border-t border-white/25 pt-4 text-[11.5px] text-white/90">
+        <span>Private client links. Your workspace stays yours.</span>
+        <span className="font-mono">INR · GST · UPI</span>
       </div>
+
+      {/* Real rolling sunlit meadow at the bottom of the cobalt brand panel */}
+      <img
+        src="/landing-meadow.webp"
+        alt=""
+        aria-hidden="true"
+        className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-[195px] w-full object-cover object-bottom select-none"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#092105]/88 via-[#0E3308]/45 to-transparent"
+      />
     </aside>
 
-    {/* Form panel */}
-    <main className="flex items-center justify-center bg-surface/50 px-4 py-12 lg:bg-background">
-      <div className="w-full max-w-[400px] space-y-8 animate-slide-up">
-        <div className="flex justify-center lg:hidden">
-          <UjratLogo showText size={42} />
+    <div className="auth-flow-panel flex min-h-screen flex-col justify-between bg-background bg-dot-grid px-4 py-6 sm:px-8 sm:py-8">
+      <header className="mx-auto flex w-full max-w-[440px] items-center justify-between gap-4 lg:max-w-none">
+        <Link to="/" className="inline-flex items-center lg:hidden" aria-label="Ujrat home">
+          <UjratLogo className="auth-flow-mobile-logo" showText size={24} forceDark />
+        </Link>
+        <span className="hidden font-mono text-[11px] text-muted-foreground lg:inline-flex">
+          ujrat.ninety5.in
+        </span>
+        <Link
+          to="/"
+          className="text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground lg:hidden"
+        >
+          Home
+        </Link>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center py-8">
+        <div className="w-full max-w-[440px] animate-slide-up">
+          <div className="auth-flow-card rounded-[8px] border border-[#E6E9EF] bg-white p-6 sm:p-8 shadow-[0_14px_40px_-14px_rgba(15,23,42,0.08)]">
+            {children}
+          </div>
         </div>
-        <div className="rounded-xl border border-border bg-card shadow-sm p-6 md:p-8">
-          {children}
+      </main>
+
+      <footer className="mx-auto flex w-full max-w-[440px] flex-wrap items-center justify-between gap-3 text-[11px] text-muted-foreground lg:max-w-none">
+        <span>© {new Date().getFullYear()} Ujrat</span>
+        <div className="flex items-center gap-4">
+          <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
+          <Link to="/terms" className="hover:text-foreground">Terms</Link>
+          <Link to="/security" className="hover:text-foreground">Security</Link>
         </div>
-      </div>
-    </main>
+      </footer>
+    </div>
   </div>
 );
 

@@ -4,6 +4,7 @@ import { PaymentService } from '@/features/payments/services/PaymentService';
 import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { ProjectService } from '@/features/projects/services/ProjectService';
 import type { InvoiceItem, InvoiceWithItems, PaginatedResult } from '@/shared/types';
+import { track } from '@/shared/lib/analytics';
 
 export function useInvoices(
   workspaceId: string,
@@ -59,6 +60,7 @@ export function useInvoices(
       return res.data;
     },
     onSuccess: () => {
+      track('invoice_created', profileId);
       queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
@@ -72,6 +74,7 @@ export function useInvoices(
       return res.data;
     },
     onSuccess: () => {
+      track('invoice_sent', profileId);
       queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
@@ -85,6 +88,7 @@ export function useInvoices(
       return res.data;
     },
     onSuccess: () => {
+      track('payment_received', profileId);
       queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
@@ -152,6 +156,7 @@ export function useInvoices(
       return res.data;
     },
     onSuccess: () => {
+      track('payment_received', profileId);
       queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
       queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });

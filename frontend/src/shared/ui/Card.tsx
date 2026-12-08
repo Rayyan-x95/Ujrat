@@ -1,35 +1,42 @@
 import React from 'react';
 
-/* ── Card ──────────────────────────────────────────────────────────────── */
-
 interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   className?: string;
   padding?: 'none' | 'sm' | 'md' | 'lg';
-  variant?: 'default' | 'ghost' | 'elevated';
+  variant?: 'default' | 'ghost' | 'elevated' | 'bezel';
 }
 
 export const Card: React.FC<CardProps> = ({
   children,
   className = '',
-  padding = 'md',
+  padding = 'none',
   variant = 'default',
   ...props
 }) => {
-  const paddings = { none: '', sm: 'p-4', md: 'p-5 sm:p-6', lg: 'p-6 sm:p-8' };
-  const variants = {
-    default:  'border border-border bg-card text-card-foreground rounded-xl shadow-xs transition duration-200',
-    ghost:    'bg-surface/60 rounded-xl border border-transparent',
-    elevated: 'bg-card rounded-xl border border-border shadow-sm hover:shadow-md transition duration-200',
+  const paddingStyles: Record<NonNullable<CardProps['padding']>, string> = {
+    none: '',
+    sm: 'p-4',
+    md: 'p-5',
+    lg: 'p-6',
   };
+
+  const variantStyles: Record<NonNullable<CardProps['variant']>, string> = {
+    default: 'bg-card border border-border rounded-lg shadow-xs',
+    ghost: 'bg-surface/65 border border-border-subtle rounded-lg',
+    elevated: 'bg-card border border-border rounded-xl shadow-sm',
+    bezel: 'bg-card border border-border rounded-xl shadow-sm ring-1 ring-black/[0.03]',
+  };
+
   return (
-    <div className={`${variants[variant]} ${paddings[padding]} ${className}`} {...props}>
+    <div
+      className={`${variantStyles[variant]} ${paddingStyles[padding]} ${className}`}
+      {...props}
+    >
       {children}
     </div>
   );
 };
-
-/* ── Metric ──────────────────────────────────────────────────────────────── */
 
 interface MetricProps {
   label: string;
@@ -38,15 +45,17 @@ interface MetricProps {
 }
 
 export const Metric: React.FC<MetricProps> = ({ label, value, hint }) => (
-  <div className="space-y-1">
-    <p className="text-[11px] font-medium text-muted-foreground m-0">
+  <div className="space-y-1.5 min-w-0">
+    <p className="text-[12px] font-medium text-muted-foreground m-0 truncate">
       {label}
     </p>
-    <p className="font-mono text-2xl font-bold text-foreground tracking-tight m-0">
+    <p className="tabular-amount text-[24px] font-semibold tracking-[-0.03em] text-foreground m-0 leading-none">
       {value}
     </p>
     {hint && (
-      <p className="text-[12px] text-muted-foreground m-0 leading-normal">{hint}</p>
+      <p className="text-[11.5px] text-muted-foreground m-0 truncate">
+        {hint}
+      </p>
     )}
   </div>
 );

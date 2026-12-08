@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { MoreHorizontal } from 'lucide-react';
 
@@ -21,10 +21,24 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
   const panelRef = useRef<HTMLDivElement>(null);
   const PANEL_W = 208;
 
+  const getPosition = useCallback(() => {
+    const button = btnRef.current;
+    if (!button) return null;
+    const r = button.getBoundingClientRect();
+    const bottomInset = window.innerWidth < 768 ? 112 : 8;
+    const availableHeight = Math.max(120, window.innerHeight - bottomInset - 16);
+    const panelHeight = Math.min(items.length * 36 + 12, availableHeight);
+    const naturalTop = r.bottom + 6;
+    const top = naturalTop + panelHeight > window.innerHeight - bottomInset
+      ? Math.max(8, r.top - panelHeight - 6)
+      : naturalTop;
+    const left = Math.max(8, Math.min(r.right - PANEL_W, window.innerWidth - PANEL_W - 8));
+    return { top, left };
+  }, [items.length]);
+
   const toggle = () => {
     if (!open && btnRef.current) {
-      const r = btnRef.current.getBoundingClientRect();
-      setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.right - PANEL_W, window.innerWidth - PANEL_W - 8)) });
+      setPos(getPosition());
     }
     setOpen((v) => !v);
   };
@@ -43,7 +57,7 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
         btnRef.current?.focus();
       }
     };
-    const onReposition = () => setOpen(false);
+    const onReposition = () => setPos(getPosition());
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     window.addEventListener('scroll', onReposition, true);
@@ -54,7 +68,7 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
       window.removeEventListener('scroll', onReposition, true);
       window.removeEventListener('resize', onReposition);
     };
-  }, [open]);
+  }, [getPosition, open]);
 
   const onPanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
@@ -64,6 +78,8 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
     const next = e.key === 'ArrowDown' ? (i + 1) % items.length : (i - 1 + items.length) % items.length;
     items[next]?.focus();
   };
+  const panelTop = pos?.top ?? 8;
+  const panelLeft = pos?.left ?? Math.max(8, window.innerWidth - PANEL_W - 8);
 
   return (
     <>
@@ -78,14 +94,19 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
       >
         <MoreHorizontal className="h-4 w-4" />
       </button>
-      {open && pos && createPortal(
+      {open && createPortal(
         <div
           ref={panelRef}
           role="menu"
           aria-label={label}
           onKeyDown={onPanelKeyDown}
-          style={{ top: pos.top, left: pos.left, width: PANEL_W }}
-          className="fixed z-50 rounded-xl border border-border bg-card p-1 shadow-lg animate-fade-in select-none"
+          style={{
+            top: panelTop,
+            left: panelLeft,
+            width: PANEL_W,
+            maxHeight: window.innerWidth < 768 ? 'calc(100vh - 128px)' : 'calc(100vh - 16px)',
+          }}
+          className="fixed z-50 max-h-[calc(100vh-1rem)] overflow-y-auto rounded-xl border border-border bg-card p-1.5 shadow-lg animate-fade-in select-none"
         >
           {items.map((item) => (
             <button
@@ -94,8 +115,8 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
               role="menuitem"
               disabled={item.disabled}
               onClick={() => { setOpen(false); item.onClick(); }}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
-                item.danger ? 'text-destructive hover:bg-destructive/10' : 'text-foreground hover:bg-secondary/70'
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:pointer-events-none ${
+                item.danger ? 'text-destructive hover:bg-destructive-subtle' : 'text-foreground hover:bg-surface-raised/80'
               }`}
             >
               {item.icon}

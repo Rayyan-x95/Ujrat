@@ -142,21 +142,21 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
   };
 
   return (
-    <div className="bg-white dark:bg-neutral-900 rounded-2xl p-6 border border-neutral-200 dark:border-neutral-800 shadow-sm space-y-6">
+    <div className="bg-card rounded-2xl p-5 sm:p-6 border border-border shadow-xs space-y-6">
       {/* Header */}
-      <div className="flex justify-between items-center border-b border-neutral-100 dark:border-neutral-800 pb-4">
+      <div className="flex flex-wrap justify-between items-center gap-3 border-b border-border-subtle pb-4">
         <div>
-          <span className="text-[10px] font-extrabold text-primary">Direct UPI Payment</span>
-          <h3 className="text-lg font-bold text-neutral-900 dark:text-white">Pay via Any UPI Application</h3>
+          <span className="font-mono text-[11px] font-medium text-primary">Direct UPI Payment · 0% Fee</span>
+          <h3 className="font-display text-[17px] font-semibold text-foreground mt-0.5 m-0">Pay via Any UPI Application</h3>
         </div>
         <div className="text-right">
-          <span className="text-[10px] font-bold text-neutral-400 block">Amount due</span>
-          <span className="text-xl font-extrabold text-neutral-900 dark:text-white">{formatCurrency(amount, currency)}</span>
+          <span className="text-[11px] font-medium text-muted-foreground block">Amount due</span>
+          <span className="font-mono tabular-amount text-[22px] font-semibold text-foreground">{formatCurrency(amount, currency)}</span>
         </div>
       </div>
 
       {linkError ? (
-        <div className="p-4 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-xl text-xs font-medium">
+        <div className="p-4 bg-destructive-subtle text-destructive border border-destructive/20 rounded-xl text-[13px] font-medium">
           {linkError}
         </div>
       ) : (
@@ -164,11 +164,12 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
           {/* Mobile Primary Action Button */}
           <div className="block md:hidden space-y-3">
             <Button
+              type="button"
               variant="primary"
-              className="w-full py-3.5 text-base font-bold shadow-lg shadow-primary/20"
+              className="w-full py-3 font-semibold"
               onClick={() => handleLaunchApp()}
             >
-              ⚡ Pay Now via UPI App
+              Pay Now via UPI App
             </Button>
 
             {/* Quick App Selectors */}
@@ -176,8 +177,9 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
               {SUPPORTED_UPI_APPS.slice(0, 6).map(app => (
                 <button
                   key={app.id}
+                  type="button"
                   onClick={() => handleLaunchApp(app.schemePrefix)}
-                  className="px-2 py-2 text-xs font-semibold rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-800 hover:border-primary transition text-center"
+                  className="px-2 py-2 text-[12px] font-medium rounded-lg border border-border bg-surface text-foreground hover:border-primary/40 hover:bg-surface-raised transition-colors text-center cursor-pointer"
                 >
                   {app.name}
                 </button>
@@ -187,44 +189,46 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
 
           {/* Desktop View: Interactive QR & Details Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-            {/* QR Code Frame */}
-            <div className="flex flex-col items-center justify-center p-4 bg-neutral-50 dark:bg-neutral-800/50 border border-neutral-200 dark:border-neutral-800 rounded-2xl space-y-2">
-              <div className="h-44 w-44 bg-white p-2.5 rounded-xl shadow-md border border-neutral-200 flex items-center justify-center">
+            {/* QR Code Frame (always crisp white background so camera scanners decode reliably in dark mode) */}
+            <div className="flex flex-col items-center justify-center p-4 bg-surface/65 border border-border-subtle rounded-2xl space-y-2.5">
+              <div className="h-44 w-44 bg-white p-2.5 rounded-xl shadow-xs border border-neutral-200 flex items-center justify-center">
                 <QRCodeSVG value={deepLinkUri} size={156} className="h-full w-full object-contain" />
               </div>
-              <span className="text-[10px] font-bold text-neutral-500">Scan with Google Pay, PhonePe, Paytm, BHIM</span>
+              <span className="text-[11.5px] font-medium text-muted-foreground text-center">Scan with Google Pay, PhonePe, Paytm, or BHIM</span>
             </div>
 
             {/* Copy Details Table */}
-            <div className="space-y-3 text-xs">
-              <div className="p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl space-y-1.5 border border-neutral-200 dark:border-neutral-800">
+            <div className="space-y-3 text-[12.5px]">
+              <div className="p-3.5 bg-surface/65 rounded-xl space-y-1.5 border border-border-subtle">
                 <div className="flex justify-between items-center">
-                  <span className="text-neutral-400 font-medium">Payee UPI VPA:</span>
+                  <span className="text-muted-foreground font-medium">Payee UPI VPA</span>
                   <button
+                    type="button"
                     onClick={() => handleCopy(payeeVpa, 'UPI VPA')}
-                    className="text-primary hover:underline font-bold"
+                    className="text-primary hover:underline font-semibold cursor-pointer"
                   >
-                    {copiedField === 'UPI VPA' ? '✓ Copied' : 'Copy'}
+                    {copiedField === 'UPI VPA' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <div className="font-mono font-bold text-neutral-900 dark:text-white text-sm truncate">{payeeVpa}</div>
+                <div className="font-mono font-semibold text-foreground text-[13.5px] truncate">{payeeVpa}</div>
               </div>
 
-              <div className="p-3 bg-neutral-50 dark:bg-neutral-800 rounded-xl space-y-1.5 border border-neutral-200 dark:border-neutral-800">
-                <div className="flex justify-between items-center">
-                  <span className="text-neutral-400 font-medium">Payee Name:</span>
-                  <span className="font-semibold text-neutral-900 dark:text-white">{payeeName}</span>
+              <div className="p-3.5 bg-surface/65 rounded-xl space-y-2 border border-border-subtle">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-muted-foreground font-medium">Payee Name</span>
+                  <span className="font-semibold text-foreground truncate">{payeeName}</span>
                 </div>
-                <div className="flex justify-between items-center pt-1 border-t border-neutral-200 dark:border-neutral-700">
-                  <span className="text-neutral-400 font-medium">Invoice Reference:</span>
+                <div className="flex justify-between items-center pt-2 border-t border-border-subtle">
+                  <span className="text-muted-foreground font-medium">Invoice Reference</span>
                   <button
+                    type="button"
                     onClick={() => handleCopy(invoiceNumber, 'Invoice Ref')}
-                    className="text-primary hover:underline font-bold"
+                    className="text-primary hover:underline font-semibold cursor-pointer"
                   >
-                    {copiedField === 'Invoice Ref' ? '✓ Copied' : 'Copy'}
+                    {copiedField === 'Invoice Ref' ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <div className="font-mono text-neutral-800 dark:text-neutral-200">{invoiceNumber}</div>
+                <div className="font-mono text-foreground text-[13px]">{invoiceNumber}</div>
               </div>
             </div>
           </div>
@@ -232,8 +236,8 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
       )}
 
       {/* Payment UTR Submission Form */}
-      <form onSubmit={handleSubmitUtr} className="border-t border-neutral-200 dark:border-neutral-800 pt-6 space-y-4">
-        <h4 className="text-xs font-bold text-neutral-700 dark:text-neutral-300">
+      <form onSubmit={handleSubmitUtr} className="border-t border-border-subtle pt-5 space-y-4">
+        <h4 className="font-display text-[13.5px] font-semibold text-foreground m-0">
           Step 2: Submit 12-Digit Bank UTR / Ref Number After Payment
         </h4>
 

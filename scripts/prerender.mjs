@@ -17,6 +17,7 @@ const ROUTES = [
   { path: '/security', title: 'Security & Isolation Architecture', description: 'Ujrat security model: PostgreSQL Row-Level Security, private storage escrow, and tamper-evident audit logs.' },
   { path: '/pricing', title: 'Free Pricing — No Subscription, No Commission', description: 'Ujrat is free to use. No monthly subscription, 0% payment gateway commission, and no client limits for Indian freelancers.' },
   { path: '/features', title: 'Freelance CRM, GST Invoices & UPI Payments Features', description: "Explore Ujrat's freelance workspace: client CRM, contract templates, digital signature audit trails, Indian GST invoices, and zero-fee UPI QR payments." },
+  { path: '/use-cases', title: 'Freelance Use Cases — Client Portals, GST & UPI Workflows | Ujrat', description: 'Explore how Indian freelancers, studios, and consultants use Ujrat for client portals, digital contracts, CGST/SGST/IGST invoicing, and direct UPI payouts.' },
   { path: '/gst', title: 'Indian GST Invoicing for Freelancers — CGST, SGST, IGST & SAC 998314', description: 'GST calculation for freelancers: place-of-supply routing for CGST + SGST vs IGST, HSN/SAC codes, and Section 194J TDS handling.' },
   { path: '/upi', title: 'Zero-Fee UPI QR & Intent Payment Invoicing for Freelancers | Ujrat', description: 'Accept freelance client payments with 0% payment gateway commission. Generate dynamic UPI QR codes and intent links compatible with GPay, PhonePe, and Paytm.' },
   { path: '/contracts', title: 'Freelance Contracts & Signature Audit Trails | Ujrat', description: 'Create freelance agreements in India with a tamper-evident signature audit trail: signer email, UTC timestamp, IP address, and browser metadata.' },
@@ -97,7 +98,13 @@ const baseHtml = readFileSync(source, 'utf8');
 // Those paths rewrite here, so they never hydrate against marketing markup.
 // Header rules match the request path, not the rewrite target, so noindex has to
 // live in the document.
-writeFileSync(join(distDir, 'app.html'), setMeta(baseHtml, 'name', 'robots', 'noindex, follow'));
+const appShell = setMeta(baseHtml, 'name', 'robots', 'noindex, follow');
+writeFileSync(join(distDir, 'app.html'), appShell);
+// Cloudflare Pages fallback: served at the REQUESTED url for unmatched
+// routes, so the router sees the real path (/login, /dashboard…). Rewrites
+// to /app.html do not work on Pages: .html targets canonicalize to the
+// extensionless URL (308 → /app) and the router 404s.
+writeFileSync(join(distDir, '200.html'), appShell);
 let withContent = 0;
 for (const route of ROUTES) {
   let html = renderRoute(baseHtml, route);
@@ -113,8 +120,11 @@ for (const route of ROUTES) {
       console.warn(`[prerender] WARN: render failed for ${route.path}: ${err.message}`);
     }
   }
-  const out = route.path === '/' ? source : route.path === '/404'
-    ? join(distDir, '404.html')
+  // No root 404.html: Cloudflare Pages serves it in preference to the
+  // 200.html fallback, which would break every app-route deep link. The
+  // 404 route ships as 404/index.html like any other route directory;
+  // unknown paths get the SPA shell (200.html, noindex) + router 404 view.
+  const out = route.path === '/' ? source
     : join(distDir, route.path.replace(/^\//, ''), 'index.html');
   if (out !== source) mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);

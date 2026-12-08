@@ -1,7 +1,7 @@
 # Migration Rollback Strategy
 
 ## Policy
-All migrations in `supabase/migrations/` must include a `-- DOWN` comment block describing the rollback operation. For the consolidated `000_baseline.sql`, rollback is not supported (fresh install only). For incremental migrations, rollback is documented but not tested in CI.
+All migrations in `backend/supabase/migrations/` must include a `-- DOWN` comment block describing the rollback operation. For the consolidated `000_baseline.sql`, rollback is not supported (fresh install only). For incremental migrations, rollback is documented but not tested in CI.
 
 ## Rollback Instructions
 
@@ -11,14 +11,14 @@ Run the rollback SQL in the Supabase SQL editor (or `supabase db query --file <p
 
 ```bash
 # Example: rollback a migration by applying its -- DOWN block
-supabase db query --file supabase/migrations/<migration_down.sql>
+supabase db query --file backend/supabase/migrations/<migration_down.sql>
 ```
 
 ### Emergency Full Rollback
 
 If a migration corrupts production data:
 
-1. **Stop all traffic** - scale Vercel to 0, disable Supabase functions
+1. **Stop all traffic** - roll back the Cloudflare Pages deployment (Pages dashboard → Deployments → Rollback to previous), disable Supabase functions
 2. **Restore from PITR** - Point-in-Time Recovery in Supabase Dashboard
 3. **Verify data integrity** - spot-check critical tables
 4. **Reapply migrations** from clean baseline

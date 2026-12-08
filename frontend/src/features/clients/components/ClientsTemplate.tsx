@@ -179,9 +179,16 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
         <div className="flex items-center gap-3 py-0.5">
           <Avatar name={row.name} size="sm" />
           <div className="min-w-0">
-            <p className="text-small font-semibold text-foreground m-0">{row.name}</p>
-            <p className="text-[10px] text-muted-foreground m-0 flex items-center gap-1 mt-0.5">
-              <Mail className="h-2.5 w-2.5 shrink-0 text-muted-foreground/60" />
+            <div className="flex items-center gap-2">
+              <p className="font-display text-[13.5px] font-semibold text-foreground m-0 truncate">{row.name}</p>
+              {row.gstin && (
+                <span className="hidden sm:inline-flex items-center rounded border border-border-subtle bg-surface px-1.5 py-0.25 font-mono text-[10px] text-muted-foreground">
+                  GST
+                </span>
+              )}
+            </div>
+            <p className="text-[11.5px] text-muted-foreground m-0 flex items-center gap-1 mt-0.5">
+              <Mail className="h-3 w-3 shrink-0 text-muted-foreground/60" />
               <span className="truncate">{row.email}</span>
             </p>
           </div>
@@ -193,10 +200,17 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
       header: 'Company / Organization', 
       sortable: true, 
       render: row => (
-        <span className="text-foreground/80 flex items-center gap-1.5 font-medium">
-          <Building className="h-3 w-3 text-muted-foreground/50 shrink-0" />
-          <span>{row.company || '—'}</span>
-        </span>
+        <div className="min-w-0">
+          <span className="text-[13px] text-foreground/90 flex items-center gap-1.5 font-medium">
+            <Building className="h-3.5 w-3.5 text-muted-foreground/55 shrink-0" />
+            <span className="truncate">{row.company || '—'}</span>
+          </span>
+          {row.gstin && (
+            <span className="block font-mono text-[10.5px] text-muted-foreground mt-0.5 truncate">
+              {row.gstin}
+            </span>
+          )}
+        </div>
       ) 
     },
     {
@@ -215,7 +229,7 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
             href={href}
             target={isWa ? '_blank' : undefined}
             rel={isWa ? 'noopener noreferrer' : undefined}
-            className="text-muted-foreground hover:text-primary flex items-center gap-1.5 transition-colors group cursor-pointer"
+            className="font-mono text-[12px] text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 transition-colors group cursor-pointer"
             title={isWa ? 'Chat on WhatsApp' : 'Call contact'}
           >
             <Phone className="h-3 w-3 text-muted-foreground/50 group-hover:text-primary shrink-0 transition-colors" />
@@ -228,7 +242,7 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
       key: 'status', 
       header: 'Status', 
       align: 'center',
-      render: row => <Badge variant={row.status === 'active' ? 'success' : 'outline'} dot size="sm">{row.status}</Badge>,
+      render: row => <Badge variant={row.status === 'active' ? 'success' : 'neutral'} dot size="sm">{row.status || 'inactive'}</Badge>,
     },
     {
       key: 'actions', 
@@ -279,7 +293,7 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
     <div className="space-y-6.5 animate-slide-up">
       <PageHeader
         title="Clients"
-        description={isLoading ? 'Loading relationships...' : `${clients.length} registered client${clients.length === 1 ? '' : 's'} in your workspace`}
+        description={isLoading ? 'Loading relationships...' : `${clientsResult?.total ?? clients.length} registered client${(clientsResult?.total ?? clients.length) === 1 ? '' : 's'} in your workspace`}
         actions={
           <Button 
             variant="primary" 
@@ -291,6 +305,29 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
           </Button>
         }
       />
+
+      {!isLoading && clients.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 rounded-xl border border-border bg-card shadow-xs divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
+          <div className="px-4.5 py-3">
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">Workspace Clients</p>
+            <p className="font-mono tabular-amount text-[18px] font-semibold text-foreground mt-0.5 m-0">
+              {clientsResult?.total ?? clients.length}
+            </p>
+          </div>
+          <div className="px-4.5 py-3">
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">GST Registered</p>
+            <p className="font-mono tabular-amount text-[18px] font-semibold text-foreground mt-0.5 m-0">
+              {clients.filter((c) => Boolean(c.gstin)).length}
+            </p>
+          </div>
+          <div className="px-4.5 py-3">
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">Active Accounts</p>
+            <p className="font-mono tabular-amount text-[18px] font-semibold text-success mt-0.5 m-0">
+              {clients.filter((c) => c.status === 'active').length}
+            </p>
+          </div>
+        </div>
+      )}
 
       <Table<Client>
         columns={columns}

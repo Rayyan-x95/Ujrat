@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { Button } from '@/shared/ui/Button';
@@ -7,6 +7,8 @@ import { useAuth } from '../hooks/useAuth';
 import { CaptchaWidget, CAPTCHA_REQUIRED } from '@/shared/ui/CaptchaWidget';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import { SEOMeta } from '@/shared/ui/SEOMeta';
+import { track } from '@/shared/lib/analytics';
+import { Eye, EyeOff, ArrowRight } from 'lucide-react';
 
 const AUTH_SEO: Record<AuthPageProps['mode'], { title: string; description: string; path: string }> = {
   signin: { title: 'Sign In', description: 'Sign in to Ujrat to manage clients, invoices and zero-fee UPI payments.', path: '/login' },
@@ -45,6 +47,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   const [authConfirmPassword, setAuthConfirmPassword] = useState('');
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    if (mode === 'signup') track('signup_started');
+  }, [mode]);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,6 +85,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         setAuthLoading(true);
         const res = await signUp(authEmail, authPassword, authName, captchaToken ?? undefined);
         if (res.success) {
+          track('signup_completed');
           addToast('success', 'Account Created', 'Check your email to confirm registration or sign in.');
           navigate('/login');
         } else {
@@ -87,7 +95,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         setAuthLoading(true);
         const res = await signIn(authEmail, authPassword, captchaToken ?? undefined);
         if (res.success) {
-          addToast('success', 'Welcome back!');
+          addToast('success', 'Welcome back');
           await fetchSession();
           navigate('/dashboard');
         } else {
@@ -122,20 +130,47 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="w-full min-h-screen bg-background">
       <SEOMeta title={AUTH_SEO[mode].title} description={AUTH_SEO[mode].description} canonicalPath={AUTH_SEO[mode].path} />
       <AuthLayout>
-        <form onSubmit={handleAuth} className="space-y-5">
-          <div className="space-y-1.5 mb-6">
-            <h1 className="text-heading text-foreground font-semibold tracking-tight m-0 select-none">
-              {mode === 'signin' && 'Sign In to Ujrat'}
-              {mode === 'signup' && 'Create Your Workspace'}
+        <form onSubmit={handleAuth} className="auth-flow-form space-y-5">
+          {(mode === 'signin' || mode === 'signup') && (
+            <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-[#E6E9EF] bg-[#F8FAFC] p-1">
+              <button
+                type="button"
+                onClick={() => navigate('/login')}
+                className={`rounded-[4px] py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                  mode === 'signin'
+                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    : 'text-[#6B7280] hover:text-[#111827]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/signup')}
+                className={`rounded-[4px] py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                  mode === 'signup'
+                    ? 'bg-white text-[#111827] shadow-2xs font-semibold'
+                    : 'text-[#6B7280] hover:text-[#111827]'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+          )}
+
+          <div className="space-y-1.5">
+            <h1 className="font-display text-[22px] font-bold tracking-[-0.025em] text-foreground m-0 select-none">
+              {mode === 'signin' && 'Sign in to your workspace'}
+              {mode === 'signup' && 'Create your workspace'}
               {mode === 'forgot' && 'Reset Password'}
               {mode === 'reset' && 'Create New Password'}
             </h1>
-            <p className="text-small text-muted-foreground m-0">
-              {mode === 'signin' && 'Enter your credentials to access your account'}
-              {mode === 'signup' && 'Get started with free freelance billing in seconds'}
+            <p className="text-[13px] text-muted-foreground m-0">
+              {mode === 'signin' && 'Enter your email and password to continue'}
+              {mode === 'signup' && 'Start free GST invoicing and direct UPI payment tracking'}
               {mode === 'forgot' && 'Enter your email to receive recovery instructions'}
               {mode === 'reset' && 'Set a new password for your account'}
             </p>
@@ -156,7 +191,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               <Input
                 label="Email Address"
                 type="email"
-                placeholder="freelancer@ujrat.ninety5.in"
+                placeholder="name@yourstudio.com"
                 value={authEmail}
                 onChange={e => setAuthEmail(e.target.value)}
                 autoComplete="email"
@@ -177,13 +212,24 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                     </button>
                   )}
                 </div>
-                <Input
-                  type="password"
-                  placeholder="••••••••••••"
-                  value={authPassword}
-                  onChange={e => setAuthPassword(e.target.value)}
-                  autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                />
+                <div className="relative">
+                  <Input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="••••••••••••"
+                    value={authPassword}
+                    onChange={e => setAuthPassword(e.target.value)}
+                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                    className="pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
                 {mode === 'signup' && (
                   <p className="text-[11px] text-muted-foreground mt-1">
                     Must be at least 12 characters.
@@ -208,7 +254,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             {(mode === 'signin' || mode === 'signup') && (
               <CaptchaWidget key={captchaResetKey} onToken={setCaptchaToken} />
             )}
-            <Button variant="primary" className="w-full font-semibold" type="submit" loading={authLoading}>
+            <Button
+              variant="primary"
+              className="w-full font-semibold"
+              type="submit"
+              loading={authLoading}
+              iconRight={<ArrowRight className="h-4 w-4" />}
+            >
               {mode === 'signin' && 'Sign In'}
               {mode === 'signup' && 'Create Workspace'}
               {mode === 'forgot' && 'Send Recovery Email'}
@@ -217,24 +269,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           </div>
           
           <div className="text-center pt-2">
-            {mode === 'signin' && (
-              <button
-                type="button"
-                className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
-                onClick={() => navigate('/signup')}
-              >
-                Create an account
-              </button>
-            )}
-            {mode === 'signup' && (
-              <button
-                type="button"
-                className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
-                onClick={() => navigate('/login')}
-              >
-                Sign in to existing workspace
-              </button>
-            )}
             {mode === 'forgot' && (
               <button
                 type="button"

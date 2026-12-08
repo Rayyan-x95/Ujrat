@@ -22,9 +22,9 @@ export const SettingsLayout: React.FC<SettingsLayoutProps> = ({
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
       {/* Sidebar nav */}
-      <aside className="w-full lg:w-44 shrink-0">
+      <aside className="w-full lg:w-52 shrink-0">
         <nav
-          className="flex lg:flex-col gap-0.5 overflow-x-auto pb-2 lg:pb-0"
+          className="flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0 rounded-xl lg:bg-transparent"
           aria-label="Settings sections"
         >
           {tabs.map(tab => {
@@ -32,22 +32,23 @@ export const SettingsLayout: React.FC<SettingsLayoutProps> = ({
             return (
               <button
                 key={tab.id}
+                type="button"
                 onClick={() => onTabChange(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative whitespace-nowrap rounded-lg px-3 py-2.5 text-[13px] text-left transition-colors lg:w-full ${
+                className={`relative whitespace-nowrap rounded-xl px-3.5 py-2.5 text-[13px] text-left transition-all cursor-pointer lg:w-full ${
                   isActive
-                    ? 'bg-primary/10 text-primary font-semibold'
-                    : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
+                    ? 'bg-card text-foreground font-semibold border border-border shadow-xs'
+                    : 'text-muted-foreground hover:text-foreground hover:bg-surface/70 border border-transparent font-medium'
                 }`}
               >
                 {/* Active left indicator — only on desktop */}
                 {isActive && (
                   <span
-                    className="hidden lg:block absolute left-0 inset-y-2 w-0.75 bg-primary rounded-r-full"
+                    className="hidden lg:block absolute left-0 inset-y-2 w-[3px] bg-primary rounded-r-full"
                     aria-hidden="true"
                   />
                 )}
-                <span className="lg:pl-2">{tab.name}</span>
+                <span className="lg:pl-1.5">{tab.name}</span>
               </button>
             );
           })}

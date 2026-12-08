@@ -6,7 +6,7 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should display login form with all fields', async ({ page }) => {
-    await expect(page.locator('text=Sign In to Ujrat')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sign in to your workspace' })).toBeVisible();
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
     await expect(page.locator('button[type="submit"]')).toBeVisible();
@@ -15,7 +15,7 @@ test.describe('Authentication Flow', () => {
   test('should navigate to signup page', async ({ page }) => {
     await page.click('text=Create an account');
     await expect(page).toHaveURL('/signup');
-    await expect(page.locator('text=Create Your Workspace')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
   });
 
   test('should navigate to forgot password page', async ({ page }) => {

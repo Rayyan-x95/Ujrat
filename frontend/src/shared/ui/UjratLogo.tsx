@@ -4,46 +4,35 @@ interface UjratLogoProps {
   className?: string;
   size?: number;
   showText?: boolean;
+  /** Use inverted white wordmark when rendered on dark obsidian showcase panels. */
+  forceDark?: boolean;
 }
 
 export const UjratLogo: React.FC<UjratLogoProps> = ({
   className = '',
-  size = 32,
+  size = 28,
   showText = false,
+  forceDark = false,
 }) => {
-  if (showText) {
-    return (
-      <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-        <img
-          src="/favicon.svg"
-          alt="Ujrat"
-          height={size}
-          width={size}
-          className="object-contain shrink-0 transition-transform duration-300 group-hover:scale-105"
-          draggable={false}
-          decoding="async"
-        />
-        <span 
-          className="font-bold font-display tracking-tight text-foreground"
-          style={{ fontSize: `${Math.round(size * 0.6)}px`, lineHeight: 1 }}
-        >
-          Ujrat
-        </span>
-      </div>
-    );
-  }
+  const src = forceDark
+    ? showText
+      ? '/logo-full-dark.webp'
+      : '/logo-mark-dark.webp'
+    : showText
+      ? '/logo-full.webp'
+      : '/logo-mark.webp';
 
-  // Icon-only: transparent U+arrow mark
   return (
-    <img
-      src="/favicon.svg"
-      alt="Ujrat"
-      height={size}
-      width={size}
-      className={`object-contain select-none shrink-0 ${className}`}
-      draggable={false}
-      decoding="async"
-    />
+    <span className={`inline-flex items-center select-none shrink-0 ${className}`}>
+      <img
+        src={src}
+        alt="Ujrat"
+        style={{ height: size, width: 'auto' }}
+        className="block object-contain select-none"
+        draggable={false}
+        decoding="async"
+      />
+    </span>
   );
 };
 

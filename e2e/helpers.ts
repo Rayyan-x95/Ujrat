@@ -21,9 +21,9 @@ let session: Session | null = null;
 
 // Supabase auth-js already retries transient fetch errors, but this host's
 // egress to Supabase drops requests for longer than its backoff window.
-export async function signInWithRetry() {
+export async function signInWithRetry(email = TEST_EMAIL) {
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const res = await supabase.auth.signInWithPassword({ email: TEST_EMAIL, password: TEST_PASSWORD });
+    const res = await supabase.auth.signInWithPassword({ email, password: TEST_PASSWORD });
     if (!res.error) return res;
     if (attempt === 3) return res;
     await new Promise((resolve) => setTimeout(resolve, 2000));
@@ -36,6 +36,37 @@ export async function ensureSession(): Promise<Session> {
     const res = await signInWithRetry();
     if (res.error) throw res.error;
     session = res.data.session;
+  }
+  if (!session) throw new Error('The E2E account did not return an authentication session.');
+
+  const { data: workspaces, error: workspaceError } = await supabase
+    .from('workspaces')
+    .select('id')
+    .eq('profile_id', session.user.id)
+    .is('deleted_at', null)
+    .limit(1);
+  if (workspaceError) throw workspaceError;
+
+  // The long-lived seeded login predates workspace bootstrap and can be
+  // missing its workspace. Create a fresh test account so the database's
+  // signup trigger establishes the same profile/workspace state as a real
+  // signup; direct workspace inserts are intentionally not used in tests.
+  if (!workspaces?.length) {
+    const email = `e2e-workspace-${Date.now()}@example.com`;
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password: TEST_PASSWORD,
+      options: { data: { full_name: 'E2E Workspace User' } },
+    });
+    if (error) throw error;
+
+    session = data.session;
+    if (!session) {
+      const login = await signInWithRetry(email);
+      if (login.error) throw login.error;
+      session = login.data.session;
+    }
+    if (!session) throw new Error('The new E2E account did not return an authentication session.');
   }
   return session;
 }

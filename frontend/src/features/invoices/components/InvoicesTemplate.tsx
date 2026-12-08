@@ -11,8 +11,9 @@ import { Dialog } from '@/shared/ui/Dialog';
 import { useInvoices } from '@/features/invoices';
 import { InvoiceService } from '@/features/invoices/services/InvoiceService';
 import { useWorkspaceSettings } from '@/features/settings';
+import { track } from '@/shared/lib/analytics';
 import type { Invoice, InvoiceWithItems } from '@/shared/types';
-import { Printer, Check, Link, AlertCircle, Coins, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Printer, Check, Link, AlertCircle, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, FileText, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X } from 'lucide-react';
 import { Input, Textarea, CurrencyInput } from '@/shared/ui/Input';
 import { useProjects } from '@/features/projects';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -194,6 +195,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       dueDate: row.due_date,
       portalUrl,
     });
+    track('portal_link_shared');
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -426,63 +428,62 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
   return (
     <div className="space-y-6.5 animate-slide-up">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <PageHeader
-          title="Invoices"
-          description={isLoading ? 'Loading bills...' : `${total ?? invoices.length} compliant GST invoice${(total ?? invoices.length) === 1 ? '' : 's'} registered`}
-        />
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setShowPicker(true)}
-            icon={<Plus className="h-4 w-4" />}
-          >
-            Create Invoice
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setShowTaxReports(true)}
-            icon={<FileSpreadsheet className="h-4 w-4" />}
-          >
-            GST Tax Report
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleExportCsv}
-            icon={<Download className="h-4 w-4" />}
-          >
-            Export GSTR-1 (CSV)
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="Invoices"
+        description={isLoading ? 'Loading bills...' : `${total ?? invoices.length} compliant GST invoice${(total ?? invoices.length) === 1 ? '' : 's'} registered`}
+        actions={
+          <>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setShowPicker(true)}
+              icon={<Plus className="h-4 w-4" />}
+            >
+              Create Invoice
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowTaxReports(true)}
+              icon={<FileSpreadsheet className="h-4 w-4" />}
+            >
+              GST Tax Report
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportCsv}
+              icon={<Download className="h-4 w-4" />}
+            >
+              Export GSTR-1 (CSV)
+            </Button>
+          </>
+        }
+      />
 
-      {/* Stripe-style metrics summary cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition select-none">
+      {/* Architectural 3-Card Financial Bento Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 select-none">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
           <Metric label="Total Invoiced" value={formatCurrency(totalInvoiced)} hint="Net + GST" />
-          <div className="flex items-center gap-1.5 mt-3 text-[10px] font-semibold text-primary bg-primary-muted/20 border border-primary/10 px-2 py-0.5 rounded-full w-max">
-            <Coins className="h-3 w-3" />
-            <span>Aggregate pipeline</span>
-          </div>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary bg-primary-subtle border border-primary/15 px-2.5 py-0.5 rounded-full">
+            Aggregate pipeline
+          </span>
         </div>
 
-        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition select-none">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
           <Metric label="GST Collected" value={formatCurrency(totalGst)} hint="CGST + SGST / IGST split" />
-          <div className="flex items-center gap-1.5 mt-3 text-[10px] font-semibold text-success bg-success/5 border border-success/10 px-2 py-0.5 rounded-full w-max">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-success bg-success-subtle border border-success/20 px-2.5 py-0.5 rounded-full">
             <TrendingUp className="h-3 w-3" />
-            <span>Tax liability compliance</span>
-          </div>
+            Tax liability compliance
+          </span>
         </div>
 
-        <div className="p-4.5 border border-border bg-card rounded-lg shadow-sm flex flex-col justify-between hover:border-muted-foreground/20 transition select-none">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
           <Metric label="Outstanding" value={formatCurrency(outstanding)} hint="Awaiting client settlement" />
-          <div className="flex items-center gap-1.5 mt-3 text-[10px] font-semibold text-warning bg-warning/5 border border-warning/10 px-2 py-0.5 rounded-full w-max">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-warning bg-warning-subtle border border-warning/25 px-2.5 py-0.5 rounded-full">
             <AlertCircle className="h-3 w-3" />
-            <span>Unpaid balance</span>
-          </div>
+            Unpaid balance
+          </span>
         </div>
       </div>
 
@@ -495,6 +496,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         onSearchChange={(value) => { setInvoiceSearch(value); setPage(1); }}
         searchPlaceholder="Search invoices by invoice code..."
         emptyState={{
+          icon: <FileText className="h-5 w-5" />,
           title: "No Invoices Generated Yet",
           description: "Invoices are generated directly from milestone deliverables inside your project workspaces.",
           action: (
@@ -537,7 +539,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
             </div>
           </div>
           <p className="text-small text-muted-foreground leading-relaxed">
-            Verifying this payment updates the invoice balance and revenue metrics. A payment covering the full total unlocks escrowed project deliverables for the client.
+            Verifying this payment updates the invoice balance and revenue metrics. A payment covering the full total releases escrowed project deliverables for the client.
           </p>
           <div className="flex justify-end gap-2 border-t border-border pt-4">
             <Button variant="ghost" size="sm" onClick={() => setInvoiceToVerify(null)} type="button">

@@ -2,8 +2,9 @@ name: Deploy Edge Functions (manual)
 
 # Manual redeploy of the Supabase edge functions from this repo.
 # Prerequisite: repo secret SUPABASE_ACCESS_TOKEN (personal access token).
-# Production frontend deploys stay on Vercel (git-triggered); this workflow
-# only covers the functions under backend/supabase/functions.
+# Frontend production deploys run on Cloudflare Pages (see
+# cloudflare-pages.yml); this workflow only covers the functions under
+# backend/supabase/functions.
 
 permissions:
   contents: read

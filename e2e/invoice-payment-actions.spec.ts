@@ -23,7 +23,11 @@ async function clickTab(page: Page, tabName: string, isPortal = false) {
   for (let i = 0; i < 5; i++) {
     await tabButton.click();
     const className = await tabButton.getAttribute('class');
-    if (className && (className.includes('bg-primary-muted') || className.includes('bg-primary/10') || className.includes('text-primary'))) {
+    const ariaSelected = isPortal ? await tabButton.getAttribute('aria-selected') : null;
+    if (
+      ariaSelected === 'true' ||
+      (className && (className.includes('bg-primary-muted') || className.includes('bg-primary/10') || className.includes('text-primary')))
+    ) {
       isActive = true;
       break;
     }
@@ -76,6 +80,27 @@ test.describe('Invoice payment actions (reject / share) & contract draft', () =>
       .is('deleted_at', null)
       .limit(1);
     workspaceId = workspaces?.[0]?.id ?? '';
+    if (!workspaceId) {
+      // The shared seeded account predates automatic workspace creation.
+      // Restore the same minimum state a fresh signup receives.
+      const stamp = Date.now();
+      const workspaceName = 'Payment Actions E2E Workspace';
+      const { data: workspace, error: workspaceError } = await supabase
+        .from('workspaces')
+        .insert({
+          profile_id: user.id,
+          name: workspaceName,
+          slug: `payment-actions-${stamp}`,
+        })
+        .select('id')
+        .single();
+      if (workspaceError) throw workspaceError;
+      workspaceId = workspace.id;
+      const { error: settingsError } = await supabase
+        .from('workspace_settings')
+        .insert({ workspace_id: workspaceId, company_name: workspaceName, email: user.email ?? null });
+      if (settingsError) throw settingsError;
+    }
     expect(workspaceId).toBeTruthy();
 
     await supabase.from('workspace_settings').update({ upi_id: 'test-payout@upi' }).eq('workspace_id', workspaceId);
@@ -115,13 +140,16 @@ test.describe('Invoice payment actions (reject / share) & contract draft', () =>
 
     // The contract tab only unlocks once the client approved the proposal.
     await clickTab(page, 'proposal');
-    await page.getByLabel('Project Scope & Deliverables Outline').fill('Payment actions scope');
-    await page.getByLabel('Proposal Base Pricing (INR)').fill('50000');
-    await page.getByLabel('Proposed Execution Timeline').fill('3 weeks');
+    await page.getByLabel('Work included').fill('Payment actions scope');
+    await page.getByLabel('Price (INR)').fill('50000');
+    await page.getByLabel('Timeline').fill('3 weeks');
     await page.click('button:has-text("Share with Client")');
     await expect(page.locator('text=Proposal Sent to Client').first()).toBeVisible({ timeout: 35000 });
     expect(await projectStatus(projectId)).toBe('proposal');
 
+    // Opening a previously shared link can rotate it into its grace slot.
+    // Mint a current token before the second portal visit in this workflow.
+    portalToken = await mintPortalToken(projectId);
     const portal = await openPortal(browser, portalToken);
     try {
       await clickTab(portal.page, 'Proposal', true);
@@ -187,6 +215,7 @@ test.describe('Invoice payment actions (reject / share) & contract draft', () =>
       invoiceId = invoice.id;
 
       // The client submits the UTR in the portal.
+      portalToken = await mintPortalToken(projectId);
       await portal.page.goto(`/portal/${portalToken}`);
       await clickTab(portal.page, 'Invoices', true);
       await portal.page.click(`p:has-text("${invoice.invoice_number}")`);
@@ -207,7 +236,11 @@ test.describe('Invoice payment actions (reject / share) & contract draft', () =>
       .single();
     const row = page.locator('tr', { hasText: invoiceRow!.invoice_number }).first();
     await expect(row).toBeVisible({ timeout: 35000 });
-    await row.locator('button:has-text("Reject")').click();
+    const rowActions = row.getByRole('button', { name: `Actions for invoice ${invoiceRow!.invoice_number}` });
+    await rowActions.click();
+    const rejectPaymentAction = page.getByRole('menuitem', { name: 'Reject payment' });
+    await expect(page.getByRole('menu')).toBeVisible();
+    await rejectPaymentAction.click();
     await expect(page.locator('text=Reject Payment Attempt').first()).toBeVisible({ timeout: 35000 });
     await page.fill('textarea', 'UTR not found in the bank statement');
     await page.click('button:has-text("Reject Payment")');
@@ -264,7 +297,8 @@ test.describe('Invoice payment actions (reject / share) & contract draft', () =>
     await page.goto('/invoices');
     const row = page.locator('tr', { hasText: invoice.invoice_number }).first();
     await expect(row).toBeVisible({ timeout: 35000 });
-    await row.locator('button:has-text("Share")').click();
+    await row.getByRole('button', { name: `Actions for invoice ${invoice.invoice_number}` }).click();
+    await page.getByRole('menuitem', { name: 'Share payment link' }).click();
 
     const opened = await page.evaluate(() => (window as any).__openedUrls as string[]);
     expect(opened.length).toBeGreaterThan(0);

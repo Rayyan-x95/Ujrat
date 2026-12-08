@@ -80,7 +80,7 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
             </div>
             <h3 className="text-small font-bold text-foreground m-0">Deliverables Workspace Locked</h3>
             <p className="text-xs text-muted-foreground m-0 leading-normal">
-              Uploading project deliverables and release coordinates becomes accessible once the project service agreement is authorized and work execution is active.
+              Files can be shared after the client signs the agreement and work begins.
             </p>
             <div className="pt-2 flex justify-center gap-2">
               {projectStatus === 'contract_signed' && (
@@ -107,9 +107,9 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
             <div>
               <h3 className="text-small font-bold text-foreground m-0 flex items-center gap-2">
                 <FileUp className="h-4.5 w-4.5 text-primary" />
-                <span>Project Deliverables Workspace</span>
+                <span>Files for the client</span>
               </h3>
-              <p className="text-[11px] text-muted-foreground mt-1 m-0">Upload final assets directly or attach cloud URLs (Google Drive, Dropbox, Figma) for client review.</p>
+              <p className="text-[11px] text-muted-foreground mt-1 m-0">Upload files or share a link. Clients can access them from their project portal.</p>
             </div>
             <div className="flex bg-surface/50 p-1 border border-border rounded-full select-none">
               <button
@@ -172,7 +172,7 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
           <div className="space-y-3 pt-2">
             <h4 className="text-xs font-bold text-foreground m-0 flex items-center gap-1.5 select-none">
               <FolderOpen className="h-4 w-4 text-muted-foreground" />
-              <span>Shared Deliverables ({deliverables.length})</span>
+              <span>Shared files ({deliverables.length})</span>
             </h4>
             
             {deliverables.length === 0 ? (

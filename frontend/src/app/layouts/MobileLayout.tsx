@@ -13,7 +13,7 @@ import {
   UserPlus, 
   FolderPlus, 
   FilePlus, 
-  ChevronRight 
+  ChevronRight,
 } from 'lucide-react';
 import { Avatar } from '@/shared/ui/Containers';
 import { UjratLogo } from '@/shared/ui/UjratLogo';
@@ -138,7 +138,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             <Menu className="h-5.5 w-5.5 text-foreground" />
           </button>
 
-          <div className="flex items-center gap-2 min-w-0" onClick={() => handleNavClick('dashboard')}>
+          <div className="flex items-center gap-2 min-w-0">
             <UjratLogo size={24} />
             <div className="min-w-0">
               <h1 className="text-[14px] font-display font-semibold text-foreground m-0 truncate leading-tight">
@@ -156,6 +156,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         {/* Right: Quick Tools */}
         <div className="flex items-center gap-1 shrink-0">
           <button
+            type="button"
             onClick={() => setCommandPaletteOpen(true)}
             className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-surface text-muted-foreground hover:text-foreground active:scale-95 transition-transform cursor-pointer"
             aria-label="Search workspace (Ctrl+K)"
@@ -203,7 +204,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
 
         <button
           onClick={() => setFabOpen(prev => !prev)}
-          className={`h-12 w-12 rounded-full bg-primary text-primary-foreground shadow-lg flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
+          className={`h-12 w-12 rounded-full bg-[#13161B] text-white shadow-lg flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
             fabOpen ? 'rotate-45 bg-destructive text-destructive-foreground' : ''
           }`}
           aria-label={fabOpen ? 'Close quick actions' : 'Quick action menu'}
@@ -214,7 +215,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
 
       {/* ─── Mobile Navigation Bar (Bottom Dock) ────────────────────────────── */}
       <nav
-        className="fixed bottom-0 inset-x-0 h-16 bg-background/95 backdrop-blur-lg border-t border-border z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom,0px)] shadow-lg"
+        className="fixed bottom-0 inset-x-0 h-16 bg-background/92 backdrop-blur-md border-t border-border z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom,0px)]"
         aria-label="Mobile Bottom Navigation"
       >
         {MOBILE_NAV_ITEMS.slice(0, 5).map(item => {
@@ -258,16 +259,13 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
           />
 
           {/* Drawer Body */}
-          <aside role="dialog" aria-modal="true" aria-label="Navigation drawer" className="relative flex w-72 max-w-[85vw] flex-col bg-surface-raised border-r border-border shadow-xl animate-slide-up z-10">
+          <aside role="dialog" aria-modal="true" aria-label="Navigation drawer" className="relative flex w-72 max-w-[85vw] flex-col bg-[#1947d8] text-white border-r border-white/15 shadow-xl animate-slide-up z-10">
             {/* Drawer Header */}
-            <div className="flex h-14 items-center justify-between px-4 border-b border-border-subtle shrink-0">
-              <div className="flex items-center gap-2.5">
-                <UjratLogo size={26} />
-                <span className="font-display font-bold text-heading text-foreground">Ujrat</span>
-              </div>
+            <div className="flex h-14 items-center justify-between px-4 border-b border-white/15 shrink-0">
+              <UjratLogo size={26} showText forceDark />
               <button
                 onClick={() => setDrawerOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-secondary text-muted-foreground cursor-pointer"
+                className="p-1.5 rounded-lg hover:bg-white/10 text-white/75 hover:text-white cursor-pointer"
                 aria-label="Close navigation"
               >
                 <X className="h-5 w-5" />
@@ -277,7 +275,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             {/* Workspace & Navigation Links */}
             <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
               <div>
-                <p className="px-3 text-[11px] font-semibold text-muted-foreground mb-2">
+                <p className="px-3 text-[11px] font-semibold text-white/75 mb-2">
                   Navigation
                 </p>
                 <nav className="space-y-1">
@@ -290,15 +288,15 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
                         onClick={() => handleNavClick(item.id)}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-[13px] font-medium transition cursor-pointer ${
                           isActive
-                            ? 'bg-primary-muted text-primary font-semibold'
-                            : 'text-foreground/80 hover:bg-secondary hover:text-foreground'
+                            ? 'bg-white text-[#1947d8] font-semibold'
+                            : 'text-white/80 hover:bg-white/10 hover:text-white'
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <Icon className={`h-4.5 w-4.5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                          <Icon className={`h-4.5 w-4.5 ${isActive ? 'text-[#1947d8]' : 'text-white/65'}`} />
                           <span>{item.name}</span>
                         </div>
-                        <ChevronRight className="h-4 w-4 text-muted-foreground/50" />
+                        <ChevronRight className="h-4 w-4 text-white/45" />
                       </button>
                     );
                   })}
@@ -307,16 +305,18 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             </div>
 
             {/* Profile Footer */}
-            <div className="p-4 border-t border-border-subtle bg-surface/50 shrink-0 space-y-3">
-              <div className="flex items-center gap-3">
-                <Avatar name={userName} size="md" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13px] font-semibold text-foreground truncate m-0 leading-tight">
-                    {userName}
-                  </p>
-                  <p className="text-[11px] text-muted-foreground truncate m-0 leading-tight mt-0.5">
-                    {userEmail}
-                  </p>
+            <div className="p-4 border-t border-white/15 bg-[#143bb7] shrink-0 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <Avatar name={userName} size="md" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13px] font-semibold text-white truncate m-0 leading-tight">
+                      {userName}
+                    </p>
+                    <p className="text-[11px] font-mono text-white/75 truncate m-0 leading-tight mt-0.5">
+                      {userEmail}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

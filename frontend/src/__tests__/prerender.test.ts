@@ -15,6 +15,7 @@ const EXPECTED: Array<[string, string]> = [
   ['/security', 'Security & Isolation Architecture | Ujrat'],
   ['/pricing', 'Free Pricing — No Subscription, No Commission | Ujrat'],
   ['/features', 'Freelance CRM, GST Invoices & UPI Payments Features | Ujrat'],
+  ['/use-cases', 'Freelance Use Cases — Client Portals, GST & UPI Workflows | Ujrat'],
   ['/gst', 'Indian GST Invoicing for Freelancers — CGST, SGST, IGST & SAC 998314 | Ujrat'],
   ['/upi', 'Zero-Fee UPI QR & Intent Payment Invoicing for Freelancers | Ujrat'],
   ['/contracts', 'Freelance Contracts & Signature Audit Trails | Ujrat'],
@@ -35,7 +36,7 @@ describe('prerender script (static output)', () => {
     try {
       writeFileSync(join(tmp, 'index.html'), read(join(root, 'index.html')));
       execFileSync(process.execPath, [script, tmp], { stdio: 'pipe' });
-      expect(EXPECTED).toHaveLength(12);
+      expect(EXPECTED).toHaveLength(13);
       for (const [p, title] of EXPECTED) {
         const file = fileFor(tmp, p);
         expect(existsSync(file), `${p} shell missing`).toBe(true);
@@ -54,7 +55,7 @@ describe('prerender script (static output)', () => {
       const upi = read(fileFor(tmp, '/upi'));
       expect(upi).toContain('0% payment gateway commission');
       // The 404 shell is written with noindex.
-      const notFound = read(join(tmp, '404.html'));
+      const notFound = read(join(tmp, '404', 'index.html'));
       expect(notFound).toContain('name="robots" content="noindex, follow"');
       expect(notFound).toContain('rel="canonical" href="https://ujrat.ninety5.in/404"');
       // Root index.html is rewritten with the landing title.

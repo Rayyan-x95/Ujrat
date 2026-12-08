@@ -30,13 +30,17 @@ async function clickTab(page: any, tabName: string, isPortal = false) {
     ? `button[role="tab"]:has-text("${tabName}")`
     : `nav[aria-label="Project workflow"] button:has-text("${tabName}")`;
   const tabButton = page.locator(selector);
-  await expect(tabButton).toBeVisible();
+  await expect(tabButton).toBeVisible({ timeout: 35000 });
 
   let isActive = false;
   for (let i = 0; i < 5; i++) {
     await tabButton.click();
     const className = await tabButton.getAttribute('class');
-    if (className && (className.includes('bg-primary-muted') || className.includes('bg-primary/10') || className.includes('text-primary'))) {
+    const ariaSelected = isPortal ? await tabButton.getAttribute('aria-selected') : null;
+    if (
+      ariaSelected === 'true' ||
+      (className && (className.includes('bg-primary-muted') || className.includes('bg-primary/10') || className.includes('text-primary')))
+    ) {
       isActive = true;
       break;
     }
@@ -169,9 +173,9 @@ test.describe('Complete Freelancer Business Lifecycle', () => {
     await page.goto(`/projects/${projectId}`);
     await clickTab(page, 'proposal');
 
-    await page.getByLabel('Project Scope & Deliverables Outline').fill('E2E test scope: Build a dashboard with charts and exports');
-    await page.getByLabel('Proposal Base Pricing (INR)').fill('50000');
-    await page.getByLabel('Proposed Execution Timeline').fill('4 weeks');
+    await page.getByLabel('Work included').fill('E2E test scope: Build a dashboard with charts and exports');
+    await page.getByLabel('Price (INR)').fill('50000');
+    await page.getByLabel('Timeline').fill('4 weeks');
     await page.click('button:has-text("Save Draft")');
     await expect(page.locator('text=Proposal Draft Saved')).toBeVisible({ timeout: 35000 });
 

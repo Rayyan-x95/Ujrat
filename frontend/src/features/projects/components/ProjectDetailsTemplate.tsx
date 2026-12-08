@@ -338,19 +338,19 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
     <div className="space-y-6.5 animate-slide-up">
       {/* Project Header details */}
       <header className="space-y-4">
-        <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4">
+        <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4 pb-2">
           <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center gap-2 text-small text-muted-foreground font-medium select-none">
-              <button onClick={onBack} className="flex items-center gap-1 hover:text-foreground cursor-pointer transition-colors bg-transparent border-0 p-0 font-medium">
+            <div className="flex items-center gap-2 text-[12.5px] text-muted-foreground font-medium select-none">
+              <button type="button" onClick={onBack} className="flex items-center gap-1 hover:text-foreground cursor-pointer transition-colors bg-transparent border-0 p-0 font-medium">
                 <ChevronLeft className="h-3.5 w-3.5" />
                 <span>Projects</span>
               </button>
-              <span className="text-muted-foreground/30">/</span>
+              <span className="text-muted-foreground/40">/</span>
               <span className="truncate">{client?.name || 'Client Details'}</span>
             </div>
-            <h1 className="text-display text-foreground font-semibold tracking-tight m-0 select-text">{project.name}</h1>
+            <h1 className="font-serif text-[28px] sm:text-[34px] text-foreground font-normal tracking-[-0.04em] m-0 select-text">{project.name}</h1>
           </div>
-          <div className="flex items-center gap-2 shrink-0 select-none">
+          <div className="flex flex-wrap items-center gap-2 shrink-0 select-none">
             <ProjectStatusBadge status={project.status} />
             <Button
               variant="outline"
@@ -373,20 +373,20 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
         </div>
 
         {/* Status progression bar & Action Anchor */}
-        <div className="border border-border bg-card p-4.5 rounded-lg shadow-sm space-y-3.5 select-none">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-small font-medium">
+        <div className="border border-border bg-card p-5 rounded-xl shadow-xs space-y-4 select-none">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13px] font-medium">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="h-2 w-2 rounded-full bg-primary" />
               <span className="text-foreground font-semibold">{getWorkflowMessage()}</span>
             </div>
-            <span className="font-semibold text-primary font-mono tabular-nums bg-primary/8 px-2 py-0.5 rounded text-xs">
+            <span className="font-semibold text-primary font-mono tabular-amount bg-primary-subtle border border-primary/15 px-2.5 py-0.5 rounded-full text-[11.5px]">
               {getWorkflowProgress()}% Complete
             </span>
           </div>
           <ProgressBar value={getWorkflowProgress()} showPercent={false} variant="success" />
 
           {/* Sequential Lifecycle Steps */}
-          <div className="grid grid-cols-5 gap-1.5 pt-1 text-[10px] text-muted-foreground font-medium border-t border-border-subtle">
+          <div className="grid grid-cols-5 gap-2 pt-2 text-[11px] text-muted-foreground font-medium border-t border-border-subtle">
             {[
               { num: '1', name: 'Brief', active: true },
               { num: '2', name: 'Proposal', active: ['proposal', 'approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid'].includes(project.status) },
@@ -394,8 +394,8 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
               { num: '4', name: 'Deliver', active: ['in_progress', 'delivered', 'invoice_sent', 'paid'].includes(project.status) },
               { num: '5', name: 'Payout', active: ['invoice_sent', 'paid'].includes(project.status) },
             ].map(step => (
-              <div key={step.num} className={`flex items-center gap-1 truncate ${step.active ? 'text-primary font-semibold' : 'text-muted-foreground/50'}`}>
-                <span className={`h-3.5 w-3.5 rounded-full flex items-center justify-center text-[10px] shrink-0 ${step.active ? 'bg-primary text-primary-foreground font-bold' : 'bg-secondary text-muted-foreground'}`}>
+              <div key={step.num} className={`flex items-center gap-1.5 truncate ${step.active ? 'text-primary font-semibold' : 'text-muted-foreground/60'}`}>
+                <span className={`h-4 w-4 rounded-md flex items-center justify-center font-mono text-[10px] shrink-0 ${step.active ? 'bg-primary text-primary-foreground font-semibold' : 'bg-surface border border-border-subtle text-muted-foreground'}`}>
                   {step.num}
                 </span>
                 <span className="truncate hidden sm:inline">{step.name}</span>
@@ -406,20 +406,20 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
 
         {/* Priority Action Highlight Panel */}
         {nextAction && (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4.5 rounded-lg border border-primary/25 bg-primary/5 shadow-xs">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4.5 rounded-xl border border-primary/25 bg-primary-subtle/45 shadow-xs">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold text-primary flex items-center gap-1.5 select-none">
+              <span className="text-[11px] font-semibold text-primary flex items-center gap-1.5 select-none">
                 <AlertCircle className="h-3.5 w-3.5" />
                 <span>Next Recommended Action</span>
               </span>
-              <h4 className="text-[14px] font-bold text-foreground m-0">{nextAction.title}</h4>
-              <p className="text-xs text-muted-foreground m-0 leading-normal">{nextAction.desc}</p>
+              <h4 className="font-display text-[14.5px] font-semibold text-foreground m-0">{nextAction.title}</h4>
+              <p className="text-[12.5px] text-muted-foreground m-0 leading-normal">{nextAction.desc}</p>
             </div>
             <Button 
               variant="primary" 
               size="sm" 
               onClick={nextAction.onClick} 
-              className="shrink-0 shadow-sm font-semibold"
+              className="shrink-0 font-semibold"
             >
               {nextAction.btn}
             </Button>
@@ -428,7 +428,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
       </header>
 
       {/* Tab Navigation with Sequence Numbers */}
-      <nav className="flex gap-1 overflow-x-auto pb-1.5 border-b border-border select-none" aria-label="Project workflow">
+      <nav className="flex gap-1.5 overflow-x-auto pb-2 border-b border-border select-none" aria-label="Project workflow">
         {[
           { id: 'brief', label: '1. Brief' },
           { id: 'proposal', label: '2. Proposal' },
@@ -440,11 +440,12 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
           return (
             <button
               key={t.id}
+              type="button"
               onClick={() => setActiveTab(t.id as any)}
-              className={`px-3 py-1.5 text-[13px] font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-3.5 py-2 text-[13px] font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                 isActive
-                  ? 'bg-primary/10 text-primary font-semibold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-surface/50'
+                  ? 'bg-primary/10 text-primary font-semibold border border-primary/20'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-surface border border-transparent'
               }`}
             >
               {t.label}

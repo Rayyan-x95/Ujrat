@@ -1,7 +1,11 @@
-const CACHE_NAME = 'ujrat-v1';
+const CACHE_NAME = 'ujrat-v5';
 const PRECACHE_ASSETS = [
   '/',
   '/offline.html',
+  '/logo-mark.webp',
+  '/logo-mark-dark.webp',
+  '/logo-full.webp',
+  '/logo-full-dark.webp',
   '/favicon-transparent.png',
   '/site.webmanifest'
 ];

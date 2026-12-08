@@ -3,15 +3,15 @@ import React, { useId } from 'react';
 /* ── Shared tokens ─────────────────────────────────────────────────────────── */
 
 const labelClass =
-  'block text-xs font-semibold text-foreground mb-1.5 select-none';
+  'block text-[12px] font-semibold text-foreground mb-1.5 select-none tracking-[-0.005em]';
 
 const fieldBase =
-  'flex w-full rounded-lg bg-background text-[13px] text-foreground ' +
-  'placeholder:text-muted-foreground/70 border border-border ' +
-  'hover:border-muted-foreground/40 ' +
-  'focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary/30 ' +
-  'disabled:cursor-not-allowed disabled:opacity-40 disabled:bg-surface ' +
-  'transition duration-150';
+  'flex w-full rounded-lg bg-card text-[13.5px] text-foreground shadow-xs ' +
+  'placeholder:text-muted-foreground/75 border border-input ' +
+  'hover:border-foreground/25 ' +
+  'focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/20 ' +
+  'disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-surface ' +
+  'transition-[border-color,box-shadow,background-color] duration-150';
 
 const fieldError =
   'border-destructive hover:border-destructive ' +
@@ -196,7 +196,7 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, InputProps>(
           </label>
         )}
         <div className="relative">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-muted-foreground font-medium select-none pointer-events-none">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[13px] text-muted-foreground font-medium select-none pointer-events-none">
             ₹
           </span>
           <input
@@ -208,7 +208,7 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, InputProps>(
             step={step}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error || hint ? msgId : undefined}
-            className={`${fieldBase} h-10 pl-7 pr-3 py-2 ${error ? fieldError : ''} ${className}`}
+            className={`${fieldBase} font-mono tabular-amount h-10 pl-7.5 pr-3 py-2 ${error ? fieldError : ''} ${className}`}
             {...props}
           />
         </div>

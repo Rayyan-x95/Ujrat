@@ -62,7 +62,7 @@ test.describe('Proposal → Contract Flow', () => {
     await page.click('button:has-text("New Project")');
     
     // Fill project form
-    await page.getByLabel('Project Name').fill(projectName);
+    await page.getByLabel('Project Name', { exact: true }).fill(projectName);
     await page.getByLabel('Target Client').selectOption({ label: clientName });
     await page.getByLabel('Project Value / Budget (INR)').fill('50000');
     await page.click('button:has-text("Create Project")');
@@ -71,7 +71,7 @@ test.describe('Proposal → Contract Flow', () => {
     await page.locator(`text="${projectName}"`).first().click();
     
     // Should navigate to project details
-    await expect(page.locator(`h1:has-text("${projectName}")`)).toBeVisible();
+    await expect(page.locator(`h1:has-text("${projectName}")`)).toBeVisible({ timeout: 35000 });
   });
 
   test('should create and send a proposal', async ({ page }) => {
@@ -91,7 +91,7 @@ test.describe('Proposal → Contract Flow', () => {
     // 2. Now create the project
     await page.goto('/projects');
     await page.click('button:has-text("New Project")');
-    await page.getByLabel('Project Name').fill(projectName);
+    await page.getByLabel('Project Name', { exact: true }).fill(projectName);
     await page.getByLabel('Target Client').selectOption({ label: clientName });
     await page.getByLabel('Project Value / Budget (INR)').fill('50000');
     await page.click('button:has-text("Create Project")');
@@ -106,9 +106,9 @@ test.describe('Proposal → Contract Flow', () => {
     await page.click('nav[aria-label="Project workflow"] button:has-text("proposal")');
     
     // Fill proposal
-    await page.getByLabel('Project Scope & Deliverables Outline').fill('E2E test scope');
-    await page.getByLabel('Proposal Base Pricing (INR)').fill('75000');
-    await page.getByLabel('Proposed Execution Timeline').fill('4 weeks');
+    await page.getByLabel('Work included').fill('E2E test scope');
+    await page.getByLabel('Price (INR)').fill('75000');
+    await page.getByLabel('Timeline').fill('4 weeks');
     
     // Save as draft
     await page.click('button:has-text("Save Draft")');

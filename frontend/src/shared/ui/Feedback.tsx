@@ -113,13 +113,13 @@ export const LoadErrorCard: React.FC<{
   onRetry?: () => void;
   className?: string;
 }> = ({ title, message, onRetry, className }) => (
-  <div className={`flex flex-col items-center justify-center p-12 border border-border rounded-xl bg-card text-center space-y-4 ${className ?? ''}`}>
-    <div className="p-3 bg-destructive/10 rounded-full text-destructive">
-      <AlertCircle className="h-6 w-6" />
+  <div className={`flex flex-col items-center justify-center p-10 border border-border rounded-xl bg-card shadow-xs text-center space-y-4 ${className ?? ''}`}>
+    <div className="h-11 w-11 bg-destructive-subtle border border-destructive/20 rounded-xl flex items-center justify-center text-destructive">
+      <AlertCircle className="h-5 w-5" />
     </div>
     <div className="space-y-1">
-      <h3 className="text-body font-bold text-foreground">{title}</h3>
-      <p className="text-small text-muted-foreground max-w-md">{message}</p>
+      <h3 className="font-display text-[15px] font-semibold text-foreground m-0">{title}</h3>
+      <p className="text-[13px] text-muted-foreground max-w-md m-0 leading-relaxed">{message}</p>
     </div>
     {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Retry Loading</Button>}
   </div>
@@ -175,8 +175,8 @@ export const EmptyState: React.FC<{
   secondaryGuidance?: string;
   tips?: string[];
 }> = ({ icon, title, description, action, secondaryGuidance, tips }) => (
-  <div className="flex flex-col items-center justify-center py-14 px-6 text-center max-w-sm mx-auto space-y-3 animate-fade-in">
-    <div className="h-11 w-11 rounded-full bg-primary/10 border border-primary/15 flex items-center justify-center text-primary shrink-0">
+  <div className="flex flex-col items-center justify-center py-12 px-6 text-center max-w-sm mx-auto space-y-3.5 animate-fade-in">
+    <div className="h-11 w-11 rounded-xl bg-primary-subtle border border-primary/15 flex items-center justify-center text-primary shrink-0">
       {icon ?? (
         <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
@@ -184,21 +184,21 @@ export const EmptyState: React.FC<{
       )}
     </div>
     <div className="space-y-1">
-      <h3 className="text-[14px] font-semibold text-foreground m-0">{title}</h3>
+      <h3 className="font-display text-[14.5px] font-semibold text-foreground m-0">{title}</h3>
       {description && (
-        <p className="text-[13px] text-muted-foreground m-0 leading-normal">{description}</p>
+        <p className="text-[13px] text-muted-foreground m-0 leading-relaxed">{description}</p>
       )}
     </div>
     {action && <div>{action}</div>}
     {secondaryGuidance && (
-      <p className="text-[11px] text-muted-foreground m-0">{secondaryGuidance}</p>
+      <p className="text-[11.5px] text-muted-foreground m-0">{secondaryGuidance}</p>
     )}
     {tips && tips.length > 0 && (
-      <div className="text-left w-full bg-surface rounded-md p-3 space-y-1.5">
-        <p className="text-[10px] font-semibold text-muted-foreground m-0">
+      <div className="text-left w-full bg-surface border border-border-subtle rounded-lg p-3.5 space-y-1.5">
+        <p className="text-[11px] font-semibold text-foreground m-0">
           Tips
         </p>
-        <ul className="list-disc pl-4 text-[11px] text-muted-foreground space-y-1 m-0">
+        <ul className="list-disc pl-4 text-[11.5px] text-muted-foreground space-y-1 m-0">
           {tips.map((tip, idx) => <li key={idx}>{tip}</li>)}
         </ul>
       </div>
@@ -367,7 +367,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
 
   return (
     <div
-      className={`flex gap-3 items-start rounded-lg p-4 shadow-md bg-card w-85 pointer-events-auto border ${toastBorder[type]} animate-slide-up`}
+      className={`flex gap-3 items-start rounded-xl p-4 shadow-md bg-card w-85 pointer-events-auto border ${toastBorder[type]} animate-slide-up`}
       role="alert"
     >
       <svg

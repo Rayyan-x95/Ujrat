@@ -244,7 +244,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             )}
           </div>
 
-          <div className="relative border-2 border-dashed border-border rounded-xl bg-surface/40 hover:border-primary/50 transition-colors overflow-hidden">
+          <div className="relative border border-dashed border-neutral-300 rounded-xl bg-white hover:border-primary transition-colors overflow-hidden shadow-xs">
             <canvas
               ref={canvasRef}
               onPointerDown={handlePointerDown}
@@ -256,13 +256,13 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             />
             
             {/* Guide line */}
-            <div className="absolute bottom-6 left-6 right-6 border-b border-muted-foreground/20 pointer-events-none select-none flex justify-between text-[10px] text-muted-foreground/40 font-mono">
+            <div className="absolute bottom-6 left-6 right-6 border-b border-neutral-300 pointer-events-none select-none flex justify-between text-[10px] text-neutral-400 font-mono">
               <span>Sign above this line</span>
               <span>×</span>
             </div>
 
             {!hasDrawn && (
-              <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none text-muted-foreground/30 text-xs italic font-mono">
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none text-neutral-400 text-xs italic font-mono">
                 Click or tap and draw your signature here
               </div>
             )}

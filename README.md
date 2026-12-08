@@ -8,7 +8,7 @@
 
 <p align="center">
   <strong>The modern workflow platform for freelancers.</strong><br>
-  Built for Indian freelancers. Designed for simplicity. Engineered for scale.
+  For Indian freelancers — proposals, GST invoices, contracts, and direct zero-fee UPI payments.
 </p>
 
 <p align="center">

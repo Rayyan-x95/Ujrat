@@ -1,10 +1,19 @@
 name: Deploy to Cloudflare Pages
 
-# Production hosting is Cloudflare Pages (project: ujrat). This workflow is
-# the deploy path: build with the same repo Variables the Docker workflow
-# uses, then upload with Wrangler. Required repo secrets:
-#   CLOUDFLARE_API_TOKEN  - token with Pages: Edit on the ujrat account
-#   CLOUDFLARE_ACCOUNT_ID - the Cloudflare account id
+# Production hosting is Cloudflare Pages (project: ujrat, production branch
+# master, output frontend/dist). Pipeline: verify (migrations, security
+# invariants, typecheck, lint, tests) -> build -> deploy. Pushes to master
+# deploy to production; pull requests deploy a preview at
+# pr-<number>.ujrat.pages.dev. A production push WITHOUT the deploy secret
+# fails loudly instead of silently skipping.
+#
+# Required repository secrets:
+#   CLOUDFLARE_API_TOKEN     token with Pages: Edit on the ujrat account
+#   CLOUDFLARE_ACCOUNT_ID    Cloudflare account id (falls back to the
+#                            CLOUDFLARE_ACCOUNT_ID repository variable)
+# Required repository variables (build-time, public by design):
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_APP_URL,
+#   VITE_SENTRY_DSN, VITE_STRIPE_ENABLED, VITE_CAPTCHA_SITE_KEY
 # DNS is managed at Zoho (ninety5.in zone): ujrat CNAME -> ujrat.pages.dev.
 
 on:
@@ -14,6 +23,18 @@ on:
       - frontend/**
       - packages/**
       - scripts/**
+      - backend/supabase/migrations/**
+      - backend/supabase/functions/_shared/**
+      - package.json
+      - package-lock.json
+      - wrangler.toml
+      - .github/workflows/cloudflare-pages.yml
+  pull_request:
+    paths:
+      - frontend/**
+      - packages/**
+      - scripts/**
+      - backend/supabase/migrations/**
       - backend/supabase/functions/_shared/**
       - package.json
       - package-lock.json
@@ -24,12 +45,42 @@ on:
 permissions:
   contents: read
 
+# Never cancel a production deploy mid-upload; cancel superseded PR builds.
 concurrency:
   group: cloudflare-pages-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/main' }}
 
 jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Migration naming & schema validation
+        run: npm run validate:migrations
+
+      - name: Security invariant validation (RLS / payments / webhook / storage)
+        run: npm run validate:security
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Frontend unit tests
+        run: npm test
+
   deploy:
+    needs: verify
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -40,6 +91,23 @@ jobs:
         with:
           node-version: 20
           cache: npm
+
+      - name: Require deploy secret on production pushes
+        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN == ''
+        shell: bash
+        run: |
+          echo "::error::CLOUDFLARE_API_TOKEN secret is not set — refusing to report a successful production deploy that uploaded nothing. Set it in Settings → Secrets and variables → Actions (see docs/POST_AUDIT_FIXES.md)."
+          exit 1
+
+      - name: Compute deploy branch
+        id: branch
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "value=pr-${{ github.event.number }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=master" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Install Node dependencies
         run: npm ci
@@ -52,15 +120,32 @@ jobs:
           VITE_APP_URL: ${{ vars.VITE_APP_URL }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
           VITE_STRIPE_ENABLED: ${{ vars.VITE_STRIPE_ENABLED }}
+          VITE_CAPTCHA_SITE_KEY: ${{ vars.VITE_CAPTCHA_SITE_KEY }}
 
       - name: Deploy to Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy frontend/dist --project-name=ujrat
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy frontend/dist --project-name=ujrat --branch=${{ steps.branch.outputs.value }}
 
-      - name: Deploy skipped (no token secret yet)
-        if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::warning::CLOUDFLARE_API_TOKEN secret not set - build succeeded but nothing was deployed. See docs/POST_AUDIT_FIXES.md (Cloudflare Pages migration)."
+      - name: Deploy skipped (no token secret)
+        if: env.CLOUDFLARE_API_TOKEN == '' && github.event_name != 'push'
+        run: echo "::warning::CLOUDFLARE_API_TOKEN secret not set — build verified, deploy skipped (expected on forks and secret-less previews)."
+
+      - name: Deployment summary
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            URL="https://pr-${{ github.event.number }}.ujrat.pages.dev"
+          else
+            URL="https://ujrat.ninety5.in"
+          fi
+          {
+            echo "### Deployed to Cloudflare Pages"
+            echo "- URL: $URL"
+            echo "- Branch: ${{ steps.branch.outputs.value }}"
+            echo "- Commit: $GITHUB_SHA"
+          } >> "$GITHUB_STEP_SUMMARY"

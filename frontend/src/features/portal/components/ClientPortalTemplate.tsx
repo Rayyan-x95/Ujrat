@@ -143,7 +143,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
   const handleDownloadDeliverable = async (name: string, fileUrl?: string | null) => {
     if (fileUrl) {
       if (hasUnpaidInvoices) {
-        addToast('warning', 'Downloads locked', 'Deliverables unlock once every issued invoice is paid.');
+        addToast('warning', 'Downloads locked', 'Deliverables release once every issued invoice is paid.');
         return;
       }
       if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
@@ -188,13 +188,13 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
 
 
   return (
-    <div className="space-y-6.5 max-w-3xl mx-auto animate-slide-up">
-      <header className="space-y-3.5">
-        <div className="flex justify-between items-start gap-4">
-          <div className="space-y-1.5">
-            <Badge variant="outline" size="sm">Client Portal</Badge>
-            <h1 className="text-display text-foreground font-semibold tracking-tight m-0">{project.name}</h1>
-            <p className="text-small text-muted-foreground m-0 flex items-center gap-1.5 font-medium">
+    <div className="space-y-6 max-w-3xl mx-auto animate-slide-up">
+      <header className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-3">
+        <div className="flex flex-wrap justify-between items-start gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <Badge variant="neutral" size="sm">Client Portal</Badge>
+            <h1 className="font-serif text-[28px] sm:text-[34px] text-foreground font-normal tracking-[-0.04em] m-0">{project.name}</h1>
+            <p className="text-[13px] text-muted-foreground m-0 flex items-center gap-1.5 font-medium">
               <Building className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
               <span>Workspace provided by <span className="text-foreground font-semibold">{settings?.company_name || 'Freelancer'}</span></span>
             </p>
@@ -206,7 +206,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
       </header>
 
       {/* Tab Navigation */}
-      <nav className="flex gap-2 overflow-x-auto pb-2 border-b border-border select-none" aria-label="Portal sections" role="tablist">
+      <nav className="inline-flex w-full sm:w-max gap-1 overflow-x-auto p-1 rounded-xl bg-surface border border-border select-none" aria-label="Portal sections" role="tablist">
         {([
           { id: 'overview', label: 'Status' },
           { id: 'proposal', label: 'Proposal' },
@@ -218,16 +218,17 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
           return (
             <button
               key={t.id}
+              type="button"
               onClick={() => setActiveTab(t.id)}
               role="tab"
               aria-selected={isActive}
               aria-controls={`panel-${t.id}`}
               id={`tab-${t.id}`}
               tabIndex={isActive ? 0 : -1}
-              className={`px-3.5 py-1.5 text-[13px] font-semibold rounded-xl shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
+              className={`px-3.5 py-1.5 text-[13px] font-medium rounded-lg shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer ${
                 isActive
-                  ? 'bg-primary/10 text-primary'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-secondary/60'
+                  ? 'bg-card text-foreground font-semibold border border-border/80 shadow-xs'
+                  : 'text-muted-foreground hover:text-foreground border border-transparent'
               }`}
             >
               {t.label}
@@ -415,9 +416,9 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
 
             {/* Pay selected invoice form */}
             {selectedInvoice && (
-              <Card className="p-5.5 space-y-5 border-primary/20 bg-primary-muted/5">
-                <div className="flex justify-between items-center border-b border-border/40 pb-3">
-                  <h3 className="text-xs font-bold text-foreground m-0 flex items-center gap-1.5">
+              <Card className="p-5 sm:p-6 space-y-5 border-primary/25 bg-card shadow-sm">
+                <div className="flex flex-wrap justify-between items-center gap-3 border-b border-border-subtle pb-3.5">
+                  <h3 className="font-display text-[14.5px] font-semibold text-foreground m-0 flex items-center gap-2">
                     <QrCode className="h-4 w-4 text-primary" />
                     <span>Settle Payout ({selectedInvoice.invoice_number})</span>
                   </h3>
@@ -429,10 +430,10 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                   </div>
                 </div>
 
-                <div className="space-y-2 text-xs">
+                <div className="rounded-xl border border-border-subtle bg-surface/55 p-4 space-y-2 text-[12.5px]">
                   <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal Base Value</span>
-                    <span className="font-mono">₹{(selectedInvoice.subtotal ?? 0).toFixed(2)}</span>
+                    <span className="font-mono tabular-amount text-foreground">₹{(selectedInvoice.subtotal ?? 0).toFixed(2)}</span>
                   </div>
                   {selectedInvoice.is_interstate ? (
                     <div className="flex justify-between text-muted-foreground">
@@ -515,7 +516,7 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                   <AlertBanner
                     variant="warning"
                     title="Downloads locked"
-                    message="Deliverables unlock once every issued invoice is paid."
+                    message="Deliverables release once every issued invoice is paid."
                   />
                 )}
                 {deliverables.map(deliv => (
@@ -546,6 +547,10 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
             )}
           </Card>
         )}
+
+        <p className="text-center text-[11px] text-muted-foreground pt-2 m-0">
+          Powered by <a href="https://ujrat.ninety5.in" target="_blank" rel="noreferrer" className="font-medium text-primary hover:underline">Ujrat</a> — free for freelancers
+        </p>
 
       </div>
     </div>

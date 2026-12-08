@@ -5,18 +5,17 @@ import type { Profile, Result } from '@/shared/types';
 export class AuthService {
   static async getCurrentUser(): Promise<Result<any>> {
     try {
-      // getUser() validates the token against the auth server. getSession()
-      // alone trusts localStorage and would render a stale/tampered session
-      // as authenticated.
-      const { data, error } = await supabase.auth.getUser();
+      // Bootstrap reads the local session (zero network): it only drives UI
+      // state, and RLS + JWT verification on every query/function call is
+      // the actual security boundary — a stale local session simply gets
+      // zero rows back. Server-validated getUser() stays on the rare
+      // self-heal paths below. This removes a ~600-900ms round trip (made
+      // twice per sign-in) from every cold load.
+      const { data, error } = await supabase.auth.getSession();
       if (error) {
-        // No local session is the normal logged-out state, not a failure.
-        if (error.name === 'AuthSessionMissingError' || /session/i.test(error.message)) {
-          return { success: true, data: null };
-        }
         return { success: false, error: new Error(error.message) };
       }
-      return { success: true, data: data.user ?? null };
+      return { success: true, data: data.session?.user ?? null };
     } catch (e) {
       return { success: false, error: e as Error };
     }

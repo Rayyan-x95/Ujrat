@@ -13,20 +13,26 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   actions,
   meta,
 }) => (
-  <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6">
-    <div className="min-w-0 flex-1">
-      {meta && <div className="mb-1.5">{meta}</div>}
-      <h1 className="text-2xl font-bold text-foreground m-0 tracking-tight leading-tight font-display">
+  <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border pb-5">
+    <div className="space-y-1 min-w-0">
+      {meta && (
+        <div className="flex items-center gap-2 text-[11.5px] font-medium text-muted-foreground">
+          {meta}
+        </div>
+      )}
+      <h1 className="font-display text-[24px] sm:text-[26px] font-semibold tracking-[-0.025em] text-foreground m-0 leading-tight">
         {title}
       </h1>
       {description && (
-        <p className="text-sm text-muted-foreground m-0 mt-1 max-w-xl leading-relaxed">
+        <p className="text-[13.5px] text-muted-foreground m-0 leading-relaxed max-w-2xl">
           {description}
         </p>
       )}
     </div>
     {actions && (
-      <div className="flex items-center gap-2 shrink-0">{actions}</div>
+      <div className="flex items-center gap-2 flex-wrap shrink-0">
+        {actions}
+      </div>
     )}
   </header>
 );

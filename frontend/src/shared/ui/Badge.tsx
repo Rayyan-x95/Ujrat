@@ -20,17 +20,17 @@ interface BadgeProps {
 
 const variantStyles: Record<BadgeVariant, string> = {
   default:
-    'bg-secondary text-secondary-foreground border border-transparent',
+    'bg-secondary text-secondary-foreground border border-border-subtle',
   neutral:
-    'bg-transparent text-muted-foreground border border-border',
+    'bg-surface text-muted-foreground border border-border',
   primary:
-    'bg-primary-subtle text-primary border border-primary/15',
+    'bg-primary-subtle text-primary border border-primary/20',
   success:
-    'bg-success/8 text-success border border-success/15',
+    'bg-success-subtle text-success border border-success/20',
   warning:
-    'bg-warning/10 text-warning border border-warning/20',
+    'bg-warning-subtle text-warning border border-warning/25',
   destructive:
-    'bg-destructive/8 text-destructive border border-destructive/15',
+    'bg-destructive-subtle text-destructive border border-destructive/20',
   outline:
     'bg-transparent text-muted-foreground border border-border',
 };

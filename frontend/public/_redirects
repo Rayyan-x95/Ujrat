@@ -1,18 +1,9 @@
-# Cloudflare Pages routing (mirrors the former vercel.json rewrites +
-# docker/nginx.conf). Marketing routes are prerendered files served directly;
-# app routes hydrate against the empty SPA shell (app.html); unknown paths
-# fall through to the prerendered 404.html.
+# Cloudflare Pages routing. Marketing routes are prerendered files served
+# directly. App routes (/login, /dashboard, /portal...) have no file: Pages
+# falls back to 200.html (the noindex SPA shell emitted by prerender.mjs),
+# served AT the requested URL so the router sees the real path. Do not add
+# rewrite rules to /app.html here: Pages canonicalizes .html targets to the
+# extensionless URL (308 -> /app) and the router 404s on the lost path.
+# Unknown paths get the same shell and render the router's 404 view
+# (the prerendered 404 page lives at /404/index.html).
 /waitlist /signup 301
-/login /app.html 200
-/signup /app.html 200
-/forgot /app.html 200
-/reset /app.html 200
-/dashboard /app.html 200
-/clients /app.html 200
-/projects /app.html 200
-/projects/* /app.html 200
-/invoices /app.html 200
-/payments /app.html 200
-/settings /app.html 200
-/settings/* /app.html 200
-/portal/* /app.html 200

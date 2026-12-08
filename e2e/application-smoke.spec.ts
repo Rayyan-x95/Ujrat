@@ -1,0 +1,57 @@
+import { test, expect } from '@playwright/test';
+import { signInAsFreelancer } from './helpers';
+
+const PUBLIC_ROUTES = [
+  '/',
+  '/pricing',
+  '/features',
+  '/gst',
+  '/upi',
+  '/contracts',
+  '/docs',
+  '/contact',
+  '/status',
+  '/faq',
+  '/privacy',
+  '/terms',
+  '/security',
+  '/login',
+  '/signup',
+  '/forgot',
+];
+
+const WORKSPACE_ROUTES = [
+  '/dashboard',
+  '/projects',
+  '/clients',
+  '/invoices',
+  '/payments',
+  '/settings',
+];
+
+test.describe('Application route smoke checks', () => {
+  test('all public and auth pages render their main heading', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    for (const route of PUBLIC_ROUTES) {
+      await page.goto(route);
+      await expect(page.locator('main h1').first(), `${route} should render a page heading`).toBeVisible({ timeout: 25000 });
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+
+  test('all primary workspace sections render after sign in', async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    await signInAsFreelancer(page);
+
+    for (const route of WORKSPACE_ROUTES) {
+      await page.goto(route);
+      await expect(page.locator('main h1').first(), `${route} should render a page heading`).toBeVisible({ timeout: 25000 });
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
+});

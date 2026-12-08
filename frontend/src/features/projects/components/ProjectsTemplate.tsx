@@ -15,7 +15,7 @@ import { useClients } from '@/features/clients';
 import { PROJECT_PROGRESS } from '@/features/projects/workflowProgress';
 import { formatCurrency } from '@/shared/utils/currency';
 import type { ProjectWithClient, ProjectStatus } from '@/shared/types';
-import { Plus, Calendar1 as Calendar, Coins, ArrowRight, FolderClosed, Users, AlertCircle, Briefcase, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Calendar1 as Calendar, ArrowRight, FolderClosed, Users, AlertCircle, Briefcase, Pencil, Trash2 } from 'lucide-react';
 
 interface ProjectsTemplateProps {
   workspaceId: string;
@@ -161,14 +161,14 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           className="flex items-center gap-3 cursor-pointer group py-0.5" 
           onClick={() => onSelectProject(row.id)}
         >
-          <div className="h-8 w-8 rounded bg-primary-muted/40 border border-primary/10 flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-            <FolderClosed className="h-4 w-4 text-primary" strokeWidth={2} />
+          <div className="h-8.5 w-8.5 rounded-lg bg-primary-subtle border border-primary/15 flex items-center justify-center group-hover:bg-primary-muted transition-colors shrink-0">
+            <FolderClosed className="h-4 w-4 text-primary" strokeWidth={1.85} />
           </div>
-          <div className="min-w-0">
-            <p className="text-small font-semibold text-foreground group-hover:text-primary transition-colors m-0 truncate">{row.name}</p>
-            <p className="text-[10px] text-muted-foreground m-0 flex items-center gap-1 mt-0.5 select-none">
-              <Calendar className="h-2.5 w-2.5 shrink-0" />
-              <span>{row.timeline_end ? `Due: ${new Date(row.timeline_end).toLocaleDateString('en-IN')}` : 'No deadline set'}</span>
+          <div className="min-w-0 max-w-[165px] xl:max-w-[195px]">
+            <p className="font-display text-[13.5px] font-semibold text-foreground group-hover:text-primary transition-colors m-0 truncate">{row.name}</p>
+            <p className="font-mono text-[11px] text-muted-foreground m-0 flex items-center gap-1 mt-0.5 select-none">
+              <Calendar className="h-3 w-3 shrink-0" />
+              <span className="truncate">{row.timeline_end ? `Due ${new Date(row.timeline_end).toLocaleDateString('en-IN')}` : 'Open timeline'}</span>
             </p>
           </div>
         </div>
@@ -180,7 +180,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
       render: row => {
         const clientName = row.clients?.name || 'Unknown Client';
         return (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 max-w-[135px] xl:max-w-[165px]">
             <Avatar name={clientName} size="sm" />
             <span className="text-small text-foreground/80 font-medium truncate">{clientName}</span>
           </div>
@@ -198,20 +198,19 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
       align: 'right', 
       sortable: true, 
       render: row => (
-        <span className="font-semibold text-foreground flex items-center justify-end gap-1 font-mono">
-          <Coins className="h-3 w-3 text-muted-foreground/50" />
+        <span className="font-mono tabular-amount font-semibold text-[13px] text-foreground">
           {formatCurrency(row.budget)}
         </span>
       ) 
     },
     {
       key: 'progress', 
-      header: 'Progress Timeline',
+      header: 'Progress',
       render: row => {
         // Single source of truth (shared with ProjectDetailsTemplate).
         const val = PROJECT_PROGRESS[row.status as ProjectStatus] ?? 0;
         return (
-          <div className="w-30 select-none">
+          <div className="w-24 select-none">
             <ProgressBar 
               value={val} 
               showPercent 
@@ -226,33 +225,36 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
       header: '', 
       align: 'right',
       render: row => (
-        <div className="flex gap-1.5 justify-end">
-          <Button 
-            variant="ghost" 
-            size="sm" 
+        <div className="flex gap-1 justify-end items-center whitespace-nowrap">
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
             onClick={() => startEditProject(row)}
-            className="text-muted-foreground hover:text-foreground hover:bg-surface/50"
+            aria-label={`Edit ${row.name}`}
+            title="Edit project"
+            className="px-2 text-muted-foreground hover:text-foreground hover:bg-surface-raised/70"
             icon={<Pencil className="h-3.5 w-3.5" />}
-          >
-            Edit
-          </Button>
-          <Button 
-            variant="outline" 
-            size="sm" 
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
             onClick={() => onSelectProject(row.id)}
-            icon={<ArrowRight className="h-3.5 w-3.5" />}
+            iconRight={<ArrowRight className="h-3 w-3" />}
           >
-            Workspace
+            Open
           </Button>
           <Button
+            type="button"
             variant="ghost"
-            size="sm"
+            size="xs"
             onClick={() => setProjectToDelete(row)}
-            className="text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+            aria-label={`Delete ${row.name}`}
+            title="Delete project"
+            className="px-2 text-muted-foreground hover:text-destructive hover:bg-destructive-subtle"
             icon={<Trash2 className="h-3.5 w-3.5" />}
-          >
-            Delete
-          </Button>
+          />
         </div>
       ),
     },
@@ -295,6 +297,29 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           </Button>
         }
       />
+
+      {!isLoading && projects.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 rounded-xl border border-border bg-card shadow-xs divide-y sm:divide-y-0 sm:divide-x divide-border-subtle">
+          <div className="px-4.5 py-3">
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">Total Pipelines</p>
+            <p className="font-mono tabular-amount text-[18px] font-semibold text-foreground mt-0.5 m-0">
+              {projectsResult?.total ?? projects.length}
+            </p>
+          </div>
+          <div className="px-4.5 py-3">
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">In Execution / Signed</p>
+            <p className="font-mono tabular-amount text-[18px] font-semibold text-primary mt-0.5 m-0">
+              {projects.filter((p) => p.status === 'active' || p.status === 'contract_signed' || p.status === 'delivered').length}
+            </p>
+          </div>
+          <div className="px-4.5 py-3">
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">Page Contract Value</p>
+            <p className="font-mono tabular-amount text-[18px] font-semibold text-foreground mt-0.5 m-0">
+              {formatCurrency(projects.reduce((acc, p) => acc + (Number(p.budget) || 0), 0))}
+            </p>
+          </div>
+        </div>
+      )}
 
       <Table<ProjectWithClient>
         columns={columns}

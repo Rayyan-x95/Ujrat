@@ -168,7 +168,7 @@ function Table<T extends object>({
                   if (onSearchChange) onSearchChange(value);
                   else setInternalSearch(value);
                 }}
-                className="h-10 w-full rounded-lg bg-background border border-border pl-8 pr-8 text-[13px] focus:outline-none focus:ring-1 focus:ring-primary/30 focus:border-primary placeholder:text-muted-foreground/70 text-foreground transition-colors"
+                className="h-9.5 w-full rounded-lg bg-card border border-input pl-8.5 pr-8 text-[13px] shadow-xs focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring placeholder:text-muted-foreground/75 text-foreground transition-[border-color,box-shadow] duration-150"
               />
               {searchValue && (
                 <button
@@ -194,16 +194,16 @@ function Table<T extends object>({
       )}
 
       {/* Table wrapper */}
-      <div className="overflow-x-auto max-h-150 overflow-y-auto rounded-xl border border-border bg-card">
+      <div className="overflow-x-auto max-h-150 overflow-y-auto rounded-2xl border border-border bg-card shadow-xs">
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr className="border-b border-border bg-surface/60 sticky top-0 z-10">
+            <tr className="border-b border-border bg-surface/85 backdrop-blur-xs sticky top-0 z-10">
               {columns.map(col => (
                 <th
                   key={String(col.key)}
                   onClick={() => col.sortable && handleSort(String(col.key))}
                   style={col.width ? { width: col.width } : undefined}
-                  className={`group px-4 py-3 text-[11px] font-semibold text-muted-foreground whitespace-nowrap select-none ${
+                  className={`group px-4.5 py-3 text-[12px] font-semibold text-muted-foreground whitespace-nowrap select-none ${
                     col.sortable ? 'cursor-pointer hover:text-foreground' : ''
                   } ${
                     col.align === 'right'
@@ -252,7 +252,7 @@ function Table<T extends object>({
               sorted.map((row, ri) => (
                 <tr
                   key={keyField ? String(getValue(row, String(keyField))) : ri}
-                  className="hover:bg-surface transition-colors duration-100"
+                  className="border-b border-border-subtle/80 last:border-b-0 hover:bg-surface/60 transition-colors duration-100"
                 >
                   {columns.map(col => {
                     const cellVal = getValue(row, String(col.key));
@@ -261,7 +261,7 @@ function Table<T extends object>({
                         key={String(col.key)}
                         className={`px-4 py-3.5 text-[13px] text-foreground ${
                           col.align === 'right'
-                            ? 'text-right'
+                            ? 'text-right font-mono tabular-amount'
                             : col.align === 'center'
                             ? 'text-center'
                             : ''

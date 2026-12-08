@@ -6,7 +6,7 @@ export function useDashboard(workspaceId: string, profileId: string) {
     queryKey: ['dashboard', workspaceId, profileId],
     queryFn: () => DashboardService.getDashboardData(workspaceId, profileId),
     enabled: Boolean(workspaceId),
-    staleTime: 30000,
+    staleTime: 5 * 60_000,
     retry: 1,
   });
 
