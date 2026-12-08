@@ -88,8 +88,8 @@ SET freelancer_name = s.company_name,
     bank_account_no = s.bank_account_no,
     bank_ifsc = s.bank_ifsc,
     upi_id = s.upi_id
-FROM public.projects p,
-     public.workspace_settings s
+FROM public.workspace_settings s,
+     public.projects p
 LEFT JOIN public.clients c ON c.id = p.client_id
 WHERE p.id = i.project_id
   AND s.workspace_id = i.workspace_id

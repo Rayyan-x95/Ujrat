@@ -12,8 +12,8 @@ name: Deploy to Cloudflare Pages
 #   CLOUDFLARE_ACCOUNT_ID    Cloudflare account id (falls back to the
 #                            CLOUDFLARE_ACCOUNT_ID repository variable)
 # Required repository variables (build-time, public by design):
-#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_APP_URL,
-#   VITE_SENTRY_DSN, VITE_STRIPE_ENABLED, VITE_CAPTCHA_SITE_KEY
+#   VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY, VITE_SENTRY_DSN,
+#   VITE_STRIPE_ENABLED, VITE_CAPTCHA_SITE_KEY
 # DNS is managed at Zoho (ninety5.in zone): ujrat CNAME -> ujrat.pages.dev.
 
 on:
