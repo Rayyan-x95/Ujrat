@@ -162,12 +162,8 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID_VAR/pages/projects/ujrat")
           pcode=$(echo "$pages" | tail -n1)
           pbody=$(echo "$pages" | head -n-1 | head -c 200)
-          accts=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            https://api.cloudflare.com/client/v4/accounts | head -c 600)
           echo "token verify: $vcode $vbody"
           echo "pages project read: $pcode $pbody"
-          echo "accounts: $accts"
-          echo "::warning::account-id=$ACCOUNT_ID_VAR token-accounts=$accts"
           if [ "$vcode" != "200" ] || [ "$pcode" != "200" ] || echo "$pbody" | grep -q '"success":false'; then
             echo "::error::Cloudflare credential check failed — verify=$vcode pages=$pcode. verify=$vbody pages=$pbody"
             exit 1
