@@ -38,10 +38,11 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   const [authLoading, setAuthLoading] = useState(false);
 
   // Auth form states
-  const [authEmail, setAuthEmail] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('email') || '';
-  });
+  const [authEmail, setAuthEmail] = useState('');
+  useEffect(() => {
+    const email = new URLSearchParams(window.location.search).get('email');
+    if (email) setAuthEmail(email);
+  }, []);
   const [authName, setAuthName] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authConfirmPassword, setAuthConfirmPassword] = useState('');

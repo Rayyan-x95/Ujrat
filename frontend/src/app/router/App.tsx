@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 
 // UI Components
 import { Spinner, ToastContainer } from '@/shared/ui/Feedback';
@@ -100,12 +100,20 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
     return !user ? <>{element}</> : <Navigate to="/dashboard" replace />;
   };
 
-  const renderLandingPage = () => {
-    // Check if there is a previously stored Supabase auth session token in localStorage
-    const hasPreviousSession = typeof window !== 'undefined' && 
-      Object.keys(localStorage).some(key => key.includes('auth-token'));
+  const [hasPreviousSession, setHasPreviousSession] = useState(false);
+  useEffect(() => {
+    try {
+      setHasPreviousSession(
+        typeof window !== 'undefined' &&
+        Object.keys(localStorage).some((key) => key.includes('auth-token')),
+      );
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
 
-    if (hasPreviousSession && authLoading) {
+  const renderLandingPage = () => {
+    if (authLoading && hasPreviousSession) {
       return <RouteLoader />;
     }
     return user ? <Navigate to="/dashboard" replace /> : <LandingPage />;

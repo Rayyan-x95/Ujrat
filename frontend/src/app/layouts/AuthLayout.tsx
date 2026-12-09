@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, Check } from 'lucide-react';
 import { UjratLogo } from '@/shared/ui/UjratLogo';
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const BENEFITS = [
   'Projects, proposals and agreements in one place',
   'CGST and SGST or IGST shown on each invoice',
@@ -122,7 +124,7 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
       </main>
 
       <footer className="mx-auto flex w-full max-w-[440px] flex-wrap items-center justify-between gap-3 text-[11px] text-muted-foreground lg:max-w-none">
-        <span>© {new Date().getFullYear()} Ujrat</span>
+        <span>© {CURRENT_YEAR} Ujrat</span>
         <div className="flex items-center gap-4">
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
