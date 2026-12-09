@@ -1,0 +1,57 @@
+import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
+import { consumeRateLimit } from '../_shared/rate-limit.ts'
+import { getCorsHeaders } from '../_shared/cors.ts'
+
+const EVENTS = new Set(['landing_view', 'signup_started', 'signup_completed', 'invoice_created', 'invoice_sent', 'payment_received', 'portal_link_shared', 'invoice_emailed'])
+const PORTAL_PATH = /\/portal\/[^/?#]+/g
+const json = (body: unknown, status: number, headers: Record<string, string>) =>
+  new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } })
+
+serve(async (req) => {
+  const cors = { ...getCorsHeaders(req), 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, cors)
+  if (Number(req.headers.get('content-length') || 0) > 8192) return json({ error: 'Payload too large' }, 413, cors)
+  const url = Deno.env.get('SUPABASE_URL')
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
+  if (!url || !serviceKey || !anonKey) return json({ error: 'Server misconfigured' }, 500, cors)
+
+  try {
+    const raw = await req.text()
+    if (raw.length > 8192) return json({ error: 'Payload too large' }, 413, cors)
+    const body = JSON.parse(raw) as Record<string, unknown>
+    const event = typeof body.event === 'string' ? body.event : ''
+    if (!EVENTS.has(event)) return json({ error: 'Unsupported event' }, 400, cors)
+
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } })
+    const token = req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || ''
+    let userId: string | null = null
+    if (token && token !== anonKey) {
+      const { data } = await admin.auth.getUser(token)
+      userId = data.user?.id ?? null
+    }
+    const ip = req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown'
+    const limit = await consumeRateLimit(admin, {
+      functionName: 'analytics-event', principal: userId ? `${userId}:${ip}` : ip,
+      maxRequests: 120, windowSeconds: 60,
+    })
+    if ('error' in limit) return json({ error: 'Analytics temporarily unavailable' }, 503, cors)
+    if (!limit.allowed) return json({ error: 'Rate limit exceeded' }, 429, { ...cors, 'Retry-After': String(limit.retryAfterSeconds) })
+
+    const text = (key: string, max: number): string | null => {
+      const value = body[key]
+      return typeof value === 'string' ? value.slice(0, max).replace(PORTAL_PATH, '/portal/:token') : null
+    }
+    const { error } = await admin.from('analytics_events').insert({
+      event, path: text('path', 512), referrer: text('referrer', 1024),
+      utm_source: text('utm_source', 256), utm_medium: text('utm_medium', 256),
+      utm_campaign: text('utm_campaign', 256), anon_id: text('anon_id', 128), user_id: userId,
+    })
+    if (error) return json({ error: 'Could not record event' }, 500, cors)
+    return new Response(null, { status: 204, headers: cors })
+  } catch {
+    return json({ error: 'Invalid analytics request' }, 400, cors)
+  }
+})

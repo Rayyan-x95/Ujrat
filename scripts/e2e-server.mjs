@@ -6,9 +6,9 @@
 // Not used at runtime; production hosting is Cloudflare Pages.
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { join, extname, resolve, relative, isAbsolute } from 'node:path';
 
-const ROOT = 'frontend/dist';
+const ROOT = resolve('frontend/dist');
 const PORT = 4173;
 
 const TYPES = {
@@ -23,7 +23,12 @@ const SPA_PREFIXES = ['/login', '/signup', '/forgot', '/reset', '/dashboard', '/
 
 function resolvePath(url) {
   for (const p of SPA_PREFIXES) if (url === p || url.startsWith(p + '/')) return join(ROOT, 'app.html');
-  let file = join(ROOT, url);
+  let file = resolve(ROOT, `.${url}`);
+  const isInsideRoot = (path) => {
+    const rel = relative(ROOT, path);
+    return rel === '' || (!isAbsolute(rel) && rel !== '..' && !rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`));
+  };
+  if (!isInsideRoot(file)) return null;
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file) && existsSync(file + '.html')) file = file + '.html';
   if (!existsSync(file)) {
@@ -46,4 +51,4 @@ createServer((req, res) => {
   const nf = join(ROOT, '404.html');
   res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(existsSync(nf) ? readFileSync(nf) : 'Not found');
-}).listen(PORT, () => console.log('e2e static server on ' + PORT));
+}).listen(PORT, '127.0.0.1', () => console.log('e2e static server on ' + PORT));

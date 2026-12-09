@@ -6,6 +6,12 @@ import type { Payment, PaymentInsert, Invoice, QueryOptions, PaginatedResult } f
 export class PaymentRepository {
   private static readonly sortableColumns = new Set(['created_at', 'payment_date', 'amount', 'status']);
 
+  static async getCounts(workspaceId: string): Promise<{ total: number; pending: number; completed: number; failed: number }> {
+    const { data, error } = await supabase.rpc('get_payment_counts', { p_workspace_id: workspaceId });
+    if (error) throw new Error(error.message);
+    return data as { total: number; pending: number; completed: number; failed: number };
+  }
+
   static async getAll(
     workspaceId: string,
     options: QueryOptions = {}

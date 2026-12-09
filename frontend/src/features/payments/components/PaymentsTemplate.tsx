@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { supabase } from '@/shared/lib/supabaseClient';
+import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { usePayments } from '@/features/payments';
 import { useConfirmPayment } from '@/features/payments';
 import { PageHeader } from '@/shared/ui/PageHeader';
@@ -44,9 +44,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
   const { data: paymentCounts } = useQuery({
     queryKey: ['payment-counts', workspaceId],
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('get_payment_counts', { p_workspace_id: workspaceId });
-      if (error) throw error;
-      return data as { total: number; pending: number; completed: number; failed: number };
+      return PaymentRepository.getCounts(workspaceId);
     },
     enabled: !!workspaceId,
   });

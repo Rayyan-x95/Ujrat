@@ -27,19 +27,19 @@ export function track(event: string, userId?: string): void {
       sessionStorage.setItem(LANDING_KEY, '1');
     }
     const params = new URLSearchParams(window.location.search);
-    void supabase
-      .from('analytics_events')
-      .insert({
+    const path = window.location.pathname.replace(/\/portal\/[^/]+/g, '/portal/:token');
+    void supabase.functions.invoke('analytics-event', {
+      body: {
         event,
-        path: window.location.pathname,
+        path,
         referrer: document.referrer || null,
         utm_source: params.get('utm_source'),
         utm_medium: params.get('utm_medium'),
         utm_campaign: params.get('utm_campaign'),
         anon_id: anonId(),
         user_id: userId ?? null,
-      })
-      .then(() => {}, () => {});
+      },
+    }).then(() => {}, () => {});
   } catch {
     // swallow: analytics is best-effort only
   }

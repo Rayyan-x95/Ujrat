@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
 import { useToastStore } from '@/shared/hooks/useToastStore';
@@ -23,6 +23,10 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 const WORKSPACE_CACHE_KEY = 'ujrat.workspaceId';
+const DEFERRED_AUTH_PATHS = new Set([
+  '/', '/privacy', '/terms', '/security', '/pricing', '/features', '/use-cases',
+  '/gst', '/upi', '/contracts', '/docs', '/contact', '/status', '/faq', '/waitlist',
+]);
 
 // Auth/workspace services pull in the Supabase client (+ Zod schemas).
 // Dynamic-import them so marketing routes don't download that chain in the
@@ -32,11 +36,6 @@ const loadWorkspaceService = () => import('@/features/workspace/services/Workspa
 
 // Marketing routes: session state only drives the header CTA, so the auth
 // check is deferred until idle there (see AuthProvider effect).
-const PUBLIC_PATHS = new Set([
-  '/', '/pricing', '/features', '/gst', '/upi', '/contracts', '/docs',
-  '/faq', '/security', '/privacy', '/terms', '/contact', '/status',
-]);
-
 // The cache is keyed by user: on an account switch the previous user's
 // workspace id must never drive queries, even briefly (RLS is the only
 // barrier until ensureWorkspace resolves).
@@ -68,8 +67,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profileId, setProfileId] = useState<string>('');
   const [authLoading, setAuthLoading] = useState(true);
   const activeWorkspaceInitRef = useRef<Map<string, Promise<string>>>(new Map());
-  const authInitializedRef = useRef(false);
+  const currentUserIdRef = useRef<string | null>(null);
+  const authVersionRef = useRef(0);
   const prevUserIdRef = useRef<string | null>(null);
+  const authInitializedRef = useRef(false);
+  const isMountedRef = useRef(false);
+  const mountVersionRef = useRef(0);
+  const subscriptionRef = useRef<{ unsubscribe: () => void } | null>(null);
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -92,7 +96,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             const id = res.data[0]?.id || '';
             if (id && id !== cached) {
               writeWorkspaceCache(userId, id);
-              setWorkspaceId(id);
+              if (currentUserIdRef.current === userId) setWorkspaceId(id);
             }
           }
         } catch { /* keep cached id */ }
@@ -137,45 +141,69 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const fetchSession = useCallback(async () => {
+    const version = authVersionRef.current;
     try {
       const { AuthService } = await loadAuthService();
       setAuthLoading(true);
       const res = await AuthService.getCurrentUser();
+      if (version !== authVersionRef.current) return;
       if (res.success && res.data) {
+        currentUserIdRef.current = res.data.id;
         setUser(res.data);
         setProfileId(res.data.id);
         setAuthLoading(false);
         const cached = readWorkspaceCache(res.data.id);
         if (cached) setWorkspaceId(cached);
-        ensureWorkspace(res.data.id).then(setWorkspaceId).catch(() => {});
+        ensureWorkspace(res.data.id).then((id) => {
+          if (currentUserIdRef.current === res.data?.id) setWorkspaceId(id);
+        }).catch(() => {});
       } else {
+        currentUserIdRef.current = null;
         setUser(null);
         setAuthLoading(false);
       }
     } catch {
+      if (version !== authVersionRef.current) return;
+      currentUserIdRef.current = null;
       setUser(null);
       setAuthLoading(false);
     }
   }, [ensureWorkspace]);
 
   useEffect(() => {
+    isMountedRef.current = true;
+    mountVersionRef.current += 1;
+    return () => {
+      isMountedRef.current = false;
+      mountVersionRef.current += 1;
+      subscriptionRef.current?.unsubscribe();
+      subscriptionRef.current = null;
+      authInitializedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const isPortalOrPrint = location.pathname.startsWith('/portal/');
+    if (DEFERRED_AUTH_PATHS.has(location.pathname) || isPortalOrPrint) {
+      if (!authInitializedRef.current) setAuthLoading(false);
+      return;
+    }
+    if (authInitializedRef.current) return;
+    authInitializedRef.current = true;
+    const mountVersion = mountVersionRef.current;
     // Password recovery lands directly on /reset (see AuthService
     // redirectTo); the PASSWORD_RECOVERY event below routes there. The old
     // hash-peek at this layer raced supabase-js hash parsing and could drop
     // the tokens on the guest-only /login route.
-    let isMounted = true;
-    let subscription: { unsubscribe: () => void } | null = null;
-    let idleId: number | undefined;
-    let timerId: ReturnType<typeof setTimeout> | undefined;
-
     const initAuth = async () => {
-      const { AuthService } = await loadAuthService();
-      if (!isMounted) return;
-      // Run initial session check
-      fetchSession();
+      try {
+        const { AuthService } = await loadAuthService();
+        if (!isMountedRef.current || mountVersionRef.current !== mountVersion) return;
+        // Run initial session check
+        void fetchSession();
 
-      const { data } = AuthService.onAuthChange(async (event: string, session: unknown) => {
-        if (!isMounted) return;
+        const { data } = AuthService.onAuthChange(async (event: string, session: unknown) => {
+        if (!isMountedRef.current) return;
         if (event === 'PASSWORD_RECOVERY') {
           if (addToast) {
             addToast('info', 'Recovery Mode Activated', 'Please enter your new workspace password.');
@@ -191,6 +219,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           prevUserIdRef.current = typedSession.user.id;
           return;
         }
+        authVersionRef.current += 1;
         setAuthLoading(true);
         if (typedSession?.user) {
           if (prevUserIdRef.current && prevUserIdRef.current !== typedSession.user.id) {
@@ -198,16 +227,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             queryClient.clear();
           }
           prevUserIdRef.current = typedSession.user.id;
+          currentUserIdRef.current = typedSession.user.id;
           setUser(typedSession.user);
           setProfileId(typedSession.user.id);
           // A different user's cached workspace resolves to '' here, so an
           // account switch never carries the previous workspace into state.
           const cached = readWorkspaceCache(typedSession.user.id);
-          if (isMounted) setWorkspaceId(cached);
-          if (isMounted) setAuthLoading(false);
+          if (isMountedRef.current) setWorkspaceId(cached);
+          if (isMountedRef.current) setAuthLoading(false);
           ensureWorkspace(typedSession.user.id)
-            .then((wsId) => { if (isMounted) setWorkspaceId(wsId); })
-            .catch(() => { if (isMounted) setWorkspaceId(''); });
+            .then((wsId) => {
+              if (isMountedRef.current && currentUserIdRef.current === typedSession.user.id) setWorkspaceId(wsId);
+            })
+            .catch(() => {
+              if (isMountedRef.current && currentUserIdRef.current === typedSession.user.id) setWorkspaceId('');
+            });
           return;
         } else {
           // Session ended without the Sign Out button (revoked/expired/
@@ -215,42 +249,36 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           try { clearPersistedQueryCache(); } catch { /* storage unavailable */ }
           queryClient.clear();
           prevUserIdRef.current = null;
+          currentUserIdRef.current = null;
           setUser(null);
           setWorkspaceId('');
           setProfileId('');
-          if (isMounted) setAuthLoading(false);
+          if (isMountedRef.current) setAuthLoading(false);
         }
-      });
-      subscription = data.subscription;
+        });
+        if (isMountedRef.current) subscriptionRef.current = data.subscription;
+        else data.subscription.unsubscribe();
+      } catch {
+        authInitializedRef.current = false;
+        if (isMountedRef.current) setAuthLoading(false);
+      }
     };
 
-    // Public marketing routes don't init auth at all: the Supabase chain
-    // (client + Zod schemas) stays out of the landing load, and the header
-    // CTA uses the storage hint instead. First navigation to an app/auth
-    // route re-runs this effect (location dep) and initializes for real.
-    const path = location.pathname.replace(/\/+$/, '') || '/';
-    if (PUBLIC_PATHS.has(path) && !authInitializedRef.current) {
-      setAuthLoading(false);
-      return () => { isMounted = false; };
-    }
-    authInitializedRef.current = true;
+    // Marketing, portal, and print routes defer loading the Supabase auth
+    // chain. The first auth or workspace route initializes one stable listener.
     void initAuth();
-
-    return () => {
-      isMounted = false;
-      subscription?.unsubscribe();
-      if (idleId !== undefined) (window as any).cancelIdleCallback?.(idleId);
-      if (timerId) clearTimeout(timerId);
-    };
-  }, [fetchSession, navigate, addToast, ensureWorkspace, location.pathname]);
+  }, [location.pathname, fetchSession, navigate, addToast, ensureWorkspace, queryClient]);
 
   const signOut = useCallback(async () => {
     const { AuthService } = await loadAuthService();
     const res = await AuthService.signOut();
     if (!res.success) {
-      // Surface the failure instead of silently pretending the session died;
-      // the local session is still cleared so the UI returns to login.
-      addToast('error', 'Sign Out Failed', res.error?.message || 'The server did not confirm sign-out.');
+      const localRes = await AuthService.signOutLocal();
+      if (!localRes.success) {
+        addToast('error', 'Sign Out Failed', localRes.error?.message || res.error?.message || 'Could not clear the local session.');
+        return;
+      }
+      addToast('warning', 'Signed Out On This Device', 'The server could not revoke other sessions.');
     }
     try {
       localStorage.removeItem(WORKSPACE_CACHE_KEY);
@@ -259,6 +287,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null);
     setWorkspaceId('');
     setProfileId('');
+    currentUserIdRef.current = null;
     if (res.success) addToast('info', 'Signed Out');
     navigate('/login');
   }, [addToast, navigate]);

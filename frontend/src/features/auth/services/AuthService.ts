@@ -210,6 +210,16 @@ export class AuthService {
     }
   }
 
+  static async signOutLocal(): Promise<Result<void>> {
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
+      if (error) return { success: false, error: new Error(error.message) };
+      return { success: true, data: undefined };
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
+
   static onAuthChange(callback: (event: string, session: unknown) => void) {
     return supabase.auth.onAuthStateChange(callback);
   }

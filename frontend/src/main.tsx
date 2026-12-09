@@ -20,6 +20,18 @@ if (sentryDsn) {
       dsn: sentryDsn,
       environment: sentryEnvironment(),
       tracesSampleRate: 0.1,
+      beforeSend(event) {
+        const scrub = (value: string) => value.replace(/(\/portal\/)[^/?#]+/g, '$1:token');
+        if (event.request?.url) event.request.url = scrub(event.request.url);
+        for (const breadcrumb of event.breadcrumbs ?? []) {
+          if (!breadcrumb.data) continue;
+          for (const key of ['from', 'to']) {
+            const value = breadcrumb.data?.[key];
+            if (typeof value === 'string') breadcrumb.data[key] = scrub(value);
+          }
+        }
+        return event;
+      },
     }))
     .catch(() => { /* tracking must never break the app */ });
 }

@@ -11,21 +11,14 @@ import { useWorkspaceSettings } from '@/features/settings';
 import { ProfileSchema, WorkspaceSettingsSchema } from '@/shared/validation/schemas';
 import { AuthService, useAuth } from '@/features/auth';
 import { exportWorkspaceJson } from '@/shared/utils/csvExport';
-import { fetchAllPages, getListPage } from '@/shared/utils/repository';
-import { supabase } from '@/shared/lib/supabaseClient';
+import { SettingsRepository } from '@/features/settings/repositories/SettingsRepository';
 import { TDS_SECTIONS } from '@/features/invoices/tax/TaxTypes';
 import { Database, HardDriveDownload } from 'lucide-react';
 
 // One PostgREST request returns at most 1000 rows; a backup must be
 // complete, so page through until the server reports no more rows.
 async function fetchAllRows(table: string, columns: string, workspaceId: string): Promise<Record<string, unknown>[]> {
-  const result = await fetchAllPages<Record<string, unknown>>(page =>
-    getListPage<Record<string, unknown>>(
-      (supabase as any).from(table).select(columns, { count: 'exact' }).eq('workspace_id', workspaceId),
-      { page, pageSize: 1000 }
-    )
-  );
-  return result.data;
+  return SettingsRepository.fetchAllRows(table, columns, workspaceId);
 }
 
 interface SettingsTemplateProps {

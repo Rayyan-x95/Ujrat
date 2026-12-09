@@ -127,7 +127,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       // CAPTCHA tokens are single-use: force a fresh widget after any failure.
       setCaptchaToken(null);
       setCaptchaResetKey((k) => k + 1);
-      addToast('error', 'Authentication Failed', (e as Error).message);
+      const message = (e as Error).message || 'Please try again.';
+      if (message.includes('invalid-input-secret')) {
+        addToast('error', 'CAPTCHA Configuration Error', 'The Turnstile secret in Supabase Auth is invalid. Replace it with the secret paired with this site key in Authentication → Bot and CAPTCHA protection.');
+      } else {
+        addToast('error', 'Authentication Failed', message);
+      }
     } finally {
       setAuthLoading(false);
     }
