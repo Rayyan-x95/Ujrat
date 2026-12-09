@@ -146,6 +146,29 @@ jobs:
           VITE_STRIPE_ENABLED: ${{ vars.VITE_STRIPE_ENABLED }}
           VITE_CAPTCHA_SITE_KEY: ${{ vars.VITE_CAPTCHA_SITE_KEY }}
 
+      # Preflight outside wrangler so a bad token surfaces as a readable run
+      # annotation instead of an opaque "npx failed with exit code 1".
+      - name: Verify Cloudflare credentials
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        shell: bash
+        env:
+          ACCOUNT_ID_VAR: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          verify=$(curl -s -w '\n%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/user/tokens/verify)
+          vcode=$(echo "$verify" | tail -n1)
+          vbody=$(echo "$verify" | head -n-1 | head -c 200)
+          pages=$(curl -s -w '\n%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID_VAR/pages/projects/ujrat")
+          pcode=$(echo "$pages" | tail -n1)
+          pbody=$(echo "$pages" | head -n-1 | head -c 200)
+          echo "token verify: $vcode $vbody"
+          echo "pages project read: $pcode $pbody"
+          if [ "$vcode" != "200" ] || [ "$pcode" != "200" ] || echo "$pbody" | grep -q '"success":false'; then
+            echo "::error::Cloudflare credential check failed — verify=$vcode pages=$pcode. verify=$vbody pages=$pbody"
+            exit 1
+          fi
+
       - name: Deploy to Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != ''
         uses: cloudflare/wrangler-action@v3
