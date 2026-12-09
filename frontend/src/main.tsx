@@ -1,7 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@/app/styles/index.css'
-import App, { type PreloadedPublicPages } from '@/app/router/App.tsx'
+import App, { queryClient, type PreloadedPublicPages } from '@/app/router/App.tsx'
+import { restorePersistedQueryCache } from '@/shared/lib/queryPersistence'
 
 // Error tracking: lazy chunk, only when a DSN is configured — builds without
 // one pay nothing and never break on SDK load failure.
@@ -56,6 +57,11 @@ async function preloadPublicPages(): Promise<PreloadedPublicPages | undefined> {
 
 async function bootstrap() {
   const isAppRoute = APP_ROUTE.test(window.location.pathname);
+  if (/^\/(?:dashboard|clients|projects|invoices|payments|settings)(?:\/|$)/.test(window.location.pathname)) {
+    // Hydrate compact cached workspace data before route components mount, so
+    // they can render it immediately without delaying public/auth pages.
+    restorePersistedQueryCache(queryClient);
+  }
   const preloaded = await preloadPublicPages();
   const container = document.getElementById('root')!;
   const app = (

@@ -88,14 +88,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Centered Editorial Hero Copy */}
         <div className="hero-parallax-copy flex flex-col items-center text-center">
-          <div className="hero-enter inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#0A247A]/35 px-3 py-1 text-[12px] font-medium text-white/95">
-            <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white text-primary">
-              <Layers className="h-3 w-3" aria-hidden="true" />
-            </span>
-            <span>Zero commission · GST + direct UPI</span>
-          </div>
-
-          <h1 className="hero-enter hero-enter-2 font-editorial mt-5 max-w-[780px] text-[42px] sm:text-[56px] lg:text-[62px] leading-[1.01] tracking-[-0.035em] text-white">
+          <h1 className="hero-enter hero-enter-2 font-editorial max-w-[780px] text-[42px] sm:text-[56px] lg:text-[62px] leading-[1.01] tracking-[-0.035em] text-white">
             Client work that
             <br />
             adapts to every project
@@ -109,7 +102,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
             <button
               type="button"
               onClick={handleExploreClick}
-              className="h-10 rounded-[3px] bg-[#0B0E14] px-5 text-[12.5px] font-medium text-white shadow-sm transition-colors hover:bg-[#19202D] cursor-pointer"
+              className="inline-flex h-12 items-center justify-center rounded-[3px] bg-[#0B0E14] px-5 text-[12.5px] font-medium text-white shadow-sm transition-colors hover:bg-[#19202D] cursor-pointer"
             >
               {hasSession ? 'Open Workspace' : 'Explore Use Cases'}
             </button>
@@ -118,7 +111,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
               type="button"
               onClick={() => setIsPlaying(true)}
               disabled={isPlaying}
-              className="inline-flex h-10 items-center gap-2 px-2 text-[12.5px] font-medium text-white/95 transition-colors hover:text-white cursor-pointer disabled:opacity-70"
+              className="inline-flex h-12 items-center justify-center gap-2 bg-transparent px-2 text-[12.5px] font-medium text-white/85 underline-offset-8 transition-colors hover:text-white hover:underline cursor-pointer disabled:opacity-70"
             >
               <Play className="h-3 w-3" aria-hidden="true" />
               <span>{isPlaying ? 'Playing product tour…' : 'Take a product tour'}</span>

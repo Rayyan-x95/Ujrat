@@ -11,30 +11,62 @@ import { dehydrate, hydrate } from '@tanstack/react-query';
 // sized and capped below; upgrade path is swapping this module's storage.
 const KEY = 'ujrat.queryCache.v1';
 const MAX_AGE_MS = 30 * 60_000;
-const MAX_BYTES = 2_000_000;
-const PREFIXES = new Set(['dashboard', 'invoices', 'projects', 'clients', 'payments', 'workspaceSettings', 'profile']);
+const MAX_BYTES = 512_000;
+const PERSISTED_PREFIXES = new Set(['dashboard', 'workspaceSettings', 'profile']);
 
-export function persistQueryCache(queryClient: QueryClient): () => void {
+function shouldPersistQuery(queryKey: readonly unknown[]): boolean {
+  const prefix = String(queryKey[0]);
+  if (PERSISTED_PREFIXES.has(prefix)) return true;
+
+  // Keep only the first, unfiltered page for list queries. Search results and
+  // later pages can multiply the cache without helping a cold workspace load.
+  if (prefix === 'clients' || prefix === 'projects') {
+    const options = queryKey[2];
+    if (typeof options !== 'object' || options === null) return false;
+    const opts = options as { page?: unknown; pageSize?: unknown; search?: unknown; filter?: unknown };
+    return (opts.page === undefined || opts.page === 1) &&
+      (opts.pageSize === undefined || (typeof opts.pageSize === 'number' && opts.pageSize <= 25)) &&
+      !opts.search && !opts.filter;
+  }
+  if (prefix === 'invoices') {
+    return queryKey[2] === 1 && queryKey[3] === '' && queryKey[4] == null && queryKey[5] == null;
+  }
+  return false;
+}
+
+let cacheRestored = false;
+
+export function restorePersistedQueryCache(queryClient: QueryClient): void {
+  if (cacheRestored) return;
+  cacheRestored = true;
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as { t: number; state: Parameters<typeof hydrate>[1] };
-      if (Date.now() - parsed.t < MAX_AGE_MS) hydrate(queryClient, parsed.state);
-      else localStorage.removeItem(KEY);
+      if (raw.length > MAX_BYTES) {
+        localStorage.removeItem(KEY);
+      } else {
+        const parsed = JSON.parse(raw) as { t: number; state: Parameters<typeof hydrate>[1] };
+        if (Date.now() - parsed.t < MAX_AGE_MS) hydrate(queryClient, parsed.state);
+        else localStorage.removeItem(KEY);
+      }
     }
   } catch {
     // Corrupted/unavailable storage: start with an empty cache.
   }
+}
 
+export function persistQueryCache(queryClient: QueryClient): () => void {
+  restorePersistedQueryCache(queryClient);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const save = () => {
     try {
       const state = dehydrate(queryClient, {
         shouldDehydrateQuery: (q) =>
-          q.state.status === 'success' && PREFIXES.has(String(q.queryKey[0])),
+          q.state.status === 'success' && shouldPersistQuery(q.queryKey),
       });
       const payload = JSON.stringify({ t: Date.now(), state });
-      if (payload.length < MAX_BYTES) localStorage.setItem(KEY, payload);
+      if (payload.length <= MAX_BYTES) localStorage.setItem(KEY, payload);
+      else localStorage.removeItem(KEY);
     } catch {
       // Quota exceeded or storage unavailable: persistence is best-effort.
     }

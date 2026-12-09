@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // UI Components
 import { Spinner, ToastContainer } from '@/shared/ui/Feedback';
@@ -44,7 +44,7 @@ const WorkspaceView = lazy(() => import('@/features/workspace/pages/WorkspaceVie
 const PortalView = lazy(() => import('@/features/portal/pages/PortalView').then(m => ({ default: m.PortalView })));
 const InvoicePrintView = lazy(() => import('@/features/invoices/components/InvoicePrintView').then(m => ({ default: m.InvoicePrintView })));
 
-const queryClient = new QueryClient({
+export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,           // data is fresh for 60s — no refetch on mount
@@ -54,6 +54,9 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+const WORKSPACE_DATA_ROUTE = /^\/(?:dashboard|clients|projects|invoices|payments|settings)(?:\/|$)/;
+const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // Minimal loading fallback shown while lazy chunks download
 function RouteLoader() {
@@ -174,7 +177,22 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
 // Everything above the router. The prerenderer renders this same tree inside a
 // MemoryRouter so the server markup matches what the client hydrates.
 export function AppShell({ preloaded }: { preloaded?: PreloadedPublicPages | undefined } = {}) {
-  useEffect(() => persistQueryCache(queryClient), []);
+  const location = useLocation();
+  const stopPersistence = useRef<(() => void) | undefined>(undefined);
+
+  useClientLayoutEffect(() => {
+    // Public, auth, and portal routes do not need workspace cache hydration.
+    // Start persistence when a workspace view is first opened, then keep it
+    // active for subsequent in-app navigation.
+    if (WORKSPACE_DATA_ROUTE.test(location.pathname) && !stopPersistence.current) {
+      stopPersistence.current = persistQueryCache(queryClient);
+    }
+  }, [location.pathname]);
+
+  useEffect(() => () => {
+    stopPersistence.current?.();
+    stopPersistence.current = undefined;
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary>

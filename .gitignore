@@ -38,6 +38,7 @@ env/
 
 # ─── Testing & Coverage ───────────────────────────────────────────────────
 coverage/
+.scannerwork/
 test-results/
 playwright-report/
 blob-report/

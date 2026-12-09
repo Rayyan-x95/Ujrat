@@ -44,7 +44,7 @@ export const getOrganizationSchema = () => ({
   'contactPoint': {
     '@type': 'ContactPoint',
     'contactType': 'customer support',
-    'email': 'support@ninety5.in',
+    'email': 'contact@ninety5.in',
     'availableLanguage': ['English', 'Hindi']
   }
 });

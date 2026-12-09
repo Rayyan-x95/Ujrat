@@ -697,7 +697,7 @@ export const LandingPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => void navigate(startPath)}
-                        className="h-10 rounded-[3px] bg-white px-5 text-[12.5px] font-semibold text-[#111827] hover:bg-[#EDF2FF] transition-colors cursor-pointer"
+                        className="inline-flex h-12 items-center justify-center rounded-[3px] bg-white px-5 text-[12.5px] font-semibold text-[#111827] hover:bg-[#EDF2FF] transition-colors cursor-pointer"
                       >
                         {hasSession ? 'Open Workspace' : 'Get Started Free'}
                       </button>

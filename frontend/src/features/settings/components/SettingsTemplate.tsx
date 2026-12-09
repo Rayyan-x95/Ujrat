@@ -224,19 +224,42 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       setExportingData(true);
       // Explicit columns: the portal token hashes are credentials, not backup
       // data, and `select('*')` copied them into a file the user shares.
-      const [clients, projects, invoices, payments, invoiceItems, contracts, contractSignatures, deliverables, proposals, briefs, paymentAttempts] = await Promise.all([
-        fetchAllRows('clients', 'id, workspace_id, name, company, email, phone, whatsapp, address, notes, status, state, gstin, pan, billing_address, currency, created_at, updated_at, deleted_at', workspaceId),
-        fetchAllRows('projects', 'id, workspace_id, client_id, name, description, budget, timeline_start, timeline_end, deliverables, notes, status, portal_token_expires_at, created_at, updated_at, deleted_at', workspaceId),
-        fetchAllRows('invoices', 'id, workspace_id, project_id, invoice_number, invoice_date, due_date, notes, gstin, subtotal, taxable_amount, discount_amount, discount_type, discount_scope, cess_amount, cgst, sgst, igst, total, tds_section, tds_rate, tds_amount, net_receivable, round_off, currency, exchange_rate, exchange_rate_date, inr_total, supply_type, tax_scheme, lut_number, lut_date, status, pdf_url, freelancer_gstin, client_gstin, freelancer_state, client_state, is_interstate, is_zero_rated, is_reverse_charge, outstanding_balance, prefix, year, serial_number, revision_number, created_at, updated_at, deleted_at', workspaceId),
-        fetchAllRows('payments', 'id, workspace_id, invoice_id, amount, payment_method, transaction_reference, payment_date, status, verifier_id, verified_at, notes, created_at, updated_at, deleted_at', workspaceId),
-        fetchAllRows('invoice_items', 'id, workspace_id, invoice_id, description, quantity, rate, gst_rate, hsn_code, sac_code, unit, discount_amount, taxable_amount, cess_rate, cess_amount, cgst_amount, sgst_amount, igst_amount, line_total, amount', workspaceId),
-        fetchAllRows('contracts', 'id, workspace_id, project_id, title, content, introduction, payment_schedule, terms, status, created_at, updated_at, deleted_at', workspaceId),
-        fetchAllRows('contract_signatures', 'id, workspace_id, contract_id, signature_name, signature_image, signature_type, signature_date, ip_address, created_at', workspaceId),
-        fetchAllRows('deliverables', 'id, workspace_id, project_id, name, file_url, file_type, file_size, uploaded_at, downloaded_at, created_at, deleted_at', workspaceId),
-        fetchAllRows('proposals', 'id, workspace_id, project_id, introduction, scope, deliverables, timeline, pricing, revision_policy, terms, status, client_feedback, created_at, updated_at, deleted_at', workspaceId),
-        fetchAllRows('project_briefs', 'id, workspace_id, project_id, description, goals, deadline, budget, references, attachments, status, client_feedback, client_feedback_at, submitted_at, created_at, updated_at, deleted_at', workspaceId),
-        fetchAllRows('payment_attempts', 'id, payment_request_id, workspace_id, invoice_id, utr_number, amount, status, rejection_reason, screenshot_url, notes, attempted_at', workspaceId),
-      ]);
+      const backupTables = [
+        { key: 'clients', columns: 'id, workspace_id, name, company, email, phone, whatsapp, address, notes, status, state, gstin, pan, billing_address, currency, created_at, updated_at, deleted_at' },
+        { key: 'projects', columns: 'id, workspace_id, client_id, name, description, budget, timeline_start, timeline_end, deliverables, notes, status, portal_token_expires_at, created_at, updated_at, deleted_at' },
+        { key: 'invoices', columns: 'id, workspace_id, project_id, invoice_number, invoice_date, due_date, notes, gstin, subtotal, taxable_amount, discount_amount, discount_type, discount_scope, cess_amount, cgst, sgst, igst, total, tds_section, tds_rate, tds_amount, net_receivable, round_off, currency, exchange_rate, exchange_rate_date, inr_total, supply_type, tax_scheme, lut_number, lut_date, status, pdf_url, freelancer_gstin, client_gstin, freelancer_state, client_state, is_interstate, is_zero_rated, is_reverse_charge, outstanding_balance, prefix, year, serial_number, revision_number, created_at, updated_at, deleted_at' },
+        { key: 'payments', columns: 'id, workspace_id, invoice_id, amount, payment_method, transaction_reference, payment_date, status, verifier_id, verified_at, notes, created_at, updated_at, deleted_at' },
+        { key: 'invoice_items', columns: 'id, workspace_id, invoice_id, description, quantity, rate, gst_rate, hsn_code, sac_code, unit, discount_amount, taxable_amount, cess_rate, cess_amount, cgst_amount, sgst_amount, igst_amount, line_total, amount' },
+        { key: 'contracts', columns: 'id, workspace_id, project_id, title, content, introduction, payment_schedule, terms, status, created_at, updated_at, deleted_at' },
+        { key: 'contract_signatures', columns: 'id, workspace_id, contract_id, signature_name, signature_image, signature_type, signature_date, ip_address, created_at' },
+        { key: 'deliverables', columns: 'id, workspace_id, project_id, name, file_url, file_type, file_size, uploaded_at, downloaded_at, created_at, deleted_at' },
+        { key: 'proposals', columns: 'id, workspace_id, project_id, introduction, scope, deliverables, timeline, pricing, revision_policy, terms, status, client_feedback, created_at, updated_at, deleted_at' },
+        { key: 'project_briefs', columns: 'id, workspace_id, project_id, description, goals, deadline, budget, references, attachments, status, client_feedback, client_feedback_at, submitted_at, created_at, updated_at, deleted_at' },
+        { key: 'payment_attempts', columns: 'id, payment_request_id, workspace_id, invoice_id, utr_number, amount, status, rejection_reason, screenshot_url, notes, attempted_at' },
+      ] as const;
+      const rowsByTable = new Map<string, Record<string, unknown>[]>();
+      // Bound concurrent PostgREST work; each table fetch may itself request
+      // several 1000-row pages in small parallel batches.
+      for (let start = 0; start < backupTables.length; start += 3) {
+        const batch = backupTables.slice(start, start + 3);
+        const results = await Promise.all(batch.map(table => fetchAllRows(table.key, table.columns, workspaceId)));
+        batch.forEach((table, index) => {
+          const rows = results[index];
+          if (rows) rowsByTable.set(table.key, rows);
+        });
+      }
+      const rows = (table: string) => rowsByTable.get(table) ?? [];
+      const clients = rows('clients');
+      const projects = rows('projects');
+      const invoices = rows('invoices');
+      const payments = rows('payments');
+      const invoiceItems = rows('invoice_items');
+      const contracts = rows('contracts');
+      const contractSignatures = rows('contract_signatures');
+      const deliverables = rows('deliverables');
+      const proposals = rows('proposals');
+      const briefs = rows('project_briefs');
+      const paymentAttempts = rows('payment_attempts');
 
       const backup = {
         ujrat_schema_version: '1.0',

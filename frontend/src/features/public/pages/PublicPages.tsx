@@ -151,7 +151,7 @@ export const PrivacyPage: React.FC = () => (
           3. User Rights, Erasure &amp; Database Security
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
-          All workspace data is strictly isolated using PostgreSQL Row-Level Security (RLS) policies. You can access, correct, and export your profile and workspace data from workspace Settings. To request erasure of personal data (such as profile details and non-statutory account information), email us at support@ninety5.in and we will action the request subject to the retention rules below. Invoice and other legally required GST billing records are retained for the applicable statutory retention period (e.g., up to 6 years under Indian GST laws). Retained records remain access-restricted and are anonymized or deleted once statutory retention requirements expire. Deliverables uploaded to storage buckets remain encrypted and inaccessible to unauthorized parties.
+          All workspace data is strictly isolated using PostgreSQL Row-Level Security (RLS) policies. You can access, correct, and export your profile and workspace data from workspace Settings. To request erasure of personal data (such as profile details and non-statutory account information), email us at contact@ninety5.in and we will action the request subject to the retention rules below. Invoice and other legally required GST billing records are retained for the applicable statutory retention period (e.g., up to 6 years under Indian GST laws). Retained records remain access-restricted and are anonymized or deleted once statutory retention requirements expire. Deliverables uploaded to storage buckets remain encrypted and inaccessible to unauthorized parties.
         </p>
       </section>
 
@@ -162,7 +162,7 @@ export const PrivacyPage: React.FC = () => (
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
           In accordance with the Information Technology Rules, 2021 and DPDP guidelines, you may contact our designated Grievance Officer regarding any data privacy or account integrity concerns at{' '}
           <code className="text-primary text-[12.5px] bg-primary-subtle px-1.5 py-0.5 rounded">
-            support@ninety5.in
+            contact@ninety5.in
           </code>
           . Unresolved grievances may be escalated to the Data Protection Board of India pursuant to applicable rules.
         </p>
@@ -928,10 +928,10 @@ export const ContactPage: React.FC = () => (
           </p>
         </div>
         <a
-          href="mailto:support@ninety5.in"
+          href="mailto:contact@ninety5.in"
           className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:underline underline-offset-4"
         >
-          support@ninety5.in <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+          contact@ninety5.in <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>
     </article>
@@ -946,7 +946,7 @@ export const StatusPage: React.FC = () => (
       <PublicHeader
         eyebrow="Status"
         title="Service Status"
-        description="Ujrat runs on managed Cloudflare and Supabase infrastructure. Report an outage or degraded service to support@ninety5.in."
+        description="Ujrat runs on managed Cloudflare and Supabase infrastructure. Report an outage or degraded service to contact@ninety5.in."
       />
     }
   >
@@ -960,7 +960,7 @@ export const StatusPage: React.FC = () => (
       <div className="p-5 border border-[#BBF7D0] bg-[#ECFDF5] rounded-[6px] flex items-start gap-3">
         <Activity className="h-5 w-5 text-[#15803D] shrink-0 mt-0.5" aria-hidden="true" />
         <span className="text-[14px] font-medium text-[#15803D] leading-relaxed">
-          No platform-wide incidents are currently known. If something is not working for your account, email support@ninety5.in with the time and page involved so we can investigate.
+          No platform-wide incidents are currently known. If something is not working for your account, email contact@ninety5.in with the time and page involved so we can investigate.
         </span>
       </div>
     </article>

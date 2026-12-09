@@ -18,7 +18,7 @@ import { Printer, Check, Link, AlertCircle, TrendingUp, ShieldCheck, Download, M
 import { Input, Textarea, CurrencyInput } from '@/shared/ui/Input';
 import { useProjects } from '@/features/projects';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
-import { exportGstr1Csv } from '@/shared/utils/csvExport';
+import { createGstr1CsvWriter } from '@/shared/utils/csvExport';
 import { generateInvoiceWhatsAppUrl } from '@/shared/utils/whatsappShare';
 import { formatIndianDate } from '@/shared/utils/date';
 import { formatCurrency } from '@/shared/utils/currency';
@@ -171,7 +171,8 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       const issued = ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'];
       const first = await InvoiceService.listInvoices(workspaceId, { page: 1, pageSize: 1000 });
       if (first.success === false) throw first.error;
-      const allInvoices: InvoiceWithItems[] = [...first.data.data.filter(i => issued.includes(i.status))];
+      const csv = createGstr1CsvWriter();
+      csv.append(first.data.data.filter(i => issued.includes(i.status)));
       const totalPages = first.data.totalPages || 1;
       for (let start = 2; start <= totalPages; start += 5) {
         const batch = await Promise.all(
@@ -179,15 +180,15 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         );
         for (const res of batch) {
           if (res.success === false) throw res.error;
-          allInvoices.push(...res.data.data.filter(i => issued.includes(i.status)));
+          csv.append(res.data.data.filter(i => issued.includes(i.status)));
         }
       }
-      if (allInvoices.length === 0) {
+      if (csv.count === 0) {
         addToast('warning', 'No Invoices', 'There are no issued invoices available to export.');
         return;
       }
-      exportGstr1Csv(allInvoices);
-      addToast('success', 'GSTR-1 Export Generated', `Exported ${allInvoices.length} invoices to CSV.`);
+      csv.download();
+      addToast('success', 'GSTR-1 Export Generated', `Exported ${csv.count} invoices to CSV.`);
     } catch (err: any) {
       addToast('error', 'Export Failed', err.message);
     }

@@ -145,17 +145,16 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
             </button>
           ) : (
             <>
-              <button
-                type="button"
-                onClick={() => void navigate('/login')}
-                className={`h-9 rounded-[3px] px-4.5 text-[12px] font-medium transition-colors cursor-pointer ${
+              <Link
+                to="/login"
+                className={`text-[12.5px] font-medium transition-colors cursor-pointer ${
                   overHero
-                    ? 'border border-white/35 bg-transparent text-white hover:bg-white/10'
-                    : 'border border-border bg-white text-foreground hover:bg-surface'
+                    ? 'text-white/85 hover:text-white'
+                    : 'text-[#4B5563] hover:text-[#111827]'
                 }`}
               >
                 Login
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() => void navigate('/signup')}
@@ -348,15 +347,11 @@ export const PublicFooter: React.FC<{ tagline: string; variant: 'landing' | 'pub
             <UjratLogo size={25} showText forceDark />
             <p className="text-[13.5px] text-white/85 leading-[1.6] max-w-sm m-0">{tagline}</p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/8 px-3 py-1 font-mono text-[11px] text-white">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#86EFAC]" aria-hidden="true" />
-                <span>INR · GST · Direct UPI</span>
-              </span>
               <a
-                href="mailto:support@ninety5.in"
+                href="mailto:contact@ninety5.in"
                 className="text-[12.5px] font-medium text-[#A7F3D0] hover:text-white transition-colors"
               >
-                support@ninety5.in
+                contact@ninety5.in
               </a>
             </div>
           </div>

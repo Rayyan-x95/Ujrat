@@ -98,7 +98,10 @@ const baseHtml = readFileSync(source, 'utf8');
 // Those paths rewrite here, so they never hydrate against marketing markup.
 // Header rules match the request path, not the rewrite target, so noindex has to
 // live in the document.
-const appShell = setMeta(baseHtml, 'name', 'robots', 'noindex, follow');
+const appShell = setMeta(baseHtml, 'name', 'robots', 'noindex, follow')
+  // Workspace/auth routes do not render the marketing serif or mono face.
+  // Avoid fetching those fonts on every app entry and fallback route.
+  .replace(/<link\b(?=[^>]*href="\/fonts\/(?:newsreader-latin|jetbrains-mono-latin-var)\.woff2")[^>]*>\s*/g, '');
 writeFileSync(join(distDir, 'app.html'), appShell);
 // Cloudflare Pages fallback: served at the REQUESTED url for unmatched
 // routes, so the router sees the real path (/login, /dashboard…). Rewrites
