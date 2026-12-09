@@ -105,6 +105,28 @@ writeFileSync(join(distDir, 'app.html'), appShell);
 // to /app.html do not work on Pages: .html targets canonicalize to the
 // extensionless URL (308 → /app) and the router 404s.
 writeFileSync(join(distDir, '200.html'), appShell);
+
+// Pages falls back to the prerendered root document for extensionless paths.
+// Give auth entry points exact static SPA shells so they never hydrate against
+// the marketing page markup before React Router renders the requested route.
+const APP_ENTRY_ROUTES = [
+  { path: '/login', title: 'Sign In | Ujrat' },
+  { path: '/signup', title: 'Create Account | Ujrat' },
+  { path: '/forgot', title: 'Reset Password | Ujrat' },
+  { path: '/reset', title: 'Choose New Password | Ujrat' },
+  { path: '/dashboard', title: 'Dashboard | Ujrat' },
+  { path: '/clients', title: 'Clients | Ujrat' },
+  { path: '/projects', title: 'Projects | Ujrat' },
+  { path: '/invoices', title: 'Invoices | Ujrat' },
+  { path: '/payments', title: 'Payments | Ujrat' },
+  { path: '/settings', title: 'Settings | Ujrat' },
+];
+for (const route of APP_ENTRY_ROUTES) {
+  const routeShell = appShell.replace(/<title>.*?<\/title>/s, `<title>${esc(route.title)}</title>`);
+  const routeFile = join(distDir, route.path.slice(1), 'index.html');
+  mkdirSync(dirname(routeFile), { recursive: true });
+  writeFileSync(routeFile, routeShell);
+}
 let withContent = 0;
 for (const route of ROUTES) {
   let html = renderRoute(baseHtml, route);

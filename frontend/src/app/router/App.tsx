@@ -95,7 +95,8 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
   };
 
   const guestOnly = (element: React.ReactNode) => {
-    if (authLoading) return <RouteLoader />;
+    // Keep sign-in and recovery forms available while the local session is
+    // checked. If a session is found, the redirect below replaces the form.
     return !user ? <>{element}</> : <Navigate to="/dashboard" replace />;
   };
 

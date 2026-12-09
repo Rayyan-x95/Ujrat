@@ -42,7 +42,10 @@ if (sentryDsn) {
 const APP_ROUTE = /^\/(?:dashboard|clients|projects|invoices|payments|settings|login|signup|forgot|reset|portal|waitlist)(?:\/|$)/;
 
 async function preloadPublicPages(): Promise<PreloadedPublicPages | undefined> {
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const pathname = window.location.pathname;
+  let pathEnd = pathname.length;
+  while (pathEnd > 0 && pathname[pathEnd - 1] === '/') pathEnd -= 1;
+  const path = pathname.slice(0, pathEnd) || '/';
   if (APP_ROUTE.test(path)) return undefined;
   if (path === '/') {
     const { LandingPage } = await import('@/features/landing/pages/LandingPage');
@@ -52,6 +55,7 @@ async function preloadPublicPages(): Promise<PreloadedPublicPages | undefined> {
 }
 
 async function bootstrap() {
+  const isAppRoute = APP_ROUTE.test(window.location.pathname);
   const preloaded = await preloadPublicPages();
   const container = document.getElementById('root')!;
   const app = (
@@ -62,7 +66,7 @@ async function bootstrap() {
 
   // Prerendered routes arrive with real HTML (see scripts/prerender.mjs); hydrate
   // those so the static content is not thrown away on first paint.
-  if (container.hasChildNodes()) {
+  if (container.hasChildNodes() && !isAppRoute) {
     hydrateRoot(container, app);
   } else {
     createRoot(container).render(app);
