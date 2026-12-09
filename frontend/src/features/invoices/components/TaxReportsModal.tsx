@@ -137,7 +137,6 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[3px] animate-fade-in" style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}>
-      <button type="button" tabIndex={-1} aria-label="Close tax reports" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
       <div
         ref={dialogRef}
         tabIndex={-1}
@@ -303,6 +302,7 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
           <Button type="button" variant="outline" size="sm" onClick={onClose}>Close Report</Button>
         </div>
       </div>
+      <button type="button" tabIndex={-1} aria-label="Dismiss tax reports backdrop" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
     </div>
   );
 };

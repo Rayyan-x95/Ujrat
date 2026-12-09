@@ -76,7 +76,6 @@ export const Dialog: React.FC<DialogProps> = ({
 
   return (
     <div ref={overlayRef} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-[3px] animate-fade-in" style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}>
-      <button type="button" tabIndex={-1} aria-label="Close dialog" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
       <div
         ref={dialogRef}
         className={`relative z-10 w-full ${sizeClasses[size]} bg-card border border-border rounded-t-2xl sm:rounded-xl shadow-dialog flex flex-col animate-scale-in max-h-[90vh] sm:max-h-[82vh]`}
@@ -125,6 +124,7 @@ export const Dialog: React.FC<DialogProps> = ({
           </div>
         )}
       </div>
+      <button type="button" tabIndex={-1} aria-label="Dismiss dialog backdrop" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
     </div>
   );
 };
