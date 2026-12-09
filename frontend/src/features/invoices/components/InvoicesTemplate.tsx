@@ -14,7 +14,7 @@ import { PaymentRepository } from '@/features/payments/repositories/PaymentRepos
 import { useWorkspaceSettings } from '@/features/settings';
 import { track } from '@/shared/lib/analytics';
 import type { Invoice, InvoiceWithItems } from '@/shared/types';
-import { Printer, Check, Link, AlertCircle, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, FileText, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X } from 'lucide-react';
+import { Printer, Check, Link, AlertCircle, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, FileText, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X, Mail } from 'lucide-react';
 import { Input, Textarea, CurrencyInput } from '@/shared/ui/Input';
 import { useProjects } from '@/features/projects';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -74,6 +74,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [deleting, setDeleting] = useState(false);
   const [invoiceToEdit, setInvoiceToEdit] = useState<InvoiceWithItems | null>(null);
   const [issuingId, setIssuingId] = useState<string | null>(null);
+  const [emailingId, setEmailingId] = useState<string | null>(null);
   const [, setEditLoading] = useState(false);
   const [editDate, setEditDate] = useState('');
   const [editDue, setEditDue] = useState('');
@@ -266,6 +267,21 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     }
   }, [regeneratePortalToken, addToast]);
 
+  const handleEmailInvoice = useCallback(async (row: InvoiceWithItems) => {
+    if (emailingId) return;
+    try {
+      setEmailingId(row.id);
+      const res = await InvoiceService.emailInvoiceToClient(row.id);
+      if (res.success === false) throw res.error;
+      track('invoice_emailed');
+      addToast('success', 'Invoice Emailed', `${row.invoice_number} was emailed to your client with a portal link.`);
+    } catch (e) {
+      addToast('error', 'Email Failed', (e as Error).message);
+    } finally {
+      setEmailingId(null);
+    }
+  }, [emailingId, addToast]);
+
   const startEditInvoice = useCallback(async (row: InvoiceWithItems) => {
     try {
       setEditLoading(true);
@@ -391,6 +407,14 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           { label: 'View details', icon: <Link className="h-3.5 w-3.5" />, onClick: () => onShowInvoiceDetail(row.id) },
           { label: 'Print', icon: <Printer className="h-3.5 w-3.5" />, onClick: () => void handlePrintInvoice(row) },
         ];
+        if (row.status !== 'draft') {
+          secondary.push({
+            label: 'Email to client',
+            icon: <Mail className="h-3.5 w-3.5" />,
+            disabled: emailingId === row.id,
+            onClick: () => void handleEmailInvoice(row),
+          });
+        }
         if (row.status === 'draft') {
           secondary.push(
             { label: 'Edit draft', icon: <Pencil className="h-3.5 w-3.5" />, onClick: () => void startEditInvoice(row) },

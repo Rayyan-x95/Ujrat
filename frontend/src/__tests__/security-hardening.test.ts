@@ -63,6 +63,10 @@ const INVOICE_REPO_SRC = readFileSync(
   path.join(FRONTEND, 'src/features/invoices/repositories/InvoiceRepository.ts'),
   'utf8'
 );
+const SEND_INVOICE_EMAIL_SRC = readFileSync(
+  path.join(BACKEND, 'supabase/functions/send-invoice-email/index.ts'),
+  'utf8'
+);
 
 describe('F1/F2 — gateway webhook settlement is authenticated and schema-correct', () => {
   it('payment-webhook fails closed when no webhook secret is configured', () => {
@@ -265,8 +269,8 @@ describe('RLS baseline posture remains intact', () => {
   });
 });
 
-describe('F8/F15 — no email dispatch surface remains', () => {
-  it('send-email function is removed (no emails sent)', () => {
+describe('F8/F15 — email dispatch stays explicit and server-minted', () => {
+  it('the generic send-email function and its portal caller stay removed', () => {
     // send-email edge function was deleted locally; PortalService no longer invokes it.
     const portalService = readFileSync(
       path.join(FRONTEND, 'src/features/portal/services/PortalService.ts'),
@@ -274,6 +278,19 @@ describe('F8/F15 — no email dispatch surface remains', () => {
     );
     expect(portalService).not.toContain("invoke('send-email'");
     expect(portalService).toContain("invoke('create-signed-url'");
+  });
+
+  it('invoice email requires a caller JWT and mints the portal link server-side', () => {
+    // No anonymous send surface: a missing or invalid bearer is rejected.
+    expect(SEND_INVOICE_EMAIL_SRC).toContain("req.headers.get('authorization')");
+    expect(SEND_INVOICE_EMAIL_SRC).toContain('auth.getUser(accessToken)');
+    // The link is created inside the function, never accepted from the client.
+    expect(SEND_INVOICE_EMAIL_SRC).toContain('/portal/${rawToken}');
+    expect(SEND_INVOICE_EMAIL_SRC).not.toMatch(/bodyData as \{ (url|portalUrl)/);
+    // Inert until Resend is configured.
+    expect(SEND_INVOICE_EMAIL_SRC).toMatch(/if \(!resendApiKey \|\| !fromAddress \|\| !appUrl\)[\s\S]{0,120}503/);
+    // Drafts and cancelled invoices are never emailed.
+    expect(SEND_INVOICE_EMAIL_SRC).not.toMatch(/SENDABLE_STATUSES = new Set\(\[[^\]]*'(draft|cancelled)'/);
   });
 
   it('error responses never reflect internal/provider messages', () => {

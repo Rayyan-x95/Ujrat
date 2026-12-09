@@ -174,10 +174,11 @@ export class AuthService {
     }
   }
 
-  static async resetPassword(email: string): Promise<Result<any>> {
+  static async resetPassword(email: string, captchaToken?: string): Promise<Result<any>> {
     try {
       const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/reset`
+        redirectTo: `${window.location.origin}/reset`,
+        ...(captchaToken ? { captchaToken } : {}),
       });
       if (error) return { success: false, error: new Error(error.message) };
       return { success: true, data };

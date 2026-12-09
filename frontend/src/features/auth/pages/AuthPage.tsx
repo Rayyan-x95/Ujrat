@@ -61,7 +61,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       return;
     }
 
-    if ((mode === 'signin' || mode === 'signup') && CAPTCHA_REQUIRED && !captchaToken) {
+    if (mode !== 'reset' && CAPTCHA_REQUIRED && !captchaToken) {
       addToast('warning', 'Captcha Required', 'Please complete the captcha verification.');
       return;
     }
@@ -103,8 +103,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         }
       } else if (mode === 'forgot') {
         setAuthLoading(true);
-        const res = await resetPassword(authEmail);
+        const res = await resetPassword(authEmail, captchaToken ?? undefined);
         if (res.success) {
+          // Turnstile tokens are single-use: a second "Send Recovery Email"
+          // on the same page needs a fresh widget.
+          setCaptchaToken(null);
+          setCaptchaResetKey((k) => k + 1);
           addToast('success', 'Reset Email Dispatched', 'Please check your inbox for password reset instructions.');
         } else {
           throw res.error;
@@ -251,7 +255,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           </div>
 
           <div className="space-y-3 pt-3">
-            {(mode === 'signin' || mode === 'signup') && (
+            {mode !== 'reset' && (
               <CaptchaWidget key={captchaResetKey} onToken={setCaptchaToken} />
             )}
             <Button

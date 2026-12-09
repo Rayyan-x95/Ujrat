@@ -33,6 +33,27 @@ export class InvoiceService {
     }
   }
 
+  /** Emails the client a freshly minted portal link for an already-issued invoice. */
+  static async emailInvoiceToClient(invoiceId: string): Promise<Result<void>> {
+    try {
+      const { data, error } = await supabase.functions.invoke('send-invoice-email', {
+        body: { invoiceId },
+      });
+      if (error) {
+        // Surface the function's message (e.g. "Email sending is not configured").
+        const context = (error as any).context;
+        const payload = context && typeof context.json === 'function'
+          ? await context.json().catch(() => null)
+          : null;
+        throw new Error(payload?.error || error.message || 'Could not send email');
+      }
+      if (!data?.sent) throw new Error('Could not send email');
+      return { success: true, data: undefined };
+    } catch (e: any) {
+      return { success: false, error: e };
+    }
+  }
+
   static async getInvoiceDetails(workspaceId: string, id: string): Promise<Result<InvoiceWithItems | null>> {
     try {
       const data = await InvoiceRepository.getById(workspaceId, id);
