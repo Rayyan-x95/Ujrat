@@ -171,11 +171,20 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != ''
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy frontend/dist --project-name=ujrat --branch=${{ steps.branch.outputs.value }}
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          DEPLOY_BRANCH: ${{ steps.branch.outputs.value }}
+        run: |
+          status=0
+          npx --yes wrangler@3 pages deploy frontend/dist \
+            --project-name=ujrat --branch="$DEPLOY_BRANCH" --commit-dirty=true > deploy.log 2>&1 || status=$?
+          tail -n 30 deploy.log
+          if [ "$status" -ne 0 ]; then
+            # Logs are not public on private-repo runs; annotations are.
+            echo "::error::wrangler pages deploy failed (exit $status): $(tail -n 6 deploy.log | tr '\n' ' ' | head -c 500)"
+            exit "$status"
+          fi
 
       - name: Deploy skipped (no token secret)
         if: env.CLOUDFLARE_API_TOKEN == '' && github.event_name != 'push'
