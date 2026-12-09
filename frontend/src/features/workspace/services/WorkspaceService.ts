@@ -23,7 +23,20 @@ export class WorkspaceService {
     try {
       // slug is NOT NULL with no default; the signup trigger supplies one,
       // so this fallback path must too or the insert always fails.
-      const slugBase = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'workspace';
+      let slugBase = '';
+      let previousWasSeparator = true;
+      for (const character of name.toLowerCase()) {
+        const isAsciiAlphaNumeric = character >= 'a' && character <= 'z' || character >= '0' && character <= '9';
+        if (isAsciiAlphaNumeric) {
+          slugBase += character;
+          previousWasSeparator = false;
+        } else if (!previousWasSeparator) {
+          slugBase += '-';
+          previousWasSeparator = true;
+        }
+      }
+      if (slugBase.endsWith('-')) slugBase = slugBase.slice(0, -1);
+      slugBase ||= 'workspace';
       const slug = `${slugBase}-${crypto.randomUUID().slice(0, 8)}`;
       const { data, error } = await supabase
         .from('workspaces')

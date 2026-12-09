@@ -67,7 +67,7 @@ function formatIndianNumberGroup(n: number): string {
  * e.g., 11800 -> "Eleven Thousand Eight Hundred Rupees Only"
  */
 export function numberToIndianRupeeWords(num: number): string {
-  if (isNaN(num)) return 'Zero Rupees Only';
+  if (Number.isNaN(num)) return 'Zero Rupees Only';
   if (!Number.isFinite(num)) throw new RangeError('Amount must be a finite number');
 
   const isNegative = num < 0;

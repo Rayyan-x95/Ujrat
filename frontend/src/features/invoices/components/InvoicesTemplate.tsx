@@ -94,7 +94,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
   const handlePickProject = (id: string) => {
     setShowPicker(false);
-    navigate(`/projects/${id}?tab=invoices&generate=true`);
+    void navigate(`/projects/${id}?tab=invoices&generate=true`);
   };
 
   const fallbackMetrics = useMemo(() => {
@@ -231,7 +231,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
   const handleShareUpi = async (row: InvoiceWithItems) => {
     if (!vpa) {
-      handleWhatsAppShare(row);
+      void handleWhatsAppShare(row);
       return;
     }
     try {
@@ -252,7 +252,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       window.open(upiLink, '_blank', 'noopener,noreferrer');
     } catch {
       // Fall through to wa.me fallback
-      handleWhatsAppShare(row);
+      void handleWhatsAppShare(row);
     }
   };
 
@@ -331,13 +331,13 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       .filter(l => l.description.trim())
       .map(l => ({
         description: l.description.trim(),
-        quantity: parseFloat(l.quantity) || 0,
-        rate: parseFloat(l.rate) || 0,
-        gst_rate: parseFloat(l.gst_rate) || 0,
+        quantity: Number.parseFloat(l.quantity) || 0,
+        rate: Number.parseFloat(l.rate) || 0,
+        gst_rate: Number.parseFloat(l.gst_rate) || 0,
         hsn_code: l.hsn_code.trim() || null,
         unit: l.unit.trim() || 'NOS',
-        cess_rate: parseFloat(l.cess_rate) || 0,
-        discount_amount: parseFloat(l.discount_amount) || 0,
+        cess_rate: Number.parseFloat(l.cess_rate) || 0,
+        discount_amount: Number.parseFloat(l.discount_amount) || 0,
       }));
     if (items.length === 0) {
       addToast('warning', 'Validation Warning', 'At least one line item with a description is required.');
@@ -362,15 +362,15 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   };
 
   const columns: ColumnDef<InvoiceWithItems>[] = [
-    { 
-      key: 'invoice_number', 
-      header: 'Invoice #', 
-      sortable: true, 
-      render: row => <span className="font-mono text-xs text-primary font-semibold whitespace-nowrap">{row.invoice_number}</span> 
+    {
+      key: 'invoice_number',
+      header: 'Invoice #',
+      sortable: true,
+      render: row => <span className="font-mono text-xs text-primary font-semibold whitespace-nowrap">{row.invoice_number}</span>
     },
-    { 
-      key: 'status', 
-      header: 'Status', 
+    {
+      key: 'status',
+      header: 'Status',
       render: row => (
         <span className="inline-flex items-center gap-1.5">
           <InvoiceStatusBadge status={row.status} />
@@ -378,32 +378,32 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         </span>
       )
     },
-    { 
-      key: 'invoice_date', 
-      header: 'Issue Date', 
-      render: row => <span>{formatIndianDate(row.invoice_date)}</span> 
+    {
+      key: 'invoice_date',
+      header: 'Issue Date',
+      render: row => <span>{formatIndianDate(row.invoice_date)}</span>
     },
-    { 
-      key: 'due_date', 
-      header: 'Due Date', 
-      render: row => <span>{formatIndianDate(row.due_date)}</span> 
+    {
+      key: 'due_date',
+      header: 'Due Date',
+      render: row => <span>{formatIndianDate(row.due_date)}</span>
     },
-    { 
-      key: 'total', 
-      header: 'Total Value', 
-      align: 'right', 
+    {
+      key: 'total',
+      header: 'Total Value',
+      align: 'right',
       sortable: true,
       render: row => <span className="font-semibold text-foreground font-mono">{formatCurrency(row.total)}</span>
     },
-    { 
-      key: 'actions', 
-      header: 'Actions', 
+    {
+      key: 'actions',
+      header: 'Actions',
       align: 'right',
       render: row => {
         const secondary: OverflowMenuItem[] = [
           { label: 'Copy UPI ID', icon: <Copy className="h-3.5 w-3.5" />, onClick: () => void handleCopyUpiId() },
           { label: 'Share payment link', icon: <Share2 className="h-3.5 w-3.5" />, disabled: settingsLoading, onClick: () => void handleShareUpi(row) },
-          { label: 'Share on WhatsApp', icon: <MessageSquareShare className="h-3.5 w-3.5 text-success" />, onClick: () => handleWhatsAppShare(row) },
+          { label: 'Share on WhatsApp', icon: <MessageSquareShare className="h-3.5 w-3.5 text-success" />, onClick: () => void handleWhatsAppShare(row) },
           { label: 'View details', icon: <Link className="h-3.5 w-3.5" />, onClick: () => onShowInvoiceDetail(row.id) },
           { label: 'Print', icon: <Printer className="h-3.5 w-3.5" />, onClick: () => void handlePrintInvoice(row) },
         ];
@@ -539,10 +539,10 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           title: "No Invoices Generated Yet",
           description: "Invoices are generated directly from milestone deliverables inside your project workspaces.",
           action: (
-            <Button 
-              variant="primary" 
-              size="sm" 
-              onClick={() => navigate('/projects')} 
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void navigate('/projects')}
               icon={<Briefcase className="h-4 w-4" />}
             >
               View Active Projects
@@ -745,7 +745,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           {projects.length === 0 ? (
             <div className="space-y-3">
               <p className="text-small text-muted-foreground m-0">No projects yet. Create a project first, then generate an invoice from it.</p>
-              <Button variant="primary" size="sm" onClick={() => { setShowPicker(false); navigate('/projects'); }}>View Projects</Button>
+              <Button variant="primary" size="sm" onClick={() => { setShowPicker(false); void navigate('/projects'); }}>View Projects</Button>
             </div>
           ) : (
             projects.map(p => (

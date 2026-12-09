@@ -25,8 +25,8 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -37,8 +37,8 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -48,8 +48,8 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
       if (res.success === false) throw res.error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 

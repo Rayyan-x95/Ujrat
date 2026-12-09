@@ -15,8 +15,11 @@
 
 const BASE_HEADERS = 'authorization, x-client-info, apikey, content-type';
 
-function normalizeOrigin(value: string): string {
-  return value.trim().replace(/\/+$/, '');
+export function normalizeOrigin(value: string): string {
+  const trimmed = value.trim();
+  let end = trimmed.length;
+  while (end > 0 && trimmed[end - 1] === '/') end -= 1;
+  return trimmed.slice(0, end);
 }
 
 export function getCorsHeaders(req: Request, extraHeaders = ''): Record<string, string> {

@@ -27,6 +27,30 @@ import {
 import { toPaise, fromPaise } from '@/shared/utils/currency';
 export { toPaise, fromPaise };
 
+function hasWordBoundaryMatch(text: string, phrase: string): boolean {
+  let index = text.indexOf(phrase);
+  while (index !== -1) {
+    const before = index === 0 ? '' : text[index - 1] ?? '';
+    const afterIndex = index + phrase.length;
+    const after = afterIndex >= text.length ? '' : text[afterIndex] ?? '';
+    const isWord = (character: string) => character.toLowerCase() !== character.toUpperCase() || (character >= '0' && character <= '9');
+    if ((!before || !isWord(before)) && (!after || !isWord(after))) return true;
+    index = text.indexOf(phrase, index + 1);
+  }
+  return false;
+}
+
+function removeParentheticalSuffixes(value: string): string {
+  let result = '';
+  let depth = 0;
+  for (const character of value) {
+    if (character === '(') { depth += 1; continue; }
+    if (character === ')' && depth > 0) { depth -= 1; continue; }
+    if (depth === 0) result += character;
+  }
+  return result.trim();
+}
+
 export function extractStateCode(gstin?: string | null, stateName?: string | null): string | null {
   if (gstin && /^\d{2}/.test(gstin.trim())) {
     const code = gstin.trim().substring(0, 2);
@@ -45,13 +69,13 @@ export function extractStateCode(gstin?: string | null, stateName?: string | nul
     let maxMatchLen = 0;
     for (const [name, code] of Object.entries(STATE_NAME_TO_CODE)) {
       if (name.includes('(legacy)') || name.includes('(old)')) continue;
-      const cleanName = name.replace(/\s*\([^)]*\)/g, '').trim();
+      const cleanName = removeParentheticalSuffixes(name);
       const isMatch =
         normalized === cleanName ||
         normalized.startsWith(cleanName + ' ') ||
         cleanName.startsWith(normalized + ' ') ||
-        new RegExp(`\\b${cleanName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(normalized) ||
-        new RegExp(`\\b${normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(cleanName);
+        hasWordBoundaryMatch(normalized, cleanName.toLowerCase()) ||
+        hasWordBoundaryMatch(cleanName.toLowerCase(), normalized);
 
       if (isMatch) {
         if (cleanName.length > maxMatchLen) {
@@ -601,8 +625,8 @@ export function calculateInvoiceTax(input: InvoiceTaxCalculationInput): InvoiceT
 // ==========================================
 
 function computeFinancialYearLabel(startDate: string): string {
-  const startYear = parseInt(startDate.substring(0, 4), 10) || 2026;
-  const startMonth = parseInt(startDate.substring(5, 7), 10) || 4;
+  const startYear = Number.parseInt(startDate.substring(0, 4), 10) || 2026;
+  const startMonth = Number.parseInt(startDate.substring(5, 7), 10) || 4;
   const fyStart = startMonth >= 4 ? startYear : startYear - 1;
   const fyEnd = (fyStart + 1).toString().slice(-2);
   return `FY ${fyStart}-${fyEnd}`;

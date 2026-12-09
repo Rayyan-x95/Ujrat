@@ -94,7 +94,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           id: projectToEdit.id,
           name,
           client_id: clientId,
-          budget: parseFloat(budget) || 0,
+          budget: Number.parseFloat(budget) || 0,
           timeline_start: startDate || null,
           timeline_end: endDate || null,
         });
@@ -104,7 +104,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
         await addProject({
           name,
           client_id: clientId,
-          budget: parseFloat(budget) || 0,
+          budget: Number.parseFloat(budget) || 0,
           timeline_start: startDate || null,
           timeline_end: endDate || null,
           notes: '',
@@ -113,7 +113,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
         addToast('success', 'Project Created', `${name} project added to pipeline.`);
       }
       setShowAdd(false);
-      
+
       // Reset
       setName('');
       setClientId('');
@@ -154,12 +154,13 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
 
   const columns: ColumnDef<ProjectWithClient>[] = React.useMemo(() => [
     {
-      key: 'name', 
-      header: 'Project Pipeline', 
+      key: 'name',
+      header: 'Project Pipeline',
       sortable: true,
       render: row => (
-        <div 
-          className="flex items-center gap-3 cursor-pointer group py-0.5" 
+        <button
+          type="button"
+          className="flex w-full items-center gap-3 cursor-pointer group py-0.5 text-left bg-transparent border-0"
           onClick={() => onSelectProject(row.id)}
         >
           <div className="h-8.5 w-8.5 rounded-lg bg-primary-subtle border border-primary/15 flex items-center justify-center group-hover:bg-primary-muted transition-colors shrink-0">
@@ -172,11 +173,11 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
               <span className="truncate">{row.timeline_end ? `Due ${new Date(row.timeline_end).toLocaleDateString('en-IN')}` : 'Open timeline'}</span>
             </p>
           </div>
-        </div>
+        </button>
       ),
     },
     {
-      key: 'client', 
+      key: 'client',
       header: 'Linked Client',
       render: row => {
         const clientName = row.clients?.name || 'Unknown Client';
@@ -188,42 +189,42 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
         );
       },
     },
-    { 
-      key: 'status', 
-      header: 'Workflow Status', 
-      render: row => <ProjectStatusBadge status={row.status} /> 
+    {
+      key: 'status',
+      header: 'Workflow Status',
+      render: row => <ProjectStatusBadge status={row.status} />
     },
-    { 
-      key: 'budget', 
-      header: 'Project Value', 
-      align: 'right', 
-      sortable: true, 
+    {
+      key: 'budget',
+      header: 'Project Value',
+      align: 'right',
+      sortable: true,
       render: row => (
         <span className="font-mono tabular-amount font-semibold text-[13px] text-foreground">
           {formatCurrency(row.budget)}
         </span>
-      ) 
+      )
     },
     {
-      key: 'progress', 
+      key: 'progress',
       header: 'Progress',
       render: row => {
         // Single source of truth (shared with ProjectDetailsTemplate).
         const val = PROJECT_PROGRESS[row.status as ProjectStatus] ?? 0;
         return (
           <div className="w-24 select-none">
-            <ProgressBar 
-              value={val} 
-              showPercent 
-              variant={val === 100 ? 'success' : 'default'} 
+            <ProgressBar
+              value={val}
+              showPercent
+              variant={val === 100 ? 'success' : 'default'}
             />
           </div>
         );
       },
     },
     {
-      key: 'actions', 
-      header: '', 
+      key: 'actions',
+      header: '',
       align: 'right',
       render: row => (
         <div className="flex gap-1 justify-end items-center whitespace-nowrap">
@@ -288,9 +289,9 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
         title="Projects"
         description={isLoading ? 'Loading pipeline...' : `${projectsResult?.total ?? projects.length} project pipeline${(projectsResult?.total ?? projects.length) === 1 ? '' : 's'} active`}
         actions={
-          <Button 
-            variant="primary" 
-            size="sm" 
+          <Button
+            variant="primary"
+            size="sm"
             onClick={() => setShowAdd(true)}
             icon={<Plus className="h-4 w-4" />}
           >
@@ -339,19 +340,19 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           title: "No Active Projects Yet",
           description: "Initialize your first project pipeline to manage briefs, send digital proposals, execute contracts, and issue GST invoices.",
           action: clients.length === 0 ? (
-            <Button 
-              variant="primary" 
-              size="sm" 
-              onClick={() => navigate('/clients')} 
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void navigate('/clients')}
               icon={<Users className="h-4 w-4" />}
             >
               Add Client First
             </Button>
           ) : (
-            <Button 
-              variant="primary" 
-              size="sm" 
-              onClick={() => setShowAdd(true)} 
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => setShowAdd(true)}
               icon={<Plus className="h-4 w-4" />}
             >
               Create First Project
@@ -376,12 +377,12 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
               <div className="space-y-1">
                 <p className="font-semibold text-foreground m-0">No clients registered in workspace</p>
                 <p className="text-muted-foreground m-0 text-[12px]">Projects must be linked to a client contact. Add a client first before initializing a project pipeline.</p>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
+                <Button
+                  variant="outline"
+                  size="sm"
                   type="button"
                   className="mt-2"
-                  onClick={() => { setShowAdd(false); navigate('/clients'); }}
+                  onClick={() => { setShowAdd(false); void navigate('/clients'); }}
                   icon={<Users className="h-3.5 w-3.5" />}
                 >
                   Go to Clients

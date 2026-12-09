@@ -87,7 +87,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         if (res.success) {
           track('signup_completed');
           addToast('success', 'Account Created', 'Check your email to confirm registration or sign in.');
-          navigate('/login');
+          void navigate('/login');
         } else {
           throw res.error;
         }
@@ -97,7 +97,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         if (res.success) {
           addToast('success', 'Welcome back');
           await fetchSession();
-          navigate('/dashboard');
+          void navigate('/dashboard');
         } else {
           throw res.error;
         }
@@ -118,7 +118,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         const res = await updatePassword(authPassword);
         if (res.success) {
           addToast('success', 'Password Updated', 'Your password has been successfully updated.');
-          navigate('/login');
+          void navigate('/login');
         } else {
           throw res.error;
         }
@@ -147,7 +147,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-[#E6E9EF] bg-[#F8FAFC] p-1">
               <button
                 type="button"
-                onClick={() => navigate('/login')}
+                onClick={() => void navigate('/login')}
                 className={`rounded-[4px] py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
                   mode === 'signin'
                     ? 'bg-white text-[#111827] shadow-2xs font-semibold'
@@ -158,7 +158,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/signup')}
+                onClick={() => void navigate('/signup')}
                 className={`rounded-[4px] py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-white text-[#111827] shadow-2xs font-semibold'
@@ -210,12 +210,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             {(mode === 'signin' || mode === 'signup' || mode === 'reset') && (
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-[12px] font-semibold text-foreground select-none">Password</label>
+                  <label htmlFor="auth-password" className="text-[12px] font-semibold text-foreground select-none">Password</label>
                   {mode === 'signin' && (
                     <button
                       type="button"
                       className="text-[11px] text-primary hover:underline font-medium cursor-pointer"
-                      onClick={() => navigate('/forgot')}
+                      onClick={() => void navigate('/forgot')}
                     >
                       Forgot password?
                     </button>
@@ -223,6 +223,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                 </div>
                 <div className="relative">
                   <Input
+                    id="auth-password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••••••"
                     value={authPassword}
@@ -282,7 +283,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               <button
                 type="button"
                 className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
-                onClick={() => navigate('/login')}
+                onClick={() => void navigate('/login')}
               >
                 ← Back to sign in
               </button>
@@ -291,7 +292,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               <button
                 type="button"
                 className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
-                onClick={() => navigate('/login')}
+                onClick={() => void navigate('/login')}
               >
                 Cancel
               </button>

@@ -64,9 +64,9 @@ export function useInvoices(
     },
     onSuccess: () => {
       track('invoice_created', profileId);
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -78,9 +78,9 @@ export function useInvoices(
     },
     onSuccess: () => {
       track('invoice_sent', profileId);
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -92,10 +92,10 @@ export function useInvoices(
     },
     onSuccess: () => {
       track('payment_received', profileId);
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -112,9 +112,9 @@ export function useInvoices(
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -124,9 +124,9 @@ export function useInvoices(
       if (res.success === false) throw res.error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -140,10 +140,10 @@ export function useInvoices(
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -160,10 +160,10 @@ export function useInvoices(
     },
     onSuccess: () => {
       track('payment_received', profileId);
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 

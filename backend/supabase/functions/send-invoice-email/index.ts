@@ -28,6 +28,21 @@ function escapeHtml(value: string): string {
   })
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
+function isValidEmail(value: string): boolean {
+  if (!value || /\s/.test(value)) return false;
+  const at = value.indexOf('@');
+  if (at <= 0 || at !== value.lastIndexOf('@') || at === value.length - 1) return false;
+  const domain = value.slice(at + 1);
+  const dot = domain.lastIndexOf('.');
+  return dot > 0 && dot < domain.length - 1;
+}
+
 serve(async (req: Request) => {
   const corsHeaders = {
     ...getCorsHeaders(req),
@@ -46,7 +61,7 @@ serve(async (req: Request) => {
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     const resendApiKey = Deno.env.get('RESEND_API_KEY') ?? ''
     const fromAddress = Deno.env.get('RESEND_FROM') ?? ''
-    const appUrl = (Deno.env.get('APP_URL') ?? '').replace(/\/+$/, '')
+    const appUrl = stripTrailingSlashes(Deno.env.get('APP_URL') ?? '')
 
     if (!supabaseUrl || !serviceKey || !anonKey) {
       return json({ error: 'Server misconfigured: missing Supabase credentials' }, 500, corsHeaders)
@@ -134,7 +149,7 @@ serve(async (req: Request) => {
     if (!invoice.project_id || !project || !clientEmail) {
       return json({ error: 'This invoice has no project with a client email' }, 400, corsHeaders)
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+    if (!isValidEmail(clientEmail)) {
       return json({ error: 'The client email address is not valid' }, 400, corsHeaders)
     }
 

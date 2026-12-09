@@ -91,29 +91,30 @@ export const FileUploadZone: React.FC<FileUploadProps> = ({
           {label}
         </span>
       )}
-      <div
+      <input
+        ref={inputRef}
+        type="file"
+        accept={accept}
+        className="hidden"
+        onChange={e => {
+          const f = e.target.files?.[0];
+          // Clear so picking the same file again still fires onChange.
+          e.target.value = '';
+          if (f) void handleFile(f);
+        }}
+      />
+      <button
+        type="button"
         onDragOver={e => { e.preventDefault(); setDrag(true); }}
         onDragLeave={() => setDrag(false)}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
-        className={`flex flex-col items-center justify-center gap-2.5 rounded-xl p-8 cursor-pointer text-center border-2 border-dashed transition-colors ${
+        className={`flex w-full flex-col items-center justify-center gap-2.5 rounded-xl p-8 cursor-pointer text-center border-2 border-dashed transition-colors ${
           drag
             ? 'border-primary bg-primary/4'
             : 'border-border hover:border-muted-foreground/30 bg-surface/50'
         }`}
       >
-        <input
-          ref={inputRef}
-          type="file"
-          accept={accept}
-          className="sr-only"
-          onChange={e => {
-            const f = e.target.files?.[0];
-            // Clear so picking the same file again still fires onChange.
-            e.target.value = '';
-            if (f) void handleFile(f);
-          }}
-        />
         {loading ? (
           <Spinner size="md" />
         ) : (
@@ -149,7 +150,7 @@ export const FileUploadZone: React.FC<FileUploadProps> = ({
             )}
           </>
         )}
-      </div>
+      </button>
       {error && (
         <p className="text-[11px] text-destructive mt-1.5 m-0">{error}</p>
       )}

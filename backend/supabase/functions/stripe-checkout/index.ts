@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
-import { getCorsHeaders } from '../_shared/cors.ts'
+import { getCorsHeaders, normalizeOrigin } from '../_shared/cors.ts'
 import { invoiceAmountPaise } from '../_shared/stripe.ts'
 
 const ALLOWED_METHODS = 'POST, OPTIONS';
@@ -109,7 +109,7 @@ serve(async (req: Request) => {
       return json({ error: 'Invoice amount is below the ₹50 card payment minimum' }, 409, corsHeaders)
     }
 
-    const portalBaseUrl = (Deno.env.get('PORTAL_BASE_URL') || 'https://ujrat.ninety5.in').replace(/\/+$/, '')
+    const portalBaseUrl = normalizeOrigin(Deno.env.get('PORTAL_BASE_URL') || 'https://ujrat.ninety5.in')
     const portalUrl = `${portalBaseUrl}/portal/${encodeURIComponent(token)}`
 
     const params = new URLSearchParams()

@@ -40,7 +40,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   const [exportingData, setExportingData] = useState(false);
   
   const handleTabChange = (tabId: string) => {
-    navigate(`/settings/${tabId}`);
+    void navigate(`/settings/${tabId}`);
   };
 
   const { profile, settings, isLoading, updateProfile, updateSettings } = useWorkspaceSettings(workspaceId, profileId);

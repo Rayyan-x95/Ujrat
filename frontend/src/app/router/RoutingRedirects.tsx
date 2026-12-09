@@ -9,7 +9,7 @@ export const RoutingRedirects = () => {
     const params = new URLSearchParams(location.search);
     const portalToken = params.get('portal');
     if (portalToken) {
-      navigate(`/portal/${portalToken}`, { replace: true });
+      void navigate(`/portal/${portalToken}`, { replace: true });
     }
   }, [location, navigate]);
 

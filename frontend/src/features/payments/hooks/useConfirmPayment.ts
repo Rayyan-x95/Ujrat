@@ -25,10 +25,10 @@ export function useConfirmPayment(workspaceId: string, profileId: string, option
     },
     onSuccess: () => {
       track('payment_received', profileId);
-      queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['payment-counts', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['payment-counts', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
       addToast('success', 'Payment Confirmed', 'Payment verified and invoice balance updated.');
     },
     onError: (err: unknown) => {

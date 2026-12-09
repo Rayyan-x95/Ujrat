@@ -61,7 +61,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
   const handleCreate = async () => {
     try {
       setSubmitting(true);
-      const amt = parseFloat(invoiceAmount) || 0;
+      const amt = Number.parseFloat(invoiceAmount) || 0;
       await onGenerateInvoice(invoiceNo, amt, invoiceNote);
       setShowGenInvoice(false);
       setInvoiceNo(generateNewInvoiceNo(invoices));
@@ -142,9 +142,9 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
 
           {/* SAC Code Quick Selector */}
           <div>
-            <label className="block text-[11px] font-semibold text-muted-foreground mb-1.5">
+            <p className="block text-[11px] font-semibold text-muted-foreground mb-1.5">
               Suggested SAC Code (GST Compliance)
-            </label>
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {COMMON_FREELANCE_SAC_CODES.map(sac => (
                 <button
@@ -199,7 +199,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => handleWhatsAppShare(inv)}
+                    onClick={() => void handleWhatsAppShare(inv)}
                     icon={<MessageSquareShare className="h-3 w-3 text-success" />}
                     title="Share invoice on WhatsApp"
                   >

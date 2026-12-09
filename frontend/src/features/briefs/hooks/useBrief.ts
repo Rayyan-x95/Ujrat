@@ -27,7 +27,7 @@ export function useBrief(workspaceId: string, projectId: string, profileId: stri
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['brief', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['brief', workspaceId, projectId] });
     },
   });
 

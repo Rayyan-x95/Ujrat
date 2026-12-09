@@ -195,7 +195,7 @@ export class InvoiceService {
       // The invoice number's year must follow the document date, not the wall
       // clock: a backdated invoice issued in January must stay in its own FY
       // series instead of jumping a year ahead.
-      const invoiceYear = parseInt(String(validated.invoice_date).slice(0, 4), 10) || new Date().getFullYear();
+      const invoiceYear = Number.parseInt(String(validated.invoice_date).slice(0, 4), 10) || new Date().getFullYear();
       let year: number = invoiceYear;
 
       // Check if candidate invoice number already exists in this workspace
@@ -230,8 +230,8 @@ export class InvoiceService {
         if (parts.length >= 3) {
           prefix = parts[0] || 'INV';
           // A user-supplied number must never persist NaN year/serial.
-          const parsedYear = parseInt(parts[1] || '', 10);
-          const parsedSerial = parseInt(parts[2] || '', 10);
+          const parsedYear = Number.parseInt(parts[1] || '', 10);
+          const parsedSerial = Number.parseInt(parts[2] || '', 10);
           year = Number.isFinite(parsedYear) ? parsedYear : invoiceYear;
           serial_number = Number.isFinite(parsedSerial) ? parsedSerial : 0;
         }

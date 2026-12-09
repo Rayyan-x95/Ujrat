@@ -19,14 +19,18 @@ export const InvoicePrintView: React.FC = () => {
 
   useEffect(() => {
     if (!portalToken) return;
-    PortalService.getPortalData(portalToken).then(res => {
-      if (res.success) {
-        setData(res.data);
-      } else {
-        setError(res.error.message || 'Failed to load invoice details');
-      }
-      setLoading(false);
-    });
+    PortalService.getPortalData(portalToken)
+      .then(res => {
+        if (res.success) {
+          setData(res.data);
+        } else {
+          setError(res.error.message || 'Failed to load invoice details');
+        }
+      })
+      .catch((error: unknown) => {
+        setError(error instanceof Error ? error.message : 'Failed to load invoice details');
+      })
+      .finally(() => setLoading(false));
   }, [portalToken]);
 
   if (loading) {
@@ -43,7 +47,7 @@ export const InvoicePrintView: React.FC = () => {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
         <p className="text-destructive font-bold">Error loading invoice</p>
         <p className="text-xs text-muted-foreground mt-2">{error || 'Invoice not found'}</p>
-        <Button variant="outline" className="mt-4" onClick={() => navigate(-1)}>Go Back</Button>
+        <Button variant="outline" className="mt-4" onClick={() => void navigate(-1)}>Go Back</Button>
       </div>
     );
   }
@@ -54,7 +58,7 @@ export const InvoicePrintView: React.FC = () => {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
         <p className="text-destructive font-bold">Invoice Not Found</p>
         <p className="text-xs text-muted-foreground mt-2">The requested invoice could not be located in this project.</p>
-        <Button variant="outline" className="mt-4" onClick={() => navigate(-1)}>Go Back</Button>
+        <Button variant="outline" className="mt-4" onClick={() => void navigate(-1)}>Go Back</Button>
       </div>
     );
   }
@@ -169,7 +173,7 @@ export const InvoicePrintView: React.FC = () => {
     <div className="min-h-screen bg-background py-8 px-4 print:bg-white print:p-0 print:min-h-0">
       {/* Print Action Bar */}
       <div className="max-w-4xl mx-auto mb-6 flex justify-between items-center print:hidden bg-card p-4 rounded-xl border border-border shadow-xs">
-        <Button variant="outline" size="sm" onClick={() => navigate(-1)}>
+        <Button variant="outline" size="sm" onClick={() => void navigate(-1)}>
           ← Back to Portal
         </Button>
         <Button variant="primary" size="sm" onClick={handlePrint}>

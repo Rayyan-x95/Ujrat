@@ -86,7 +86,7 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
     else setLoadingSent(true);
 
     try {
-      const budgetNum = parseFloat(pricing) || 0;
+      const budgetNum = Number.parseFloat(pricing) || 0;
       await onSave({ pricing: budgetNum, introduction: introduction.trim() || undefined, scope, timeline, terms }, status);
     } finally {
       setLoadingDraft(false);

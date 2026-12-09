@@ -25,7 +25,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });
     },
   });
 
@@ -36,7 +36,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });
     },
   });
 
@@ -46,7 +46,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
       if (res.success === false) throw res.error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });
     },
   });
 

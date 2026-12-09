@@ -208,7 +208,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (addToast) {
             addToast('info', 'Recovery Mode Activated', 'Please enter your new workspace password.');
           }
-          navigate('/reset', { replace: true });
+          void navigate('/reset', { replace: true });
         }
         const typedSession = session as { user: User } | null;
         // Token refreshes happen hourly; never flip the whole app into its
@@ -289,7 +289,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setProfileId('');
     currentUserIdRef.current = null;
     if (res.success) addToast('info', 'Signed Out');
-    navigate('/login');
+    void navigate('/login');
   }, [addToast, navigate]);
 
   const signUp = useCallback(async (email: string, pass: string, name: string, captchaToken?: string) => {

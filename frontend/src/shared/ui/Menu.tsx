@@ -98,6 +98,7 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
         <div
           ref={panelRef}
           role="menu"
+          tabIndex={-1}
           aria-label={label}
           onKeyDown={onPanelKeyDown}
           style={{

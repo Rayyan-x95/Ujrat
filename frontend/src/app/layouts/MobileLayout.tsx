@@ -253,8 +253,11 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
       {drawerOpen && (
         <div className="fixed inset-0 z-50 flex">
           {/* Backdrop */}
-          <div
-            className="fixed inset-0 bg-overlay/60 backdrop-blur-xs transition-opacity animate-fade-in"
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Close navigation drawer"
+            className="fixed inset-0 bg-overlay/60 backdrop-blur-xs transition-opacity animate-fade-in cursor-default"
             onClick={() => setDrawerOpen(false)}
           />
 

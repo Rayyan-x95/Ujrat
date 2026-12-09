@@ -38,7 +38,7 @@ const entries = await readdir(migrationsDirectory, { withFileTypes: true });
 const activeMigrations = entries
   .filter((entry) => entry.isFile() && entry.name.endsWith('.sql'))
   .map((entry) => entry.name)
-  .sort();
+  .sort((left, right) => left.localeCompare(right));
 
 if (!activeMigrations.includes(baselineFilename)) {
   fail(`expected ${baselineFilename} to be present; found ${activeMigrations.join(', ') || 'none'}`);

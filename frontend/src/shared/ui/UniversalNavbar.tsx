@@ -134,7 +134,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
           {hasSession ? (
             <button
               type="button"
-              onClick={() => navigate('/dashboard')}
+              onClick={() => void navigate('/dashboard')}
               className={`h-9 rounded-[3px] px-4 text-[12px] font-medium transition-colors cursor-pointer ${
                 overHero
                   ? 'bg-white text-[#111827] hover:bg-[#EDF2FF]'
@@ -147,7 +147,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
             <>
               <button
                 type="button"
-                onClick={() => navigate('/login')}
+                onClick={() => void navigate('/login')}
                 className={`h-9 rounded-[3px] px-4.5 text-[12px] font-medium transition-colors cursor-pointer ${
                   overHero
                     ? 'border border-white/35 bg-transparent text-white hover:bg-white/10'
@@ -158,7 +158,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/signup')}
+                onClick={() => void navigate('/signup')}
                 className={`h-9 rounded-[3px] px-4.5 text-[12px] font-medium transition-colors cursor-pointer ${
                   overHero
                     ? 'bg-white text-[#111827] hover:bg-[#EDF2FF]'
@@ -241,7 +241,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
                 size="md"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  navigate('/dashboard');
+                  void navigate('/dashboard');
                 }}
                 className="w-full rounded-[4px] text-xs font-semibold"
               >
@@ -253,7 +253,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    navigate('/login');
+                    void navigate('/login');
                   }}
                   className={`h-10 w-full rounded-[4px] border text-[12.5px] font-medium cursor-pointer ${
                     overHero
@@ -267,7 +267,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    navigate('/signup');
+                    void navigate('/signup');
                   }}
                   className={`h-10 w-full rounded-[4px] text-[12.5px] font-semibold cursor-pointer ${
                     overHero ? 'bg-white text-[#111827]' : 'bg-primary text-white'

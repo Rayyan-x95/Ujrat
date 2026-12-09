@@ -32,7 +32,7 @@ export function useClientPortal(portalToken: string) {
       if (res.success === false) throw res.error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
+      void queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
     },
   });
 
@@ -57,7 +57,7 @@ export function useClientPortal(portalToken: string) {
       if (res.success === false) throw res.error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
+      void queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
     },
   });
 
@@ -67,7 +67,7 @@ export function useClientPortal(portalToken: string) {
       if (res.success === false) throw res.error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
+      void queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
     },
   });
 
@@ -77,7 +77,7 @@ export function useClientPortal(portalToken: string) {
       if (res.success === false) throw res.error;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
+      void queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
     },
   });
 

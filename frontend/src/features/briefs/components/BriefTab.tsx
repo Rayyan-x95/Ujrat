@@ -75,8 +75,8 @@ export const BriefTab: React.FC<BriefTabProps> = ({
       } = { description, goals };
 
       if (deadline) payload.deadline = deadline;
-      const parsedBudget = parseFloat(budget);
-      if (!isNaN(parsedBudget) && parsedBudget > 0) payload.budget = parsedBudget;
+      const parsedBudget = Number.parseFloat(budget);
+      if (!Number.isNaN(parsedBudget) && parsedBudget > 0) payload.budget = parsedBudget;
       if (references) payload.references = references;
 
       await saveBrief(payload);

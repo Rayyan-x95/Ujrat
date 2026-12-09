@@ -297,7 +297,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           {settings?.upi_id && (
             <button
               type="button"
-              onClick={() => navigate('/settings/banking')}
+              onClick={() => void navigate('/settings/banking')}
               className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-[12px] text-foreground shadow-2xs hover:border-foreground/20 transition-colors cursor-pointer"
             >
               <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
@@ -311,7 +311,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
       {!settingsLoading && !settings?.upi_id && (
         <button
           type="button"
-          onClick={() => navigate('/settings/banking')}
+          onClick={() => void navigate('/settings/banking')}
           className="w-full flex items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-subtle px-4 py-3 text-left cursor-pointer group transition-colors hover:border-warning/50"
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -354,7 +354,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
               <button
                 key={step.title}
                 type="button"
-                onClick={() => navigate(step.path)}
+                onClick={() => void navigate(step.path)}
                 className="group flex w-full items-center gap-3.5 px-5 py-3.5 text-left cursor-pointer hover:bg-surface/40 transition-colors"
               >
                 {step.done ? (
@@ -384,7 +384,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
           <button
             key={kpi.label}
             type="button"
-            onClick={() => navigate(kpi.path)}
+            onClick={() => void navigate(kpi.path)}
             className="group rounded-xl border border-border bg-card p-5 text-left cursor-pointer shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-primary/30 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.12)] transition-all min-w-0 flex flex-col justify-between space-y-3"
           >
             <div className="flex items-center justify-between gap-2 w-full">
@@ -439,7 +439,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
               <button
                 key={bucket.label}
                 type="button"
-                onClick={() => navigate('/invoices')}
+                onClick={() => void navigate('/invoices')}
                 className="group inline-flex items-baseline gap-2 cursor-pointer"
               >
                 <span className={`h-2 w-2 rounded-full self-center ${bucket.barClass}`} aria-hidden="true" />
@@ -721,7 +721,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
                   <button
                     key={item.label}
                     type="button"
-                    onClick={() => navigate(meta.path)}
+                    onClick={() => void navigate(meta.path)}
                     className="group flex w-full items-center gap-3 py-3.5 text-left cursor-pointer"
                   >
                     <span className="flex-1 min-w-0">
@@ -795,7 +795,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
                 <button
                   key={path}
                   type="button"
-                  onClick={() => navigate(path)}
+                  onClick={() => void navigate(path)}
                   className="group flex w-full items-center gap-2 py-2.5 text-left cursor-pointer"
                 >
                   <span className="flex-1 text-[13px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">

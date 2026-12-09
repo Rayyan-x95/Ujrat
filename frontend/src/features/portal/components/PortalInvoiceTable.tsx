@@ -54,8 +54,18 @@ export const PortalInvoiceTable: React.FC<PortalInvoiceTableProps> = ({
       return (
         <div
           key={inv.id}
+          role="button"
+          tabIndex={0}
           onClick={() => onSelect(inv)}
-          className={`flex flex-wrap justify-between items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
+          aria-pressed={selectedId === inv.id}
+          onKeyDown={event => {
+            if (event.target !== event.currentTarget) return;
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault();
+              onSelect(inv);
+            }
+          }}
+          className={`flex w-full flex-wrap justify-between items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
             selectedId === inv.id
               ? 'border-primary bg-primary-subtle/50 shadow-xs'
               : 'border-border bg-card hover:bg-surface/60'

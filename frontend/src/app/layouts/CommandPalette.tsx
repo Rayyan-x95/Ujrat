@@ -52,7 +52,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Go to Dashboard',
       subtitle: 'View key metrics and attention pipeline',
       action: () => {
-        navigate('/dashboard');
+        void navigate('/dashboard');
         onClose();
       },
     },
@@ -62,7 +62,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Go to Clients',
       subtitle: 'Manage client details and contacts',
       action: () => {
-        navigate('/clients');
+        void navigate('/clients');
         onClose();
       },
     },
@@ -72,7 +72,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Go to Projects',
       subtitle: 'Track active, lead, and complete projects',
       action: () => {
-        navigate('/projects');
+        void navigate('/projects');
         onClose();
       },
     },
@@ -82,7 +82,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Go to Invoices',
       subtitle: 'Review GST compliance and invoice status',
       action: () => {
-        navigate('/invoices');
+        void navigate('/invoices');
         onClose();
       },
     },
@@ -92,7 +92,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Go to Payments',
       subtitle: 'Verify UPI payments and transactions',
       action: () => {
-        navigate('/payments');
+        void navigate('/payments');
         onClose();
       },
     },
@@ -102,7 +102,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Go to Settings',
       subtitle: 'Configure GST settings, UPI ID, and profiles',
       action: () => {
-        navigate('/settings');
+        void navigate('/settings');
         onClose();
       },
     },
@@ -112,7 +112,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Create New Project',
       subtitle: 'Draft milestone deliverables & proposals',
       action: () => {
-        navigate('/projects?create=true');
+        void navigate('/projects?create=true');
         onClose();
       },
     },
@@ -122,7 +122,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Create New Client',
       subtitle: 'Add client profile & billing details',
       action: () => {
-        navigate('/clients?create=true');
+        void navigate('/clients?create=true');
         onClose();
       },
     },
@@ -132,7 +132,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       title: 'Create New Invoice',
       subtitle: 'Generate compliant milestone invoice',
       action: () => {
-        navigate('/invoices?create=true');
+        void navigate('/invoices?create=true');
         onClose();
       },
     },
@@ -144,7 +144,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     title: client.name,
     subtitle: client.company ? `Client at ${client.company}` : 'Client',
     action: () => {
-      navigate('/clients'); // Focuses clients template
+      void navigate('/clients'); // Focuses clients template
       onClose();
     },
   }));
@@ -155,7 +155,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     title: proj.name,
     subtitle: `Budget: ₹${proj.budget.toLocaleString('en-IN')} • Status: ${proj.status}`,
     action: () => {
-      navigate(`/projects/${proj.id}`);
+      void navigate(`/projects/${proj.id}`);
       onClose();
     },
   }));
@@ -222,14 +222,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   if (!open) return null;
 
   return (
-    <div
-      ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4 bg-overlay/40 backdrop-blur-[2px] animate-fade-in"
-      onClick={e => {
-        if (e.target === overlayRef.current) onClose();
-      }}
-    >
-      <div className="w-full max-w-[540px] bg-card border border-border shadow-dialog rounded-xl flex flex-col max-h-[440px] overflow-hidden animate-scale-in">
+    <div ref={overlayRef} className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4 bg-overlay/40 backdrop-blur-[2px] animate-fade-in">
+      <button type="button" tabIndex={-1} aria-label="Close command palette" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
+      <div className="relative z-10 w-full max-w-[540px] bg-card border border-border shadow-dialog rounded-xl flex flex-col max-h-[440px] overflow-hidden animate-scale-in">
         {/* Search header */}
         <div className="flex items-center px-3.5 border-b border-border-subtle shrink-0">
           <svg className="h-4.5 w-4.5 text-muted-foreground shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -273,9 +268,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       {item.category}
                     </div>
                   )}
-                  <div
-                    onClick={() => item.action()}
-                    className={`mx-2 flex items-center justify-between rounded-lg px-3 py-2.5 cursor-pointer select-none transition-colors ${
+                  <button
+                    type="button"
+                    onClick={() => void item.action()}
+                    className={`mx-2 flex w-[calc(100%-1rem)] items-center justify-between rounded-lg px-3 py-2.5 cursor-pointer select-none transition-colors text-left border-0 bg-transparent ${
                       isSelected
                         ? 'bg-primary/10 text-primary'
                         : 'text-foreground hover:bg-surface'
@@ -291,7 +287,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                         </p>
                       )}
                     </div>
-                  </div>
+                  </button>
                 </div>
               );
             })

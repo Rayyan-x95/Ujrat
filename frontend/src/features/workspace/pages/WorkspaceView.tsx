@@ -55,16 +55,16 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
   // which was firing redundant Supabase fetches on every WorkspaceView mount.
 
   const handleViewChange = (v: string) => {
-    navigate(`/${v}`);
+    void navigate(`/${v}`);
   };
 
   const handleQuickAction = useCallback((action: 'client' | 'project' | 'invoice') => {
     if (action === 'client') {
-      navigate('/clients?create=true');
+      void navigate('/clients?create=true');
     } else if (action === 'project') {
-      navigate('/projects?create=true');
+      void navigate('/projects?create=true');
     } else if (action === 'invoice') {
-      navigate('/invoices');
+      void navigate('/invoices');
     }
   }, [navigate]);
 
@@ -87,7 +87,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
       if (invoiceRes.success && invoiceRes.data?.project_id) {
         const tokenRes = await ProjectService.getProjectPortalToken(workspaceId, invoiceRes.data.project_id, profileId);
         if (tokenRes.success && tokenRes.data) {
-          navigate(`/portal/${tokenRes.data}`);
+          void navigate(`/portal/${tokenRes.data}`);
         }
       }
     } catch (e: any) {
@@ -150,7 +150,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
                 projectId={projectId}
                 workspaceId={workspaceId}
                 profileId={profileId}
-                onBack={() => navigate('/projects')}
+                onBack={() => void navigate('/projects')}
                 onShowInvoice={handleShowInvoiceForProject}
                 addToast={addToast}
               />
@@ -166,7 +166,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
                   <ProjectsTemplate
                     workspaceId={workspaceId}
                     profileId={profileId}
-                    onSelectProject={(id) => navigate(`/projects/${id}`)}
+                    onSelectProject={(id) => void navigate(`/projects/${id}`)}
                     addToast={addToast}
                   />
                 )}

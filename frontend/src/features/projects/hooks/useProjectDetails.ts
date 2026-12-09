@@ -81,9 +81,9 @@ export function useProjectDetails({
     mutationFn: async (data: { proposalId: string | undefined; proposalData: any; status: 'draft' | 'sent' }) =>
       unwrapResult(await ProposalService.saveProposal(workspaceId, profileId, projectId, data.proposalId, data.proposalData, data.status)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['proposal', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['proposal', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
       addToast('success', 'Proposal Draft Saved');
     },
     onError: (e: any) => addToast('error', 'Save Failed', e.message),
@@ -93,9 +93,9 @@ export function useProjectDetails({
     mutationFn: async (data: { proposalId: string | undefined; proposalData: any; status: 'draft' | 'sent' }) =>
       unwrapResult(await ProposalService.saveProposal(workspaceId, profileId, projectId, data.proposalId, data.proposalData, data.status)),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['proposal', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['proposal', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
       addToast('success', 'Proposal Sent to Client');
     },
     onError: (e: any) => addToast('error', 'Send Failed', e.message),
@@ -106,7 +106,7 @@ export function useProjectDetails({
     mutationFn: async (args: [string, 'draft' | 'sent', ({ payment_schedule?: string | undefined; terms?: string | undefined } | undefined)?]) =>
       unwrapResult(await ContractService.saveContract(workspaceId, profileId, projectId, contract?.id, args[0], args[1], args[2])),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contract', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['contract', workspaceId, projectId] });
       addToast('success', 'Contract Draft Saved');
     },
     onError: (e: any) => addToast('error', 'Save Failed', e.message),
@@ -116,9 +116,9 @@ export function useProjectDetails({
     mutationFn: async (args: [string, 'draft' | 'sent', ({ payment_schedule?: string | undefined; terms?: string | undefined } | undefined)?]) =>
       unwrapResult(await ContractService.saveContract(workspaceId, profileId, projectId, contract?.id, args[0], args[1], args[2])),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contract', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['contract', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
       addToast('success', 'Contract Shared with Client');
     },
     onError: (e: any) => addToast('error', 'Send Failed', e.message),
@@ -143,7 +143,7 @@ export function useProjectDetails({
       return created.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
       addToast('success', 'Deliverable Uploaded', 'File uploaded successfully');
     },
     onError: (e: any) => addToast('error', 'Upload Failed', e.message),
@@ -153,7 +153,7 @@ export function useProjectDetails({
     mutationFn: (data: { name: string; linkUrl: string }) =>
       DeliverableService.addDeliverableLink(workspaceId, profileId, projectId, data.name, data.linkUrl),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
       addToast('success', 'Link Added', 'External link saved as deliverable');
     },
     onError: (e: any) => addToast('error', 'Add Failed', e.message),
@@ -163,7 +163,7 @@ export function useProjectDetails({
     mutationFn: (id: string) =>
       DeliverableService.removeDeliverable(workspaceId, profileId, id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
       addToast('success', 'Deliverable Removed', 'File removed from the project');
     },
     onError: (e: any) => addToast('error', 'Remove Failed', e.message),
@@ -189,9 +189,9 @@ export function useProjectDetails({
     // portal token (tokens are hashed at rest), which would silently kill the
     // client's live link every time an invoice is generated.
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
       addToast('success', 'Invoice Generated', 'Invoice created successfully');
     },
     onError: (e: any) => addToast('error', 'Generation Failed', e.message),
@@ -201,8 +201,8 @@ export function useProjectDetails({
     mutationFn: async (invoiceId: string) =>
       unwrapResult(await InvoiceService.updateInvoiceStatus(workspaceId, profileId, invoiceId, 'sent')),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
       addToast('success', 'Invoice Issued', 'The client can now see and pay this invoice in the portal.');
     },
     onError: (e: any) => addToast('error', 'Issue Failed', e.message),
@@ -212,9 +212,9 @@ export function useProjectDetails({
   const changeStatus = useMutation({
     mutationFn: (status: string) => ProjectService.updateProjectStatus(workspaceId, profileId, projectId, status as any),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
-      queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
       addToast('success', 'Status Updated', 'Project status changed successfully');
     },
     onError: (e: any) => addToast('error', 'Status Change Failed', e.message),
@@ -223,7 +223,7 @@ export function useProjectDetails({
   const regeneratePortalToken = useMutation({
     mutationFn: async (revokePrevious?: boolean) => unwrapResult(await ProjectService.regeneratePortalToken(workspaceId, projectId, revokePrevious ?? false, profileId)),
     onSuccess: (token, revokePrevious) => {
-      queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
       // Only the explicit revoke path kills the old link; share/reveal
       // rotations keep it alive in the 30-day grace window.
       if (revokePrevious) {

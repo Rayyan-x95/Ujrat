@@ -31,7 +31,7 @@ export const PortalView: React.FC = () => {
             </span>
           </div>
           {hasFreelancerSession && (
-            <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
+            <Button variant="ghost" size="sm" onClick={() => void navigate(-1)}>
               ← Back to Workspace
             </Button>
           )}

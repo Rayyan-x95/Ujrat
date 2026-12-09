@@ -39,9 +39,12 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   handleCopyDetails = () => {
     if (this.state.error) {
-      navigator.clipboard.writeText(this.state.error.stack || this.state.error.message);
-      this.setState({ copied: true });
-      setTimeout(() => this.setState({ copied: false }), 2000);
+      void navigator.clipboard.writeText(this.state.error.stack || this.state.error.message)
+        .then(() => {
+          this.setState({ copied: true });
+          setTimeout(() => this.setState({ copied: false }), 2000);
+        })
+        .catch(() => this.setState({ copied: false }));
     }
   };
 

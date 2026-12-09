@@ -115,7 +115,7 @@ export const LandingPage: React.FC = () => {
         {/* ── 1. Cobalt Hero + Integrated App Window + Rolling Meadow ──── */}
         <HeroShowcase
           hasSession={hasSession}
-          onPrimaryCta={() => navigate(startPath)}
+          onPrimaryCta={() => void navigate(startPath)}
         />
 
         {/* ── 2. Editorial Use Cases + Cobalt Bento Grid with Meadow Edge ─ */}
@@ -696,7 +696,7 @@ export const LandingPage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-4 pt-1">
                       <button
                         type="button"
-                        onClick={() => navigate(startPath)}
+                        onClick={() => void navigate(startPath)}
                         className="h-10 rounded-[3px] bg-white px-5 text-[12.5px] font-semibold text-[#111827] hover:bg-[#EDF2FF] transition-colors cursor-pointer"
                       >
                         {hasSession ? 'Open Workspace' : 'Get Started Free'}

@@ -136,18 +136,15 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[3px] animate-fade-in"
-      style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[3px] animate-fade-in" style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}>
+      <button type="button" tabIndex={-1} aria-label="Close tax reports" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
       <div
         ref={dialogRef}
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="GST and Tax Compliance Reports"
-        className="bg-card rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-dialog border border-border space-y-5 outline-none focus-visible:ring-2 focus-visible:ring-ring animate-scale-in max-h-[88vh] overflow-y-auto"
+        className="relative z-10 bg-card rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-dialog border border-border space-y-5 outline-none focus-visible:ring-2 focus-visible:ring-ring animate-scale-in max-h-[88vh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}

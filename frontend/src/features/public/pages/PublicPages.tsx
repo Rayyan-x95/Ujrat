@@ -1253,7 +1253,7 @@ export const NotFoundPage: React.FC = () => {
             variant="primary"
             size="md"
             className="rounded-[3px]"
-            onClick={() => navigate('/')}
+            onClick={() => void navigate('/')}
             icon={<ArrowLeft className="h-4 w-4" />}
           >
             Back to Homepage

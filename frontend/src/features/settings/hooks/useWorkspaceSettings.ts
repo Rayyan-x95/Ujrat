@@ -39,8 +39,8 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['workspaceSettings', workspaceId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['workspaceSettings', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
@@ -54,8 +54,8 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
       return res.data;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['profile', profileId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['profile', profileId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
