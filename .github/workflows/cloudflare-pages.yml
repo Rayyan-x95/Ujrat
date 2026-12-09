@@ -124,10 +124,14 @@ jobs:
         env:
           SUPABASE_URL_VAR: ${{ vars.VITE_SUPABASE_URL }}
           SUPABASE_ANON_VAR: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+          ACCOUNT_ID_VAR: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           missing=""
           [ -z "$SUPABASE_URL_VAR" ] && missing="$missing VITE_SUPABASE_URL"
           [ -z "$SUPABASE_ANON_VAR" ] && missing="$missing VITE_SUPABASE_ANON_KEY"
+          # A scoped token cannot list accounts, so wrangler dies with an opaque
+          # "npx failed with exit code 1" unless the account id is supplied.
+          [ -z "$ACCOUNT_ID_VAR" ] && missing="$missing CLOUDFLARE_ACCOUNT_ID"
           if [ -n "$missing" ]; then
             echo "::error::Missing repository variables:$missing — the build would ship the config-error overlay. Set them in Settings -> Secrets and variables -> Actions -> Variables."
             exit 1
