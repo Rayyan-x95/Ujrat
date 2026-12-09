@@ -6,11 +6,19 @@ import App, { type PreloadedPublicPages } from '@/app/router/App.tsx'
 // Error tracking: lazy chunk, only when a DSN is configured — builds without
 // one pay nothing and never break on SDK load failure.
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
+// Hostname, not import.meta.env.MODE: `vite preview` of a production build also
+// reports MODE=production, which buried dev chunk errors in the production feed.
+function sentryEnvironment(): string {
+  const host = window.location.hostname;
+  if (host === 'ujrat.ninety5.in') return 'production';
+  if (host === 'localhost' || host === '127.0.0.1') return 'development';
+  return 'preview';
+}
 if (sentryDsn) {
   void import('@sentry/react')
     .then((Sentry) => Sentry.init({
       dsn: sentryDsn,
-      environment: import.meta.env.MODE,
+      environment: sentryEnvironment(),
       tracesSampleRate: 0.1,
     }))
     .catch(() => { /* tracking must never break the app */ });
