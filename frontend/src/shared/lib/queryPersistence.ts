@@ -34,11 +34,11 @@ function shouldPersistQuery(queryKey: readonly unknown[]): boolean {
   return false;
 }
 
-let cacheRestored = false;
+const restoredClients = new WeakSet<QueryClient>();
 
 export function restorePersistedQueryCache(queryClient: QueryClient): void {
-  if (cacheRestored) return;
-  cacheRestored = true;
+  if (restoredClients.has(queryClient)) return;
+  restoredClients.add(queryClient);
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {

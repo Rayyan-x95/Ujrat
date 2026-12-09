@@ -125,8 +125,8 @@ describe('Audit 4 Wave 5 — exports and locks', () => {
 
   it('includes invoice_items and contracts in the workspace backup', () => {
     const src = read('frontend/src/features/settings/components/SettingsTemplate.tsx');
-    expect(src).toContain("fetchAllRows('invoice_items'");
-    expect(src).toContain("fetchAllRows('contracts'");
+    expect(src).toContain("key: 'invoice_items'");
+    expect(src).toContain("key: 'contracts'");
     expect(src).toContain('invoice_items: invoiceItems');
   });
 

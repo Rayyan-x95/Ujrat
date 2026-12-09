@@ -11,7 +11,9 @@ const { track } = await import('@/shared/lib/analytics');
 
 const KEY = 'ujrat.queryCache.v1';
 
-function seedViaPersist(data: unknown, key: unknown[] = ['invoices', 'ws']) {
+const INVOICE_LIST_KEY = ['invoices', 'ws', 1, '', undefined, undefined];
+
+function seedViaPersist(data: unknown, key: unknown[] = INVOICE_LIST_KEY) {
   const qc = new QueryClient();
   const stop = persistQueryCache(qc);
   qc.setQueryData(key, data);
@@ -38,7 +40,7 @@ describe('query cache persistence', () => {
 
     const fresh = new QueryClient();
     const stop = persistQueryCache(fresh);
-    expect(fresh.getQueryData(['invoices', 'ws'])).toEqual([{ id: 'inv-1' }]);
+    expect(fresh.getQueryData(INVOICE_LIST_KEY)).toEqual([{ id: 'inv-1' }]);
     stop();
   });
 
@@ -49,7 +51,7 @@ describe('query cache persistence', () => {
 
     const fresh = new QueryClient();
     const stop = persistQueryCache(fresh);
-    expect(fresh.getQueryData(['invoices', 'ws'])).toBeUndefined();
+    expect(fresh.getQueryData(INVOICE_LIST_KEY)).toBeUndefined();
     expect(localStorage.getItem(KEY)).toBeNull();
     stop();
   });
