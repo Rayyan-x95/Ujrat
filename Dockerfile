@@ -3,7 +3,7 @@
 # ---- Build stage ------------------------------------------------------------
 # glibc (slim) rather than alpine: Vite/Rolldown ship glibc-first native
 # bindings, and this stage is discarded — final image size is unaffected.
-FROM node:20-slim AS build
+FROM node:22-slim AS build
 WORKDIR /app
 
 # Workspace manifests first so the install layer caches across source changes.

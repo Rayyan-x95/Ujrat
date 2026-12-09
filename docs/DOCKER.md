@@ -10,7 +10,7 @@ unless you choose to roll the image out yourself.
 
 | Piece | Purpose |
 |---|---|
-| `Dockerfile` | Multi-stage build: Node 20 builds `frontend/dist` (incl. SSR prerender), nginx:alpine serves it. Final image has no Node, source, or dev deps. |
+| `Dockerfile` | Multi-stage build: Node 22 builds `frontend/dist` (incl. SSR prerender), nginx:alpine serves it. Final image has no Node, source, or dev deps. |
 | `docker/nginx.conf` | Routing/caching/security headers mirroring `vercel.json`: prerendered route dirs, app routes → `app.html`, real 404s, immutable `/assets/` + `/fonts/`, `/waitlist` → `/signup`. |
 | `docker/security-headers.conf` | CSP/HSTS/etc., shared by every location that sets its own `Cache-Control`. |
 | `docker-compose.yml` | App replicas behind an nginx round-robin load balancer (`lb`), published on `http://localhost:8080`. Scale with `--scale app=N`. |
