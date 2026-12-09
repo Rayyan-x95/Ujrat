@@ -73,9 +73,9 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
             </Button>
             <Button variant="outline" size="md" onClick={() => {
               this.setState({ hasError: false, error: null });
-              window.location.href = '/dashboard';
+              window.location.href = '/login';
             }}>
-              Go to Dashboard
+              Back to sign in
             </Button>
           </div>
 

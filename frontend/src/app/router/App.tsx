@@ -85,7 +85,7 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
   } = preloaded ?? {};
 
   const location = useLocation();
-  useEffect(() => { track('landing_view'); }, [location.pathname]);
+  useEffect(() => { if (location.pathname === '/') track('landing_view'); }, [location.pathname]);
 
   // Public routes (landing, portal, print) render immediately.
   // Auth-gated routes get a spinner only while the session resolves.

@@ -18,12 +18,12 @@ async function hmacHex(message: string, secret: string): Promise<string> {
 async function verifyHmacSignature(rawBody: string, secret: string, signature: string): Promise<boolean> {
   const expected = await hmacHex(rawBody, secret);
   // Constant-time compare (crypto.subtle has no timingSafeEqual in Deno).
-  if (expected.length !== signature.length) return false;
   let diff = 0;
-  for (let i = 0; i < expected.length; i++) {
+  const len = Math.max(expected.length, signature.length);
+  for (let i = 0; i < len; i++) {
     diff |= expected.charCodeAt(i) ^ signature.toLowerCase().charCodeAt(i);
   }
-  return diff === 0;
+  return diff === 0 && expected.length === signature.length;
 }
 
 serve(async (req: Request) => {
