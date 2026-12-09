@@ -10,10 +10,10 @@ unless you choose to roll the image out yourself.
 
 | Piece | Purpose |
 |---|---|
-| `Dockerfile` | Multi-stage build: Node 22 builds `frontend/dist` (incl. SSR prerender), nginx:alpine serves it. Final image has no Node, source, or dev deps. |
-| `docker/nginx.conf` | Routing/caching/security headers mirroring `vercel.json`: prerendered route dirs, app routes → `app.html`, real 404s, immutable `/assets/` + `/fonts/`, `/waitlist` → `/signup`. |
-| `docker/security-headers.conf` | CSP/HSTS/etc., shared by every location that sets its own `Cache-Control`. |
-| `docker-compose.yml` | App replicas behind an nginx round-robin load balancer (`lb`), published on `http://localhost:8080`. Scale with `--scale app=N`. |
+| `backend/Dockerfile` | Multi-stage build: Node 22 builds `frontend/dist` (incl. SSR prerender), nginx:alpine serves it. Final image has no Node, source, or dev deps. |
+| `backend/docker/nginx.conf` | Routing/caching/security headers mirroring `vercel.json`: prerendered route dirs, app routes → `app.html`, real 404s, immutable `/assets/` + `/fonts/`, `/waitlist` → `/signup`. |
+| `backend/docker/security-headers.conf` | CSP/HSTS/etc., shared by every location that sets its own `Cache-Control`. |
+| `backend/docker-compose.yml` | App replicas behind an nginx round-robin load balancer (`lb`), published on `http://localhost:8080`. Scale with `--scale app=N`. |
 | `.github/workflows/docker.yml` | Builds the image, smoke-tests the running container (home, `/pricing` prerender, `/login` shell, unknown → 404), and publishes to GHCR on master pushes. |
 | `.github/workflows/supabase-functions.yml` | Manual (workflow_dispatch) redeploy of the 4 edge functions via the Supabase CLI. |
 | `.github/workflows/ci.yml` | Existing verify pipeline (validators, typecheck, lint, tests, audit, build). Unchanged. |

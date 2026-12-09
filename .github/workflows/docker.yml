@@ -4,10 +4,10 @@ on:
   push:
     branches: [master, main]
     paths:
-      - Dockerfile
+      - backend/Dockerfile
       - .dockerignore
-      - docker/**
-      - docker-compose.yml
+      - backend/docker/**
+      - backend/docker-compose.yml
       - frontend/**
       - packages/**
       - scripts/**
@@ -17,10 +17,10 @@ on:
   pull_request:
     branches: [master, main]
     paths:
-      - Dockerfile
+      - backend/Dockerfile
       - .dockerignore
-      - docker/**
-      - docker-compose.yml
+      - backend/docker/**
+      - backend/docker-compose.yml
       - frontend/**
       - packages/**
       - scripts/**

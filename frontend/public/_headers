@@ -1,5 +1,5 @@
 # Security headers + caching for Cloudflare Pages (mirrors the former
-# vercel.json / docker/security-headers.conf rules).
+# vercel.json / backend/docker/security-headers.conf rules).
 /*
   Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://*.ingest.us.sentry.io https://api.turnstile.com; frame-src 'self' https://challenges.cloudflare.com; worker-src 'self' blob:; manifest-src 'self'
   Strict-Transport-Security: max-age=63072000; includeSubDomains

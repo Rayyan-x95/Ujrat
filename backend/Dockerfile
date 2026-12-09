@@ -41,8 +41,8 @@ RUN npm run build
 # Standard nginx image pattern: master process root, workers run as the
 # unprivileged `nginx` user (main nginx.conf `user` directive).
 FROM nginx:1.27-alpine AS runtime
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
-COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
+COPY backend/docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY backend/docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=3s --retries=3 \

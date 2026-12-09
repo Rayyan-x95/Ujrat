@@ -2,7 +2,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: Dockerfile
+      dockerfile: backend/Dockerfile
       args:
         # Public Vite config, baked in at build time (same values as the
         # Cloudflare Pages build; see .env.example).
