@@ -162,8 +162,12 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$ACCOUNT_ID_VAR/pages/projects/ujrat")
           pcode=$(echo "$pages" | tail -n1)
           pbody=$(echo "$pages" | head -n-1 | head -c 200)
+          accts=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/accounts | head -c 600)
           echo "token verify: $vcode $vbody"
           echo "pages project read: $pcode $pbody"
+          echo "accounts: $accts"
+          echo "::warning::account-id=$ACCOUNT_ID_VAR token-accounts=$accts"
           if [ "$vcode" != "200" ] || [ "$pcode" != "200" ] || echo "$pbody" | grep -q '"success":false'; then
             echo "::error::Cloudflare credential check failed — verify=$vcode pages=$pcode. verify=$vbody pages=$pbody"
             exit 1
@@ -182,7 +186,8 @@ jobs:
           tail -n 30 deploy.log
           if [ "$status" -ne 0 ]; then
             # Logs are not public on private-repo runs; annotations are.
-            echo "::error::wrangler pages deploy failed (exit $status): $(tail -n 6 deploy.log | tr '\n' ' ' | head -c 500)"
+            block=$(awk '/✘|ERROR|Error/{f=1} f{print; n++} n>10{exit}' deploy.log | tr '\n' ' ' | head -c 900)
+            echo "::error::wrangler pages deploy failed (exit $status): ${block:-$(head -c 900 deploy.log | tr '\n' ' ')}"
             exit "$status"
           fi
 
