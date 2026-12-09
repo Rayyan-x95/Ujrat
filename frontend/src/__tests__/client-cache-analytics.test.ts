@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import { persistQueryCache, clearPersistedQueryCache } from '@/shared/lib/queryPersistence';
 
-const insertMock = vi.fn();
+const invokeMock = vi.fn();
 vi.mock('@/shared/lib/supabaseClient', () => ({
-  supabase: { from: vi.fn(() => ({ insert: insertMock })) },
+  supabase: { functions: { invoke: invokeMock } },
 }));
 
 const { track } = await import('@/shared/lib/analytics');
@@ -22,8 +22,8 @@ function seedViaPersist(data: unknown, key: unknown[] = ['invoices', 'ws']) {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  insertMock.mockReset();
-  insertMock.mockResolvedValue({ error: null });
+  invokeMock.mockReset();
+  invokeMock.mockResolvedValue({ data: null, error: null });
   vi.useFakeTimers();
 });
 
@@ -71,18 +71,20 @@ describe('first-party analytics', () => {
   it('records landing_view once per browser session', () => {
     track('landing_view');
     track('landing_view');
-    expect(insertMock).toHaveBeenCalledTimes(1);
-    expect(insertMock.mock.calls[0]?.[0]).toMatchObject({ event: 'landing_view' });
+    expect(invokeMock).toHaveBeenCalledTimes(1);
+    expect(invokeMock.mock.calls[0]?.[0]).toBe('analytics-event');
+    expect(invokeMock.mock.calls[0]?.[1]?.body).toMatchObject({ event: 'landing_view' });
   });
 
   it('records other events every time', () => {
     track('signup_started');
     track('signup_completed');
-    expect(insertMock).toHaveBeenCalledTimes(2);
+    expect(invokeMock).toHaveBeenCalledTimes(2);
+    expect(invokeMock.mock.calls.map((call) => call[1]?.body.event)).toEqual(['signup_started', 'signup_completed']);
   });
 
-  it('swallows insert failures (analytics must not break flows)', async () => {
-    insertMock.mockRejectedValue(new Error('offline'));
+  it('swallows ingestion failures (analytics must not break flows)', async () => {
+    invokeMock.mockRejectedValue(new Error('offline'));
     expect(() => track('invoice_created')).not.toThrow();
     await Promise.resolve();
   });
