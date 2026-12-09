@@ -19,18 +19,22 @@ This runbook covers operational routines, emergency incident responses, security
    npx supabase functions deploy create-signed-url --no-verify-jwt
    ```
 
-### Email Transports — NOT WIRED UP
+### Email Transports
 
-> **Current state:** the app writes an `email_logs` row for every message it
-> wants to send, but **no `send-email` edge function exists** (it was removed
-> from the deployment — see `docs/DEPLOY_EDGE.md`). Nothing dispatches those
-> rows, so every row stays `status = 'pending'` forever. Treat `pending` as
-> "not sent", not "in flight".
->
-> No transport secrets are configured. If email delivery is ever needed,
-> deploy a `send-email` edge function that reads `email_logs` and pick a
-> transport (SMTP/Plunk/Postal) at that time — do not pre-provision keys for
-> a function that does not exist.
+Two paths, both opt-in and both Resend:
+
+| Mail | Path | Configured in |
+|---|---|---|
+| Auth (password reset; signup verification if enabled) | Supabase Auth SMTP | Project auth config (`supabase config pull/push`); live values: `smtp.resend.com:465`, user `resend`, sender `Ujrat <no-reply@ninety5.in>` |
+| "Email to client" on an issued invoice | `send-invoice-email` edge function -> Resend API | Edge secrets `RESEND_API_KEY`, `RESEND_FROM`, `APP_URL` |
+
+`send-invoice-email` returns 503 until all three secrets exist. It only emails
+`sent`/`viewed`/`pending_verification`/`partially_paid`/`overdue`/`paid`
+invoices, mints the portal token itself (a client-supplied URL is never
+trusted), and rate-limits per user at 10 emails per 10 minutes.
+
+`public.email_logs` is legacy: nothing writes it and nothing dispatches it.
+Treat `pending` rows as "not sent". Do not resurrect it without a sender.
 
 ### Auth Password Policy (owner action)
 

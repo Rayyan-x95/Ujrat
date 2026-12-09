@@ -329,11 +329,13 @@ Everything code-side is committed and green (typecheck, lint, 386 tests, build +
   error tracking, UPI-only, no Turnstile widget).
   `VITE_APP_URL` is gone from the codebase; do not add it back.
 
-**2. Apply the four new migrations** (`backend/supabase/migrations/2026120812*`).
-All four were dry-run against the live project inside `BEGIN … ROLLBACK`
-(rolled back, nothing changed), and on live data: 74 invoices get snapshotted,
-`public.waitlist` has 0 rows so the drop is lossless, and the new length limits
-are `NOT VALID` so legacy rows are not scanned.
+**2. Four migrations** (`backend/supabase/migrations/2026120812*`) —
+**applied to production on 2026-12-09** and recorded in
+`supabase_migrations.schema_migrations`. They were dry-run first inside
+`BEGIN … ROLLBACK`. Post-apply checks: 74/74 invoices snapshotted,
+`public.waitlist` dropped (0 rows), 3 `NOT VALID` length constraints created,
+all 6 bucket MIME/10 MB limits set, `get_portal_bundle('missing')` returns an
+empty bundle, and the auth email-sync trigger exists.
 
 | Migration | What it changes |
 |---|---|
@@ -342,5 +344,64 @@ are `NOT VALID` so legacy rows are not scanned.
 | `20261208120200_portal_limits_bucket_mime` | `NOT VALID` length caps on signatures/attempts; server-side bucket MIME + 10 MB limits |
 | `20261208120300_profile_email_sync` | Auth email change syncs `profiles.email` + `workspace_settings.email`; drops empty `waitlist` |
 
-Apply them together with the frontend deploy - the snapshot columns are what
+Applied together with the frontend deploy - the snapshot columns are what
 make reprints immutable, and the narrowed portal projection assumes the new UI.
+
+## Turnstile CAPTCHA - enable in this order
+
+The code has been ready for a while (`CaptchaWidget` renders only when
+`VITE_CAPTCHA_SITE_KEY` is set, and `AuthPage` sends the token on sign-in,
+sign-up, and password reset). Supabase rejects any auth request without a
+token once CAPTCHA is switched on server-side, so the order matters:
+
+1. Cloudflare Turnstile widget `Ujrat auth` (managed mode) exists on the
+   account, site key `0x4AAAAAAGmVyAVJq1MTWIB2`, hostnames
+   `ujrat.ninety5.in`, `ujrat.pages.dev`, `localhost`.
+2. Add repo variable `VITE_CAPTCHA_SITE_KEY` = that site key, then deploy.
+   The app now renders the widget and sends tokens; Supabase still ignores
+   them, which is harmless.
+3. Supabase Dashboard -> Authentication -> Attack Protection (Bot and CAPTCHA
+   protection): enable Cloudflare Turnstile, paste the widget's **secret**
+   from the Cloudflare dashboard. From this moment untokened auth calls fail.
+4. Verify: sign in, sign up, and "Forgot password" each work once.
+
+Gotcha: while CAPTCHA is enabled, anything that signs in with
+`signInWithPassword` and no token fails - including `e2e/helpers.ts`. Run the
+e2e suite before step 3, or keep CAPTCHA off until after launch.
+
+`frontend/public/_headers` and `docker/security-headers.conf` already allow
+`https://challenges.cloudflare.com` in `script-src` and `frame-src`, which is
+what Turnstile needs.
+
+## Email (Resend)
+
+Auth mail and invoice mail both go through Resend, but they are wired
+separately. Both are configured in production as of 2026-12-09.
+
+**Done:**
+- `ninety5.in` verified in Resend (sending enabled, region `ap-northeast-1`).
+- Auth mail: SMTP pushed to the live project - host `smtp.resend.com`, port
+  `465`, user `resend`, sender `Ujrat <no-reply@ninety5.in>`, password =
+  `RESEND_API_KEY`. Same push fixed `site_url` (`http://localhost:3000` ->
+  `https://ujrat.ninety5.in`) and added the production redirect URLs, so
+  password-reset links no longer point at localhost.
+- Invoice mail: `send-invoice-email` deployed (status `ACTIVE`), secrets
+  `RESEND_API_KEY` + `RESEND_FROM="Ujrat <invoices@ninety5.in>"` set, and
+  `APP_URL` confirmed as `https://ujrat.ninety5.in`.
+
+**Remaining owner steps:**
+1. Authentication -> Rate Limits: check "Emails sent". The built-in default is
+   2/hour and the Management API does not expose the field to the CLI, so it
+   cannot be verified or raised from here. Raise it before launch (30/hour is
+   comfortably inside the Resend plan and enough for reset traffic).
+2. First real invoice send: create one invoice for a client whose email is
+   your own address, then "Email to client" on the deployed UI. Do not test
+   against the seeded `@example.com` clients - those hard-bounce and hurt
+   sender reputation.
+3. Leave signup confirmation off until you enable it deliberately: every live
+   user is already confirmed and default SMTP never sent a verification mail,
+   so turning it on is a behavior change. Test one signup first.
+
+**Do not run `supabase config push` from `backend/`.** `config.toml` stays on
+dev values (`localhost`), while the live project now holds the production
+`smtp`/`site_url`/redirect settings above. A push would silently revert them.
