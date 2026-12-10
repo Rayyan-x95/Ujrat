@@ -97,7 +97,9 @@ export async function getListPage<T>(
  * deleted_at fails RLS, because Postgres applies the SELECT policy
  * (deleted_at IS NULL) to the post-update row.
  */
-export type SoftDeletableTable = 'projects' | 'clients' | 'deliverables' | 'invoices';
+export type SoftDeletableTable =
+  | 'projects' | 'clients' | 'deliverables' | 'invoices'
+  | 'contracts' | 'payments' | 'proposals' | 'project_briefs' | 'proposal_sections' | 'workspaces';
 
 export async function softDeleteRecord(
   table: SoftDeletableTable,
