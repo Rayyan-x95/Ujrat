@@ -60,12 +60,9 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400
 
-# App shell + 404 page: never indexed (also carry the robots meta in-document).
+# App shell: never indexed (also carries the robots meta in-document).
 /app.html
   X-Robots-Tag: noindex
 
 /200.html
-  X-Robots-Tag: noindex
-
-/404.html
   X-Robots-Tag: noindex

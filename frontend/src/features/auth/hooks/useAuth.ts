@@ -56,7 +56,10 @@ function writeWorkspaceCache(userId: string, id: string) {
     if (id && userId) {
       localStorage.setItem(WORKSPACE_CACHE_KEY, JSON.stringify({ userId, workspaceId: id }));
     }
-  } catch {}
+  } catch (error) {
+    // Cache is best-effort; surface the cause instead of swallowing it.
+    console.warn('[auth] Could not cache workspace id', error);
+  }
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -283,7 +286,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.removeItem(WORKSPACE_CACHE_KEY);
       clearPersistedQueryCache();
-    } catch {}
+    } catch (error) {
+      // Sign-out already succeeded server-side; only local cleanup failed.
+      console.warn('[auth] Could not clear local caches on sign-out', error);
+    }
     setUser(null);
     setWorkspaceId('');
     setProfileId('');

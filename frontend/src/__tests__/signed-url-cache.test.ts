@@ -24,8 +24,9 @@ describe('create-signed-url paid-check (no cache)', () => {
     expect(escrowBlock).toContain("rpc('get_portal_invoices'");
   });
 
-  it('keeps 30 / 15min rate limit and 1h signed-URL TTL', () => {
-    expect(EDGE_SRC).toContain('SIGNED_URL_RATE_LIMIT_MAX_REQUESTS = 30');
+  it('keeps per-token 60 / 15min and per-IP 240 / 15min rate limits and 1h signed-URL TTL', () => {
+    expect(EDGE_SRC).toContain('SIGNED_URL_TOKEN_RATE_LIMIT_MAX_REQUESTS = 60');
+    expect(EDGE_SRC).toContain('SIGNED_URL_IP_RATE_LIMIT_MAX_REQUESTS = 240');
     expect(EDGE_SRC).toContain('SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS = 15 * 60');
     expect(EDGE_SRC).toContain('SIGNED_URL_TTL_SECONDS = 60 * 60');
   });

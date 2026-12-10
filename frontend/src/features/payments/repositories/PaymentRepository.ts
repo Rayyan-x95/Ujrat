@@ -1,6 +1,7 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
 import { getPaginationBounds, toPaginatedResult } from '@/shared/utils/repository';
+import { COLUMNS } from '@/shared/utils/columns';
 import type { Payment, PaymentInsert, Invoice, QueryOptions, PaginatedResult } from '@/shared/types';
 
 export class PaymentRepository {
@@ -50,7 +51,7 @@ export class PaymentRepository {
   static async getById(workspaceId: string, paymentId: string): Promise<Payment | null> {
     const { data, error } = await supabase
       .from('payments')
-      .select('*')
+      .select(COLUMNS.payments)
       .eq('id', paymentId)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)
@@ -67,7 +68,7 @@ export class PaymentRepository {
   static async getByInvoiceId(workspaceId: string, invoiceId: string): Promise<Payment[]> {
     const { data, error } = await supabase
       .from('payments')
-      .select('*')
+      .select(COLUMNS.payments)
       .eq('invoice_id', invoiceId)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)

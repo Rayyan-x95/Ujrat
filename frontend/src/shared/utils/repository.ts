@@ -47,12 +47,14 @@ export function toPaginatedResult<T>(
  */
 export async function fetchAllPages<T>(
   fetchPage: (page: number) => Promise<PaginatedResult<T>>,
+  maxRows: number = Number.POSITIVE_INFINITY,
 ): Promise<PaginatedResult<T>> {
   const first = await fetchPage(1);
   const rows: T[] = [...first.data];
   const total = first.total;
   const totalPages = first.totalPages;
 
+  if (rows.length > maxRows) throw new Error(`Row cap exceeded (${maxRows} per table)`);
   if (totalPages > 1) {
     // Page 1 reported the exact total, so the rest can fetch in parallel —
     // in small batches, not one request per page all at once.
@@ -61,6 +63,7 @@ export async function fetchAllPages<T>(
         Array.from({ length: Math.min(5, totalPages - start + 1) }, (_, i) => fetchPage(start + i))
       );
       for (const result of batch) rows.push(...result.data);
+      if (rows.length > maxRows) throw new Error(`Row cap exceeded (${maxRows} per table)`);
     }
   }
 
@@ -89,9 +92,12 @@ export async function getListPage<T>(
 
 /**
  * Reusable defense-in-depth soft delete for workspace-scoped records.
+ * Table is limited to the ones the UI soft-deletes; widen deliberately.
  */
+export type SoftDeletableTable = 'projects' | 'clients' | 'deliverables' | 'invoices';
+
 export async function softDeleteRecord(
-  table: string,
+  table: SoftDeletableTable,
   workspaceId: string,
   id: string
 ): Promise<void> {

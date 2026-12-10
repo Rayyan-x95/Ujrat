@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ujrat-v7';
+const CACHE_NAME = 'ujrat-v8';
 const PRECACHE_ASSETS = [
   '/',
   '/offline.html',
@@ -15,7 +15,9 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(PRECACHE_ASSETS);
+      // Per-asset: one renamed logo must not abort install and strand the old
+      // cache (offline.html already falls back to a 503 response).
+      return Promise.allSettled(PRECACHE_ASSETS.map((asset) => cache.add(asset)));
     }).then(() => self.skipWaiting())
   );
 });

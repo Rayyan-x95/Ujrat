@@ -1,11 +1,12 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { COLUMNS } from '@/shared/utils/columns';
 import type { Proposal, ProposalWithSections, ProposalInsert, ProposalUpdate } from '@/shared/types';
 
 export class ProposalRepository {
   static async getByProjectId(workspaceId: string, projectId: string): Promise<ProposalWithSections | null> {
     const { data: proposal, error: propError } = await supabase
       .from('proposals')
-      .select('*')
+      .select(COLUMNS.proposals)
       .eq('project_id', projectId)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)
@@ -19,7 +20,7 @@ export class ProposalRepository {
 
     const { data: sections, error: sectionsError } = await supabase
       .from('proposal_sections')
-      .select('*')
+      .select(COLUMNS.proposalSections)
       .eq('proposal_id', proposal.id)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)
@@ -35,7 +36,7 @@ export class ProposalRepository {
   static async getByProposalId(workspaceId: string, proposalId: string): Promise<ProposalWithSections | null> {
     const { data: proposal, error: propError } = await supabase
       .from('proposals')
-      .select('*')
+      .select(COLUMNS.proposals)
       .eq('id', proposalId)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)
@@ -49,7 +50,7 @@ export class ProposalRepository {
 
     const { data: sections, error: sectionsError } = await supabase
       .from('proposal_sections')
-      .select('*')
+      .select(COLUMNS.proposalSections)
       .eq('proposal_id', proposal.id)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)

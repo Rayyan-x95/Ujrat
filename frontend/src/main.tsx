@@ -1,8 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@/app/styles/index.css'
-import App, { queryClient, type PreloadedPublicPages } from '@/app/router/App.tsx'
-import { restorePersistedQueryCache } from '@/shared/lib/queryPersistence'
+import App, { type PreloadedPublicPages } from '@/app/router/App.tsx'
+import { APP_ROUTE } from '@/app/config/routes'
 
 // Error tracking: lazy chunk, only when a DSN is configured — builds without
 // one pay nothing and never break on SDK load failure.
@@ -40,8 +40,6 @@ if (sentryDsn) {
 // Auth/portal routes never render marketing pages, so their chunks stay out of
 // the app entry. Public routes preload the matching page module before hydrate
 // so the prerendered HTML is reused instead of replaced by a Suspense fallback.
-const APP_ROUTE = /^\/(?:dashboard|clients|projects|invoices|payments|settings|login|signup|forgot|reset|portal|waitlist)(?:\/|$)/;
-
 async function preloadPublicPages(): Promise<PreloadedPublicPages | undefined> {
   const pathname = window.location.pathname;
   let pathEnd = pathname.length;
@@ -57,11 +55,6 @@ async function preloadPublicPages(): Promise<PreloadedPublicPages | undefined> {
 
 async function bootstrap() {
   const isAppRoute = APP_ROUTE.test(window.location.pathname);
-  if (/^\/(?:dashboard|clients|projects|invoices|payments|settings)(?:\/|$)/.test(window.location.pathname)) {
-    // Hydrate compact cached workspace data before route components mount, so
-    // they can render it immediately without delaying public/auth pages.
-    restorePersistedQueryCache(queryClient);
-  }
   const preloaded = await preloadPublicPages();
   const container = document.getElementById('root')!;
   const app = (

@@ -1,5 +1,7 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { LoggingService } from '@/features/auth/services/LoggingService';
 import { ProfileSchema } from '@/shared/validation/schemas';
+import { COLUMNS } from '@/shared/utils/columns';
 import type { Profile, Result } from '@/shared/types';
 
 export class AuthService {
@@ -29,7 +31,7 @@ export class AuthService {
 
       const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select(COLUMNS.profiles)
         .eq('id', profileId)
         .is('deleted_at', null)
         .maybeSingle();
@@ -111,7 +113,7 @@ export class AuthService {
           data: { full_name: parsed.data.full_name }
         });
         if (metaError) {
-          console.warn('[AuthService] profile saved but metadata sync failed:', metaError.message);
+          LoggingService.logWarning('profile saved but metadata sync failed', { error: metaError.message });
         }
       }
 

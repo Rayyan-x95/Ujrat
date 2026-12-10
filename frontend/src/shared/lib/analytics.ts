@@ -4,16 +4,22 @@ import { supabase } from './supabaseClient';
 // inserts into analytics_events. No cookies, no third-party trackers.
 // Failures are swallowed — analytics must never break a user flow.
 const ANON_KEY = 'ujrat.anonId';
+const ANON_TS_KEY = 'ujrat.anonIdAt';
+// Rotate the anonymous id quarterly so the stored id is not a permanent
+// cross-session identifier for a browser that never signs in.
+const ANON_MAX_AGE_MS = 90 * 24 * 60 * 60_000;
 const LANDING_KEY = 'ujrat.landingViewed';
 
 function anonId(): string {
   try {
-    let id = localStorage.getItem(ANON_KEY);
-    if (!id) {
-      id = crypto.randomUUID();
-      localStorage.setItem(ANON_KEY, id);
-    }
-    return id;
+    const now = Date.now();
+    const id = localStorage.getItem(ANON_KEY);
+    const issuedAt = Number(localStorage.getItem(ANON_TS_KEY) ?? 0);
+    if (id && issuedAt > 0 && now - issuedAt < ANON_MAX_AGE_MS) return id;
+    const fresh = crypto.randomUUID();
+    localStorage.setItem(ANON_KEY, fresh);
+    localStorage.setItem(ANON_TS_KEY, String(now));
+    return fresh;
   } catch {
     return 'unknown';
   }

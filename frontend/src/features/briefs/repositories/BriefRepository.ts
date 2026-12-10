@@ -1,11 +1,12 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { COLUMNS } from '@/shared/utils/columns';
 import type { ProjectBrief, ProjectBriefInsert } from '@/shared/types';
 
 export class BriefRepository {
   static async getByProjectId(workspaceId: string, projectId: string): Promise<ProjectBrief | null> {
     const { data, error } = await supabase
       .from('project_briefs')
-      .select('*')
+      .select(COLUMNS.projectBriefs)
       .eq('project_id', projectId)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)

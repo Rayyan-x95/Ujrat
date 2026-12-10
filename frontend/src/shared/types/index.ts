@@ -24,9 +24,7 @@ export type ClientInsert = Database['public']['Tables']['clients']['Insert'];
 export type ProjectInsert = Database['public']['Tables']['projects']['Insert'];
 export type ProjectBriefInsert = Database['public']['Tables']['project_briefs']['Insert'];
 export type ProposalInsert = Database['public']['Tables']['proposals']['Insert'];
-export type ProposalSectionInsert = Database['public']['Tables']['proposal_sections']['Insert'];
 export type ContractInsert = Database['public']['Tables']['contracts']['Insert'];
-export type ContractSignatureInsert = Database['public']['Tables']['contract_signatures']['Insert'];
 export type InvoiceInsert = Database['public']['Tables']['invoices']['Insert'];
 export type InvoiceItemInsert = Database['public']['Tables']['invoice_items']['Insert'];
 export type PaymentInsert = Database['public']['Tables']['payments']['Insert'];
@@ -36,7 +34,6 @@ export type DeliverableInsert = Database['public']['Tables']['deliverables']['In
 export type ClientUpdate = Database['public']['Tables']['clients']['Update'];
 export type ProjectUpdate = Database['public']['Tables']['projects']['Update'];
 export type ProposalUpdate = Database['public']['Tables']['proposals']['Update'];
-export type ProposalSectionUpdate = Database['public']['Tables']['proposal_sections']['Update'];
 export type ContractUpdate = Database['public']['Tables']['contracts']['Update'];
 export type InvoiceUpdate = Database['public']['Tables']['invoices']['Update'];
 

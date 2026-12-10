@@ -1,6 +1,7 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import type { Workspace, WorkspaceSettings, Result } from '@/shared/types';
 import { LoggingService } from '@/features/auth/services/LoggingService';
+import { COLUMNS } from '@/shared/utils/columns';
 // ponytail: lazy-load WorkspaceSettingsSchema in updateSettings — keeps zod off the auth startup path
 
 export class WorkspaceService {
@@ -55,7 +56,7 @@ export class WorkspaceService {
         ) {
           const existing = await supabase
             .from('workspaces')
-            .select('*')
+            .select(COLUMNS.workspaces)
             .eq('profile_id', profileId)
             .is('deleted_at', null)
             .order('created_at', { ascending: true })
@@ -78,7 +79,7 @@ export class WorkspaceService {
     try {
       const { data, error } = await supabase
         .from('workspace_settings')
-        .select('*')
+        .select(COLUMNS.workspaceSettings)
         .eq('workspace_id', workspaceId)
         .maybeSingle();
 

@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { COLUMNS } from '@/shared/utils/columns';
 import type { Contract, ContractInsert, ContractUpdate, ContractWithSignature } from '@/shared/types';
 
 export class ContractRepository {
@@ -6,7 +7,7 @@ export class ContractRepository {
   static async getByProjectId(workspaceId: string, projectId: string): Promise<ContractWithSignature | null> {
     const { data: contract, error } = await supabase
       .from('contracts')
-      .select('*')
+      .select(COLUMNS.contracts)
       .eq('project_id', projectId)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)
@@ -20,7 +21,7 @@ export class ContractRepository {
 
     const { data: signature, error: signatureError } = await supabase
       .from('contract_signatures')
-      .select('*')
+      .select(COLUMNS.contractSignatures)
       .eq('contract_id', contract.id)
       .eq('workspace_id', workspaceId)
       .maybeSingle();

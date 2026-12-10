@@ -1,7 +1,7 @@
 import type { Invoice } from '@/shared/types';
 import { formatIndianDate } from '@/shared/utils/date';
 
-function escapeCsvCell(val: any): string {
+function escapeCsvCell(val: unknown): string {
   if (val === null || val === undefined) return '""';
   let str = String(val).replace(/"/g, '""');
   // Spreadsheet formula injection: a leading = + - @ executes when the CSV
@@ -76,58 +76,7 @@ export function exportGstr1Csv(invoices: Invoice[]): void {
   writer.download();
 }
 
-function stringifyJsonChunks(data: unknown, chunkSize = 64_000): string[] {
-  const chunks: string[] = [];
-  let buffer = '';
-  const write = (part: string) => {
-    buffer += part;
-    if (buffer.length >= chunkSize) {
-      chunks.push(buffer);
-      buffer = '';
-    }
-  };
-  const omitted = (value: unknown) => value === undefined || typeof value === 'function' || typeof value === 'symbol';
-
-  const append = (value: unknown, inArray = false): void => {
-    if (omitted(value)) {
-      if (inArray) write('null');
-      return;
-    }
-    if (value === null || typeof value !== 'object') {
-      write(JSON.stringify(value) ?? 'null');
-      return;
-    }
-    if (value instanceof Date) {
-      write(JSON.stringify(value.toJSON()));
-      return;
-    }
-    if (Array.isArray(value)) {
-      write('[');
-      value.forEach((item, index) => {
-        if (index > 0) write(',');
-        append(item, true);
-      });
-      write(']');
-      return;
-    }
-
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, item]) => !omitted(item));
-    write('{');
-    entries.forEach(([key, item], index) => {
-      if (index > 0) write(',');
-      write(`${JSON.stringify(key)}:`);
-      append(item);
-    });
-    write('}');
-  };
-
-  append(data);
-  if (buffer) chunks.push(buffer);
-  return chunks;
-}
-
-export function exportWorkspaceJson(data: Record<string, any>, filename = 'ujrat_workspace_backup.json'): void {
-  const blob = new Blob(stringifyJsonChunks(data), { type: 'application/json;charset=utf-8;' });
+export function exportWorkspaceJson(data: Record<string, unknown>, filename = 'ujrat_workspace_backup.json'): void {
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json;charset=utf-8;' });
   triggerDownload(blob, filename);
 }

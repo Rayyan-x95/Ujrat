@@ -26,6 +26,18 @@ async function verifyHmacSignature(rawBody: string, secret: string, signature: s
   return diff === 0 && expected.length === signature.length;
 }
 
+// In-app alert for a money event that cannot be booked. Acknowledging with 200
+// stops PSP retries, so the activity log is the only place the owner can see it.
+async function recordPaymentAlert(
+  client: { from: (table: string) => { insert: (row: Record<string, unknown>) => PromiseLike<{ error: { message: string } | null }> } },
+  workspaceId: string,
+  action: string,
+  details: Record<string, unknown>,
+): Promise<void> {
+  const { error } = await client.from('activity_logs').insert({ workspace_id: workspaceId, action, details })
+  if (error) console.error('[payment-webhook] Could not record alert:', error.message)
+}
+
 serve(async (req: Request) => {
   const corsHeaders = {
     ...getCorsHeaders(req, EXTRA_HEADERS),
@@ -139,6 +151,15 @@ serve(async (req: Request) => {
     }
 
     if (!invoiceId || !amountPaise || amountPaise <= 0 || !transactionId) {
+      // No workspace to attach an in-app alert to; keep a diagnostic trace so a
+      // renamed PSP field is visible in logs instead of silently ignored.
+      console.error('[payment-webhook] Unmatched payment event', {
+        event: payload.event,
+        gateway,
+        hasInvoiceId: Boolean(invoiceId),
+        hasAmount: Boolean(amountPaise),
+        hasTransactionId: Boolean(transactionId),
+      })
       return new Response(JSON.stringify({ 
         received: true, 
         message: 'Event ignored: Missing required invoice or transaction mapping',
@@ -153,10 +174,13 @@ serve(async (req: Request) => {
     // callback must never reconcile a foreign-currency invoice.
     const { data: invoiceRow } = await adminClient
       .from('invoices')
-      .select('currency')
+      .select('currency, workspace_id')
       .eq('id', invoiceId)
       .maybeSingle()
     if (invoiceRow && String(invoiceRow.currency || 'INR').toUpperCase() !== 'INR') {
+      await recordPaymentAlert(adminClient, invoiceRow.workspace_id, 'Payment Webhook Rejected', {
+        transactionId, amountPaise, reason: 'invoice currency is not INR',
+      })
       return new Response(JSON.stringify({ received: true, message: 'Invoice currency is not INR' }), {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -180,6 +204,13 @@ serve(async (req: Request) => {
       const msg = rpcError.message || ''
       if (msg.includes('already fully settled') || msg.includes('awaiting verification')) {
         console.error('[payment-webhook] Non-retryable settlement conflict:', msg)
+        // A second real transfer must not vanish: leave an in-app alert the
+        // owner sees on the dashboard (workspace_id comes from the invoice).
+        if (invoiceRow?.workspace_id) {
+          await recordPaymentAlert(adminClient, invoiceRow.workspace_id, 'Payment Not Reconciled', {
+            transactionId, amountPaise, gateway, reason: msg,
+          })
+        }
         return new Response(JSON.stringify({ received: true, message: 'Invoice not payable' }), {
           status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }

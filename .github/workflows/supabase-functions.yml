@@ -18,8 +18,10 @@ on:
         default: all
         options:
           - all
+          - analytics-event
           - create-signed-url
           - payment-webhook
+          - send-invoice-email
           - stripe-checkout
           - stripe-webhook
 
@@ -47,7 +49,7 @@ jobs:
           npx -y supabase@3.0.0 link --project-ref ipibagojxiwunazkfkdx
           case "${{ inputs.target }}" in
             all)
-              for f in create-signed-url payment-webhook stripe-checkout stripe-webhook; do
+              for f in analytics-event create-signed-url payment-webhook send-invoice-email stripe-checkout stripe-webhook; do
                 npx -y supabase@3.0.0 functions deploy "$f" --no-verify-jwt --yes
               done
               ;;

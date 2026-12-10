@@ -22,7 +22,7 @@ export function normalizeOrigin(value: string): string {
   return trimmed.slice(0, end);
 }
 
-export function getCorsHeaders(req: Request, extraHeaders = ''): Record<string, string> {
+function originAllowlist(): string[] {
   const isProduction = (Deno.env.get('ENVIRONMENT') || '').toLowerCase() === 'production';
   const configured = (Deno.env.get('ALLOWED_ORIGINS') || '')
     .split(',')
@@ -32,10 +32,18 @@ export function getCorsHeaders(req: Request, extraHeaders = ''): Record<string, 
     Deno.env.get('APP_URL'),
     isProduction ? null : 'http://localhost:5173',
   ].filter((v): v is string => !!v);
-  const allowlist = [...new Set([...configured, ...appUrls].map(normalizeOrigin))];
+  return [...new Set([...configured, ...appUrls].map(normalizeOrigin))];
+}
 
+/** True only for an allow-listed Origin. Empty/absent Origin is not allowed. */
+export function isOriginAllowed(originHeader: string): boolean {
+  const origin = normalizeOrigin(originHeader);
+  return origin !== '' && originAllowlist().includes(origin);
+}
+
+export function getCorsHeaders(req: Request, extraHeaders = ''): Record<string, string> {
   const origin = normalizeOrigin(req.headers.get('origin') || '');
-  const allowOrigin = allowlist.includes(origin) ? origin : '';
+  const allowOrigin = originAllowlist().includes(origin) ? origin : '';
 
   const allowHeaders = extraHeaders ? `${BASE_HEADERS}, ${extraHeaders}` : BASE_HEADERS;
 

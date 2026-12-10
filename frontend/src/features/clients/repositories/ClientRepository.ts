@@ -1,6 +1,7 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
 import { getListPage, softDeleteRecord } from '@/shared/utils/repository';
+import { COLUMNS } from '@/shared/utils/columns';
 import type { Client, ClientInsert, ClientUpdate, QueryOptions, PaginatedResult } from '@/shared/types';
 
 // List must include every field the edit form round-trips; omitting a
@@ -40,7 +41,7 @@ export class ClientRepository {
   static async getById(workspaceId: string, id: string): Promise<Client | null> {
     const { data, error } = await supabase
       .from('clients')
-      .select('*')
+      .select(COLUMNS.clients)
       .eq('id', id)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)

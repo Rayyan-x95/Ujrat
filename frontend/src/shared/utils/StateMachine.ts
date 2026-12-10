@@ -33,6 +33,9 @@ function createStateMachine<S extends string>(
   };
 }
 
+// Client-side mirror of the DB transition triggers: fail fast with a readable
+// message instead of a 400 from Postgres. The trigger is authoritative — update
+// both together (validate_project_status_transition etc. in migrations).
 export const ProjectStateMachine = createStateMachine<ProjectStatus>(
   {
     lead: ['proposal', 'archived'],
@@ -42,7 +45,7 @@ export const ProjectStateMachine = createStateMachine<ProjectStatus>(
     advance_paid: ['in_progress', 'archived'],
     in_progress: ['delivered', 'archived'],
     delivered: ['invoice_sent', 'archived'],
-    invoice_sent: ['paid', 'archived', 'delivered'],
+    invoice_sent: ['paid', 'archived'],
     paid: ['completed', 'archived'],
     completed: ['archived'],
     // archived -> lead/proposal/in_progress is an intentional reactivation path

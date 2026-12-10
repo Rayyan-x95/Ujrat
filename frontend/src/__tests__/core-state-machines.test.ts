@@ -11,8 +11,11 @@ describe('State Machines', () => {
       expect(ProjectStateMachine.validate('contract_signed', 'in_progress')).toBe(true);
     });
 
-    it('invoice_sent -> delivered should be valid (reversion)', () => {
-      expect(ProjectStateMachine.validate('invoice_sent', 'delivered')).toBe(true);
+    // The DB trigger (validate_project_status_transition) rejects this
+    // reversion, so the client mirror must reject it too — otherwise the UI
+    // offers a transition Postgres then refuses with a raw error.
+    it('invoice_sent -> delivered should be invalid (DB trigger rejects reversion)', () => {
+      expect(ProjectStateMachine.validate('invoice_sent', 'delivered')).toBe(false);
     });
 
     it('lead -> paid should be invalid', () => {

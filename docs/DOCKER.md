@@ -15,7 +15,7 @@ unless you choose to roll the image out yourself.
 | `backend/docker/security-headers.conf` | CSP/HSTS/etc., shared by every location that sets its own `Cache-Control`. |
 | `backend/docker-compose.yml` | App replicas behind an nginx round-robin load balancer (`lb`), published on `http://localhost:8080`. Scale with `--scale app=N`. |
 | `.github/workflows/docker.yml` | Builds the image, smoke-tests the running container (home, `/pricing` prerender, `/login` shell, unknown → 404), and publishes to GHCR on master pushes. |
-| `.github/workflows/supabase-functions.yml` | Manual (workflow_dispatch) redeploy of the 4 edge functions via the Supabase CLI. |
+| `.github/workflows/supabase-functions.yml` | Manual (workflow_dispatch) redeploy of the 6 edge functions via the Supabase CLI. |
 | `.github/workflows/ci.yml` | Existing verify pipeline (validators, typecheck, lint, tests, audit, build). Unchanged. |
 
 ## Build & run locally
@@ -30,7 +30,8 @@ docker build \
   -t ujrat .
 
 docker run -d --name ujrat -p 8080:80 ujrat
-# or: docker compose up -d --build   (reads VITE_* + APP_PORT from env)
+# or, from the repo root: docker compose -f backend/docker-compose.yml up -d --build
+# (reads VITE_* + APP_PORT from env)
 
 curl -I http://localhost:8080/pricing   # prerendered marketing route
 curl -I http://localhost:8080/login     # SPA shell (app.html)
@@ -39,7 +40,7 @@ curl -I http://localhost:8080/no-such   # 404
 
 ## Scaling / load balancing (Docker path)
 
-`docker compose up -d --build --scale app=3` runs 3 app replicas behind
+`docker compose -f backend/docker-compose.yml up -d --build --scale app=3` runs 3 app replicas behind
 the `lb` nginx service, which resolves `app` via Docker DNS per request
 (re-resolved every 10s) and round-robins across replicas — replicas can
 be added or replaced without restarting the balancer.

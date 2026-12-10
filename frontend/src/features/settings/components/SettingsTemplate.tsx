@@ -11,13 +11,13 @@ import { useWorkspaceSettings } from '@/features/settings';
 import { ProfileSchema, WorkspaceSettingsSchema } from '@/shared/validation/schemas';
 import { AuthService, useAuth } from '@/features/auth';
 import { exportWorkspaceJson } from '@/shared/utils/csvExport';
-import { SettingsRepository } from '@/features/settings/repositories/SettingsRepository';
+import { SettingsRepository, type BackupTableName } from '@/features/settings/repositories/SettingsRepository';
 import { TDS_SECTIONS } from '@/features/invoices/tax/TaxTypes';
 import { Database, HardDriveDownload } from 'lucide-react';
 
 // One PostgREST request returns at most 1000 rows; a backup must be
 // complete, so page through until the server reports no more rows.
-async function fetchAllRows(table: string, columns: string, workspaceId: string): Promise<Record<string, unknown>[]> {
+async function fetchAllRows(table: BackupTableName, columns: string, workspaceId: string): Promise<Record<string, unknown>[]> {
   return SettingsRepository.fetchAllRows(table, columns, workspaceId);
 }
 
@@ -220,10 +220,12 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   };
 
   const handleExportWorkspace = async () => {
+    if (exportingData) return;
     try {
       setExportingData(true);
-      // Explicit columns: the portal token hashes are credentials, not backup
-      // data, and `select('*')` copied them into a file the user shares.
+      // Explicit columns: portal token hashes are credentials, `ip_address`
+      // is third-party personal data, and `file_url` points at files that are
+      // not in this archive — none of them belong in a shared backup file.
       const backupTables = [
         { key: 'clients', columns: 'id, workspace_id, name, company, email, phone, whatsapp, address, notes, status, state, gstin, pan, billing_address, currency, created_at, updated_at, deleted_at' },
         { key: 'projects', columns: 'id, workspace_id, client_id, name, description, budget, timeline_start, timeline_end, deliverables, notes, status, portal_token_expires_at, created_at, updated_at, deleted_at' },
@@ -231,8 +233,8 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         { key: 'payments', columns: 'id, workspace_id, invoice_id, amount, payment_method, transaction_reference, payment_date, status, verifier_id, verified_at, notes, created_at, updated_at, deleted_at' },
         { key: 'invoice_items', columns: 'id, workspace_id, invoice_id, description, quantity, rate, gst_rate, hsn_code, sac_code, unit, discount_amount, taxable_amount, cess_rate, cess_amount, cgst_amount, sgst_amount, igst_amount, line_total, amount' },
         { key: 'contracts', columns: 'id, workspace_id, project_id, title, content, introduction, payment_schedule, terms, status, created_at, updated_at, deleted_at' },
-        { key: 'contract_signatures', columns: 'id, workspace_id, contract_id, signature_name, signature_image, signature_type, signature_date, ip_address, created_at' },
-        { key: 'deliverables', columns: 'id, workspace_id, project_id, name, file_url, file_type, file_size, uploaded_at, downloaded_at, created_at, deleted_at' },
+        { key: 'contract_signatures', columns: 'id, workspace_id, contract_id, signature_name, signature_image, signature_type, signature_date, created_at' },
+        { key: 'deliverables', columns: 'id, workspace_id, project_id, name, file_type, file_size, uploaded_at, downloaded_at, created_at, deleted_at' },
         { key: 'proposals', columns: 'id, workspace_id, project_id, introduction, scope, deliverables, timeline, pricing, revision_policy, terms, status, client_feedback, created_at, updated_at, deleted_at' },
         { key: 'project_briefs', columns: 'id, workspace_id, project_id, description, goals, deadline, budget, references, attachments, status, client_feedback, client_feedback_at, submitted_at, created_at, updated_at, deleted_at' },
         { key: 'payment_attempts', columns: 'id, payment_request_id, workspace_id, invoice_id, utr_number, amount, status, rejection_reason, screenshot_url, notes, attempted_at' },
@@ -281,9 +283,11 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       };
 
       exportWorkspaceJson(backup, `ujrat_backup_${new Date().toISOString().slice(0, 10)}.json`);
-      addToast('success', 'Data Backup Exported', `Downloaded complete workspace archive.`);
-    } catch (err: any) {
-      addToast('error', 'Backup Failed', err.message);
+      addToast('success', 'Data Archive Exported', 'Downloaded your workspace data archive (files not included).');
+    } catch (err) {
+      // Raw PostgREST text leaks table/column names; keep the detail in logs.
+      console.error('[Settings] Workspace export failed:', err);
+      addToast('error', 'Backup Failed', 'Could not export your archive. Please try again.');
     } finally {
       setExportingData(false);
     }
@@ -410,7 +414,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed m-0">
                   Export all your client records, project scopes, issued GST invoices, and transaction payment entries.
-                  This archive is fully portable and can be used for local backups or auditing.
+                  This is a data archive (files are not included) and can be used for local backups or auditing.
                 </p>
                 <div className="pt-2">
                   <Button

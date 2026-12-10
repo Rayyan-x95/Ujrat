@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 
 // UI Components
 import { Spinner, ToastContainer } from '@/shared/ui/Feedback';
@@ -9,6 +9,8 @@ import { useAuth, AuthProvider } from '@/features/auth/hooks/useAuth';
 import { RoutingRedirects } from './RoutingRedirects';
 import { track } from '@/shared/lib/analytics';
 import { persistQueryCache } from '@/shared/lib/queryPersistence';
+import { WORKSPACE_DATA_ROUTE } from '@/app/config/routes';
+import { useHasStoredSession } from '@/shared/hooks/useHasStoredSession';
 import type * as PublicPagesModule from '@/features/public/pages/PublicPages';
 import type { LandingPage as LandingPageComponent } from '@/features/landing/pages/LandingPage';
 
@@ -55,7 +57,6 @@ export const queryClient = new QueryClient({
   },
 });
 
-const WORKSPACE_DATA_ROUTE = /^\/(?:dashboard|clients|projects|invoices|payments|settings)(?:\/|$)/;
 const useClientLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // Minimal loading fallback shown while lazy chunks download
@@ -90,6 +91,23 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
   const location = useLocation();
   useEffect(() => { if (location.pathname === '/') track('landing_view'); }, [location.pathname]);
 
+  // Warm the workspace cache once the signed-in user is known, so the stored
+  // rows are keyed to (and restored for) the right account.
+  const stopPersistence = useRef<(() => void) | undefined>(undefined);
+  const persistenceUserId = useRef<string | undefined>(undefined);
+  useClientLayoutEffect(() => {
+    if (!user || !WORKSPACE_DATA_ROUTE.test(location.pathname)) return;
+    if (persistenceUserId.current === user.id) return;
+    stopPersistence.current?.();
+    persistenceUserId.current = user.id;
+    stopPersistence.current = persistQueryCache(queryClient, user.id);
+  }, [user, location.pathname]);
+  useEffect(() => () => {
+    stopPersistence.current?.();
+    stopPersistence.current = undefined;
+    persistenceUserId.current = undefined;
+  }, []);
+
   // Public routes (landing, portal, print) render immediately.
   // Auth-gated routes get a spinner only while the session resolves.
   const authGate = (element: React.ReactNode) => {
@@ -103,17 +121,7 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
     return !user ? <>{element}</> : <Navigate to="/dashboard" replace />;
   };
 
-  const [hasPreviousSession, setHasPreviousSession] = useState(false);
-  useEffect(() => {
-    try {
-      setHasPreviousSession(
-        typeof window !== 'undefined' &&
-        Object.keys(localStorage).some((key) => key.includes('auth-token')),
-      );
-    } catch {
-      /* storage unavailable */
-    }
-  }, []);
+  const hasPreviousSession = useHasStoredSession();
 
   const renderLandingPage = () => {
     if (authLoading && hasPreviousSession) {
@@ -177,22 +185,6 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
 // Everything above the router. The prerenderer renders this same tree inside a
 // MemoryRouter so the server markup matches what the client hydrates.
 export function AppShell({ preloaded }: { preloaded?: PreloadedPublicPages | undefined } = {}) {
-  const location = useLocation();
-  const stopPersistence = useRef<(() => void) | undefined>(undefined);
-
-  useClientLayoutEffect(() => {
-    // Public, auth, and portal routes do not need workspace cache hydration.
-    // Start persistence when a workspace view is first opened, then keep it
-    // active for subsequent in-app navigation.
-    if (WORKSPACE_DATA_ROUTE.test(location.pathname) && !stopPersistence.current) {
-      stopPersistence.current = persistQueryCache(queryClient);
-    }
-  }, [location.pathname]);
-
-  useEffect(() => () => {
-    stopPersistence.current?.();
-    stopPersistence.current = undefined;
-  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <ErrorBoundary>

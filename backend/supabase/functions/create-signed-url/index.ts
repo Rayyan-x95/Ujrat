@@ -4,7 +4,11 @@ import { consumeRateLimit } from "../_shared/rate-limit.ts"
 import { getCorsHeaders } from "../_shared/cors.ts"
 
 const SIGNED_URL_TTL_SECONDS = 60 * 60
-const SIGNED_URL_RATE_LIMIT_MAX_REQUESTS = 30
+// Per-token budget: one client portal (one person holds the token) may open
+// several files and refresh. Per-IP is a much higher abuse ceiling so an office
+// NAT/CGNAT is not locked out by one visitor's downloads.
+const SIGNED_URL_TOKEN_RATE_LIMIT_MAX_REQUESTS = 60
+const SIGNED_URL_IP_RATE_LIMIT_MAX_REQUESTS = 240
 const SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS = 15 * 60
 const SUPPORTED_BUCKETS = new Set(['deliverables', 'invoices'])
 
@@ -83,22 +87,41 @@ serve(async (req) => {
     // The edge proxy appends the real client IP last, so the last entry is
     // the one the client cannot spoof via its own x-forwarded-for header.
     const clientIp = req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown'
-    const rateLimit = await consumeRateLimit(supabase, {
-      functionName: 'create-signed-url',
-      maxRequests: SIGNED_URL_RATE_LIMIT_MAX_REQUESTS,
+    const ipLimit = await consumeRateLimit(supabase, {
+      functionName: 'create-signed-url:ip',
+      maxRequests: SIGNED_URL_IP_RATE_LIMIT_MAX_REQUESTS,
       principal: clientIp,
       windowSeconds: SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS,
     })
-    if ('error' in rateLimit) {
-      console.error('Signed URL rate limit unavailable:', rateLimit.error)
+    if ('error' in ipLimit) {
+      console.error('Signed URL rate limit unavailable:', ipLimit.error)
       return json({ error: 'Rate limit temporarily unavailable' }, 503)
     }
-
-    if (!rateLimit.allowed) {
+    if (!ipLimit.allowed) {
       return json(
         { error: 'Too many signed URL requests. Please try again later.' },
         429,
-        { 'Retry-After': String(rateLimit.retryAfterSeconds) },
+        { 'Retry-After': String(ipLimit.retryAfterSeconds) },
+      )
+    }
+
+    // Per-token budget: a portal link is one client, so their downloads should
+    // not consume the whole office's IP allowance.
+    const tokenLimit = await consumeRateLimit(supabase, {
+      functionName: 'create-signed-url:token',
+      maxRequests: SIGNED_URL_TOKEN_RATE_LIMIT_MAX_REQUESTS,
+      principal: token,
+      windowSeconds: SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS,
+    })
+    if ('error' in tokenLimit) {
+      console.error('Signed URL token rate limit unavailable:', tokenLimit.error)
+      return json({ error: 'Rate limit temporarily unavailable' }, 503)
+    }
+    if (!tokenLimit.allowed) {
+      return json(
+        { error: 'Too many signed URL requests. Please try again later.' },
+        429,
+        { 'Retry-After': String(tokenLimit.retryAfterSeconds) },
       )
     }
 

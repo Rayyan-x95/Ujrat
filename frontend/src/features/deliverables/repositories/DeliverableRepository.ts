@@ -1,5 +1,6 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import { softDeleteRecord } from '@/shared/utils/repository';
+import { COLUMNS } from '@/shared/utils/columns';
 import type { Deliverable, DeliverableInsert } from '@/shared/types';
 
 export class DeliverableRepository {
@@ -7,7 +8,7 @@ export class DeliverableRepository {
   static async getByProjectId(workspaceId: string, projectId: string): Promise<Deliverable[]> {
     const { data, error } = await supabase
       .from('deliverables')
-      .select('*')
+      .select(COLUMNS.deliverables)
       .eq('project_id', projectId)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)

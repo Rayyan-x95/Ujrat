@@ -189,8 +189,9 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       }
       csv.download();
       addToast('success', 'GSTR-1 Export Generated', `Exported ${csv.count} invoices to CSV.`);
-    } catch (err: any) {
-      addToast('error', 'Export Failed', err.message);
+    } catch (err) {
+      console.error('[Invoices] GSTR-1 export failed:', err);
+      addToast('error', 'Export Failed', 'Could not generate the GSTR-1 export. Please try again.');
     }
   };
 

@@ -1,7 +1,7 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
-import { getCorsHeaders } from '../_shared/cors.ts'
+import { getCorsHeaders, isOriginAllowed } from '../_shared/cors.ts'
 
 const EVENTS = new Set(['landing_view', 'signup_started', 'signup_completed', 'invoice_created', 'invoice_sent', 'payment_received', 'portal_link_shared', 'invoice_emailed'])
 const PORTAL_PATH = /\/portal\/[^/?#]+/g
@@ -32,13 +32,30 @@ serve(async (req) => {
       const { data } = await admin.auth.getUser(token)
       userId = data.user?.id ?? null
     }
+    const origin = req.headers.get('origin')
+    // Browsers always send Origin on cross-origin POSTs; a missing header means
+    // a non-browser caller, which is allowed (server-side beacons/tests).
+    if (origin && !isOriginAllowed(origin)) return json({ error: 'Origin not allowed' }, 403, cors)
+
     const ip = req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown'
+    const anonId = typeof body.anon_id === 'string' && /^[A-Za-z0-9-]{8,128}$/.test(body.anon_id) ? body.anon_id : ''
+    const identity = userId ? `user:${userId}` : anonId ? `anon:${anonId}` : `ip:${ip}`
     const limit = await consumeRateLimit(admin, {
-      functionName: 'analytics-event', principal: userId ? `${userId}:${ip}` : ip,
+      functionName: 'analytics-event', principal: identity,
       maxRequests: 120, windowSeconds: 60,
     })
     if ('error' in limit) return json({ error: 'Analytics temporarily unavailable' }, 503, cors)
     if (!limit.allowed) return json({ error: 'Rate limit exceeded' }, 429, { ...cors, 'Retry-After': String(limit.retryAfterSeconds) })
+
+    // A per-identity limit alone is defeated by rotating anon_id: cap the IP too.
+    if (identity !== `ip:${ip}`) {
+      const ipLimit = await consumeRateLimit(admin, {
+        functionName: 'analytics-event', principal: `ip:${ip}`,
+        maxRequests: 600, windowSeconds: 60,
+      })
+      if ('error' in ipLimit) return json({ error: 'Analytics temporarily unavailable' }, 503, cors)
+      if (!ipLimit.allowed) return json({ error: 'Rate limit exceeded' }, 429, { ...cors, 'Retry-After': String(ipLimit.retryAfterSeconds) })
+    }
 
     const text = (key: string, max: number): string | null => {
       const value = body[key]
