@@ -1,9 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SEOMeta } from '@/shared/ui/SEOMeta';
+import { renderSitemapXml } from '../sitemap';
 
 const root = join(__dirname, '../../');
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
@@ -43,7 +44,8 @@ describe('index.html SEO', () => {
 
 describe('sitemap/robots/manifest', () => {
   it('14 public routes, no login/signup or protected routes', () => {
-    const xml = read('public/sitemap.xml');
+    expect(existsSync(join(root, 'public/sitemap.xml'))).toBe(false);
+    const xml = renderSitemapXml();
     const locs = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
     expect(locs).toHaveLength(14);
     expect(xml).not.toContain('2026-08-20');

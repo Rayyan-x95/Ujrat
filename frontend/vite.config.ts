@@ -1,9 +1,44 @@
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'path'
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { renderSitemapXml } from './src/sitemap.ts'
+
+// Generate dist/sitemap.xml from src/sitemap.ts at build time and serve /sitemap.xml in dev/preview.
+const sitemapPlugin = (): Plugin => {
+  const serveXml = (
+    reqUrl: string | undefined,
+    res: { setHeader: (k: string, v: string) => void; end: (body: string) => void },
+    next: () => void,
+  ) => {
+    if (reqUrl?.split('?')[0] === '/sitemap.xml') {
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8')
+      res.end(renderSitemapXml())
+      return
+    }
+    next()
+  }
+
+  return {
+    name: 'ujrat-sitemap',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => serveXml(req.url, res, next))
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => serveXml(req.url, res, next))
+    },
+    generateBundle() {
+      if (process.env.UJRAT_SKIP_PRERENDER) return
+      this.emitFile({
+        type: 'asset',
+        fileName: 'sitemap.xml',
+        source: renderSitemapXml(),
+      })
+    },
+  }
+}
 
 // Prerender SEO shell (scripts/prerender.mjs, no deps): dist/</route>/index.html per public route.
 const prerenderPlugin = () => ({
@@ -27,6 +62,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    sitemapPlugin(),
     prerenderPlugin(),
     react(),
     tailwindcss(),

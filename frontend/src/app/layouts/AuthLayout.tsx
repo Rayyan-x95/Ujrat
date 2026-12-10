@@ -37,7 +37,7 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
 
       <div className="relative z-10 my-auto max-w-[500px] py-12">
         <p className="auth-flow-kicker mb-3.5 flex items-center gap-2 font-mono text-[12px] font-semibold text-primary">
-          <span className="h-px w-4 bg-primary" aria-hidden="true" />
+          <span className="h-px w-4 bg-white/65" aria-hidden="true" />
           Ujrat workspace
         </p>
         <h2 className="m-0 max-w-[460px] font-display text-[36px] font-bold leading-[1.08] tracking-[-0.032em] text-foreground xl:text-[42px]">

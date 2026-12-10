@@ -73,11 +73,11 @@ function CardMeadowEdge({ heightClass = 'h-48 sm:h-56' }: { heightClass?: string
         src="/landing-meadow.webp"
         alt=""
         aria-hidden="true"
-        className={`meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 w-full ${heightClass} object-cover object-bottom select-none`}
+        className={`meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 w-full ${heightClass} object-cover sm:object-fill object-bottom select-none`}
       />
       <div
         aria-hidden="true"
-        className="progressive-blur-bottom pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#092105]/88 via-[#0E3308]/45 to-transparent"
+        className="progressive-blur-bottom pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-36 bg-gradient-to-t from-[#071B04]/92 via-[#0D2E07]/60 to-transparent"
       />
     </>
   );
@@ -197,8 +197,8 @@ export const LandingPage: React.FC = () => {
                     <path d="M40 120 Q 190 40, 320 90 T 560 70" stroke="#ffffff" strokeWidth="1.2" />
                   </svg>
 
-                  <div className="relative z-10 mt-5 flex items-center justify-center gap-2 sm:gap-3 overflow-hidden">
-                    <div className="hidden sm:block w-[168px] shrink-0 rounded-[5px] border border-white/18 bg-[#081C66]/80 p-3 text-left shadow-lg backdrop-blur-xs">
+                  <div className="relative z-10 mt-5 pb-6 flex items-center justify-center gap-2 sm:gap-2.5">
+                    <div className="hidden sm:block w-[144px] xl:w-[156px] shrink-0 rounded-[5px] border border-white/18 bg-[#081C66]/80 p-2.5 xl:p-3 text-left shadow-lg backdrop-blur-xs">
                       <div className="flex items-center justify-between text-[10.5px] font-semibold text-white">
                         <span className="inline-flex items-center gap-1.5">
                           <Zap className="h-3 w-3 text-[#93C5FD]" aria-hidden="true" />
@@ -211,9 +211,9 @@ export const LandingPage: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="hidden sm:block h-px w-6 bg-white/40 shrink-0" aria-hidden="true" />
+                    <div className="hidden sm:block h-px w-4 xl:w-5 bg-white/40 shrink-0" aria-hidden="true" />
 
-                    <div className="relative w-[212px] shrink-0 rounded-[5px] border border-white/30 bg-[#0B2378]/90 p-3 text-left shadow-xl backdrop-blur-xs">
+                    <div className="relative w-full max-w-[216px] sm:w-[186px] xl:w-[200px] shrink-0 rounded-[5px] border border-white/30 bg-[#0B2378]/90 p-3 text-left shadow-xl backdrop-blur-xs">
                       <div className="flex items-center justify-between text-[10.5px] font-semibold text-white">
                         <span className="inline-flex items-center gap-1.5">
                           <Search className="h-3 w-3 text-[#93C5FD]" aria-hidden="true" />
@@ -225,7 +225,7 @@ export const LandingPage: React.FC = () => {
                         CGST + SGST or IGST split
                       </p>
 
-                      <div className="absolute -right-5 -bottom-4 inline-flex items-center gap-1">
+                      <div className="absolute right-2 sm:-right-4 -bottom-4 inline-flex items-center gap-1">
                         <MousePointer className="h-3.5 w-3.5 fill-white text-[#0B0E14]" aria-hidden="true" />
                         <span className="rounded-full bg-[#0B0E14] px-2 py-0.5 text-[9.5px] font-medium text-white shadow-md">
                           clean split
@@ -233,9 +233,9 @@ export const LandingPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="h-px w-6 bg-white/40 shrink-0" aria-hidden="true" />
+                    <div className="hidden sm:block h-px w-4 xl:w-5 bg-white/40 shrink-0" aria-hidden="true" />
 
-                    <div className="w-[178px] shrink-0 rounded-[5px] border border-white/20 bg-[#081C66]/80 p-3 text-left shadow-lg backdrop-blur-xs">
+                    <div className="hidden sm:block w-[150px] xl:w-[164px] shrink-0 rounded-[5px] border border-white/20 bg-[#081C66]/80 p-2.5 xl:p-3 text-left shadow-lg backdrop-blur-xs">
                       <div className="flex items-center justify-between text-[10.5px] font-semibold text-white">
                         <span className="inline-flex items-center gap-1.5">
                           <Check className="h-3 w-3 text-[#86EFAC]" aria-hidden="true" />
@@ -662,7 +662,7 @@ export const LandingPage: React.FC = () => {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal>
               <div className="pricing-cobalt-card p-8 pb-32 sm:p-12 sm:pb-36">
-                <CardMeadowEdge heightClass="h-24 sm:h-28" />
+                <CardMeadowEdge heightClass="h-44 sm:h-52" />
                 <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
                   <div className="lg:col-span-6">
                     <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[12px] font-semibold text-white">

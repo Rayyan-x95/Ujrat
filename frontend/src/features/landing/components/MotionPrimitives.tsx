@@ -28,7 +28,7 @@ export const Reveal: React.FC<RevealProps> = ({
 
     const rect = el.getBoundingClientRect();
     // Elements already visible in or above the viewport stay visible immediately.
-    if (rect.top <= window.innerHeight * 0.94) return;
+    if (rect.top < window.innerHeight) return;
 
     setState('hidden');
     const obs = new IntersectionObserver(
@@ -41,7 +41,7 @@ export const Reveal: React.FC<RevealProps> = ({
           }
         }
       },
-      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+      { threshold: 0.02, rootMargin: '0px 0px 0px 0px' }
     );
     obs.observe(el);
 

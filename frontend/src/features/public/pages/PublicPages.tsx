@@ -94,7 +94,7 @@ const PublicHeader: React.FC<{
         src="/landing-meadow.webp"
         alt=""
         aria-hidden="true"
-        className="meadow-top-fade pointer-events-none block h-[125px] sm:h-[165px] lg:h-[185px] w-full object-cover object-bottom select-none"
+        className="meadow-top-fade pointer-events-none block h-[125px] sm:h-[165px] lg:h-[185px] w-full object-cover sm:object-fill object-bottom select-none"
       />
     </div>
   </section>
@@ -318,11 +318,11 @@ export const PricingPage: React.FC = () => (
             src="/landing-meadow.webp"
             alt=""
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 sm:h-32 w-full object-cover object-bottom select-none"
+            className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-40 w-full object-cover sm:object-fill object-bottom select-none"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#092105]/85 via-[#0E3308]/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#071B04]/88 via-[#0E3308]/48 to-transparent"
           />
 
           <div className="relative z-10 space-y-6">
@@ -461,18 +461,18 @@ export const FeaturesPage: React.FC = () => (
         {[
           {
             icon: Briefcase,
-            title: 'Client CRM & Lead Pipeline',
-            desc: 'Centralize client contacts, project history, billing velocity, and workspace notes in one structured database. Track lifetime value (LTV) and on-time payment speed across every account.',
+            title: 'Client Directory & GST Profiles',
+            desc: 'Centralize client contacts, billing states, GSTINs, account status, and internal workspace notes in one structured directory so every project and invoice starts with accurate place-of-supply details.',
           },
           {
             icon: FileText,
-            title: 'Indian GST Invoicing Engine',
-            desc: 'Automatic intra-state (CGST 9% + SGST 9%) vs. inter-state (IGST 18%) tax determination with integer paise rounding accuracy, custom SAC/HSN codes (998314), and statutory declarations.',
+            title: 'Indian GST & TDS Invoicing Engine',
+            desc: 'Automatic intra-state (CGST + SGST), inter-state (IGST), SEZ, and zero-rated export (LUT) routing with integer paise precision, SAC/HSN codes (998314), Section 194J/194C TDS deductions, multi-currency INR conversion, and GSTR-1 CSV export.',
           },
           {
             icon: QrCode,
             title: 'Zero-Fee Direct UPI Payouts',
-            desc: 'NPCI-compliant dynamic UPI intent links and QR codes compatible with Google Pay, PhonePe, Paytm, and BHIM. 100% direct bank-to-bank settlement with 0% gateway commission fees.',
+            desc: 'NPCI-compliant dynamic UPI intent links and QR codes compatible with Google Pay, PhonePe, Paytm, and BHIM. Direct bank-to-bank settlement with 0% gateway commission and UTR verification tracking.',
           },
           {
             icon: FileSignature,
@@ -481,13 +481,13 @@ export const FeaturesPage: React.FC = () => (
           },
           {
             icon: Lock,
-            title: 'Escrow Deliverable File Lock',
-            desc: 'Protect your work with encrypted Supabase storage buckets. Client access to final deliverables remains restricted until invoice payment is verified and cleared.',
+            title: 'Invoice-Gated Deliverable Escrow',
+            desc: 'Protect final work in private Supabase storage buckets. Download links are issued via short-lived signed URLs and stay locked on the client portal until all issued project invoices are paid.',
           },
           {
             icon: Layers,
-            title: 'Dedicated Client Portal',
-            desc: 'Share a frictionless, token-authenticated project portal with clients to review proposals, sign contracts, pay via UPI, and download assets without creating an account.',
+            title: 'Dedicated Zero-Auth Client Portal',
+            desc: 'Share a private, expiring token link with clients to approve proposals, sign agreements, pay via direct UPI, and download cleared assets without creating an account.',
           },
         ].map((card, i) => {
           const Icon = card.icon;
@@ -619,6 +619,12 @@ export const GSTPage: React.FC = () => (
                   <td className="py-3 px-3.5">Zero-Rated (LUT)</td>
                   <td className="py-3 px-3.5 tabular-amount">0% with Letter of Undertaking</td>
                 </tr>
+                <tr>
+                  <td className="py-3 px-3.5 font-semibold text-[#111827]">SEZ Supply</td>
+                  <td className="py-3 px-3.5">Special Economic Zone</td>
+                  <td className="py-3 px-3.5">IGST / Zero-Rated</td>
+                  <td className="py-3 px-3.5 tabular-amount">With or without IGST per LUT</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -632,7 +638,7 @@ export const GSTPage: React.FC = () => (
               HSN &amp; SAC Code 998314 Support
             </h3>
             <p className="text-[13.5px] text-[#4B5563] leading-relaxed m-0">
-              Pre-configured with official SAC code 998314 (Information technology design and development services) and 998313 (IT consulting) for error-free GSTR-1 return filing.
+              Pre-configured with official SAC code 998314 (Information technology design and development services) and 998313 (IT consulting) for clean GSTR-1 return filing.
             </p>
           </div>
         </Reveal>
@@ -642,7 +648,27 @@ export const GSTPage: React.FC = () => (
               Integer Paise Precision Rounding
             </h3>
             <p className="text-[13.5px] text-[#4B5563] leading-relaxed m-0">
-              All monetary calculations are computed using exact integer paise arithmetic, eliminating JavaScript IEEE 754 floating-point inaccuracies on tax totals.
+              All monetary calculations are computed using exact integer paise arithmetic, eliminating IEEE 754 floating-point inaccuracies on tax totals.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delayMs={120}>
+          <div className="h-full p-6 border border-[#E6E9EF] bg-white rounded-[6px] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-2 transition-all hover:border-primary/35 hover:shadow-md">
+            <h3 className="text-[16px] font-semibold text-[#111827] m-0">
+              Section 194J &amp; 194C TDS Support
+            </h3>
+            <p className="text-[13.5px] text-[#4B5563] leading-relaxed m-0">
+              Track TDS deductions across Sections 194J, 194J (Technical), 194C, 194H, and 194Q so invoices clearly show gross total, TDS withheld, and net receivable.
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delayMs={160}>
+          <div className="h-full p-6 border border-[#E6E9EF] bg-white rounded-[6px] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-2 transition-all hover:border-primary/35 hover:shadow-md">
+            <h3 className="text-[16px] font-semibold text-[#111827] m-0">
+              Multi-Currency &amp; GSTR-1 CSV Export
+            </h3>
+            <p className="text-[13.5px] text-[#4B5563] leading-relaxed m-0">
+              Issue invoices in INR, USD, EUR, GBP, AED, SGD, or JPY with locked INR conversion snapshots, and export period-filtered GSTR-1 CSV reports from Tax Reports.
             </p>
           </div>
         </Reveal>
@@ -836,64 +862,67 @@ export const DocsPage: React.FC = () => (
     activePath="/docs"
     header={
       <PublicHeader
-        eyebrow="Documentation"
-        title="Developer Documentation"
-        description="Ujrat is built on modern web standards with React 19, Vite, Tailwind CSS v4, and Supabase. The hosted cloud platform is the supported deployment path."
+        eyebrow="Resources"
+        title="Workspace & Platform Guide"
+        description="How Ujrat structures client workflows, Indian GST & TDS calculations, direct UPI verification, and zero-auth client portals."
       />
     }
   >
     <SEOMeta
-      title="Developer Documentation | Ujrat"
-      description="Technical implementation guide for the Ujrat platform: React 19, Cloudflare Pages, Supabase, and Row-Level Security."
+      title="Workspace & Platform Documentation | Ujrat"
+      description="Product and architecture guide for Ujrat: project lifecycle, Indian GST & TDS engine, direct UPI QR & UTR verification, zero-auth portals, and Supabase RLS isolation."
       canonicalPath="/docs"
     />
     <JSONLD
       schema={[
         getOrganizationSchema(),
         getTechArticleSchema(
-          'Ujrat Developer Documentation',
-          'Technical implementation guide for the Ujrat platform: React 19, Cloudflare Pages, Supabase, and Row-Level Security.',
+          'Ujrat Workspace & Platform Guide',
+          'Product and architecture guide for Ujrat: client portals, Indian GST & TDS calculation, direct UPI verification, and Row-Level Security.',
           '/docs'
         ),
       ]}
     />
-    <article className="mx-auto max-w-3xl space-y-6">
-      <div className="p-6 sm:p-8 border border-[#E6E9EF] bg-white rounded-[6px] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-4">
-        <h2 className="text-[17px] font-semibold text-[#111827] m-0">
-          Architecture &amp; Local Development
-        </h2>
-        <ol className="list-decimal pl-5 space-y-2.5 text-[13.5px] text-[#4B5563] leading-relaxed m-0">
-          <li>Ujrat is proprietary; source and deployment configuration are available only to the Ujrat team.</li>
-          <li>
-            Install dependencies:{' '}
-            <code className="text-primary text-[12px] bg-primary-subtle px-1.5 py-0.5 rounded">
-              npm install
-            </code>
-          </li>
-          <li>
-            Apply database migrations from{' '}
-            <code className="text-primary text-[12px] bg-primary-subtle px-1.5 py-0.5 rounded">
-              /supabase/migrations
-            </code>{' '}
-            to the project's Supabase instance.
-          </li>
-          <li>
-            Configure your environment variables in{' '}
-            <code className="text-primary text-[12px] bg-primary-subtle px-1.5 py-0.5 rounded">
-              .env
-            </code>{' '}
-            (<code className="text-primary text-[12px]">VITE_SUPABASE_URL</code> and{' '}
-            <code className="text-primary text-[12px]">VITE_SUPABASE_ANON_KEY</code>).
-          </li>
-          <li>
-            Run locally with{' '}
-            <code className="text-primary text-[12px] bg-primary-subtle px-1.5 py-0.5 rounded">
-              npm run dev
-            </code>
-            ; production deploys go through the Ujrat team's Cloudflare Pages project.
-          </li>
-        </ol>
+    <article className="mx-auto max-w-4xl space-y-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Reveal>
+          <div className="h-full p-6 sm:p-7 border border-[#E6E9EF] bg-white rounded-[6px] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3">
+            <h2 className="text-[17px] font-semibold text-[#111827] m-0">
+              1. Workspace Lifecycle
+            </h2>
+            <ol className="list-decimal pl-5 space-y-2 text-[13.5px] text-[#4B5563] leading-relaxed m-0">
+              <li>Configure your registered Indian state, optional GSTIN, tax scheme, LUT details, and UPI ID (VPA) in Settings.</li>
+              <li>Add clients with their billing state, country, and GSTIN so place-of-supply rules resolve automatically.</li>
+              <li>Create a project to draft proposals, send digital agreements, issue GST invoices, and upload final deliverables.</li>
+              <li>Share the project&apos;s private expiring portal link with your client—no client account required.</li>
+            </ol>
+          </div>
+        </Reveal>
+
+        <Reveal delayMs={75}>
+          <div className="h-full p-6 sm:p-7 border border-[#E6E9EF] bg-white rounded-[6px] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3">
+            <h2 className="text-[17px] font-semibold text-[#111827] m-0">
+              2. Tax, Currency &amp; Payments
+            </h2>
+            <ul className="space-y-2 text-[13.5px] text-[#4B5563] leading-relaxed m-0 pl-4 list-disc">
+              <li>Routes intra-state (CGST + SGST), inter-state (IGST), SEZ, and zero-rated export (LUT) supplies across 40 Indian state/UT GST codes.</li>
+              <li>Supports TDS tracking (Sections 194J, 194J Technical, 194C, 194H, 194Q) and 7 billing currencies (INR, USD, EUR, GBP, AED, SGD, JPY) with INR ledger conversion.</li>
+              <li>Generates NPCI-compliant <code className="text-primary text-[12px] bg-primary-subtle px-1.5 py-0.5 rounded">upi://pay</code> QR codes on portals and printable invoices, with 12-digit UTR claim logging and GSTR-1 CSV export.</li>
+            </ul>
+          </div>
+        </Reveal>
       </div>
+
+      <Reveal delayMs={120}>
+        <div className="p-6 sm:p-8 border border-[#E6E9EF] bg-[#FAFBFD] rounded-[6px] space-y-3">
+          <h2 className="text-[17px] font-semibold text-[#111827] m-0">
+            3. Hosting &amp; Security Architecture
+          </h2>
+          <p className="text-[13.5px] text-[#4B5563] leading-relaxed m-0">
+            Ujrat is a proprietary hosted application built with React 19, TypeScript, Vite, and Tailwind CSS v4 on Cloudflare Pages, backed by Supabase PostgreSQL, Deno edge functions, and private Storage buckets. Every workspace query is enforced by Row-Level Security (RLS), zero-auth client portals read only through expiring token-gated <code className="text-primary text-[12px] bg-primary-subtle px-1.5 py-0.5 rounded">SECURITY DEFINER</code> RPCs, and final deliverables stay locked behind short-lived signed URLs until all issued project invoices are paid.
+          </p>
+        </div>
+      </Reveal>
     </article>
   </PublicLayout>
 );
@@ -980,7 +1009,7 @@ export const FAQPage: React.FC = () => {
     },
     {
       q: 'Does Ujrat automatically calculate intra-state vs. inter-state GST?',
-      a: "Yes. Based on your registered Indian state and your client's place of supply, Ujrat automatically splits tax into CGST (9%) + SGST (9%) for intra-state transactions or applies IGST (18%) for inter-state clients with integer paise precision rounding.",
+      a: "Yes. Based on your registered Indian state and your client's place of supply, Ujrat automatically splits tax into CGST + SGST for intra-state transactions, applies IGST for inter-state clients, supports SEZ and zero-rated export (LUT) invoices, tracks TDS sections (194J, 194C, 194H, 194Q), and exports GSTR-1 CSV reports with integer paise rounding.",
     },
     {
       q: 'Are digital contracts signed on Ujrat legally binding in India?',
@@ -988,7 +1017,7 @@ export const FAQPage: React.FC = () => {
     },
     {
       q: 'How does the deliverables escrow file protection work?',
-      a: 'Uploaded project deliverables are stored in private encrypted storage buckets. The client portal allows clients to preview file metadata, but access to download source files remains locked until the associated invoice status is verified as paid.',
+      a: 'Uploaded project deliverables are stored in private storage buckets. The client portal shows the deliverable list, while signed download links remain blocked until all issued project invoices are paid.',
     },
     {
       q: 'Can I deploy Ujrat on my own infrastructure?',
@@ -1095,11 +1124,11 @@ export const UseCasesPage: React.FC = () => (
               src="/landing-meadow.webp"
               alt=""
               aria-hidden="true"
-              className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full object-cover object-bottom select-none"
+              className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full object-cover sm:object-fill object-bottom select-none"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#092105]/88 via-[#0E3308]/45 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#071B04]/92 via-[#0D2E07]/60 to-transparent"
             />
             <div className="relative z-10 mt-auto pt-12">
               <h2 className="m-0 text-[18px] font-semibold text-white">Client &amp; Project Handoff</h2>
@@ -1112,8 +1141,8 @@ export const UseCasesPage: React.FC = () => (
 
         <Reveal delayMs={70} className="lg:col-span-7">
           <div className="bento-cobalt-card flex min-h-[340px] flex-col justify-between p-6 sm:p-7 text-center">
-            <div className="relative z-10 mt-4 flex items-center justify-center gap-2 sm:gap-3 overflow-hidden">
-              <div className="hidden sm:block w-[160px] shrink-0 rounded-[5px] border border-white/18 bg-[#081C66]/80 p-3 text-left">
+            <div className="relative z-10 mt-4 pb-6 flex items-center justify-center gap-2 sm:gap-2.5">
+              <div className="hidden sm:block w-[144px] xl:w-[154px] shrink-0 rounded-[5px] border border-white/18 bg-[#081C66]/80 p-2.5 xl:p-3 text-left">
                 <div className="flex items-center justify-between text-[10.5px] font-semibold text-white">
                   <span className="inline-flex items-center gap-1.5">
                     <Zap className="h-3 w-3 text-[#93C5FD]" aria-hidden="true" />
@@ -1123,8 +1152,8 @@ export const UseCasesPage: React.FC = () => (
                 </div>
                 <p className="m-0 mt-2 text-[10px] text-white/78 truncate">Milestone approved</p>
               </div>
-              <div className="hidden sm:block h-px w-5 bg-white/40 shrink-0" aria-hidden="true" />
-              <div className="relative w-[200px] shrink-0 rounded-[5px] border border-white/30 bg-[#0B2378]/90 p-3 text-left shadow-xl">
+              <div className="hidden sm:block h-px w-4 xl:w-5 bg-white/40 shrink-0" aria-hidden="true" />
+              <div className="relative w-full max-w-[216px] sm:w-[186px] xl:w-[196px] shrink-0 rounded-[5px] border border-white/30 bg-[#0B2378]/90 p-3 text-left shadow-xl">
                 <div className="flex items-center justify-between text-[10.5px] font-semibold text-white">
                   <span className="inline-flex items-center gap-1.5">
                     <Search className="h-3 w-3 text-[#93C5FD]" aria-hidden="true" />
@@ -1133,15 +1162,15 @@ export const UseCasesPage: React.FC = () => (
                   <MoreVertical className="h-3 w-3 text-white/50" aria-hidden="true" />
                 </div>
                 <p className="m-0 mt-2 text-[10px] text-white/84">CGST + SGST or IGST split</p>
-                <div className="absolute -right-5 -bottom-4 inline-flex items-center gap-1">
+                <div className="absolute right-2 sm:-right-4 -bottom-4 inline-flex items-center gap-1">
                   <MousePointer className="h-3.5 w-3.5 fill-white text-[#0B0E14]" aria-hidden="true" />
                   <span className="rounded-full bg-[#0B0E14] px-2 py-0.5 text-[9.5px] font-medium text-white">
                     clean split
                   </span>
                 </div>
               </div>
-              <div className="h-px w-5 bg-white/40 shrink-0" aria-hidden="true" />
-              <div className="w-[165px] shrink-0 rounded-[5px] border border-white/20 bg-[#081C66]/80 p-3 text-left">
+              <div className="hidden sm:block h-px w-4 xl:w-5 bg-white/40 shrink-0" aria-hidden="true" />
+              <div className="hidden sm:block w-[148px] xl:w-[158px] shrink-0 rounded-[5px] border border-white/20 bg-[#081C66]/80 p-2.5 xl:p-3 text-left">
                 <div className="flex items-center justify-between text-[10.5px] font-semibold text-white">
                   <span className="inline-flex items-center gap-1.5">
                     <Check className="h-3 w-3 text-[#86EFAC]" aria-hidden="true" />
@@ -1156,11 +1185,11 @@ export const UseCasesPage: React.FC = () => (
               src="/landing-meadow.webp"
               alt=""
               aria-hidden="true"
-              className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full object-cover object-bottom select-none"
+              className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full object-cover sm:object-fill object-bottom select-none"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#092105]/88 via-[#0E3308]/45 to-transparent"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#071B04]/92 via-[#0D2E07]/60 to-transparent"
             />
             <div className="relative z-10 mt-auto pt-12">
               <h2 className="m-0 text-[18px] font-semibold text-white">GST &amp; Invoicing</h2>

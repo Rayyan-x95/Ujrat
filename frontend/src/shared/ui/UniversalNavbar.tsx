@@ -282,7 +282,11 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
       </header>
 
       {/* Bottom viewport progressive blur veil (mirrors top navbar progressive blur) */}
-      <div aria-hidden="true" className="progressive-blur-viewport-bottom no-print">
+      <div
+        aria-hidden="true"
+        data-at-top={overHero ? 'true' : 'false'}
+        className="progressive-blur-viewport-bottom no-print"
+      >
         <span className="progressive-blur-layer progressive-blur-layer--bottom-3" />
         <span className="progressive-blur-layer progressive-blur-layer--bottom-2" />
         <span className="progressive-blur-layer progressive-blur-layer--bottom-1" />

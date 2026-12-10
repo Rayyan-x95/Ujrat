@@ -646,6 +646,11 @@
   height: var(--progressive-blur-bottom-height);
   pointer-events: none;
   z-index: 40;
+  transition: opacity 220ms var(--ease-standard);
+}
+
+.progressive-blur-viewport-bottom[data-at-top="true"] {
+  opacity: 0;
 }
 
 @media (max-width: 639px) {
@@ -758,7 +763,22 @@
   margin-top: -195px;
   padding-top: 220px;
   padding-bottom: 30px;
-  overflow: hidden;
+  overflow: visible;
+}
+
+/* Keep the homepage hero at 100vh and anchor its rolling horizon cleanly to the fold. */
+.landing-home-hero .landing-meadow-horizon {
+  margin-top: -96px;
+  padding-top: 86px;
+  padding-bottom: 26px;
+}
+
+@media (max-width: 767px) {
+  .landing-home-hero .landing-meadow-horizon {
+    margin-top: -62px;
+    padding-top: 52px;
+    padding-bottom: 20px;
+  }
 }
 
 @media (max-width: 767px) {
@@ -905,17 +925,17 @@
 
 @media (max-width: 1023px) {
   .auth-flow-panel {
-    background: linear-gradient(165deg, #154ECC 0 22%, #fafbfc 22.1%) !important;
+    background: linear-gradient(180deg, #154ECC 0 74px, #fafbfc 75px) !important;
+  }
+  .auth-flow-panel > header a {
+    color: #ffffff !important;
   }
 }
 
 @media (max-width: 640px) {
   .auth-flow-panel {
-    background: linear-gradient(165deg, #154ECC 0 14%, #fafbfc 14.1%) !important;
+    background: linear-gradient(180deg, #154ECC 0 58px, #fafbfc 59px) !important;
     padding: 16px !important;
-  }
-  .auth-flow-panel > header a {
-    color: #ffffff !important;
   }
   .auth-flow-form h1 {
     font-size: 28px !important;
