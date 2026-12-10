@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { env } from '@/app/config/env';
+import { logger } from '@/shared/lib/logger';
 import type { Database } from '@ujrat/shared-types';
 
 const fetchWithRetry = async (url: RequestInfo | URL, options?: RequestInit): Promise<Response> => {
@@ -20,7 +21,7 @@ const fetchWithRetry = async (url: RequestInfo | URL, options?: RequestInit): Pr
       if (i === maxRetries - 1 || !isIdempotent) throw error;
       const jitter = Math.random() * 100;
       const wait = Math.min(delay + jitter, 1000); // ponytail: cap at 1s to avoid long invisible hangs
-      console.warn(`[Supabase] Retry ${i + 1}/${maxRetries} for ${String(url).slice(0, 80)} (${Math.round(wait)}ms)`);
+      logger.warn(`[Supabase] Retry ${i + 1}/${maxRetries} for ${String(url).slice(0, 80)} (${Math.round(wait)}ms)`);
       await new Promise(resolve => setTimeout(resolve, wait));
       delay *= 2;
     }

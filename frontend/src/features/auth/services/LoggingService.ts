@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/lib/supabaseClient';
+import { logger } from '@/shared/lib/logger';
 import type { Result } from '@/shared/types';
 
 export class LoggingService {
@@ -30,7 +31,7 @@ export class LoggingService {
   }
 
   static logWarning(message: string, context?: Record<string, unknown>): void {
-    console.warn(`[Ujrat Warning] ${message}`, context ?? {});
+    logger.warn(`[Ujrat Warning] ${message}`, context ?? {});
   }
 
   /**

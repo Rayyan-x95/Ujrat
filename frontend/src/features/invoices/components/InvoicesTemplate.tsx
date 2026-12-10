@@ -5,17 +5,14 @@ import Table, { PaginationFooter } from '@/shared/ui/Table';
 import { LoadErrorCard } from '@/shared/ui/Feedback';
 import { InvoiceStatusBadge, Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
-import { Metric } from '@/shared/ui/Card';
 import { PageHeader } from '@/shared/ui/PageHeader';
-import { Dialog } from '@/shared/ui/Dialog';
 import { useInvoices } from '@/features/invoices';
 import { InvoiceService } from '@/features/invoices/services/InvoiceService';
 import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { useWorkspaceSettings } from '@/features/settings';
 import { track } from '@/shared/lib/analytics';
 import type { Invoice, InvoiceWithItems } from '@/shared/types';
-import { Printer, Check, Link, AlertCircle, TrendingUp, ShieldCheck, Download, MessageSquareShare, FileSpreadsheet, FileText, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X, Mail } from 'lucide-react';
-import { Input, Textarea, CurrencyInput } from '@/shared/ui/Input';
+import { Printer, Check, Link, Download, MessageSquareShare, FileSpreadsheet, FileText, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X, Mail } from 'lucide-react';
 import { useProjects } from '@/features/projects';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { createGstr1CsvWriter } from '@/shared/utils/csvExport';
@@ -25,6 +22,14 @@ import { formatCurrency } from '@/shared/utils/currency';
 import { TaxReportsModal } from './TaxReportsModal';
 import { OverflowMenu } from '@/shared/ui/Menu';
 import type { OverflowMenuItem } from '@/shared/ui/Menu';
+import {
+  InvoiceMetricsStrip,
+  VerifyPaymentDialog,
+  RejectPaymentDialog,
+  DeleteInvoiceDialog,
+  EditInvoiceDialog,
+  ProjectPickerDialog,
+} from './InvoiceDialogs';
 
 interface InvoicesTemplateProps {
   workspaceId: string;
@@ -497,32 +502,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           </>
         }
       />
-
-      {/* Architectural 3-Card Financial Bento Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 select-none">
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
-          <Metric label="Total Invoiced" value={formatCurrency(totalInvoiced)} hint="Net + GST" />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-primary bg-primary-subtle border border-primary/15 px-2.5 py-0.5 rounded-full">
-            Aggregate pipeline
-          </span>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
-          <Metric label="GST Collected" value={formatCurrency(totalGst)} hint="CGST + SGST / IGST split" />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-success bg-success-subtle border border-success/20 px-2.5 py-0.5 rounded-full">
-            <TrendingUp className="h-3 w-3" />
-            Tax liability compliance
-          </span>
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
-          <Metric label="Outstanding" value={formatCurrency(outstanding)} hint="Awaiting client settlement" />
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-warning bg-warning-subtle border border-warning/25 px-2.5 py-0.5 rounded-full">
-            <AlertCircle className="h-3 w-3" />
-            Unpaid balance
-          </span>
-        </div>
-      </div>
+      <InvoiceMetricsStrip totalInvoiced={totalInvoiced} totalGst={totalGst} outstanding={outstanding} />
 
       <Table<Invoice>
         columns={columns}
@@ -561,211 +541,56 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
       <PaginationFooter page={page} totalPages={totalPages ?? 0} onPage={setPage} />
 
-      {/* Confirmation Dialog for Verifying Invoice Settlement */}
-      <Dialog
-        open={!!invoiceToVerify}
-        onClose={() => { setInvoiceToVerify(null); setPendingAttempt(null); }}
-        title="Confirm Payment Settlement"
-        size="sm"
-      >
-        <div className="space-y-4 pt-1">
-          <div className="p-3.5 border border-border bg-surface rounded-lg space-y-1.5 text-small">
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Invoice Number:</span>
-              <span className="font-mono font-semibold text-primary">{invoiceToVerify?.invoice_number}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Total Amount:</span>
-              <span className="font-mono font-bold text-foreground">{invoiceToVerify?.total != null ? formatCurrency(invoiceToVerify.total) : '—'}</span>
-            </div>
-            {pendingAttempt && (
-              <>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">Claim Amount:</span>
-                  <span className="font-mono font-bold text-success">{formatCurrency(pendingAttempt.amount)}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground">UTR Number:</span>
-                  <span className="font-mono font-semibold text-foreground">{pendingAttempt.utr_number}</span>
-                </div>
-                {pendingAttempt.notes && (
-                  <div className="flex justify-between items-start gap-4">
-                    <span className="text-muted-foreground shrink-0">Client Notes:</span>
-                    <span className="text-foreground text-right">{pendingAttempt.notes}</span>
-                  </div>
-                )}
-                {pendingAttempt.screenshot_url && (
-                  <div className="flex justify-between items-center">
-                    <span className="text-muted-foreground">Screenshot:</span>
-                    <a href={pendingAttempt.screenshot_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">View proof</a>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-          <p className="text-small text-muted-foreground leading-relaxed">
-            Verifying this payment updates the invoice balance and revenue metrics. A payment covering the full total releases escrowed project deliverables for the client.
-          </p>
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button variant="ghost" size="sm" onClick={() => setInvoiceToVerify(null)} type="button">
-              Cancel
-            </Button>
-            <Button variant="primary" size="sm" onClick={confirmVerification} loading={verifying} icon={<ShieldCheck className="h-4 w-4" />}>
-              Confirm Payment
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      <VerifyPaymentDialog
+        invoiceToVerify={invoiceToVerify}
+        pendingAttempt={pendingAttempt}
+        verifying={verifying}
+        confirmVerification={() => void confirmVerification()}
+        setInvoiceToVerify={setInvoiceToVerify}
+        setPendingAttempt={setPendingAttempt}
+      />
 
-      {/* Confirmation Dialog for Rejecting a Payment Attempt */}
-      <Dialog
-        open={!!invoiceToReject}
-        onClose={() => setInvoiceToReject(null)}
-        title="Reject Payment Attempt"
-        size="sm"
-      >
-        <div className="space-y-4 pt-1">
-          <p className="text-small text-muted-foreground leading-relaxed">
-            Reject the payment submitted for <strong className="text-foreground font-mono">{invoiceToReject?.invoice_number}</strong>? The invoice returns to its unpaid state and the client can submit the payment again.
-          </p>
-          <Textarea
-            label="Reason (optional)"
-            placeholder="e.g. UTR not found in bank statement"
-            value={rejectReason}
-            onChange={e => setRejectReason(e.target.value)}
-          />
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button variant="ghost" size="sm" onClick={() => setInvoiceToReject(null)} type="button">
-              Cancel
-            </Button>
-            <Button variant="danger" size="sm" onClick={confirmRejection} loading={rejecting} icon={<X className="h-4 w-4" />}>
-              Reject Payment
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      <RejectPaymentDialog
+        invoiceToReject={invoiceToReject}
+        rejectReason={rejectReason}
+        setRejectReason={setRejectReason}
+        rejecting={rejecting}
+        confirmRejection={() => void confirmRejection()}
+        setInvoiceToReject={setInvoiceToReject}
+      />
 
-      {/* Confirmation Dialog for Deleting a Draft Invoice */}
-      <Dialog
-        open={!!invoiceToDelete}
-        onClose={() => setInvoiceToDelete(null)}
-        title="Delete Draft Invoice"
-        size="sm"
-      >
-        <div className="space-y-4 pt-1">
-          <p className="text-small text-muted-foreground leading-relaxed">
-            Delete draft invoice <strong className="text-foreground font-mono">{invoiceToDelete?.invoice_number}</strong>? This cannot be undone.
-          </p>
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button variant="ghost" size="sm" onClick={() => setInvoiceToDelete(null)} type="button">
-              Cancel
-            </Button>
-            <Button variant="danger" size="sm" onClick={confirmDeleteInvoice} loading={deleting}>
-              Delete Invoice
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      <DeleteInvoiceDialog
+        invoiceToDelete={invoiceToDelete}
+        deleting={deleting}
+        confirmDeleteInvoice={() => void confirmDeleteInvoice()}
+        setInvoiceToDelete={setInvoiceToDelete}
+      />
 
-      {/* Edit Draft Invoice Dialog */}
-      <Dialog
-        open={!!invoiceToEdit}
-        onClose={() => setInvoiceToEdit(null)}
-        title={`Edit Invoice ${invoiceToEdit?.invoice_number ?? ''}`}
-        description="Draft only — totals are recalculated with the GST engine on save."
-        size="lg"
-      >
-        <div className="space-y-4 pt-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input label="Issue Date" type="date" value={editDate} onChange={e => setEditDate(e.target.value)} required />
-            <Input label="Due Date" type="date" value={editDue} onChange={e => setEditDue(e.target.value)} required />
-          </div>
+      <EditInvoiceDialog
+        invoiceToEdit={invoiceToEdit}
+        setInvoiceToEdit={setInvoiceToEdit}
+        editDate={editDate}
+        setEditDate={setEditDate}
+        editDue={editDue}
+        setEditDue={setEditDue}
+        editItems={editItems}
+        setEditItems={setEditItems}
+        editNotes={editNotes}
+        setEditNotes={setEditNotes}
+        editSubmitting={editSubmitting}
+        saveEditedInvoice={() => void saveEditedInvoice()}
+      />
 
-          <div className="space-y-2">
-            <span className="block text-[11px] font-semibold text-muted-foreground">Line Items</span>
-            {editItems.map((line, idx) => (
-              <div key={line.id} className="space-y-1.5 rounded-md border border-border/60 p-2">
-                <div className="grid grid-cols-12 gap-2 items-end">
-                <div className="col-span-12 sm:col-span-4">
-                  <Input label={idx === 0 ? 'Description' : ''} placeholder="Service description" value={line.description} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, description: e.target.value } : l))} />
-                </div>
-                <div className="col-span-3 sm:col-span-2">
-                  <Input label={idx === 0 ? 'Qty' : ''} type="number" min="0" value={line.quantity} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, quantity: e.target.value } : l))} />
-                </div>
-                <div className="col-span-4 sm:col-span-3">
-                  <CurrencyInput label={idx === 0 ? 'Rate (INR)' : ''} value={line.rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, rate: e.target.value } : l))} />
-                </div>
-                <div className="col-span-3 sm:col-span-2">
-                  <Input label={idx === 0 ? 'GST %' : ''} type="number" min="0" value={line.gst_rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, gst_rate: e.target.value } : l))} />
-                </div>
-                <div className="col-span-2 sm:col-span-1 flex justify-end">
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setEditItems(editItems.filter((_, i) => i !== idx))} icon={<X className="h-3.5 w-3.5" />} title="Remove line" />
-                </div>
-                </div>
-                <div className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-5 sm:col-span-4">
-                    <Input label={idx === 0 ? 'HSN / SAC' : ''} placeholder="998314" value={line.hsn_code} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, hsn_code: e.target.value } : l))} />
-                  </div>
-                  <div className="col-span-3 sm:col-span-3">
-                    <Input label={idx === 0 ? 'Unit' : ''} placeholder="NOS" value={line.unit} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, unit: e.target.value } : l))} />
-                  </div>
-                  <div className="col-span-2 sm:col-span-2">
-                    <Input label={idx === 0 ? 'Cess %' : ''} type="number" min="0" value={line.cess_rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, cess_rate: e.target.value } : l))} />
-                  </div>
-                  <div className="col-span-2 sm:col-span-3">
-                    <Input label={idx === 0 ? 'Discount (INR)' : ''} type="number" min="0" value={line.discount_amount} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, discount_amount: e.target.value } : l))} />
-                  </div>
-                </div>
-              </div>
-            ))}
-            <Button type="button" variant="outline" size="sm" onClick={() => setEditItems([...editItems, { id: crypto.randomUUID(), description: '', quantity: '1', rate: '0', gst_rate: '18', hsn_code: '', unit: 'NOS', cess_rate: '0', discount_amount: '0' }])} icon={<Plus className="h-3.5 w-3.5" />}>
-              Add Line
-            </Button>
-          </div>
+      <ProjectPickerDialog
+        showPicker={showPicker}
+        setShowPicker={setShowPicker}
+        projects={projects}
+        projectSearch={projectSearch}
+        setProjectSearch={setProjectSearch}
+        handlePickProject={handlePickProject}
+        onViewProjects={() => { setShowPicker(false); void navigate('/projects'); }}
+      />
 
-          <Textarea label="Notes" placeholder="Invoice notes / bank details" value={editNotes} onChange={e => setEditNotes(e.target.value)} />
-
-          <div className="flex justify-end gap-2 border-t border-border pt-4">
-            <Button variant="ghost" size="sm" onClick={() => setInvoiceToEdit(null)} type="button">Cancel</Button>
-            <Button variant="primary" size="sm" onClick={saveEditedInvoice} loading={editSubmitting} disabled={!editDate || !editDue}>
-              Save & Recalculate
-            </Button>
-          </div>
-        </div>
-      </Dialog>
-
-      {/* Project Picker for 2-click invoice creation */}
-      <Dialog
-        open={showPicker}
-        onClose={() => setShowPicker(false)}
-        title="Select a Project to Generate Invoice"
-        description="Invoices are generated from a project workspace — pick one to continue."
-        size="md"
-      >
-        <div className="space-y-2 pt-1">
-          <Input label="Search projects" placeholder="Type to filter projects" value={projectSearch} onChange={e => setProjectSearch(e.target.value)} />
-          {projects.length === 0 ? (
-            <div className="space-y-3">
-              <p className="text-small text-muted-foreground m-0">No projects yet. Create a project first, then generate an invoice from it.</p>
-              <Button variant="primary" size="sm" onClick={() => { setShowPicker(false); void navigate('/projects'); }}>View Projects</Button>
-            </div>
-          ) : (
-            projects.map(p => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => handlePickProject(p.id)}
-                className="w-full text-left p-3 border border-border rounded-lg hover:border-primary/40 hover:bg-surface transition-colors cursor-pointer"
-              >
-                <p className="text-small font-semibold text-foreground m-0">{p.name}</p>
-                <p className="text-[11px] text-muted-foreground m-0">{p.clients?.name || 'No client'} • {formatCurrency(p.budget || 0)}</p>
-              </button>
-            ))
-          )}
-        </div>
-      </Dialog>
-
-      {/* GSTR-1 & Tax Reports Interactive Breakdown Modal */}
       <TaxReportsModal
         isOpen={showTaxReports}
         onClose={() => setShowTaxReports(false)}
