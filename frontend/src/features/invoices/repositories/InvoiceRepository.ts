@@ -153,14 +153,14 @@ export class InvoiceRepository {
 
       if (itemsErr) {
         // Compensating rollback for the just-created header. Scoped to this
-        // workspace (defense in depth — RLS already bounds this, but a
-        // bare-id delete is one keystroke from cross-tenant if RLS ever
-        // loosens) and soft-deleted rather than hard-deleted, matching
-        // every other delete path.
-        await (supabase.from('invoices') as any)
-          .update({ deleted_at: new Date().toISOString() })
-          .eq('id', invoiceId)
-          .eq('workspace_id', workspaceId);
+        // workspace (the RPC re-checks ownership) and soft-deleted rather
+        // than hard-deleted, matching every other delete path. Best-effort:
+        // the items error below is the one the caller needs.
+        await supabase.rpc('soft_delete_record', {
+          p_table: 'invoices',
+          p_workspace_id: workspaceId,
+          p_id: invoiceId,
+        });
         throw new Error(itemsErr.message || 'Failed to create invoice items');
       }
       insertedItems = inserted || [];

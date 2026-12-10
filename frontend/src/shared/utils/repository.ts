@@ -93,6 +93,9 @@ export async function getListPage<T>(
 /**
  * Reusable defense-in-depth soft delete for workspace-scoped records.
  * Table is limited to the ones the UI soft-deletes; widen deliberately.
+ * Goes through the soft_delete_record RPC: a direct UPDATE setting
+ * deleted_at fails RLS, because Postgres applies the SELECT policy
+ * (deleted_at IS NULL) to the post-update row.
  */
 export type SoftDeletableTable = 'projects' | 'clients' | 'deliverables' | 'invoices';
 
@@ -101,11 +104,12 @@ export async function softDeleteRecord(
   workspaceId: string,
   id: string
 ): Promise<void> {
-  const { error } = await (supabase as any)
-    .from(table)
-    .update({ deleted_at: new Date().toISOString() })
-    .eq('id', id)
-    .eq('workspace_id', workspaceId);
+  const { data, error } = await supabase.rpc('soft_delete_record', {
+    p_table: table,
+    p_workspace_id: workspaceId,
+    p_id: id,
+  });
 
   if (error) throw new Error(error.message);
+  if (data !== true) throw new Error('Record not found or already deleted.');
 }
