@@ -2223,6 +2223,10 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      soft_delete_record: {
+        Args: { p_id: string; p_table: string; p_workspace_id: string }
+        Returns: boolean
+      }
       submit_portal_brief_feedback: {
         Args: { feedback_val: string; token_val: string }
         Returns: undefined
