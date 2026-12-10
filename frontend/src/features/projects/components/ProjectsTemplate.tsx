@@ -45,7 +45,10 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
   const [showAdd, setShowAdd] = useState(false);
   const [clientSearch, setClientSearch] = useState('');
   const debouncedClientSearch = useDebouncedValue(clientSearch);
-  const { clients } = useClients(workspaceId, profileId, { pageSize: 1000, search: debouncedClientSearch || undefined, enabled: showAdd });
+  // Always loaded (not gated on showAdd): the empty-state action below reads
+  // clients.length to decide between "Add Client First" and "Create First
+  // Project" — gating the query on the dialog made that always see [].
+  const { clients, isLoading: clientsLoading } = useClients(workspaceId, profileId, { pageSize: 1000, search: debouncedClientSearch || undefined });
 
   // Deleting the last row of the last page shrinks totalPages; clamp back
   // into range instead of stranding the user on an empty page.
@@ -268,9 +271,9 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
   ], [onSelectProject]);
 
   const clientOptions = React.useMemo(() => [
-    { value: '', label: clients.length === 0 ? 'No clients found' : 'Select a linked client' },
+    { value: '', label: clientsLoading ? 'Loading clients…' : clients.length === 0 ? 'No clients found' : 'Select a linked client' },
     ...clients.map(c => ({ value: c.id, label: c.company ? `${c.name} (${c.company})` : c.name })),
-  ], [clients]);
+  ], [clients, clientsLoading]);
 
   if (error && !isLoading) {
     return (
@@ -344,7 +347,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           icon: <Briefcase className="h-5 w-5" />,
           title: "No Active Projects Yet",
           description: "Initialize your first project pipeline to manage briefs, send digital proposals, execute contracts, and issue GST invoices.",
-          action: clients.length === 0 ? (
+          action: clients.length === 0 && !clientsLoading ? (
             <Button
               variant="primary"
               size="sm"
@@ -376,7 +379,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
 
       <Dialog open={showAdd} onClose={() => { setShowAdd(false); setProjectToEdit(null); }} title={projectToEdit ? 'Edit Project' : 'Initialize New Project Pipeline'} size="md">
         <form onSubmit={handleAddProject} className="space-y-4 pt-2">
-          {clients.length === 0 && (
+          {clients.length === 0 && !clientsLoading && (
             <div className="p-3.5 border border-warning/30 bg-warning/5 rounded-lg flex items-start gap-3 text-small">
               <AlertCircle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
               <div className="space-y-1">
@@ -406,7 +409,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
             value={clientId}
             onChange={e => { setClientId(e.target.value); setClientError(''); }}
             error={clientError}
-            disabled={clients.length === 0}
+            disabled={clientsLoading || clients.length === 0}
             required
           />
 
@@ -419,7 +422,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
 
           <div className="flex justify-end gap-2 border-t border-border pt-4 mt-2">
             <Button variant="ghost" size="sm" onClick={() => { setShowAdd(false); setProjectToEdit(null); }} type="button">Cancel</Button>
-            <Button variant="primary" size="sm" type="submit" loading={submitting} disabled={clients.length === 0}>{projectToEdit ? 'Save Changes' : 'Create Project'}</Button>
+            <Button variant="primary" size="sm" type="submit" loading={submitting} disabled={clientsLoading || clients.length === 0}>{projectToEdit ? 'Save Changes' : 'Create Project'}</Button>
           </div>
         </form>
       </Dialog>
