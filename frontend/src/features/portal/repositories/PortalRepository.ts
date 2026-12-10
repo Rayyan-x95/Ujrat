@@ -76,7 +76,7 @@ export class PortalRepository {
     const { data, error } = await supabase.rpc('get_portal_bundle', { token_val: token });
     if (error) throw new Error(error.message);
     if (!data) return null;
-    return (Array.isArray(data) ? data[0] : data) as PortalBundleRaw;
+    return (Array.isArray(data) ? data[0] : data) as unknown as PortalBundleRaw;
   }
 
   static async submitSignature(
@@ -88,7 +88,7 @@ export class PortalRepository {
     const { data, error } = await supabase.rpc('submit_portal_signature', {
       token_val: token,
       sig_name: name,
-      sig_image: signatureImage ?? null,
+      ...(signatureImage ? { sig_image: signatureImage } : {}),
       sig_type: signatureType,
     });
     if (error) throw new Error(error.message);
@@ -110,8 +110,8 @@ export class PortalRepository {
       amt: amount,
       pay_method: method,
       tx_ref: reference,
-      p_screenshot_url: screenshotUrl || null,
-      p_notes: notes || null,
+      ...(screenshotUrl ? { p_screenshot_url: screenshotUrl } : {}),
+      ...(notes ? { p_notes: notes } : {}),
     });
     if (error) throw new Error(error.message);
   }

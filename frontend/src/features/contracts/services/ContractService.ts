@@ -60,6 +60,10 @@ export class ContractService {
         contract = await ContractRepository.create(workspaceId, {
           workspace_id: workspaceId,
           project_id: projectId,
+          // title/content are NOT NULL with no DB fallback for title (the
+          // sync trigger only mirrors introduction <-> content).
+          title: validated.introduction || 'Contract',
+          content: validated.introduction,
           introduction: validated.introduction,
           payment_schedule: validated.payment_schedule ?? null,
           terms: validated.terms ?? null,

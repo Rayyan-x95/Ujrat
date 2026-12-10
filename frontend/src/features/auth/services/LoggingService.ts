@@ -1,6 +1,7 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import { logger } from '@/shared/lib/logger';
 import type { Result } from '@/shared/types';
+import type { Json } from '@ujrat/shared-types';
 
 export class LoggingService {
   static async logActivity(params: {
@@ -20,7 +21,7 @@ export class LoggingService {
           profile_id: profileId || null,
           project_id: projectId || null,
           action,
-          details,
+          details: details as unknown as Json,
         });
 
       if (error) return { success: false, error: new Error(error.message) };

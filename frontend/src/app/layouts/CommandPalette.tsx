@@ -153,7 +153,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     id: `project-${proj.id}`,
     category: 'Projects',
     title: proj.name,
-    subtitle: `Budget: ₹${proj.budget.toLocaleString('en-IN')} • Status: ${proj.status}`,
+    subtitle: `Budget: ₹${(proj.budget ?? 0).toLocaleString('en-IN')} • Status: ${proj.status}`,
     action: () => {
       void navigate(`/projects/${proj.id}`);
       onClose();

@@ -7,10 +7,10 @@ import type { Invoice, InvoiceStatus, InvoiceWithItems, InvoiceInsert, InvoiceUp
 export const INVOICE_LIST_COLUMNS =
   'id,invoice_number,status,invoice_date,due_date,subtotal,cgst,sgst,igst,total,outstanding_balance,currency,project_id,created_at,projects(id,name)';
 
-function toItemRows(workspaceId: string, invoiceId: string, items: InvoiceItemInsert[]) {
+function toItemRows(workspaceId: string, invoiceId: string, items: Array<Omit<InvoiceItemInsert, 'invoice_id'>>) {
   return items.map(item => {
     const discount = (item as any).discount_amount ?? 0;
-    const preTaxTaxable = (item as any).taxable_amount ?? Math.max(0, (item.rate * item.quantity) - discount);
+    const preTaxTaxable = (item as any).taxable_amount ?? Math.max(0, ((item.rate ?? 0) * (item.quantity ?? 0)) - discount);
     return {
       workspace_id: workspaceId,
       invoice_id: invoiceId,
@@ -96,7 +96,7 @@ export class InvoiceRepository {
   static async create(
     workspaceId: string,
     invoiceData: InvoiceInsert,
-    items: InvoiceItemInsert[]
+    items: Array<Omit<InvoiceItemInsert, 'invoice_id'>>
   ): Promise<InvoiceWithItems> {
     const invoiceId = (invoiceData as any).id || crypto.randomUUID();
 

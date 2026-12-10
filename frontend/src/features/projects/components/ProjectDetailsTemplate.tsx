@@ -472,7 +472,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
             proposal={proposal}
             projectStatus={project.status}
             brief={brief}
-            projectBudget={project.budget}
+            projectBudget={project.budget ?? 0}
             onSave={handleSaveProposal}
           />
         )}
@@ -482,7 +482,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
             contract={contract}
             projectId={project.id}
             projectStatus={project.status}
-            budget={project.budget}
+            budget={project.budget ?? 0}
             onSave={handleSaveContract}
             onViewProposal={() => setActiveTab('proposal')}
           />
@@ -511,7 +511,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
           <InvoicesTab
             invoices={invoices}
             projectStatus={project.status}
-            projectBudget={project.budget}
+            projectBudget={project.budget ?? 0}
             onGenerateInvoice={handleGenerateInvoice}
             onIssueInvoice={async (invoiceId) => { await issueInvoice(invoiceId); }}
             onShowInvoice={onShowInvoice}

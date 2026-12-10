@@ -288,7 +288,7 @@ export class InvoiceService {
           serial_number,
           revision_number: 0,
         },
-        itemsWithGST
+        itemsWithGST.map((item) => ({ ...item, workspace_id: workspaceId }))
           );
           break;
         } catch (e: any) {

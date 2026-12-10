@@ -5,7 +5,7 @@
 
 import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { InvoiceRepository } from '@/features/invoices/repositories/InvoiceRepository';
-import type { Result, QueryOptions, PaginatedResult, Payment, InvoiceStatus } from '@/shared/types';
+import type { Result, QueryOptions, PaginatedResult, Payment, PaymentStatus, InvoiceStatus } from '@/shared/types';
 import { UTR_REGEX } from '../constants/PaymentConstants';
 import { PaymentStateMachine, InvoiceStateMachine } from '@/shared/utils/StateMachine';
 import { LoggingService } from '@/features/auth/services/LoggingService';
@@ -91,7 +91,7 @@ export class PaymentService {
       }
 
       const nextPaymentStatus = status === 'completed' ? 'completed' : 'failed';
-      const transitionPayment = PaymentStateMachine.transition(payment.status, nextPaymentStatus, {
+      const transitionPayment = PaymentStateMachine.transition(payment.status as PaymentStatus, nextPaymentStatus, {
         paymentId,
         utr: payment.transaction_reference || '',
       });

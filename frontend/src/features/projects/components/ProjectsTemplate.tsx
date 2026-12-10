@@ -109,6 +109,11 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           timeline_end: endDate || null,
           notes: '',
           status: 'lead',
+          // Required keys in the live schema's Insert type (nullable, no default).
+          description: null,
+          portal_token_expires_at: null,
+          portal_token_prev_expires_at: null,
+          portal_token_prev_hash: null,
         });
         addToast('success', 'Project Created', `${name} project added to pipeline.`);
       }
@@ -201,7 +206,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
       sortable: true,
       render: row => (
         <span className="font-mono tabular-amount font-semibold text-[13px] text-foreground">
-          {formatCurrency(row.budget)}
+          {formatCurrency(row.budget ?? 0)}
         </span>
       )
     },
