@@ -35,8 +35,10 @@ jobs:
       - name: Migration naming & schema validation
         run: npm run validate:migrations
 
+      # `supabase config validate` is not a real CLI subcommand (v3 has only
+      # diff/pull/push); parse the TOML directly so a malformed config fails CI.
       - name: Supabase config validation
-        run: npx -y supabase@3.0.0 config validate --workdir backend
+        run: python3 -c "import tomllib; tomllib.load(open('backend/supabase/config.toml','rb')); print('backend/supabase/config.toml parses')"
 
       - name: Security invariant validation (RLS / payments / webhook / storage)
         run: npm run validate:security
