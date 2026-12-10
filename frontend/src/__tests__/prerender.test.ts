@@ -42,9 +42,9 @@ describe('prerender script (static output)', () => {
         expect(existsSync(file), `${p} shell missing`).toBe(true);
         const html = read(file);
         expect(html).toContain(`<title>${esc(title)}</title>`);
-        expect(html).toContain(`rel="canonical" href="https://ujrat.ninety5.in${p}"`);
+        expect(html).toContain(`rel="canonical" href="https://ujrat.ninety5.in${p}/"`);
         expect(html).toContain(`property="og:title" content="${esc(title)}"`);
-        expect(html).toContain(`property="og:url" content="https://ujrat.ninety5.in${p}"`);
+        expect(html).toContain(`property="og:url" content="https://ujrat.ninety5.in${p}/"`);
       }
       // Spot checks: per-route description + HTML-escaping of &.
       const gst = read(fileFor(tmp, '/gst'));
@@ -57,7 +57,7 @@ describe('prerender script (static output)', () => {
       // The 404 shell is written with noindex.
       const notFound = read(join(tmp, '404', 'index.html'));
       expect(notFound).toContain('name="robots" content="noindex, follow"');
-      expect(notFound).toContain('rel="canonical" href="https://ujrat.ninety5.in/404"');
+      expect(notFound).toContain('rel="canonical" href="https://ujrat.ninety5.in/404/"');
       // Root index.html is rewritten with the landing title.
       expect(read(join(tmp, 'index.html'))).toContain('<title>Ujrat — Free Freelance Invoicing, GST &amp; Zero-Fee UPI Payments Platform</title>');
     } finally {
@@ -73,7 +73,7 @@ describe('prerender output (post-build)', () => {
       expect(existsSync(file), `${p} missing in dist — run npm run build`).toBe(true);
       const html = read(file);
       expect(html).toContain(`<title>${esc(title)}</title>`);
-      expect(html).toContain(`rel="canonical" href="https://ujrat.ninety5.in${p}"`);
+      expect(html).toContain(`rel="canonical" href="https://ujrat.ninety5.in${p}/"`);
       // The page module must be in the SSR tree, not suspended behind lazy().
       expect(html, `${p} was prerendered with an empty root`).not.toContain('<div id="root"></div>');
     }

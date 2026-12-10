@@ -38,9 +38,15 @@ function formatLastModified(value: string | Date): string {
   return value;
 }
 
+// Cloudflare Pages serves prerendered routes from <path>/index.html and 308s
+// /path -> /path/. Sitemap URLs must be the final URL, or Google follows the
+// redirect and then finds a canonical pointing back at the redirect.
+export const withTrailingSlash = (path: string): string =>
+  path === '/' ? '/' : `${path.replace(/\/$/, '')}/`;
+
 export default function sitemap(): SitemapEntry[] {
   return PUBLIC_ROUTES.map(({ path, lastModified }) => ({
-    url: `${SITE_URL}${path}`,
+    url: `${SITE_URL}${withTrailingSlash(path)}`,
     lastModified,
   }));
 }

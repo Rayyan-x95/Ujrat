@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { withTrailingSlash } from '../../sitemap';
 
 interface JSONLDProps {
   schema: Record<string, any> | Array<Record<string, any>>;
@@ -74,7 +75,7 @@ export const getSoftwareApplicationSchema = () => ({
   'publisher': { '@id': 'https://ujrat.ninety5.in/#organization' },
   'softwareHelp': {
     '@type': 'CreativeWork',
-    'url': 'https://ujrat.ninety5.in/docs'
+    'url': 'https://ujrat.ninety5.in/docs/'
   },
   'offers': {
     '@type': 'Offer',
@@ -105,7 +106,7 @@ export const getTechArticleSchema = (
     '@type': 'TechArticle',
     'headline': headline,
     'description': description,
-    'url': `https://ujrat.ninety5.in${urlPath}`,
+    'url': `https://ujrat.ninety5.in${withTrailingSlash(urlPath)}`,
     'inLanguage': 'en-IN',
     'spatialCoverage': {
       '@type': 'Place',
@@ -130,7 +131,7 @@ export const getTechArticleSchema = (
         'url': 'https://ujrat.ninety5.in/favicon-transparent.png'
       }
     },
-    'mainEntityOfPage': `https://ujrat.ninety5.in${urlPath}`
+    'mainEntityOfPage': `https://ujrat.ninety5.in${withTrailingSlash(urlPath)}`
   };
 
   if (datePublished) schema['datePublished'] = datePublished;
@@ -202,7 +203,7 @@ export const getPricingOfferSchema = () => ({
     'priceCurrency': 'INR',
     'availability': 'https://schema.org/InStock',
     'priceValidUntil': '2030-12-31',
-    'url': 'https://ujrat.ninety5.in/pricing'
+    'url': 'https://ujrat.ninety5.in/pricing/'
   }
 });
 

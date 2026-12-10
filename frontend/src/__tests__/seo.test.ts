@@ -50,7 +50,7 @@ describe('sitemap/robots/manifest', () => {
     expect(locs).toHaveLength(14);
     expect(xml).not.toContain('2026-08-20');
     for (const p of ['/faq', '/privacy', '/terms', '/security', '/contact', '/status']) {
-      expect(xml).toContain(`https://ujrat.ninety5.in${p}</loc>`);
+      expect(xml).toContain(`https://ujrat.ninety5.in${p}/</loc>`);
     }
     expect(xml).not.toContain('/dashboard');
     expect(xml).not.toContain('/portal');
@@ -114,7 +114,7 @@ describe('SEOMeta', () => {
     expect(get('property', 'og:site_name')).toBe('Ujrat');
     expect(get('property', 'og:locale')).toBe('en_IN');
     expect(get('property', 'og:image:alt')).toBeTruthy();
-    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://ujrat.ninety5.in/login');
+    expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://ujrat.ninety5.in/login/');
     act(() => r.unmount());
   });
 });

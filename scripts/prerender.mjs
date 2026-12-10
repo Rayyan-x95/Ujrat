@@ -41,7 +41,9 @@ function setMeta(html, attr, key, content) {
 function renderRoute(baseHtml, { path, title, description, noindex }) {
   // Same fullTitle rule as SEOMeta.tsx.
   const fullTitle = title.includes('Ujrat') ? title : `${title} | Ujrat`;
-  const canonical = `${BASE}${path}`;
+  // Pages serves <path>/index.html and 308s /path -> /path/, so the canonical
+  // has to be the slashed URL or it points at a redirect.
+  const canonical = `${BASE}${path === '/' ? '/' : `${path}/`}`;
   let html = baseHtml;
   html = /<title>.*?<\/title>/s.test(html)
     ? html.replace(/<title>.*?<\/title>/s, `<title>${esc(fullTitle)}</title>`)

@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { withTrailingSlash } from '../../sitemap';
 
 interface SEOMetaProps {
   title: string;
@@ -43,7 +44,9 @@ export const SEOMeta: React.FC<SEOMetaProps> = ({
     // 3. Update Canonical URL
     const baseUrl = 'https://ujrat.ninety5.in';
     const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
-    const canonicalUrl = `${baseUrl}${cleanPath}`;
+    // Same trailing-slash rule as the prerenderer and sitemap: the canonical
+    // must be the URL Cloudflare Pages actually serves (no redirect).
+    const canonicalUrl = `${baseUrl}${withTrailingSlash(cleanPath)}`;
     
     let canonicalLink = document.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {
