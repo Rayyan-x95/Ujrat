@@ -17,10 +17,11 @@ export const PublicLayout: React.FC<{
     <div className="ujrat-landing-page min-h-screen bg-white text-[#111827] flex flex-col justify-between selection:bg-primary-muted">
       <UniversalNavbar activePath={activePath} cobaltHero={hasCobaltHero} />
 
-      {header}
-
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
-        {children}
+      <main className="flex-1 w-full">
+        {header}
+        <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
+          {children}
+        </div>
       </main>
 
       <PublicFooter
@@ -65,6 +66,10 @@ export const PublicHeader: React.FC<{
         src="/landing-meadow.webp"
         alt=""
         aria-hidden="true"
+        width={1440}
+        height={480}
+        fetchPriority="high"
+        decoding="async"
         className="meadow-top-fade pointer-events-none block h-[125px] sm:h-[165px] lg:h-[185px] w-full object-cover sm:object-fill object-bottom select-none"
       />
     </div>

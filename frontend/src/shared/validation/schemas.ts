@@ -191,3 +191,15 @@ export const PaymentSchema = z.object({
     });
   }
 });
+
+export const FeedbackSchema = z.object({
+  rating: z.number().int().min(1, 'Select a rating from 1 to 5').max(5),
+  category: z.enum(['feature_request', 'bug_report', 'usability', 'billing_gst', 'praise', 'other']),
+  message: z
+    .string()
+    .trim()
+    .min(3, 'Please write at least 3 characters')
+    .max(2000, 'Feedback must be 2,000 characters or fewer'),
+  prompt_week: z.union([z.literal(1), z.literal(2)]).nullable().optional(),
+  page_context: z.string().trim().max(120).nullable().optional(),
+});

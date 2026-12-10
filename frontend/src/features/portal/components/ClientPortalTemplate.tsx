@@ -152,10 +152,20 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
         window.open(fileUrl, '_blank', 'noopener,noreferrer');
         return;
       }
+      // Reserve the new tab synchronously during the user's click. Opening it
+      // only after the signed-URL request resolves is blocked as a popup by
+      // browsers that no longer consider the async continuation user-initiated.
+      const downloadWindow = window.open('about:blank', '_blank');
+      if (downloadWindow) downloadWindow.opener = null;
       try {
         const signedUrl = await downloadDeliverable(fileUrl);
-        window.open(signedUrl, '_blank', 'noopener,noreferrer');
+        if (!downloadWindow || downloadWindow.closed) {
+          addToast('error', 'Download blocked', 'Allow pop-ups for this site and try again.');
+          return;
+        }
+        downloadWindow.location.replace(signedUrl);
       } catch (err: any) {
+        downloadWindow?.close();
         addToast('error', 'Download failed', err.message);
       }
       return;

@@ -37,6 +37,10 @@ test.describe('Application route smoke checks', () => {
     for (const route of PUBLIC_ROUTES) {
       await page.goto(route);
       await expect(page.locator('main h1').first(), `${route} should render a page heading`).toBeVisible({ timeout: 25000 });
+      // The prerendered heading can appear before React finishes loading its
+      // lazy route module. Let hydration settle before navigating away so
+      // this smoke test doesn't turn an interrupted import into a page error.
+      await page.waitForLoadState('networkidle');
     }
 
     expect(pageErrors).toEqual([]);

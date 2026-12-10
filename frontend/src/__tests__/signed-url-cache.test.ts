@@ -15,13 +15,14 @@ const STORAGE_FILE = existsSync(path.join(ROOT, 'frontend/src/features/settings/
 const STORAGE_SRC = readFileSync(STORAGE_FILE, 'utf8');
 
 describe('create-signed-url paid-check (no cache)', () => {
-  it('checks get_portal_invoices live on every deliverables request (no 60s cache)', () => {
+  it('checks get_portal_bundle invoices live on every deliverables request (no 60s cache)', () => {
     // A cached "paid" verdict outlived revocations — the escrow gate must
-    // re-ask the RPC on every request now.
+    // re-ask the bundle RPC on every request now.
     expect(EDGE_SRC).not.toContain('paidCheckCache');
     expect(EDGE_SRC).not.toContain('PAID_CHECK_CACHE_TTL_MS');
+    expect(EDGE_SRC).toContain("rpc('get_portal_bundle'");
     const escrowBlock = EDGE_SRC.slice(EDGE_SRC.indexOf('Escrow'));
-    expect(escrowBlock).toContain("rpc('get_portal_invoices'");
+    expect(escrowBlock).toContain('bundle?.invoices');
   });
 
   it('keeps per-token 60 / 15min and per-IP 240 / 15min rate limits and 1h signed-URL TTL', () => {

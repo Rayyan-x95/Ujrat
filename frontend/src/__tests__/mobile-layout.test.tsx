@@ -214,12 +214,12 @@ describe('Form errors + UPI readiness (Track B)', () => {
       const addBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('Add Client'));
       expect(addBtn).not.toBeUndefined();
       act(() => { addBtn?.click(); });
-      const form = container.querySelector('form');
+      const form = document.body.querySelector('form');
       expect(form).not.toBeNull();
       act(() => { form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
-      expect(container.querySelectorAll('input[aria-invalid="true"]').length).toBeGreaterThanOrEqual(2);
-      expect(container.textContent).toContain('Name is required.');
-      expect(container.textContent).toContain('Email is required.');
+      expect(document.body.querySelectorAll('input[aria-invalid="true"]').length).toBeGreaterThanOrEqual(2);
+      expect(document.body.textContent).toContain('Name is required.');
+      expect(document.body.textContent).toContain('Email is required.');
       expect(addToast).toHaveBeenCalledWith('warning', 'Validation Warning', 'Name and Email are required.');
     } finally {
       cleanup(container, root);
@@ -235,13 +235,13 @@ describe('Form errors + UPI readiness (Track B)', () => {
       const addBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('New Project'));
       expect(addBtn).not.toBeUndefined();
       act(() => { addBtn?.click(); });
-      const form = container.querySelector('form');
+      const form = document.body.querySelector('form');
       expect(form).not.toBeNull();
       act(() => { form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
-      expect(container.querySelectorAll('input[aria-invalid="true"]').length).toBeGreaterThanOrEqual(1);
-      expect(container.querySelector('select[aria-invalid="true"]')).not.toBeNull();
-      expect(container.textContent).toContain('Project name is required.');
-      expect(container.textContent).toContain('Client selection is required.');
+      expect(document.body.querySelectorAll('input[aria-invalid="true"]').length).toBeGreaterThanOrEqual(1);
+      expect(document.body.querySelector('select[aria-invalid="true"]')).not.toBeNull();
+      expect(document.body.textContent).toContain('Project name is required.');
+      expect(document.body.textContent).toContain('Client selection is required.');
       expect(addToast).toHaveBeenCalledWith('warning', 'Validation Warning', 'Project Name and Client selection are required.');
     } finally {
       cleanup(container, root);
@@ -306,7 +306,7 @@ describe('Track E: FAB hide-on-scroll + 44px touch targets', () => {
     testState.invoices = [];
   });
 
-  it('FAB hides (translate-y-full) on scroll down past dock and shows on scroll up', () => {
+  it('FAB hides past bottom dock on scroll down and shows on scroll up', () => {
     const { container, root } = render(
       <MobileLayout currentView="dashboard" onViewChange={() => {}} workspaceId="ws" profileId="p">
         <div>hi</div>
@@ -315,12 +315,17 @@ describe('Track E: FAB hide-on-scroll + 44px touch targets', () => {
     try {
       const fab = container.querySelector('[data-testid="fab-container"]');
       expect(fab).not.toBeNull();
-      expect(fab?.className).not.toContain('translate-y-full');
+      expect(fab?.className).toContain('translate-y-0');
+      expect(fab?.className).not.toContain('pointer-events-none');
       expect(fab?.className).toContain('bottom-[72px]');
       setScrollY(200);
-      expect(container.querySelector('[data-testid="fab-container"]')?.className).toContain('translate-y-full');
+      const hiddenFab = container.querySelector('[data-testid="fab-container"]')?.className;
+      expect(hiddenFab).toContain('translate-y-[calc(100%+72px)]');
+      expect(hiddenFab).toContain('pointer-events-none');
       setScrollY(40);
-      expect(container.querySelector('[data-testid="fab-container"]')?.className).not.toContain('translate-y-full');
+      const shownFab = container.querySelector('[data-testid="fab-container"]')?.className;
+      expect(shownFab).toContain('translate-y-0');
+      expect(shownFab).not.toContain('pointer-events-none');
     } finally {
       cleanup(container, root);
     }

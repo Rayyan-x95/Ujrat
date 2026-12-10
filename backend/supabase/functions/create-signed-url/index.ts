@@ -82,19 +82,27 @@ serve(async (req) => {
       return json({ error: 'Unsupported storage bucket' }, 400)
     }
 
-    // Rate limit by caller IP before any token verification: limiting only
-    // valid tokens turns the endpoint into a token-validity oracle.
+    // Rate limit by caller IP and per-token concurrently before any token verification:
+    // limiting only valid tokens turns the endpoint into a token-validity oracle.
     // The edge proxy appends the real client IP last, so the last entry is
     // the one the client cannot spoof via its own x-forwarded-for header.
     const clientIp = req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown'
-    const ipLimit = await consumeRateLimit(supabase, {
-      functionName: 'create-signed-url:ip',
-      maxRequests: SIGNED_URL_IP_RATE_LIMIT_MAX_REQUESTS,
-      principal: clientIp,
-      windowSeconds: SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS,
-    })
-    if ('error' in ipLimit) {
-      console.error('Signed URL rate limit unavailable:', ipLimit.error)
+    const [ipLimit, tokenLimit] = await Promise.all([
+      consumeRateLimit(supabase, {
+        functionName: 'create-signed-url:ip',
+        maxRequests: SIGNED_URL_IP_RATE_LIMIT_MAX_REQUESTS,
+        principal: clientIp,
+        windowSeconds: SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS,
+      }),
+      consumeRateLimit(supabase, {
+        functionName: 'create-signed-url:token',
+        maxRequests: SIGNED_URL_TOKEN_RATE_LIMIT_MAX_REQUESTS,
+        principal: token,
+        windowSeconds: SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS,
+      }),
+    ])
+    if ('error' in ipLimit || 'error' in tokenLimit) {
+      console.error('Signed URL rate limit unavailable:', 'error' in ipLimit ? ipLimit.error : (tokenLimit as { error: string }).error)
       return json({ error: 'Rate limit temporarily unavailable' }, 503)
     }
     if (!ipLimit.allowed) {
@@ -104,19 +112,6 @@ serve(async (req) => {
         { 'Retry-After': String(ipLimit.retryAfterSeconds) },
       )
     }
-
-    // Per-token budget: a portal link is one client, so their downloads should
-    // not consume the whole office's IP allowance.
-    const tokenLimit = await consumeRateLimit(supabase, {
-      functionName: 'create-signed-url:token',
-      maxRequests: SIGNED_URL_TOKEN_RATE_LIMIT_MAX_REQUESTS,
-      principal: token,
-      windowSeconds: SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS,
-    })
-    if ('error' in tokenLimit) {
-      console.error('Signed URL token rate limit unavailable:', tokenLimit.error)
-      return json({ error: 'Rate limit temporarily unavailable' }, 503)
-    }
     if (!tokenLimit.allowed) {
       return json(
         { error: 'Too many signed URL requests. Please try again later.' },
@@ -125,35 +120,33 @@ serve(async (req) => {
       )
     }
 
-    // 1. Verify project access by token using get_portal_project RPC
-    const { data: projectData, error: projErr } = await supabase.rpc('get_portal_project', { token_val: token })
-    if (projErr || !projectData || projectData.length === 0) {
+    // 1. Verify project access + fetch deliverables & live invoices in one bundle RPC
+    const { data: bundleData, error: bundleErr } = await supabase.rpc('get_portal_bundle', { token_val: token })
+    const bundle = (bundleData ?? null) as {
+      project?: { id?: string; workspace_id?: string } | null
+      deliverables?: PortalDeliverable[] | null
+      invoices?: PortalInvoice[] | null
+    } | null
+    const project = bundle?.project ?? null
+    if (bundleErr || !project) {
       return json({ error: 'Invalid token or project not found' }, 401)
     }
 
     // 2. Depending on bucket type, verify if the file belongs to this project
     let isAuthorized = false
+    const deliverables = Array.isArray(bundle?.deliverables) ? bundle.deliverables : []
+    const invoices = Array.isArray(bundle?.invoices) ? bundle.invoices : []
 
     if (bucket === 'deliverables') {
-      // Get deliverables using the token
-      const { data: deliverables, error: delivErr } = await supabase.rpc('get_portal_deliverables', { token_val: token })
-      if (!delivErr && deliverables) {
-        isAuthorized = (deliverables as PortalDeliverable[]).some((deliverable) => deliverable.file_url === filePath)
-      }
+      isAuthorized = deliverables.some((deliverable) => deliverable.file_url === filePath)
     } else if (bucket === 'invoices') {
-      // Get invoices using the token. The invoice PDF is downloadable only
-      // once the invoice is issued (drafts are already excluded by
-      // get_portal_invoices) and only while it is a live, payable document:
-      // cancelled invoices are not downloadable. Clients need the PDF before
-      // paying (it is the payment demand), so pre-payment access is by design
-      // — but cancelled/draft invoices must not be exposed.
-      const { data: invoices, error: invErr } = await supabase.rpc('get_portal_invoices', { token_val: token })
-      if (!invErr && invoices) {
-        const PAYABLE_OR_PAID = new Set(['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue', 'paid']);
-        isAuthorized = (invoices as PortalInvoice[]).some(
-          (invoice) => invoice.pdf_url === filePath && invoice.status !== undefined && PAYABLE_OR_PAID.has(invoice.status),
-        )
-      }
+      // The invoice PDF is downloadable only once the invoice is issued
+      // (drafts are excluded by get_portal_bundle) and only while it is a
+      // live, payable document (cancelled invoices are excluded).
+      const PAYABLE_OR_PAID = new Set(['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue', 'paid'])
+      isAuthorized = invoices.some(
+        (invoice) => invoice.pdf_url === filePath && invoice.status !== undefined && PAYABLE_OR_PAID.has(invoice.status),
+      )
     }
 
     // Defense in depth: the authorized file must be a plain storage path
@@ -168,16 +161,14 @@ serve(async (req) => {
       if (!isPlainPath) {
         isAuthorized = false
       } else if (bucket === 'deliverables') {
-        const project = (projectData as Array<{ id?: string; workspace_id?: string }>)?.[0]
-        const requiredPrefix = project?.workspace_id && project?.id
+        const requiredPrefix = project.workspace_id && project.id
           ? `${project.workspace_id}/${project.id}/`
           : null
         if (!requiredPrefix || !safePath.startsWith(requiredPrefix)) {
           isAuthorized = false
         }
       } else if (bucket === 'invoices') {
-        const project = (projectData as Array<{ workspace_id?: string }>)?.[0]
-        if (!project?.workspace_id || !safePath.startsWith(`${project.workspace_id}/`)) {
+        if (!project.workspace_id || !safePath.startsWith(`${project.workspace_id}/`)) {
           isAuthorized = false
         }
       }
@@ -188,15 +179,12 @@ serve(async (req) => {
     }
 
     // Escrow: deliverables stay locked until every issued invoice is settled.
-    // Draft invoices are excluded by get_portal_invoices, so an unpublished
-    // draft cannot lock a delivered project. Checked live on every request
-    // (a cached "paid" verdict let URLs outlive a revocation).
+    // Checked live on every request (no caching of paid status).
     if (bucket === 'deliverables') {
-      const { data: invoices, error: invoiceErr } = await supabase.rpc('get_portal_invoices', { token_val: token })
-      if (invoiceErr) {
+      if (!Array.isArray(bundle?.invoices)) {
         return json({ error: 'Unable to verify payment status' }, 503)
       }
-      const hasUnpaidInvoice = ((invoices as PortalInvoice[]) || []).some(
+      const hasUnpaidInvoice = invoices.some(
         (invoice) => invoice.status !== 'paid' && invoice.status !== 'cancelled',
       )
       if (hasUnpaidInvoice) {

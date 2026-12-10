@@ -2,10 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import { persistQueryCache, clearPersistedQueryCache } from '@/shared/lib/queryPersistence';
 
-const invokeMock = vi.fn();
-vi.mock('@/shared/lib/supabaseClient', () => ({
-  supabase: { functions: { invoke: invokeMock } },
-}));
+const fetchMock = vi.fn();
+vi.stubGlobal('fetch', fetchMock);
 
 const { track } = await import('@/shared/lib/analytics');
 
@@ -24,8 +22,8 @@ function seedViaPersist(data: unknown, key: unknown[] = INVOICE_LIST_KEY) {
 beforeEach(() => {
   localStorage.clear();
   sessionStorage.clear();
-  invokeMock.mockReset();
-  invokeMock.mockResolvedValue({ data: null, error: null });
+  fetchMock.mockReset();
+  fetchMock.mockResolvedValue({ ok: true, status: 204 });
   vi.useFakeTimers();
 });
 
@@ -73,28 +71,32 @@ describe('first-party analytics', () => {
   it('records landing_view once per browser session', () => {
     track('landing_view');
     track('landing_view');
-    expect(invokeMock).toHaveBeenCalledTimes(1);
-    expect(invokeMock.mock.calls[0]?.[0]).toBe('analytics-event');
-    expect(invokeMock.mock.calls[0]?.[1]?.body).toMatchObject({ event: 'landing_view' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('/functions/v1/analytics-event');
+    const body = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit)?.body ?? '{}'));
+    expect(body).toMatchObject({ event: 'landing_view' });
   });
 
   it('records other events every time', () => {
     track('signup_started');
     track('signup_completed');
-    expect(invokeMock).toHaveBeenCalledTimes(2);
-    expect(invokeMock.mock.calls.map((call) => call[1]?.body.event)).toEqual(['signup_started', 'signup_completed']);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(
+      fetchMock.mock.calls.map((call) => JSON.parse(String((call[1] as RequestInit)?.body ?? '{}')).event)
+    ).toEqual(['signup_started', 'signup_completed']);
   });
 
   it('rotates the anonymous id after 90 days', () => {
     localStorage.setItem('ujrat.anonId', 'stale-id');
     localStorage.setItem('ujrat.anonIdAt', String(Date.now() - 91 * 24 * 60 * 60_000));
     track('signup_started');
-    expect(invokeMock.mock.calls[0]?.[1]?.body.anon_id).not.toBe('stale-id');
+    const body = JSON.parse(String((fetchMock.mock.calls[0]?.[1] as RequestInit)?.body ?? '{}'));
+    expect(body.anon_id).not.toBe('stale-id');
     expect(localStorage.getItem('ujrat.anonId')).not.toBe('stale-id');
   });
 
   it('swallows ingestion failures (analytics must not break flows)', async () => {
-    invokeMock.mockRejectedValue(new Error('offline'));
+    fetchMock.mockRejectedValue(new Error('offline'));
     expect(() => track('invoice_created')).not.toThrow();
     await Promise.resolve();
   });

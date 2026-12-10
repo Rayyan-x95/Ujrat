@@ -8,7 +8,8 @@
 - Tax engine: integer-paise arithmetic across 40 Indian state/UT GST codes; automatic intra-state (CGST + SGST), inter-state (IGST), SEZ, and zero-rated export (LUT) routing; Section 194J, 194J (Technical), 194C, 194H, and 194Q TDS tracking; multi-currency billing (`INR`, `USD`, `EUR`, `GBP`, `AED`, `SGD`, `JPY`) with INR ledger conversion; and GSTR-1 CSV export.
 - Pre-configured SAC codes: 998314 (IT design and development services) and 998313 (IT consulting services).
 - Contract signing: tamper-evident acceptance record capturing signer name, UTC timestamp, and server-derived IP address in an append-only table that rejects edits and deletions. This documents acceptance under Section 10A (IT Act 2000) and Sections 61 & 63 (BSA 2023), and is not Aadhaar eSign or a certifying-authority DSC.
-- File delivery: deliverables are stored in private Supabase Storage buckets; client downloads are served via short-lived signed URLs and remain locked until all issued project invoices are paid.
+- License & hosting: Proprietary, closed-source hosted SaaS platform (not open-source; no self-hosted edition).
+- File delivery: deliverables are stored in private Supabase Storage buckets; client downloads are served via short-lived signed URLs and remain locked until all issued project invoices are paid (technical file gating only; Ujrat never holds funds in escrow).
 - Data isolation: multi-tenant PostgreSQL Row-Level Security (RLS) plus zero-auth `SECURITY DEFINER` portal RPCs gated by expiring tokens.
 - Tech stack: React 19, TypeScript, Vite, Tailwind CSS v4 (Cloudflare Pages), Supabase PostgreSQL, and Deno edge functions.
 

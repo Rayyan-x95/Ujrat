@@ -13,11 +13,13 @@ Disallow: /projects
 Disallow: /invoices
 Disallow: /payments
 Disallow: /settings
+Disallow: /feedback
 Disallow: /portal
 Disallow: /api/
 Disallow: /login
 Disallow: /signup
 Disallow: /forgot
 Disallow: /reset
+Disallow: /404
 
 Sitemap: https://ujrat.ninety5.in/sitemap.xml

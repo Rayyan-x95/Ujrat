@@ -12,7 +12,8 @@ Ujrat (https://ujrat.ninety5.in) is a free workspace for Indian freelancers, ind
 - **TDS & Currencies**: Sections `194J`, `194J_TECH`, `194C`, `194H`, `194Q`; currencies `INR`, `USD`, `EUR`, `GBP`, `AED`, `SGD`, `JPY` with locked INR ledger totals.
 - **Direct UPI**: NPCI `upi://pay` deep links and dynamic QR codes on client portals and printable invoices; 12-digit UTR claim tracking and verification.
 - **Contracts**: Records signer name, UTC timestamp, and server-derived IP address in an append-only PostgreSQL table (not Aadhaar eSign / CA DSC).
-- **Deliverables Escrow**: Private Supabase Storage files unlock via short-lived signed URLs once all issued project invoices are paid.
+- **Deliverables Access Gating**: Private Supabase Storage files unlock via short-lived signed URLs once all issued project invoices are paid (technical file gating only; Ujrat never holds funds).
+- **License & Hosting**: Proprietary, closed-source hosted SaaS platform (not open-source; no self-hosted edition).
 - **Contact**: contact@ninety5.in
 
 ## Canonical Public Pages

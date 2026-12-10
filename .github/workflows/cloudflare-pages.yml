@@ -143,8 +143,11 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_SENTRY_DSN: ${{ vars.VITE_SENTRY_DSN }}
+          VITE_SENTRY_RELEASE: ${{ github.sha }}
           VITE_STRIPE_ENABLED: ${{ vars.VITE_STRIPE_ENABLED }}
           VITE_CAPTCHA_SITE_KEY: ${{ vars.VITE_CAPTCHA_SITE_KEY }}
+          VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.VITE_GOOGLE_SITE_VERIFICATION }}
+          VITE_BING_SITE_VERIFICATION: ${{ vars.VITE_BING_SITE_VERIFICATION }}
 
       # Preflight outside wrangler so a bad token surfaces as a readable run
       # annotation instead of an opaque "npx failed with exit code 1".
@@ -190,6 +193,13 @@ jobs:
       - name: Deploy skipped (no token secret)
         if: env.CLOUDFLARE_API_TOKEN == '' && github.event_name != 'push'
         run: echo "::warning::CLOUDFLARE_API_TOKEN secret not set — build verified, deploy skipped (expected on forks and secret-less previews)."
+
+      - name: Submit SEO URLs (IndexNow + Search Console)
+        if: env.CLOUDFLARE_API_TOKEN != '' && steps.branch.outputs.value == 'master'
+        continue-on-error: true
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/submit-seo.mjs
 
       - name: Deployment summary
         if: env.CLOUDFLARE_API_TOKEN != ''

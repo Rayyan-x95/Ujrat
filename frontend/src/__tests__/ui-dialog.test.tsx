@@ -53,11 +53,13 @@ describe('Dialog accessibility', () => {
       description: 'Add a client to the workspace.',
     });
 
-    const dialog = container.querySelector<HTMLElement>('[role="dialog"]');
-    const heading = container.querySelector('h2');
-    const description = container.querySelector('p');
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]');
+    const heading = dialog?.querySelector('h2');
+    const description = dialog?.querySelector('p');
 
     expect(dialog).not.toBeNull();
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.body.style.overflow).toBe('hidden');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     expect(dialog?.getAttribute('aria-labelledby')).toBe(heading?.id);
     expect(dialog?.getAttribute('aria-describedby')).toBe(description?.id);
@@ -67,7 +69,8 @@ describe('Dialog accessibility', () => {
     const onClose = vi.fn();
     renderDialog(true, onClose, <button type="button">Continue</button>, { title: 'Confirm action' });
 
-    const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('button'));
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]');
+    const buttons = Array.from(dialog?.querySelectorAll<HTMLButtonElement>('button') ?? []);
     const closeButton = buttons[0];
     const continueButton = buttons[1];
     if (!closeButton || !continueButton) throw new Error('Dialog controls were not rendered.');
@@ -87,12 +90,13 @@ describe('Dialog accessibility', () => {
 
     renderDialog(false, onClose, <button type="button">Continue</button>, { title: 'Confirm action' });
     expect(document.activeElement).toBe(trigger);
+    expect(document.body.style.overflow).toBe('');
   });
 
   it('does not steal focus when the parent passes a new onClose identity', () => {
     renderDialog(true, () => {}, <input aria-label="Name" />, { title: 'Edit name' });
 
-    const input = container.querySelector<HTMLInputElement>('input');
+    const input = document.body.querySelector<HTMLInputElement>('[role="dialog"] input');
     if (!input) throw new Error('Dialog input was not rendered.');
     act(() => input.focus());
     expect(document.activeElement).toBe(input);
@@ -106,7 +110,7 @@ describe('Dialog accessibility', () => {
   it('keeps focus on the dialog when it has no focusable descendants', () => {
     renderDialog(true, vi.fn(), <p>Read-only status</p>, { ariaLabel: 'Status' });
 
-    const dialog = container.querySelector<HTMLElement>('[role="dialog"]');
+    const dialog = document.body.querySelector<HTMLElement>('[role="dialog"]');
     if (!dialog) throw new Error('Dialog was not rendered.');
 
     expect(dialog.getAttribute('aria-label')).toBe('Status');

@@ -1,7 +1,8 @@
-import { supabase } from './supabaseClient';
+import { env } from '@/app/config/env';
 
 // First-party analytics beacon (Promotion Plan Step 0): fire-and-forget
-// inserts into analytics_events. No cookies, no third-party trackers.
+// inserts into analytics_events via native fetch (never pulls @supabase/supabase-js
+// into public landing/marketing chunks). No cookies, no third-party trackers.
 // Failures are swallowed — analytics must never break a user flow.
 const ANON_KEY = 'ujrat.anonId';
 const ANON_TS_KEY = 'ujrat.anonIdAt';
@@ -27,15 +28,27 @@ function anonId(): string {
 
 export function track(event: string, userId?: string): void {
   try {
+    if (typeof fetch === 'undefined') return;
+
     // landing_view counts once per browser session, not per route hop.
     if (event === 'landing_view') {
       if (sessionStorage.getItem(LANDING_KEY)) return;
       sessionStorage.setItem(LANDING_KEY, '1');
     }
+
     const params = new URLSearchParams(window.location.search);
     const path = window.location.pathname.replace(/\/portal\/[^/]+/g, '/portal/:token');
-    void supabase.functions.invoke('analytics-event', {
-      body: {
+    const endpoint = `${env.VITE_SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/analytics-event`;
+
+    void fetch(endpoint, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: env.VITE_SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${env.VITE_SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({
         event,
         path,
         referrer: document.referrer || null,
@@ -44,7 +57,7 @@ export function track(event: string, userId?: string): void {
         utm_campaign: params.get('utm_campaign'),
         anon_id: anonId(),
         user_id: userId ?? null,
-      },
+      }),
     }).then(() => {}, () => {});
   } catch {
     // swallow: analytics is best-effort only

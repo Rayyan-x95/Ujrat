@@ -419,13 +419,11 @@ This workflow is the foundation of the platform.
 
 ---
 
-# 🚀 Getting Started
+# 🚀 Internal Setup
 
-## Clone
+## Source Access
 
-```bash
-git clone https://github.com/yourusername/ujrat.git
-```
+This repository is private, proprietary, and closed-source. Authorized team members clone from the private internal remote configured for this organization.
 
 ---
 
@@ -504,9 +502,9 @@ Detailed technical specifications, architecture records, schema definitions, and
 
 # 🧑‍💻 Development
 
-This repository is private and maintained by the Ujrat team; it is not open to external contributions.
+This repository is private and maintained by the Ujrat team; it is not open to external contributions or public pull requests.
 
-Before opening a Pull Request
+Internal engineering standards:
 
 * Follow the existing architecture.
 * Keep components reusable.
@@ -516,9 +514,9 @@ Before opening a Pull Request
 
 ---
 
-# 📜 License
+# 📜 Proprietary Notice
 
-Proprietary and confidential. All rights reserved. No license is granted to use, copy, modify, or distribute this software.
+Proprietary and confidential. Copyright © 2026 Ujrat (ninety5.in). All rights reserved. This software is closed-source; no license is granted to use, copy, modify, publish, distribute, sublicense, or self-host any part of this codebase.
 
 ---
 

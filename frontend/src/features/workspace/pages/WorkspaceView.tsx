@@ -17,6 +17,7 @@ const loadProjectDetails = () => import('@/features/projects/components/ProjectD
 const loadInvoices = () => import('@/features/invoices/components/InvoicesTemplate').then(m => ({ default: m.InvoicesTemplate }));
 const loadSettings = () => import('@/features/settings/components/SettingsTemplate').then(m => ({ default: m.SettingsTemplate }));
 const loadPayments = () => import('@/features/payments/components/PaymentsTemplate').then(m => ({ default: m.PaymentsTemplate }));
+const loadFeedback = () => import('@/features/feedback/components/FeedbackTemplate').then(m => ({ default: m.FeedbackTemplate }));
 
 const DashboardTemplate = React.lazy(loadDashboard);
 const ClientsTemplate = React.lazy(loadClients);
@@ -25,9 +26,10 @@ const ProjectDetailsTemplate = React.lazy(loadProjectDetails);
 const InvoicesTemplate = React.lazy(loadInvoices);
 const SettingsTemplate = React.lazy(loadSettings);
 const PaymentsTemplate = React.lazy(loadPayments);
+const FeedbackTemplate = React.lazy(loadFeedback);
 
 export interface WorkspaceViewProps {
-  view: 'dashboard' | 'clients' | 'projects' | 'project-details' | 'invoices' | 'payments' | 'settings';
+  view: 'dashboard' | 'clients' | 'projects' | 'project-details' | 'invoices' | 'payments' | 'settings' | 'feedback';
 }
 
 export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
@@ -157,7 +159,7 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
             ) : (
               <>
                 {view === 'dashboard' && (
-                  <DashboardTemplate workspaceId={workspaceId} profileId={profileId} />
+                  <DashboardTemplate workspaceId={workspaceId} profileId={profileId} accountCreatedAt={user?.created_at} />
                 )}
                 {view === 'clients' && (
                   <ClientsTemplate workspaceId={workspaceId} profileId={profileId} addToast={addToast} />
@@ -190,6 +192,14 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
                       </Button>
                     </div>
                   </div>
+                )}
+                {view === 'feedback' && (
+                  <FeedbackTemplate
+                    workspaceId={workspaceId}
+                    profileId={profileId}
+                    accountCreatedAt={user?.created_at}
+                    addToast={addToast}
+                  />
                 )}
               </>
             )}

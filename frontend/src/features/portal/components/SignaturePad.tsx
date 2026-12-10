@@ -351,7 +351,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
             className="mt-0.5 h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer shrink-0"
           />
           <span>
-            I agree that typing my name and submitting this form constitutes my acceptance of this agreement, and that the timestamp, IP address, and browser details recorded with it form part of the record.
+            I agree that signing or typing my name and submitting this form constitutes my electronic acceptance of this agreement, and that my name, signature, UTC timestamp, and IP address recorded with it form part of the append-only acceptance record (not Aadhaar eSign or a CA-issued DSC).
           </span>
         </label>
       </div>

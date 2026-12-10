@@ -67,11 +67,20 @@ describe('sitemap/robots/manifest', () => {
     for (const p of ['/llms.txt', '/llm.txt', '/llms-full.txt', '/sitemap.xml', '/.well-known/security.txt']) {
       expect(txt).toContain(`Allow: ${p}`);
     }
-    for (const p of ['/dashboard', '/clients', '/projects', '/invoices', '/payments', '/settings', '/portal', '/api/']) {
+    for (const p of ['/dashboard', '/clients', '/projects', '/invoices', '/payments', '/settings', '/feedback', '/portal', '/api/', '/404']) {
       expect(txt).toContain(`Disallow: ${p}`);
     }
     // No bot-specific block, so every crawler (including AI bots) inherits the rules above.
     expect(txt).not.toContain('User-agent: GPTBot');
+  });
+  it('IndexNow key file and _headers noindex guards are present', () => {
+    const key = 'c8f4a9e2b1d740a69e3f5c8d2a1b4e7f';
+    expect(read(`public/${key}.txt`).trim()).toBe(key);
+    const headers = read('public/_headers');
+    expect(headers).toContain(`/${key}.txt`);
+    expect(headers).toContain('/portal/*');
+    expect(headers).toContain('/feedback/*');
+    expect(headers).toContain('X-Robots-Tag: noindex, nofollow');
   });
   it('llms.txt, llm.txt, llms-full.txt, and .well-known/security.txt are present and accurate', () => {
     const llms = read('public/llms.txt');

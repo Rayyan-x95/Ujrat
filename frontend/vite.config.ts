@@ -50,6 +50,26 @@ const prerenderPlugin = () => ({
   },
 })
 
+const escapeAttr = (v: string) =>
+  v.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+// Inject optional Google / Bing Webmaster verification tags when configured at build time.
+const seoVerificationPlugin = (): Plugin => ({
+  name: 'ujrat-seo-verification',
+  transformIndexHtml() {
+    const tags: { tag: 'meta'; attrs: { name: string; content: string }; injectTo: 'head' }[] = []
+    const googleToken = process.env.VITE_GOOGLE_SITE_VERIFICATION?.trim()
+    const bingToken = process.env.VITE_BING_SITE_VERIFICATION?.trim()
+    if (googleToken) {
+      tags.push({ tag: 'meta', attrs: { name: 'google-site-verification', content: escapeAttr(googleToken) }, injectTo: 'head' })
+    }
+    if (bingToken) {
+      tags.push({ tag: 'meta', attrs: { name: 'msvalidate.01', content: escapeAttr(bingToken) }, injectTo: 'head' })
+    }
+    return tags
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
   resolve: {
@@ -63,6 +83,7 @@ export default defineConfig({
   },
   plugins: [
     sitemapPlugin(),
+    seoVerificationPlugin(),
     prerenderPlugin(),
     react(),
     tailwindcss(),
@@ -71,20 +92,29 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('react-router') || id.includes('react-dom') || id.includes('react/') || id.includes('scheduler')) {
-              return 'vendor-react';
+          const normalized = id.replace(/\\/g, '/');
+          if (normalized.includes('/node_modules/')) {
+            // Keep lazy @sentry/* SDK out of vendor-react so builds/routes without
+            // active error tracking never preload it.
+            if (normalized.includes('/node_modules/@sentry/')) {
+              return undefined;
             }
-            if (id.includes('@supabase')) {
-              return 'vendor-supabase';
+            if (normalized.includes('/node_modules/qrcode.react/')) {
+              return 'vendor-qr';
             }
-            if (id.includes('@tanstack')) {
-              return 'vendor-tanstack';
-            }
-            if (id.includes('lucide-react') || id.includes('qrcode.react')) {
+            if (normalized.includes('/node_modules/lucide-react/')) {
               return 'vendor-icons';
             }
-            if (id.includes('zod')) {
+            if (/\/node_modules\/(?:react|react-dom|react-router|react-router-dom|scheduler)\//.test(normalized)) {
+              return 'vendor-react';
+            }
+            if (normalized.includes('/node_modules/@supabase/')) {
+              return 'vendor-supabase';
+            }
+            if (normalized.includes('/node_modules/@tanstack/')) {
+              return 'vendor-tanstack';
+            }
+            if (normalized.includes('/node_modules/zod/')) {
               return 'vendor-validation';
             }
             return 'vendor-utils';

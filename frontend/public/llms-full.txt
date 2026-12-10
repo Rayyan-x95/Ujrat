@@ -46,10 +46,10 @@ Ujrat implements integer-paise arithmetic (`toPaise` / `fromPaise`) to eliminate
 - Provides evidentiary support under Section 10A of the Information Technology Act, 2000 and Sections 61 & 63 of the Bharatiya Sakshya Adhiniyam, 2023.
 - **Important clarity**: Ujrat does **not** issue Aadhaar eSign or certifying-authority Digital Signature Certificates (DSC). Enforceability depends on agreement terms and applicable stamp duty.
 
-## 6. Zero-Auth Client Portal & Deliverable Escrow
+## 6. Zero-Auth Client Portal & Invoice-Gated Deliverable Delivery
 - Clients never create an Ujrat account or password. Each project exposes a private expiring token link (`/portal/:token`).
 - Portal reads and client actions execute strictly through `SECURITY DEFINER` PostgreSQL RPCs gated by valid portal tokens.
-- Deliverables uploaded to private Supabase Storage buckets remain listed on the portal while signed download URLs (`create-signed-url` Deno edge function) are blocked until all issued (non-draft, non-cancelled) project invoices are marked paid.
+- Deliverables uploaded to private Supabase Storage buckets remain listed on the portal while signed download URLs (`create-signed-url` Deno edge function) are blocked until all issued (non-draft, non-cancelled) project invoices are marked paid. Ujrat gates file access only and never holds funds in financial escrow.
 
 ## 7. Hosting & Security Architecture
 - **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4 deployed to Cloudflare Pages with strict CSP and HSTS headers (`_headers`).

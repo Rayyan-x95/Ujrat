@@ -407,7 +407,7 @@ export const InvoicePrintView: React.FC = () => {
             </div>
           )}
           <div className="text-center pt-4 text-neutral-400">
-            Thank you for your business. This is a computer-generated tax invoice.
+            Thank you for your business. This is a computer-generated tax invoice; physical signature is not required under Rule 46 of CGST Rules, 2017 &amp; the Information Technology Act, 2000.
           </div>
           <div className="text-center pt-1 text-neutral-400">
             Powered by Ujrat — free for freelancers (ujrat.ninety5.in)

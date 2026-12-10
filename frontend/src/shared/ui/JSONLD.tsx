@@ -119,7 +119,7 @@ export const getTechArticleSchema = (
     },
     'author': {
       '@type': 'Organization',
-      'name': 'Ujrat Legal & Taxation Engineering Team',
+      'name': 'Ujrat',
       'url': 'https://ujrat.ninety5.in'
     },
     'publisher': {

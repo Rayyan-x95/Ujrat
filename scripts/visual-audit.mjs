@@ -22,7 +22,7 @@ const mime = {
   '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
   '.json': 'application/json', '.txt': 'text/plain', '.xml': 'application/xml',
 };
-const APP_ROUTE = /^\/(?:dashboard|clients|projects|invoices|payments|settings|login|signup|forgot|reset|portal|waitlist)(?:\/|$)/;
+const APP_ROUTE = /^\/(?:dashboard|clients|projects|invoices|payments|settings|feedback|login|signup|forgot|reset|portal|waitlist)(?:\/|$)/;
 
 const isInsideRoot = (candidate) => {
   const relative = path.relative(realRoot, candidate);
@@ -80,7 +80,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 
 const PUBLIC_ROUTES = ['/', '/features', '/pricing', '/gst', '/upi', '/contracts', '/docs', '/faq', '/security', '/privacy', '/terms', '/contact', '/status', '/no-such-page-xyz'];
 const AUTH_ROUTES = ['/login', '/signup', '/forgot', '/reset'];
-const APP_ROUTES = ['/dashboard', '/clients', '/projects', '/invoices', '/payments', '/settings'];
+const APP_ROUTES = ['/dashboard', '/clients', '/projects', '/invoices', '/payments', '/settings', '/feedback'];
 const VIEWPORTS = [
   { name: 'desktop', width: 1440, height: 900 },
   { name: 'mobile', width: 390, height: 844 },

@@ -173,6 +173,7 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
         <Route path="/payments" element={authGate(<ErrorBoundary><WorkspaceView view="payments" /></ErrorBoundary>)} />
         <Route path="/settings" element={authGate(<ErrorBoundary><WorkspaceView view="settings" /></ErrorBoundary>)} />
         <Route path="/settings/:tab" element={authGate(<ErrorBoundary><WorkspaceView view="settings" /></ErrorBoundary>)} />
+        <Route path="/feedback" element={authGate(<ErrorBoundary><WorkspaceView view="feedback" /></ErrorBoundary>)} />
 
         {/* Dedicated 404 Route */}
         <Route path="*" element={<NotFoundPage />} />

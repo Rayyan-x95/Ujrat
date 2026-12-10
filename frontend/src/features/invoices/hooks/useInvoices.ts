@@ -34,6 +34,10 @@ export function useInvoices(
       return res.data;
     },
     enabled: !!workspaceId,
+    // Invoice state can be changed from the unauthenticated client portal or
+    // by a transactional RPC in another tab. Recheck on list mount so actions
+    // such as Verify reflect the server state instead of a warm stale row.
+    staleTime: 0,
   });
 
   const metricsQuery = useQuery({

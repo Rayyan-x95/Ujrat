@@ -196,8 +196,8 @@ function Table<T extends object>({
       {/* Table wrapper */}
       <div className="overflow-x-auto max-h-150 overflow-y-auto rounded-2xl border border-border bg-card shadow-xs">
         <table className="w-full border-collapse text-left">
-          <thead>
-            <tr className="border-b border-border bg-surface/85 backdrop-blur-xs sticky top-0 z-10">
+          <thead className="sticky top-0 z-10 bg-surface/95 backdrop-blur-xs shadow-[inset_0_-1px_0_hsl(var(--border))]">
+            <tr>
               {columns.map(col => (
                 <th
                   key={String(col.key)}

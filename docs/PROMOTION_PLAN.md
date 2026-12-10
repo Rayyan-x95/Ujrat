@@ -201,7 +201,7 @@ Launch-day checklist:
 - [ ] Reply to every comment within the hour; ask one question back
 - [ ] Announcement posts ready: LinkedIn (Friday reveal already queued), X thread, Indie Hackers
 - [ ] ujrat.ninety5.in uptime + signup funnel checked that morning (analytics live)
-- [ ] Thank-you replies to every hunter; collect feature requests into the repo issues the same day
+- [ ] Thank-you replies to every hunter; log feature requests from contact@ninety5.in into the internal tracker the same day
 
 Other free launch surfaces (after X/Reddit manual posts):
 - Indie Hackers: founder story post (same text as first comment, longer)

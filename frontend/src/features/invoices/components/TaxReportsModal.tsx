@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { lockBodyScroll } from '@/shared/lib/scrollLock';
 import { Button } from '@/shared/ui/Button';
 import { TaxRepository } from '../tax/InvoiceCalculator';
 import type { GSTR1Summary } from '../tax/TaxTypes';
@@ -46,6 +48,7 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
 
+    const unlock = lockBodyScroll();
     previousFocusRef.current = document.activeElement as HTMLElement | null;
 
     if (dialogRef.current) {
@@ -53,6 +56,11 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      const openModals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (openModals.length && openModals[openModals.length - 1] !== dialogRef.current) {
+        return;
+      }
+
       if (e.key === 'Escape') {
         onCloseRef.current();
         return;
@@ -86,6 +94,7 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      unlock();
       window.removeEventListener('keydown', handleKeyDown);
       if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
         previousFocusRef.current.focus();
@@ -133,9 +142,9 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
     };
   }, [isOpen, workspaceId, quarter, year]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-[3px] animate-fade-in" style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}>
       <div
         ref={dialogRef}
@@ -143,7 +152,7 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label="GST and Tax Compliance Reports"
-        className="relative z-10 bg-card rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-dialog border border-border space-y-5 outline-none focus-visible:ring-2 focus-visible:ring-ring animate-scale-in max-h-[88vh] overflow-y-auto"
+        className="relative z-10 bg-card rounded-2xl max-w-3xl w-full p-5 sm:p-6 shadow-dialog border border-border space-y-5 outline-none focus-visible:ring-2 focus-visible:ring-ring animate-scale-in max-h-[88dvh] overflow-y-auto"
         onClick={e => e.stopPropagation()}
       >
         {/* Header */}
@@ -298,11 +307,15 @@ export const TaxReportsModal: React.FC<TaxReportsModalProps> = ({
         )}
 
         {/* Footer */}
-        <div className="flex justify-end pt-4 border-t border-border-subtle">
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>Close Report</Button>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border-subtle">
+          <p className="text-[11px] text-muted-foreground m-0 leading-relaxed">
+            Reference summary from issued workspace invoices only. Reconcile with your books and consult a Chartered Accountant before filing GSTR-1, GSTR-3B, or TDS returns.
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={onClose} className="shrink-0">Close Report</Button>
         </div>
       </div>
       <button type="button" tabIndex={-1} aria-label="Dismiss tax reports backdrop" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
-    </div>
+    </div>,
+    document.body,
   );
 };

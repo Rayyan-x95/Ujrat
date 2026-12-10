@@ -10,7 +10,7 @@ Welcome to the comprehensive documentation portal for **Ujrat** — India's zero
 | :--- | :--- | :--- |
 | **[Architecture Documentation](ARCHITECTURE.md)** | Modular monolith, clean DDD layering, state machines, and multi-tenant security boundary. | Software Engineers, Architects |
 | **[UX & Design System Guidelines](UX_DESIGN_SYSTEM.md)** | Design tokens, HSL palette, typography hierarchy, WCAG 2.1 AA, and Day-0 onboarding. | UI/UX Designers, Frontend Devs |
-| **[Developer Onboarding Guide](DEVELOPMENT_GUIDE.md)** | Getting started, environment variables, local scripts, and Cloudflare Pages deployment. | New Contributors, DevOps |
+| **[Developer Onboarding Guide](DEVELOPMENT_GUIDE.md)** | Getting started, environment variables, local scripts, and Cloudflare Pages deployment. | Internal Engineering, DevOps |
 | **[Operations Runbook](OPERATIONS_RUNBOOK.md)** | Incident response, monitoring, database backups, and health checks. | DevOps, SRE |
 | **[Migration Rollback Strategy](ROLLBACK_STRATEGY.md)** | Rollback policy, DOWN-block templates, and the production rollback checklist. | DevOps, DBA |
 

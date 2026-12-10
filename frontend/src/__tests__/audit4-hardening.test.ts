@@ -49,7 +49,7 @@ describe('Audit 4 Wave 2 — settlement choke points', () => {
 
   it('rate-limits signed-url by IP before token verification and prefixes invoice paths', () => {
     const src = read('backend/supabase/functions/create-signed-url/index.ts');
-    expect(src.indexOf("principal: clientIp")).toBeLessThan(src.indexOf("supabase.rpc('get_portal_project'"));
+    expect(src.indexOf("principal: clientIp")).toBeLessThan(src.indexOf("supabase.rpc('get_portal_bundle'"));
     expect(src).toContain('safePath.startsWith(`${project.workspace_id}/`)');
   });
 

@@ -13,7 +13,7 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should navigate to signup page', async ({ page }) => {
-    await page.click('text=Create an account');
+    await page.getByRole('button', { name: 'Create Account' }).click();
     await expect(page).toHaveURL('/signup');
     await expect(page.getByRole('heading', { name: 'Create your workspace' })).toBeVisible();
   });
@@ -35,6 +35,15 @@ test.describe('Authentication Flow', () => {
     await page.locator('input[type="password"]').first().fill('123');
     await page.locator('input[type="password"]').last().fill('123');
     await page.click('button[type="submit"]');
-    await expect(page.locator('text=Password must be at least 12 characters')).toBeVisible();
+    await expect(page.getByText('Password must be at least 12 characters.', { exact: true })).toBeVisible();
+  });
+
+  test('should require accepting Terms and Privacy Policy on signup', async ({ page }) => {
+    await page.goto('/signup');
+    await page.fill('input[type="email"]', 'test@example.com');
+    await page.locator('input[type="password"]').first().fill('ValidPassword123!');
+    await page.locator('input[type="password"]').last().fill('ValidPassword123!');
+    await page.click('button[type="submit"]');
+    await expect(page.getByText('Please accept the Terms of Service and Privacy Policy to create an account.', { exact: true })).toBeVisible();
   });
 });

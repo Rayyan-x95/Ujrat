@@ -218,7 +218,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
           tips: [
             "Payments route directly to your bank account via UPI with 0% gateway commission.",
             "Confirming a payment record marks the corresponding invoice as Paid.",
-            "Client file escrow releases automatically upon payment verification."
+            "Payment-gated client files release automatically upon payment verification."
           ]
         }}
       />

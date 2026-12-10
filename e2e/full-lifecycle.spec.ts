@@ -55,6 +55,7 @@ async function signUpTestUser(page: Page) {
   await page.fill('input[type="email"]', testUserEmail);
   await page.locator('input[type="password"]').first().fill(testUserPassword);
   await page.locator('input[type="password"]').last().fill(testUserPassword);
+  await page.check('input[type="checkbox"]');
   await page.click('button[type="submit"]');
   // Signup routes to /login ("check your email" UX), not auto-dashboard.
   await page.waitForURL('**/login', { timeout: 35000 });
@@ -251,10 +252,10 @@ test.describe('Complete Freelancer Business Lifecycle', () => {
     await clickTab(page, 'invoices');
     await page.click('button:has-text("View")');
     await page.click('button:has-text("Confirm Payment")');
-    await expect(page.locator('text=The invoice has been transitioned to paid')).toBeVisible({ timeout: 35000 });
-
-    const { data: paidInvoice } = await supabase.from('invoices').select('status').eq('id', invoice.id).single();
-    expect(paidInvoice?.status).toBe('paid');
+    await expect.poll(async () => {
+      const { data: paidInvoice } = await supabase.from('invoices').select('status').eq('id', invoice.id).single();
+      return paidInvoice?.status;
+    }, { timeout: 35000 }).toBe('paid');
   });
 
   test('deliverables: upload while paid, client can download', async ({ page }) => {
@@ -281,9 +282,40 @@ test.describe('Complete Freelancer Business Lifecycle', () => {
     await page.click('button:has-text("Add Link Deliverable")');
     await expect(page.locator('text="External link saved as deliverable"').or(page.locator('text="Deliverable link \\"Final Dashboard Build\\" added successfully"'))).toBeVisible({ timeout: 35000 });
 
+    // Exercise the private file upload path in addition to external links.
+    await page.getByRole('button', { name: 'Upload File', exact: true }).click();
+    await page.locator('input[type="file"]').setInputFiles({
+      name: 'Final Dashboard.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nlocal e2e deliverable\n%%EOF'),
+    });
+    await expect(page.getByText('Final Dashboard.pdf', { exact: true }).first()).toBeVisible({ timeout: 35000 });
+
     await page.goto(await freshPortalUrl());
     await clickTab(page, 'Deliverables', true);
     await expect(page.locator('text=Final Dashboard Build')).toBeVisible();
+    await expect(page.getByText('Final Dashboard.pdf', { exact: true }).first()).toBeVisible();
+
+    const fileRow = page.locator('div.flex.justify-between.items-center').filter({ hasText: 'Final Dashboard.pdf' }).last();
+    const signedFileResponsePromise = page.context().waitForEvent('response', (response) =>
+      /\/storage\/v1\/object\/sign\/deliverables\//.test(response.url()),
+    );
+    const filePopupPromise = page.waitForEvent('popup');
+    await fileRow.getByRole('button', { name: 'Download', exact: true }).click();
+    const [filePopup, signedFileResponse] = await Promise.all([filePopupPromise, signedFileResponsePromise]);
+    expect(signedFileResponse.ok()).toBe(true);
+    expect(signedFileResponse.url()).toMatch(/\/storage\/v1\/object\/sign\/deliverables\//);
+    await filePopup.close();
+
+    // The freelancer can remove a shared link from the client portal.
+    await signInAsTestUser(page);
+    await page.goto(`/projects/${projectId}`);
+    await clickTab(page, 'deliverables');
+    const linkRow = page.locator('div.flex.justify-between.items-center').filter({ hasText: 'Final Dashboard Build' }).last();
+    await linkRow.getByRole('button', { name: 'Remove', exact: true }).click();
+    const removeDialog = page.getByRole('dialog', { name: 'Remove Deliverable' });
+    await removeDialog.getByRole('button', { name: 'Remove', exact: true }).click();
+    await expect(page.getByText('Final Dashboard Build', { exact: true })).toHaveCount(0);
   });
 
   test('negative: invalid portal token shows an error, never project data', async ({ page }) => {

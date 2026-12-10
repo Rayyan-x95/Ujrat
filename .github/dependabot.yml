@@ -16,21 +16,23 @@ updates:
       dev-deps:
         patterns:
           - "@types/*"
-          - "eslint*"
-          - "prettier*"
-          - "typescript*"
-          - "vitest*"
-          - "playwright*"
+          - "@playwright/*"
+          - "@tailwindcss/*"
+          - "@vitejs/*"
+          - "jsdom"
           - "oxlint*"
+          - "typescript*"
+          - "vite*"
+          - "vitest*"
       prod-deps:
         patterns:
-          - "react*"
+          - "@sentry/*"
           - "@supabase/*"
           - "@tanstack/*"
-          - "zod"
-          - "date-fns"
-          - "clsx"
           - "lucide-react"
+          - "qrcode.react"
+          - "react*"
+          - "zod"
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]

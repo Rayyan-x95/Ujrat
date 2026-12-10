@@ -18,6 +18,7 @@ export type Payment = Database['public']['Tables']['payments']['Row'];
 
 export type Deliverable = Database['public']['Tables']['deliverables']['Row'];
 export type ActivityLog = Database['public']['Tables']['activity_logs']['Row'];
+export type UserFeedback = Database['public']['Tables']['user_feedback']['Row'];
 
 // Insert types (without id, created_at, updated_at, deleted_at)
 export type ClientInsert = Database['public']['Tables']['clients']['Insert'];
@@ -29,6 +30,7 @@ export type InvoiceInsert = Database['public']['Tables']['invoices']['Insert'];
 export type InvoiceItemInsert = Database['public']['Tables']['invoice_items']['Insert'];
 export type PaymentInsert = Database['public']['Tables']['payments']['Insert'];
 export type DeliverableInsert = Database['public']['Tables']['deliverables']['Insert'];
+export type UserFeedbackInsert = Database['public']['Tables']['user_feedback']['Insert'];
 
 // Update types (partial, without id, created_at, updated_at, deleted_at)
 export type ClientUpdate = Database['public']['Tables']['clients']['Update'];
@@ -43,6 +45,7 @@ export type PaymentStatus = 'pending' | 'pending_verification' | 'completed' | '
 export type ProjectStatus = 'lead' | 'proposal' | 'approved' | 'contract_signed' | 'advance_paid' | 'in_progress' | 'delivered' | 'invoice_sent' | 'paid' | 'completed' | 'archived';
 export type ProposalStatus = 'draft' | 'sent' | 'approved' | 'rejected' | 'revision_requested';
 export type ContractStatus = 'draft' | 'sent' | 'signed' | 'void';
+export type FeedbackCategory = 'feature_request' | 'bug_report' | 'usability' | 'billing_gst' | 'praise' | 'other';
 
 // Composite domain model aggregates with proper joined types
 // Using unknown for relations since Supabase doesn't have FK relationships defined

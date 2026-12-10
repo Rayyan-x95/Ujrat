@@ -28,6 +28,7 @@ test.describe('Proposal → Contract Flow', () => {
       await page.fill('input[type="email"]', 'proposal-test@example.com');
       await page.locator('input[type="password"]').first().fill('password12345');
       await page.locator('input[type="password"]').last().fill('password12345');
+      await page.check('input[type="checkbox"]');
       await page.click('button[type="submit"]');
       
       try {

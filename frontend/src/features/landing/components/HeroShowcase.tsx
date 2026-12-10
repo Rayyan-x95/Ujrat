@@ -476,6 +476,10 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
           src="/landing-meadow.webp"
           alt=""
           aria-hidden="true"
+          width={1440}
+          height={480}
+          fetchPriority="high"
+          decoding="async"
           className="meadow-top-fade hero-parallax-meadow pointer-events-none absolute inset-x-0 bottom-0 h-[265px] sm:h-[235px] lg:h-[245px] w-full object-cover sm:object-fill object-bottom select-none"
         />
         <div

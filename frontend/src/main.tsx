@@ -9,9 +9,11 @@ import { APP_ROUTE } from '@/app/config/routes'
 const sentryDsn = import.meta.env.VITE_SENTRY_DSN as string | undefined;
 // Hostname, not import.meta.env.MODE: `vite preview` of a production build also
 // reports MODE=production, which buried dev chunk errors in the production feed.
+// Every *.ujrat.pages.dev host (hash deploys, pr-* previews, manual previews)
+// is a preview build; the production custom domain is ujrat.ninety5.in.
 function sentryEnvironment(): string {
   const host = window.location.hostname;
-  if (host === 'ujrat.ninety5.in') return 'production';
+  if (host.endsWith('.ninety5.in')) return 'production';
   if (host === 'localhost' || host === '127.0.0.1') return 'development';
   return 'preview';
 }
@@ -20,7 +22,9 @@ if (sentryDsn) {
     .then((Sentry) => Sentry.init({
       dsn: sentryDsn,
       environment: sentryEnvironment(),
+      // Errors are never sampled; this only governs performance traces.
       tracesSampleRate: 0.1,
+      release: (import.meta.env.VITE_SENTRY_RELEASE as string | undefined) || undefined,
       beforeSend(event) {
         const scrub = (value: string) => value.replace(/(\/portal\/)[^/?#]+/g, '$1:token');
         if (event.request?.url) event.request.url = scrub(event.request.url);

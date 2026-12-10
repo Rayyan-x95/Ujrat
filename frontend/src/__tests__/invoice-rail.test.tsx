@@ -313,14 +313,14 @@ describe('InvoicesTemplate money rail', () => {
       await new Promise(r => setTimeout(r, 0));
     });
     // The confirm dialog asks for an optional reason before rejecting.
-    const reasonInput = Array.from(container.querySelectorAll('textarea'))[0] as HTMLTextAreaElement;
+    const reasonInput = Array.from(document.body.querySelectorAll('textarea'))[0] as HTMLTextAreaElement;
     expect(reasonInput).toBeDefined();
     await act(async () => {
       const setter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
       setter?.call(reasonInput, 'UTR not found');
       reasonInput.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    clickButton(container, 'Reject Payment');
+    clickButton(document.body, 'Reject Payment');
     await act(async () => {
       await new Promise(r => setTimeout(r, 0));
     });
@@ -334,8 +334,8 @@ describe('InvoicesTemplate money rail', () => {
 
   it('Create Invoice opens picker and picking a project navigates to project invoices tab', () => {
     clickButton(container, 'Create Invoice');
-    expect(container.textContent).toContain('Select a Project to Generate Invoice');
-    clickButton(container, 'Website Redesign');
+    expect(document.body.textContent).toContain('Select a Project to Generate Invoice');
+    clickButton(document.body, 'Website Redesign');
     expect(navigateMock).toHaveBeenCalledWith('/projects/proj-1?tab=invoices&generate=true');
   });
 });

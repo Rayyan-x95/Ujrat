@@ -105,7 +105,7 @@ export const ContractTab: React.FC<ContractTabProps> = ({
               <Badge variant="warning">Sent to Client</Badge>
             )}
             {isContractSigned && (
-              <Badge variant="success">Executed & Binding</Badge>
+              <Badge variant="success">Signed &amp; Recorded</Badge>
             )}
           </div>
 
@@ -135,6 +135,10 @@ export const ContractTab: React.FC<ContractTabProps> = ({
             rows={4}
             placeholder="Additional terms shown to the client in the portal"
           />
+
+          <p className="text-[11px] text-muted-foreground m-0">
+            Ujrat records electronic acceptance (signer name, UTC timestamp, IP) under Section 10A of the IT Act, 2000. It does not provide Aadhaar eSign, DSC, or stamp duty payment; verify applicable stamp laws independently.
+          </p>
 
           {!isProposalApproved && (
             <div className="p-3 bg-muted border border-border rounded-xl flex items-center justify-between gap-3 text-xs text-muted-foreground">

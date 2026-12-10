@@ -15,7 +15,22 @@
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Social preview / PWA assets: one day.
+# Social preview, brand logos & hero artwork.
+/landing-meadow.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/logo-full.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/logo-full-dark.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/logo-mark.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/logo-mark-dark.webp
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
 /og-image.png
   Cache-Control: public, max-age=86400
 
@@ -60,9 +75,55 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=86400
 
-# App shell: never indexed (also carries the robots meta in-document).
+/c8f4a9e2b1d740a69e3f5c8d2a1b4e7f.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+# App shell & dynamic/private SPA paths: never indexed even when served via SPA fallback.
 /app.html
   X-Robots-Tag: noindex
 
 /200.html
   X-Robots-Tag: noindex
+
+/404
+  X-Robots-Tag: noindex, nofollow
+
+/404/*
+  X-Robots-Tag: noindex, nofollow
+
+/portal/*
+  X-Robots-Tag: noindex, nofollow
+
+/dashboard/*
+  X-Robots-Tag: noindex, nofollow
+
+/clients/*
+  X-Robots-Tag: noindex, nofollow
+
+/projects/*
+  X-Robots-Tag: noindex, nofollow
+
+/invoices/*
+  X-Robots-Tag: noindex, nofollow
+
+/payments/*
+  X-Robots-Tag: noindex, nofollow
+
+/settings/*
+  X-Robots-Tag: noindex, nofollow
+
+/feedback/*
+  X-Robots-Tag: noindex, nofollow
+
+/login/*
+  X-Robots-Tag: noindex, nofollow
+
+/signup/*
+  X-Robots-Tag: noindex, nofollow
+
+/forgot/*
+  X-Robots-Tag: noindex, nofollow
+
+/reset/*
+  X-Robots-Tag: noindex, nofollow

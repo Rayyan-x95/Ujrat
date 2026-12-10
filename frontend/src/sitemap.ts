@@ -16,8 +16,8 @@ const PUBLIC_ROUTES: ReadonlyArray<{ path: string; lastModified: string }> = [
   { path: '/docs', lastModified: '2026-12-10' },
   { path: '/faq', lastModified: '2026-12-10' },
   { path: '/security', lastModified: '2026-12-05' },
-  { path: '/privacy', lastModified: '2026-12-05' },
-  { path: '/terms', lastModified: '2026-12-05' },
+  { path: '/privacy', lastModified: '2026-12-10' },
+  { path: '/terms', lastModified: '2026-12-10' },
   { path: '/contact', lastModified: '2026-12-05' },
   { path: '/status', lastModified: '2026-12-05' },
 ];

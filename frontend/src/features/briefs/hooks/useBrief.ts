@@ -28,6 +28,10 @@ export function useBrief(workspaceId: string, projectId: string, profileId: stri
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['brief', workspaceId, projectId] });
+      // Project details embed the brief and pass it into ProposalTab. Refresh
+      // that parent query too, otherwise the just-saved brief stays absent
+      // from the proposal import action for the rest of the cache lifetime.
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
     },
   });
 

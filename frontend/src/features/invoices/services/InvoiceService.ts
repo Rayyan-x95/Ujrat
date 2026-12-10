@@ -229,11 +229,13 @@ export class InvoiceService {
         const parts = validated.invoice_number.split('-');
         if (parts.length >= 3) {
           prefix = parts[0] || 'INV';
-          // A user-supplied number must never persist NaN year/serial.
+          // Custom references may contain arbitrary segments (including a
+          // timestamp or text). Only persist values that fit the DB integer
+          // columns; otherwise keep the invoice date's year and serial 0.
           const parsedYear = Number.parseInt(parts[1] || '', 10);
           const parsedSerial = Number.parseInt(parts[2] || '', 10);
-          year = Number.isFinite(parsedYear) ? parsedYear : invoiceYear;
-          serial_number = Number.isFinite(parsedSerial) ? parsedSerial : 0;
+          year = Number.isInteger(parsedYear) && parsedYear >= 1900 && parsedYear <= 9999 ? parsedYear : invoiceYear;
+          serial_number = Number.isInteger(parsedSerial) && parsedSerial >= 0 && parsedSerial <= 2_147_483_647 ? parsedSerial : 0;
         }
       }
 

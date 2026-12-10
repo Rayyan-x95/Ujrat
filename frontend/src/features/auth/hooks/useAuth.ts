@@ -145,9 +145,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const fetchSession = useCallback(async () => {
     const version = authVersionRef.current;
+    // Start the loading state before the async service import. The initial
+    // auth event can resolve the session while this import is pending; setting
+    // loading afterward would overwrite that event's completed state, then
+    // this call would return stale and leave the app stuck on its loader.
+    setAuthLoading(true);
     try {
       const { AuthService } = await loadAuthService();
-      setAuthLoading(true);
       const res = await AuthService.getCurrentUser();
       if (version !== authVersionRef.current) return;
       if (res.success && res.data) {

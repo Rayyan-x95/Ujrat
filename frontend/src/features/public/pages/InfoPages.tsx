@@ -114,8 +114,8 @@ export const FAQPage: React.FC = () => {
       a: "Ujrat records a timestamped acceptance trail: the signer's name, UTC timestamp, and IP address, stored in an append-only table that rejects edits and deletions. That documents who accepted which terms and when. Whether a specific agreement is enforceable depends on its terms and applicable stamp duty; Ujrat does not provide certifying-authority digital signatures.",
     },
     {
-      q: 'How does the deliverables escrow file protection work?',
-      a: 'Uploaded project deliverables are stored in private storage buckets. The client portal shows the deliverable list, while signed download links remain blocked until all issued project invoices are paid.',
+      q: 'How does invoice-gated deliverable protection work?',
+      a: 'Uploaded project deliverables are stored in private storage buckets. The client portal shows the deliverable list, while signed download links remain blocked until all issued project invoices are paid. This is technical file-access gating only; Ujrat never holds funds in financial escrow.',
     },
     {
       q: 'Can I deploy Ujrat on my own infrastructure?',

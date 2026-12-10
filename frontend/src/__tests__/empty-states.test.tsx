@@ -70,13 +70,13 @@ describe('empty states', () => {
     try {
       const addBtn = Array.from(container.querySelectorAll('button')).find(b => b.textContent?.includes('Add Client'));
       act(() => { addBtn?.click(); });
-      const nameInput = container.querySelector('input[placeholder="Arjun Mehta"]') as HTMLInputElement;
-      const emailInput = container.querySelector('input[placeholder="arjun@company.in"]') as HTMLInputElement;
+      const nameInput = document.body.querySelector('input[placeholder="Arjun Mehta"]') as HTMLInputElement;
+      const emailInput = document.body.querySelector('input[placeholder="arjun@company.in"]') as HTMLInputElement;
       expect(nameInput).not.toBeNull();
       expect(emailInput).not.toBeNull();
       act(() => { setInputValue(nameInput, '  Arjun Mehta  '); });
       act(() => { setInputValue(emailInput, '  arjun@company.in  '); });
-      const form = container.querySelector('form');
+      const form = document.body.querySelector('form');
       expect(form).not.toBeNull();
       await act(async () => { form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
       expect(addClientMock).toHaveBeenCalled();

@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { lockBodyScroll } from '@/shared/lib/scrollLock';
 
 /* ── Dialog ──────────────────────────────────────────────────────────────── */
 
@@ -42,11 +44,16 @@ export const Dialog: React.FC<DialogProps> = ({
 
   useEffect(() => {
     if (!open) return;
+    const unlock = lockBodyScroll();
     prevElRef.current = document.activeElement as HTMLElement;
     const focusable = getFocusable();
     (focusable[0] ?? dialogRef.current)?.focus();
 
     const handler = (e: KeyboardEvent) => {
+      const openModals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (openModals.length && openModals[openModals.length - 1] !== dialogRef.current) {
+        return;
+      }
       if (e.key === 'Escape') { onCloseRef.current(); return; }
       if (e.key !== 'Tab') return;
       const els = getFocusable();
@@ -67,18 +74,19 @@ export const Dialog: React.FC<DialogProps> = ({
 
     window.addEventListener('keydown', handler);
     return () => {
+      unlock();
       window.removeEventListener('keydown', handler);
       prevElRef.current?.focus();
     };
   }, [open]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  return createPortal(
     <div ref={overlayRef} className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 backdrop-blur-[3px] animate-fade-in" style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}>
       <div
         ref={dialogRef}
-        className={`relative z-10 w-full ${sizeClasses[size]} bg-card border border-border rounded-t-2xl sm:rounded-xl shadow-dialog flex flex-col animate-scale-in max-h-[90vh] sm:max-h-[82vh]`}
+        className={`relative z-10 w-full ${sizeClasses[size]} bg-card border border-border rounded-t-2xl sm:rounded-xl shadow-dialog flex flex-col animate-scale-in max-h-[90dvh] sm:max-h-[82dvh] pb-[env(safe-area-inset-bottom,0px)]`}
         role="dialog"
         aria-modal="true"
         aria-label={title ? undefined : (ariaLabel ?? 'Dialog')}
@@ -125,7 +133,8 @@ export const Dialog: React.FC<DialogProps> = ({
         )}
       </div>
       <button type="button" tabIndex={-1} aria-label="Dismiss dialog backdrop" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
-    </div>
+    </div>,
+    document.body,
   );
 };
 

@@ -57,6 +57,10 @@ export const PricingPage: React.FC = () => (
             src="/landing-meadow.webp"
             alt=""
             aria-hidden="true"
+            width={1440}
+            height={480}
+            loading="lazy"
+            decoding="async"
             className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-32 sm:h-40 w-full object-cover sm:object-fill object-bottom select-none"
           />
           <div
@@ -110,7 +114,7 @@ export const PricingPage: React.FC = () => (
               <li className="flex items-center gap-2.5">
                 <Check className="h-4 w-4 text-[#86EFAC] shrink-0" />
                 <span>
-                  <strong className="text-white">Deliverables Escrow Vault</strong> — Protect work until payment clears
+                  <strong className="text-white">Invoice-Gated Deliverable Vault</strong> — Technical file access lock until payment clears
                 </span>
               </li>
             </ul>
@@ -221,8 +225,8 @@ export const FeaturesPage: React.FC = () => (
           },
           {
             icon: Lock,
-            title: 'Invoice-Gated Deliverable Escrow',
-            desc: 'Protect final work in private Supabase storage buckets. Download links are issued via short-lived signed URLs and stay locked on the client portal until all issued project invoices are paid.',
+            title: 'Invoice-Gated Deliverable Vault',
+            desc: 'Protect final work in private Supabase storage buckets. Download links are issued via short-lived signed URLs and stay locked on the client portal until all issued project invoices are paid (technical file gating only; Ujrat never holds funds).',
           },
           {
             icon: Layers,
@@ -312,6 +316,10 @@ export const UseCasesPage: React.FC = () => (
               src="/landing-meadow.webp"
               alt=""
               aria-hidden="true"
+              width={1440}
+              height={480}
+              loading="lazy"
+              decoding="async"
               className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full object-cover sm:object-fill object-bottom select-none"
             />
             <div
@@ -373,6 +381,10 @@ export const UseCasesPage: React.FC = () => (
               src="/landing-meadow.webp"
               alt=""
               aria-hidden="true"
+              width={1440}
+              height={480}
+              loading="lazy"
+              decoding="async"
               className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full object-cover sm:object-fill object-bottom select-none"
             />
             <div

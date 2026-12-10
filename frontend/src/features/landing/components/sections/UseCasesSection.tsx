@@ -172,6 +172,10 @@ export function UseCasesSection() {
                     src="/landing-meadow.webp"
                     alt=""
                     aria-hidden="true"
+                    width={1440}
+                    height={480}
+                    loading="lazy"
+                    decoding="async"
                     className="pointer-events-none absolute right-0 bottom-0 h-[145%] w-[85%] object-cover object-right-bottom opacity-95 select-none"
                   />
                   <div

@@ -6,6 +6,7 @@ import {
   FileText, 
   CreditCard, 
   Settings,
+  MessageSquareHeart,
   Search, 
   Menu, 
   X, 
@@ -15,6 +16,7 @@ import {
   FilePlus, 
   ChevronRight,
 } from 'lucide-react';
+import { lockBodyScroll } from '@/shared/lib/scrollLock';
 import { Avatar } from '@/shared/ui/Containers';
 import { UjratLogo } from '@/shared/ui/UjratLogo';
 import { CommandPalette } from './CommandPalette';
@@ -33,6 +35,7 @@ export const MOBILE_NAV_ITEMS: MobileNavItem[] = [
   { id: 'invoices',  name: 'Invoices',  icon: FileText },
   { id: 'payments',  name: 'Payments',  icon: CreditCard },
   { id: 'settings',  name: 'Settings',  icon: Settings },
+  { id: 'feedback',  name: 'Feedback',  icon: MessageSquareHeart },
 ];
 
 export interface MobileLayoutProps {
@@ -66,6 +69,8 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   const [fabOpen, setFabOpen] = useState(false);
   const [fabHidden, setFabHidden] = useState(false);
   const lastScrollYRef = useRef(0);
+  const fabRef = useRef<HTMLDivElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
   // FAB hide-on-scroll: slide away when scrolling down past the dock, show on scroll up.
   useEffect(() => {
@@ -93,17 +98,41 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
     setDrawerOpen(false);
   }, [currentView]);
 
+  // Close FAB speed dial on outside click or Escape
+  useEffect(() => {
+    if (!fabOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (fabRef.current && !fabRef.current.contains(e.target as Node)) {
+        setFabOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setFabOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [fabOpen]);
+
   // Drawer Escape + body scroll lock (mirrors CommandPalette Escape handling)
   useEffect(() => {
     if (!drawerOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlock = lockBodyScroll();
     const onKeyDown = (e: KeyboardEvent) => {
+      const openModals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+      if (openModals.length && openModals[openModals.length - 1] !== drawerRef.current) {
+        return;
+      }
       if (e.key === 'Escape') setDrawerOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      unlock();
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [drawerOpen]);
@@ -127,7 +156,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   return (
     <div className="flex flex-col min-h-screen min-h-[100dvh] bg-background text-foreground select-none md:hidden">
       {/* ─── Mobile Header ─────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 h-14 flex items-center justify-between px-4 bg-background/95 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-30 min-h-14 flex items-center justify-between px-4 bg-background/95 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top,0px)]">
         {/* Left: Brand & Menu Trigger */}
         <div className="flex items-center gap-2.5 min-w-0">
           <button
@@ -168,14 +197,20 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
       </header>
 
       {/* ─── Mobile Scrollable Body ─────────────────────────────────────────── */}
-      <main className="flex-1 px-4 py-4 pb-32 overflow-y-auto">
+      <main className="flex-1 min-w-0 px-4 py-4 pb-32">
         <div className="w-full mx-auto animate-fade-in space-y-4">
           {children}
         </div>
       </main>
 
       {/* ─── Floating Action Button (FAB) Speed Dial ────────────────────────── */}
-      <div data-testid="fab-container" className={`fixed bottom-[72px] right-4 z-40 flex flex-col items-end gap-2.5 transition-transform duration-200 ${fabHidden ? 'translate-y-full' : 'translate-y-0'}`}>
+      <div
+        ref={fabRef}
+        data-testid="fab-container"
+        className={`fixed bottom-[72px] right-4 z-40 flex flex-col items-end gap-2.5 transition-all duration-200 ${
+          fabHidden ? 'translate-y-[calc(100%+72px)] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        }`}
+      >
         {fabOpen && (
           <div className="flex flex-col items-end gap-2 animate-scale-in">
             <button
@@ -203,9 +238,12 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         )}
 
         <button
+          type="button"
           onClick={() => setFabOpen(prev => !prev)}
-          className={`h-12 w-12 rounded-full bg-[#13161B] text-white shadow-lg flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
-            fabOpen ? 'rotate-45 bg-destructive text-destructive-foreground' : ''
+          aria-expanded={fabOpen}
+          aria-haspopup="menu"
+          className={`h-12 w-12 rounded-full shadow-lg flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
+            fabOpen ? 'rotate-45 bg-destructive text-destructive-foreground' : 'bg-[#13161B] text-white'
           }`}
           aria-label={fabOpen ? 'Close quick actions' : 'Quick action menu'}
         >
@@ -215,7 +253,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
 
       {/* ─── Mobile Navigation Bar (Bottom Dock) ────────────────────────────── */}
       <nav
-        className="fixed bottom-0 inset-x-0 h-16 bg-background/92 backdrop-blur-md border-t border-border z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom,0px)]"
+        className="fixed bottom-0 inset-x-0 min-h-16 bg-background/92 backdrop-blur-md border-t border-border z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom,0px)]"
         aria-label="Mobile Bottom Navigation"
       >
         {MOBILE_NAV_ITEMS.slice(0, 5).map(item => {
@@ -262,7 +300,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
           />
 
           {/* Drawer Body */}
-          <aside role="dialog" aria-modal="true" aria-label="Navigation drawer" className="relative flex w-72 max-w-[85vw] flex-col bg-[#1947d8] text-white border-r border-white/15 shadow-xl animate-slide-up z-10">
+          <aside ref={drawerRef} role="dialog" aria-modal="true" aria-label="Navigation drawer" className="relative flex w-72 max-w-[85vw] flex-col bg-[#1947d8] text-white border-r border-white/15 shadow-xl animate-slide-up z-10">
             {/* Drawer Header */}
             <div className="flex h-14 items-center justify-between px-4 border-b border-white/15 shrink-0">
               <UjratLogo size={26} showText forceDark />

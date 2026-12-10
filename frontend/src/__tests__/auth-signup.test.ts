@@ -97,5 +97,22 @@ describe('Auth Signup Verification', () => {
     }
     expect(signUpSpy).not.toHaveBeenCalled();
   });
+
+  it('requires Terms & Privacy consent on AuthPage signup and keeps SignaturePad metadata truthful', () => {
+    const ROOT = process.cwd();
+    const authFile = existsSync(path.join(ROOT, 'frontend/src/features/auth/pages/AuthPage.tsx'))
+      ? path.join(ROOT, 'frontend/src/features/auth/pages/AuthPage.tsx')
+      : path.join(ROOT, 'src/features/auth/pages/AuthPage.tsx');
+    const authSrc = readFileSync(authFile, 'utf8');
+    expect(authSrc).toContain('agreedToPolicies');
+    expect(authSrc).toContain('to="/terms/"');
+    expect(authSrc).toContain('to="/privacy/"');
+
+    const sigFile = existsSync(path.join(ROOT, 'frontend/src/features/portal/components/SignaturePad.tsx'))
+      ? path.join(ROOT, 'frontend/src/features/portal/components/SignaturePad.tsx')
+      : path.join(ROOT, 'src/features/portal/components/SignaturePad.tsx');
+    const sigSrc = readFileSync(sigFile, 'utf8');
+    expect(sigSrc).not.toContain('browser details');
+  });
 });
 

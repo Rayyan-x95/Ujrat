@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AuthLayout } from '@/app/layouts/AuthLayout';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
@@ -49,8 +49,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [showPassword, setShowPassword] = useState(false);
+  const [agreedToPolicies, setAgreedToPolicies] = useState(false);
 
   useEffect(() => {
+    setAgreedToPolicies(false);
     if (mode === 'signup') track('signup_started');
   }, [mode]);
 
@@ -62,11 +64,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       return;
     }
 
-    if (mode !== 'reset' && CAPTCHA_REQUIRED && !captchaToken) {
-      addToast('warning', 'Captcha Required', 'Please complete the captcha verification.');
-      return;
-    }
-    
     // Password validation for signup & reset
     if (mode === 'signup' || mode === 'reset') {
       // Must match AuthService (12), or the form accepts a password the
@@ -79,6 +76,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
         addToast('warning', 'Password Mismatch', 'Passwords do not match.');
         return;
       }
+    }
+
+    if (mode === 'signup' && !agreedToPolicies) {
+      addToast('warning', 'Consent Required', 'Please accept the Terms of Service and Privacy Policy to create an account.');
+      return;
+    }
+
+    if (mode !== 'reset' && CAPTCHA_REQUIRED && !captchaToken) {
+      addToast('warning', 'Captcha Required', 'Please complete the captcha verification.');
+      return;
     }
 
     try {
@@ -262,6 +269,37 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
           </div>
 
           <div className="space-y-3 pt-3">
+            {mode === 'signup' && (
+              <label className="flex items-start gap-2.5 rounded-[6px] border border-[#E6E9EF] bg-[#F8FAFC] p-3 text-[11.5px] leading-relaxed text-muted-foreground cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={agreedToPolicies}
+                  onChange={(e) => setAgreedToPolicies(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                />
+                <span>
+                  I agree to the{' '}
+                  <Link
+                    to="/terms/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link
+                    to="/privacy/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-primary hover:underline"
+                  >
+                    Privacy Policy
+                  </Link>
+                  , and consent to processing my personal data for workspace authentication, GST invoicing, and UPI payment tracking.
+                </span>
+              </label>
+            )}
             {mode !== 'reset' && (
               <CaptchaWidget key={captchaResetKey} onToken={setCaptchaToken} />
             )}

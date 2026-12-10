@@ -3,6 +3,13 @@ import { LoadErrorCard, DashboardSkeleton } from '@/shared/ui/Feedback';
 import { formatCurrency } from '@/shared/utils/currency';
 import { useDashboard } from '@/features/dashboard';
 import { useWorkspaceSettings } from '@/features/settings';
+import {
+  WeeklyFeedbackPrompt,
+  useFeedback,
+  getWeeklyFeedbackCheckInState,
+  readDismissedFeedbackWeeks,
+  dismissFeedbackWeek,
+} from '@/features/feedback';
 import { useNavigate } from 'react-router-dom';
 import {
   DashboardHeader,
@@ -17,7 +24,52 @@ import {
 interface DashboardTemplateProps {
   workspaceId: string;
   profileId: string;
+  accountCreatedAt?: string | undefined;
 }
+
+const DashboardWeeklyFeedbackGate: React.FC<{
+  workspaceId: string;
+  profileId: string;
+  accountCreatedAt: string;
+  onOpenFullPage: () => void;
+}> = ({ workspaceId, profileId, accountCreatedAt, onOpenFullPage }) => {
+  const { feedbackList, isLoading, submitFeedback, isSubmitting } = useFeedback(workspaceId, profileId);
+  const [dismissedWeeks, setDismissedWeeks] = useState(() => readDismissedFeedbackWeeks(profileId));
+
+  if (isLoading) return null;
+
+  const checkIn = getWeeklyFeedbackCheckInState({
+    accountCreatedAt,
+    submissions: feedbackList,
+    dismissedWeeks,
+  });
+
+  if (!checkIn.shouldPrompt || !checkIn.currentWeek) {
+    return null;
+  }
+
+  const week = checkIn.currentWeek;
+
+  return (
+    <WeeklyFeedbackPrompt
+      week={week}
+      isSubmitting={isSubmitting}
+      onOpenFullPage={onOpenFullPage}
+      onDismissForWeek={() => {
+        setDismissedWeeks(dismissFeedbackWeek(profileId, week));
+      }}
+      onSubmitQuickFeedback={async ({ rating, message }) => {
+        await submitFeedback({
+          rating,
+          category: 'other',
+          message,
+          prompt_week: week,
+          page_context: '/dashboard',
+        });
+      }}
+    />
+  );
+};
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -40,7 +92,7 @@ function buildSmoothLinePath(pts: Array<{ x: number; y: number }>): string {
   return d;
 }
 
-export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceId, profileId }) => {
+export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceId, profileId, accountCreatedAt }) => {
   const { metrics, isLoading, isPending, isError, error, refetch } = useDashboard(workspaceId, profileId);
   const { settings, isLoading: settingsLoading } = useWorkspaceSettings(workspaceId, profileId);
   const navigate = useNavigate();
@@ -276,6 +328,15 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
 
       {showOnboarding && (
         <OnboardingChecklist steps={setupSteps} onDismiss={handleDismissOnboarding} onNavigate={go} />
+      )}
+
+      {accountCreatedAt && (
+        <DashboardWeeklyFeedbackGate
+          workspaceId={workspaceId}
+          profileId={profileId}
+          accountCreatedAt={accountCreatedAt}
+          onOpenFullPage={() => go('/feedback')}
+        />
       )}
 
       <KpiGrid kpis={kpis} sparklinePath={sparklinePath} hasOutstanding={metrics.outstanding > 0} onNavigate={go} />

@@ -6,6 +6,7 @@ import {
   FileText,
   CreditCard,
   Settings,
+  MessageSquareHeart,
   Search,
   ChevronLeft,
   ChevronRight,
@@ -30,8 +31,9 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'projects',  name: 'Projects',  icon: Briefcase,       section: 'Practice' },
   { id: 'clients',   name: 'Clients',   icon: Users,           section: 'Practice' },
   { id: 'invoices',  name: 'Invoices',  icon: FileText,        section: 'Finance' },
-  { id: 'payments',  name: 'Payments',  icon: CreditCard,      section: 'Finance' },
-  { id: 'settings',  name: 'Settings',  icon: Settings,        section: 'Workspace' },
+  { id: 'payments',  name: 'Payments',  icon: CreditCard,         section: 'Finance' },
+  { id: 'settings',  name: 'Settings',  icon: Settings,           section: 'Workspace' },
+  { id: 'feedback',  name: 'Feedback',  icon: MessageSquareHeart, section: 'Workspace' },
 ];
 
 // ─── NavButton extracted + memoized ──────────────────────────────────────────
@@ -130,17 +132,21 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     localStorage.setItem('ujrat_sidebar_expanded', String(expanded));
   }, [expanded]);
 
-  // Handle Ctrl+K globally
+  // Handle Ctrl+K globally (desktop only; ignore when another modal dialog is active)
   useEffect(() => {
+    if (isMobile) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (!commandPaletteOpen && document.querySelector('[role="dialog"][aria-modal="true"]')) {
+          return;
+        }
         e.preventDefault();
         setCommandPaletteOpen(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isMobile, commandPaletteOpen]);
 
   const handleExpandSidebar = useCallback(() => setExpanded(true), []);
   const handleCollapseSidebar = useCallback(() => setExpanded(false), []);
@@ -242,6 +248,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                     (item.id === 'clients' && currentView === 'clients') ||
                     (item.id === 'payments' && currentView === 'payments') ||
                     (item.id === 'settings' && currentView === 'settings') ||
+                    (item.id === 'feedback' && currentView === 'feedback') ||
                     (item.id === 'projects' && (currentView === 'projects' || currentView === 'project-details'));
                   return (
                     <NavButton
@@ -313,8 +320,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           </div>
         </header>
 
-        {/* Scrollable Main Area */}
-        <main className="flex-1 px-4 md:px-8 py-6 md:py-8 pb-24 md:pb-8 overflow-y-auto bg-background">
+        {/* Main Content Area */}
+        <main className="flex-1 min-w-0 px-4 md:px-8 py-6 md:py-8 pb-24 md:pb-8 bg-background">
           <div className="page-container mx-auto animate-slide-up">
             {children}
           </div>

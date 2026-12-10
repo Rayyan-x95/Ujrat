@@ -27,6 +27,16 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error('[Ujrat ErrorBoundary]', error, errorInfo);
+    // Report to Sentry when the SDK is loaded (no-op otherwise — it lazy-loads
+    // in main.tsx only when a DSN is configured). Render errors caught here
+    // never reach Sentry's global handlers, so capture explicitly.
+    void import('@sentry/react')
+      .then((Sentry) => {
+        Sentry.captureException(error, {
+          contexts: { react: { componentStack: (errorInfo.componentStack ?? '').slice(0, 800) } },
+        });
+      })
+      .catch(() => { /* reporting must never break the fallback UI */ });
     // Lazy: LoggingService statically imports the Supabase client, which
     // must stay out of the entry bundle for marketing routes.
     void (async () => {

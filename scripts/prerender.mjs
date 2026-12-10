@@ -125,6 +125,7 @@ const APP_ENTRY_ROUTES = [
   { path: '/invoices', title: 'Invoices | Ujrat' },
   { path: '/payments', title: 'Payments | Ujrat' },
   { path: '/settings', title: 'Settings | Ujrat' },
+  { path: '/feedback', title: 'Feedback | Ujrat' },
 ];
 for (const route of APP_ENTRY_ROUTES) {
   const routeShell = appShell

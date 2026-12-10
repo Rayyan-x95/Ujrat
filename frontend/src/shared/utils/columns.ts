@@ -15,4 +15,5 @@ export const COLUMNS = {
   proposalSections: 'content,created_at,deleted_at,id,proposal_id,sort_order,title,updated_at,workspace_id',
   workspaces: 'created_at,deleted_at,id,name,profile_id,slug,updated_at',
   workspaceSettings: 'address,bank_account_no,bank_branch,bank_ifsc,bank_name,company_name,created_at,default_tds_section,email,gstin,id,invoice_next_number,invoice_prefix,is_gst_registered,logo_url,lut_expiry_date,lut_number,pan,phone,preferred_currency,state,tax_scheme,updated_at,upi_id,workspace_id',
+  userFeedback: 'category,created_at,deleted_at,id,message,page_context,profile_id,prompt_week,rating,updated_at,workspace_id',
 } as const;

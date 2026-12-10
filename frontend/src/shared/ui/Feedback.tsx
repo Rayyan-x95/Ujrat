@@ -367,7 +367,7 @@ const ToastItem: React.FC<ToastItemProps> = ({ toast, onDismiss }) => {
 
   return (
     <div
-      className={`flex gap-3 items-start rounded-xl p-4 shadow-md bg-card w-85 pointer-events-auto border ${toastBorder[type]} animate-slide-up`}
+      className={`flex gap-3 items-start rounded-xl p-4 shadow-md bg-card w-full md:w-85 max-w-full pointer-events-auto border ${toastBorder[type]} animate-slide-up`}
       role="alert"
     >
       <svg
@@ -404,7 +404,10 @@ export const ToastContainer: React.FC = () => {
   const dismiss = useToastStore(state => state.dismissToast);
 
   return (
-    <div className="fixed bottom-5 right-5 z-100 flex flex-col gap-2 pointer-events-none">
+    <div
+      aria-live="polite"
+      className="fixed top-[calc(4.5rem+env(safe-area-inset-top,0px))] left-4 right-4 md:top-auto md:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] md:left-auto md:right-5 z-100 flex flex-col gap-2 items-stretch md:items-end pointer-events-none no-print"
+    >
       {toasts.map(t => (
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         <ToastItem key={t.id} toast={t} onDismiss={dismiss} />

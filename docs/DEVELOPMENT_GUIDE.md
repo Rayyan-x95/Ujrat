@@ -1,6 +1,6 @@
 # 🛠️ Developer Onboarding & Operations Guide
 
-Welcome to the **Ujrat** codebase. This guide explains how to set up, develop, test, and deploy the application.
+Welcome to the **Ujrat** internal codebase. This guide explains how authorized team members set up, develop, test, and deploy the proprietary application.
 
 ---
 
@@ -16,8 +16,8 @@ Welcome to the **Ujrat** codebase. This guide explains how to set up, develop, t
 ## 2. Quick Setup
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/Rayyan-x95/Ujrat.git
+# 1. Obtain the private repository from your authorized internal remote
+git clone <private-repository-url>
 cd Ujrat
 
 # 2. Install Node monorepo dependencies

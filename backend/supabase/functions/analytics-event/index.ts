@@ -40,19 +40,31 @@ serve(async (req) => {
     const ip = req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'unknown'
     const anonId = typeof body.anon_id === 'string' && /^[A-Za-z0-9-]{8,128}$/.test(body.anon_id) ? body.anon_id : ''
     const identity = userId ? `user:${userId}` : anonId ? `anon:${anonId}` : `ip:${ip}`
-    const limit = await consumeRateLimit(admin, {
-      functionName: 'analytics-event', principal: identity,
-      maxRequests: 120, windowSeconds: 60,
-    })
+
+    // A per-identity limit alone is defeated by rotating anon_id: cap the IP too (in parallel).
+    const [limit, ipLimit] = identity !== `ip:${ip}`
+      ? await Promise.all([
+          consumeRateLimit(admin, {
+            functionName: 'analytics-event', principal: identity,
+            maxRequests: 120, windowSeconds: 60,
+          }),
+          consumeRateLimit(admin, {
+            functionName: 'analytics-event', principal: `ip:${ip}`,
+            maxRequests: 600, windowSeconds: 60,
+          }),
+        ])
+      : [
+          await consumeRateLimit(admin, {
+            functionName: 'analytics-event', principal: identity,
+            maxRequests: 120, windowSeconds: 60,
+          }),
+          null,
+        ]
+
     if ('error' in limit) return json({ error: 'Analytics temporarily unavailable' }, 503, cors)
     if (!limit.allowed) return json({ error: 'Rate limit exceeded' }, 429, { ...cors, 'Retry-After': String(limit.retryAfterSeconds) })
 
-    // A per-identity limit alone is defeated by rotating anon_id: cap the IP too.
-    if (identity !== `ip:${ip}`) {
-      const ipLimit = await consumeRateLimit(admin, {
-        functionName: 'analytics-event', principal: `ip:${ip}`,
-        maxRequests: 600, windowSeconds: 60,
-      })
+    if (ipLimit) {
       if ('error' in ipLimit) return json({ error: 'Analytics temporarily unavailable' }, 503, cors)
       if (!ipLimit.allowed) return json({ error: 'Rate limit exceeded' }, 429, { ...cors, 'Retry-After': String(ipLimit.retryAfterSeconds) })
     }

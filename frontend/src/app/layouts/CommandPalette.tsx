@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { lockBodyScroll } from '@/shared/lib/scrollLock';
 import { useClients } from '@/features/clients';
 import { useProjects } from '@/features/projects';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -33,15 +35,25 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const { projects } = useProjects(workspaceId, profileId, { pageSize: 100, search: debouncedSearch || undefined, enabled: open });
 
   const overlayRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (open) {
-      setSearch('');
-      setSelectedIndex(0);
-      setTimeout(() => inputRef.current?.focus(), 50);
-    }
+    if (!open) return;
+    const unlock = lockBodyScroll();
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    setSearch('');
+    setSelectedIndex(0);
+    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 50);
+    return () => {
+      window.clearTimeout(focusTimer);
+      unlock();
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus();
+      }
+    };
   }, [open]);
 
   // Build the list of commands
@@ -103,6 +115,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       subtitle: 'Configure GST settings, UPI ID, and profiles',
       action: () => {
         void navigate('/settings');
+        onClose();
+      },
+    },
+    {
+      id: 'nav-feedback',
+      category: 'Navigation',
+      title: 'Give Feedback',
+      subtitle: 'Share suggestions, bugs, or product feedback',
+      action: () => {
+        void navigate('/feedback');
         onClose();
       },
     },
@@ -191,6 +213,10 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           visibleItems[selectedIndex].action();
         }
       } else if (e.key === 'Escape') {
+        const openModals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+        if (openModals.length && openModals[openModals.length - 1] !== dialogRef.current) {
+          return;
+        }
         e.preventDefault();
         onClose();
       }
@@ -219,12 +245,18 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     }
   }, [selectedIndex]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
-    <div ref={overlayRef} className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] px-4 bg-overlay/40 backdrop-blur-[2px] animate-fade-in">
+  return createPortal(
+    <div ref={overlayRef} className="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] sm:pt-[15vh] px-4 backdrop-blur-[3px] animate-fade-in" style={{ backgroundColor: 'hsl(var(--overlay) / 0.62)' }}>
       <button type="button" tabIndex={-1} aria-label="Close command palette" className="absolute inset-0 h-full w-full cursor-default" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-[540px] bg-card border border-border shadow-dialog rounded-xl flex flex-col max-h-[440px] overflow-hidden animate-scale-in">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search workspace"
+        className="relative z-10 w-full max-w-[540px] bg-card border border-border shadow-dialog rounded-xl flex flex-col max-h-[min(440px,calc(100dvh-2rem))] overflow-hidden animate-scale-in"
+      >
         {/* Search header */}
         <div className="flex items-center px-3.5 border-b border-border-subtle shrink-0">
           <svg className="h-4.5 w-4.5 text-muted-foreground shrink-0" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24">
@@ -309,6 +341,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           </span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 };

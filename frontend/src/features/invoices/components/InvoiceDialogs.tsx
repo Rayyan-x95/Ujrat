@@ -121,7 +121,7 @@ export function VerifyPaymentDialog({
             )}
           </div>
           <p className="text-small text-muted-foreground leading-relaxed">
-            Verifying this payment updates the invoice balance and revenue metrics. A payment covering the full total releases escrowed project deliverables for the client.
+            Verifying this payment updates the invoice balance and revenue metrics. A payment covering the full total releases payment-gated project deliverables for the client.
           </p>
           <div className="flex justify-end gap-2 border-t border-border pt-4">
             <Button variant="ghost" size="sm" onClick={() => setInvoiceToVerify(null)} type="button">

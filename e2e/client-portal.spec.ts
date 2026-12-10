@@ -157,7 +157,15 @@ test.describe('Client Portal Flow', () => {
     await clickTab(page, 'invoices');
     await page.click('button:has-text("View")');
     await page.click('button:has-text("Confirm Payment")');
-    await expect(page.locator('text=The invoice has been transitioned to paid')).toBeVisible({ timeout: 35000 });
+    await expect.poll(async () => {
+      const { data: paidInvoice } = await supabase
+        .from('invoices')
+        .select('status')
+        .eq('project_id', projectId)
+        .is('deleted_at', null)
+        .single();
+      return paidInvoice?.status;
+    }, { timeout: 35000 }).toBe('paid');
   });
 
   test('portal view tracking is throttled to at most one event per hour', async ({ page }) => {

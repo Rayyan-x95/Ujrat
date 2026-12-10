@@ -21,7 +21,7 @@ unless you choose to roll the image out yourself.
 ## Build & run locally
 
 ```bash
-# Public Vite config is baked in at build time (same values as Vercel;
+# Public Vite config is baked in at build time (same values as Cloudflare Pages;
 # the anon key is a public client key — never put service-role keys here).
 docker build \
   --build-arg VITE_SUPABASE_URL=https://<project>.supabase.co \
@@ -45,7 +45,7 @@ the `lb` nginx service, which resolves `app` via Docker DNS per request
 (re-resolved every 10s) and round-robins across replicas — replicas can
 be added or replaced without restarting the balancer.
 
-Production on Vercel needs none of this: Vercel's edge network already
+Production on Cloudflare Pages needs none of this: Cloudflare's edge network already
 load-balances and caches static assets globally, and Supabase handles
 database/API pooling server-side.
 
@@ -53,7 +53,7 @@ database/API pooling server-side.
 
 - **Docker CI** runs on pushes/PRs touching the app or Docker files. Every
   run builds the image and smoke-tests it. Publishing to
-  `ghcr.io/rayyan-x95/ujrat` (`latest` + `sha-<commit>`) additionally
+  `<private-registry>/ujrat` (`latest` + `sha-<commit>`) additionally
   requires the repo variable `VITE_SUPABASE_URL` to be set
   (Settings → Secrets and variables → Actions → Variables, alongside
   `VITE_SUPABASE_ANON_KEY` / `VITE_CAPTCHA_SITE_KEY`) — the workflow deliberately

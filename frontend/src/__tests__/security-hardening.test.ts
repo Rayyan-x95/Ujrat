@@ -301,7 +301,7 @@ describe('F8/F15 — email dispatch stays explicit and server-minted', () => {
 describe('Signed-URL authorization surface', () => {
   it('bucket allowlist remains closed and token-gated', () => {
     expect(SIGNED_URL_SRC).toContain('SUPPORTED_BUCKETS');
-    expect(SIGNED_URL_SRC).toContain('get_portal_project');
+    expect(SIGNED_URL_SRC).toMatch(/get_portal_(bundle|project)/);
     expect(SIGNED_URL_SRC).toContain('does not belong to this project portal');
   });
 });
@@ -309,7 +309,7 @@ describe('Signed-URL authorization surface', () => {
 describe('Portal payment hardening (live definitions)', () => {
   it('deliverable downloads are escrowed until every issued invoice is paid', () => {
     expect(SIGNED_URL_SRC).toContain('Downloads unlock once all invoices are paid');
-    expect(SIGNED_URL_SRC).toContain("rpc('get_portal_invoices'");
+    expect(SIGNED_URL_SRC).toMatch(/rpc\('get_portal_(bundle|invoices)'/);
   });
 
   it('drafts are neither readable nor payable through the portal', () => {

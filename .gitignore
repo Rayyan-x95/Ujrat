@@ -5,7 +5,6 @@ dist-ssr/
 .rollup.cache/
 .vite/
 .vitest/
-.vercel/
 
 # ─── Environment & Secrets ────────────────────────────────────────────────
 .env
@@ -21,20 +20,9 @@ supabase/functions/.env
 supabase/functions/**/.env*
 supabase/.env.local
 !.env.example
+!frontend/.env.example
 !frontend/src/app/config/env.ts
 !**/config/env.ts
-
-# ─── Python ──────────────────────────────────────────────────────────────────
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.ruff_cache/
-*.egg-info/
-.venv/
-venv/
-ENV/
-env/
 
 # ─── Testing & Coverage ───────────────────────────────────────────────────
 coverage/

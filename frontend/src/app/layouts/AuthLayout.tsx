@@ -91,6 +91,10 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         src="/landing-meadow.webp"
         alt=""
         aria-hidden="true"
+        width={1440}
+        height={480}
+        loading="lazy"
+        decoding="async"
         className="meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 h-[195px] w-full object-cover object-bottom select-none"
       />
       <div

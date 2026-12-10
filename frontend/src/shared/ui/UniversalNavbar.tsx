@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useHasStoredSession } from '@/shared/hooks/useHasStoredSession';
+import { lockBodyScroll } from '@/shared/lib/scrollLock';
 import { Button } from './Button';
 import { UjratLogo } from './UjratLogo';
 import { Menu, X } from 'lucide-react';
@@ -18,6 +19,31 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
   const hasSession = useHasStoredSession();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const unlock = lockBodyScroll();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMobileMenuOpen(false);
+        requestAnimationFrame(() => menuButtonRef.current?.focus());
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      unlock();
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     if (!cobaltHero) {
@@ -176,6 +202,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
         {/* Mobile Menu Trigger */}
         <div className="flex md:hidden items-center">
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
@@ -190,11 +217,22 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
           </button>
         </div>
       </div>
+      </header>
 
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-x-0 top-16 bottom-0 z-40 md:hidden flex flex-col">
+          <button
+            type="button"
+            aria-label="Close navigation menu"
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 top-16 bg-overlay/50 backdrop-blur-[2px] animate-fade-in cursor-default"
+          />
           <div
-            className={`relative z-10 md:hidden border-b px-5 py-5 space-y-4 animate-slide-down ${
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation"
+            className={`relative z-10 border-b px-5 py-5 space-y-4 max-h-[calc(100dvh-4rem)] overflow-y-auto shadow-lg animate-slide-down ${
               overHero
                 ? 'border-white/15 bg-[#123ECF]/95 backdrop-blur-md text-white'
                 : 'border-border bg-white/95 backdrop-blur-md text-foreground'
@@ -281,8 +319,8 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
             )}
           </div>
         </div>
+        </div>
       )}
-      </header>
 
       {/* Bottom viewport progressive blur veil (mirrors top navbar progressive blur) */}
       <div
@@ -337,6 +375,10 @@ export const PublicFooter: React.FC<{ tagline: string; variant: 'landing' | 'pub
           src="/landing-meadow.webp"
           alt=""
           aria-hidden="true"
+          width={1440}
+          height={480}
+          loading="lazy"
+          decoding="async"
           className="meadow-top-fade pointer-events-none block h-[210px] sm:h-[295px] w-full object-cover object-bottom select-none"
         />
         <div

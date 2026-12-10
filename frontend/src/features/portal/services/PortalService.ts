@@ -18,6 +18,7 @@ export interface PortalData {
 }
 
 import { ContractStateMachine, InvoiceStateMachine } from '@/shared/utils/StateMachine';
+import { env } from '@/app/config/env';
 
 export class PortalService {
   static async getPortalData(token: string): Promise<Result<PortalData>> {
@@ -225,7 +226,17 @@ export class PortalService {
         } catch { /* keep the generic message */ }
         throw new Error(message);
       }
-      return { success: true, data: data.signedUrl };
+      const signedUrl = new URL(data.signedUrl);
+      // Local Edge Functions call Storage through Docker's internal Kong
+      // hostname. That hostname is reachable inside the stack but not from
+      // the user's browser, so route the same signed path through the
+      // Supabase URL configured in the client.
+      if (signedUrl.hostname === 'kong') {
+        const publicApiUrl = new URL(env.VITE_SUPABASE_URL);
+        signedUrl.protocol = publicApiUrl.protocol;
+        signedUrl.host = publicApiUrl.host;
+      }
+      return { success: true, data: signedUrl.toString() };
     } catch (e: any) {
       return { success: false, error: e };
     }

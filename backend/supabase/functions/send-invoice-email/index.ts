@@ -153,27 +153,30 @@ serve(async (req: Request) => {
       return json({ error: 'The client email address is not valid' }, 400, corsHeaders)
     }
 
-    // Mint the portal link server-side: the raw token exists only in this
-    // request and the email, never in the client response and never at rest.
+    // Mint the portal link server-side and load workspace sender details concurrently.
     const rawToken = crypto.randomUUID().replace(/-/g, '')
-    const { data: rotated, error: rotateError } = await userClient
-      .from('projects')
-      .update({
-        portal_token: rawToken,
-        portal_token_expires_at: new Date(Date.now() + PORTAL_TOKEN_TTL_MS).toISOString(),
-      })
-      .eq('id', invoice.project_id)
-      .select('id')
+    const [rotateRes, settingsRes] = await Promise.all([
+      userClient
+        .from('projects')
+        .update({
+          portal_token: rawToken,
+          portal_token_expires_at: new Date(Date.now() + PORTAL_TOKEN_TTL_MS).toISOString(),
+        })
+        .eq('id', invoice.project_id)
+        .select('id'),
+      userClient
+        .from('workspace_settings')
+        .select('company_name, email')
+        .eq('workspace_id', invoice.workspace_id)
+        .maybeSingle(),
+    ])
+    const { data: rotated, error: rotateError } = rotateRes
     if (rotateError || !rotated?.length) {
       console.error('[send-invoice-email] Portal token rotation failed:', rotateError?.message)
       return json({ error: 'Unable to create a portal link' }, 500, corsHeaders)
     }
 
-    const { data: settings } = await userClient
-      .from('workspace_settings')
-      .select('company_name, email')
-      .eq('workspace_id', invoice.workspace_id)
-      .maybeSingle()
+    const { data: settings } = settingsRes
 
     const companyName = (settings?.company_name || 'Your freelancer').toString()
     const replyTo = typeof settings?.email === 'string' ? settings.email.trim() : ''

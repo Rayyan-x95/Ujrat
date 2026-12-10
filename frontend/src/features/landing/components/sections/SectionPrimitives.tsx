@@ -19,6 +19,10 @@ export function CardMeadowEdge({ heightClass = 'h-48 sm:h-56' }: { heightClass?:
         src="/landing-meadow.webp"
         alt=""
         aria-hidden="true"
+        width={1440}
+        height={480}
+        loading="lazy"
+        decoding="async"
         className={`meadow-top-fade pointer-events-none absolute inset-x-0 bottom-0 w-full ${heightClass} object-cover sm:object-fill object-bottom select-none`}
       />
       <div
