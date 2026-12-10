@@ -42,14 +42,17 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
 
   const overHero = cobaltHero && !isScrolled;
 
+  // Slashed because that is the URL Cloudflare Pages serves (see prerender.mjs);
+  // a bare /pricing costs a 308 hop from the static HTML Google crawls.
   const navLinks = [
-    { name: 'Features', href: '/features' },
-    { name: 'Use cases', href: '/use-cases' },
-    { name: 'GST engine', href: '/gst' },
-    { name: 'Pricing', href: '/pricing' },
-    { name: 'UPI payments', href: '/upi' },
-    { name: 'Resources', href: '/docs' },
+    { name: 'Features', href: '/features/' },
+    { name: 'Use cases', href: '/use-cases/' },
+    { name: 'GST engine', href: '/gst/' },
+    { name: 'Pricing', href: '/pricing/' },
+    { name: 'UPI payments', href: '/upi/' },
+    { name: 'Resources', href: '/docs/' },
   ];
+  const samePath = (p: string) => p.replace(/\/+$/, '') || '/';
 
   const handleAnchorOrRoute = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href.startsWith('#')) {
@@ -96,7 +99,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
 
           <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 lg:gap-7">
             {navLinks.map((link) => {
-              const isActive = activePath === link.href;
+              const isActive = samePath(activePath) === samePath(link.href);
               return link.href.startsWith('#') ? (
                 <a
                   key={link.name}
@@ -218,7 +221,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
                   className={`py-2 px-3 rounded-[4px] transition-colors ${
                     overHero
                       ? 'text-white/90 hover:bg-white/10'
-                      : activePath === link.href
+                      : samePath(activePath) === samePath(link.href)
                         ? 'bg-primary-subtle text-primary font-semibold'
                         : 'text-foreground hover:bg-surface'
                   }`}
@@ -368,22 +371,22 @@ export const PublicFooter: React.FC<{ tagline: string; variant: 'landing' | 'pub
               </h3>
               <ul className="space-y-2.5 text-[13.5px] p-0 list-none m-0">
                 <li>
-                  <Link to="/features" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/features/" className="text-white/85 hover:text-white transition-colors">
                     Features
                   </Link>
                 </li>
                 <li>
-                  <Link to="/use-cases" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/use-cases/" className="text-white/85 hover:text-white transition-colors">
                     Use Cases
                   </Link>
                 </li>
                 <li>
-                  <Link to="/pricing" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/pricing/" className="text-white/85 hover:text-white transition-colors">
                     Pricing (₹0)
                   </Link>
                 </li>
                 <li>
-                  <Link to="/contracts" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/contracts/" className="text-white/85 hover:text-white transition-colors">
                     E-Contracts
                   </Link>
                 </li>
@@ -396,17 +399,17 @@ export const PublicFooter: React.FC<{ tagline: string; variant: 'landing' | 'pub
               </h3>
               <ul className="space-y-2.5 text-[13.5px] p-0 list-none m-0">
                 <li>
-                  <Link to="/gst" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/gst/" className="text-white/85 hover:text-white transition-colors">
                     Indian GST Engine
                   </Link>
                 </li>
                 <li>
-                  <Link to="/upi" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/upi/" className="text-white/85 hover:text-white transition-colors">
                     Direct UPI QR
                   </Link>
                 </li>
                 <li>
-                  <Link to="/gst" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/gst/" className="text-white/85 hover:text-white transition-colors">
                     CGST, SGST &amp; IGST
                   </Link>
                 </li>
@@ -419,22 +422,22 @@ export const PublicFooter: React.FC<{ tagline: string; variant: 'landing' | 'pub
               </h3>
               <ul className="space-y-2.5 text-[13.5px] p-0 list-none m-0">
                 <li>
-                  <Link to="/docs" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/docs/" className="text-white/85 hover:text-white transition-colors">
                     Documentation
                   </Link>
                 </li>
                 <li>
-                  <Link to="/faq" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/faq/" className="text-white/85 hover:text-white transition-colors">
                     FAQs
                   </Link>
                 </li>
                 <li>
-                  <Link to="/status" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/status/" className="text-white/85 hover:text-white transition-colors">
                     System Status
                   </Link>
                 </li>
                 <li>
-                  <Link to="/contact" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/contact/" className="text-white/85 hover:text-white transition-colors">
                     Contact
                   </Link>
                 </li>
@@ -460,17 +463,17 @@ export const PublicFooter: React.FC<{ tagline: string; variant: 'landing' | 'pub
                   </Link>
                 </li>
                 <li>
-                  <Link to="/privacy" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/privacy/" className="text-white/85 hover:text-white transition-colors">
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link to="/terms" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/terms/" className="text-white/85 hover:text-white transition-colors">
                     Terms of Service
                   </Link>
                 </li>
                 <li>
-                  <Link to="/security" className="text-white/85 hover:text-white transition-colors">
+                  <Link to="/security/" className="text-white/85 hover:text-white transition-colors">
                     Security Rules
                   </Link>
                 </li>

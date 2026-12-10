@@ -420,7 +420,7 @@ export const FeaturesPage: React.FC = () => (
               Get Started Free
             </Link>
             <Link
-              to="/gst"
+              to="/gst/"
               className="inline-flex h-10 items-center justify-center rounded-[3px] border border-white/35 px-5 text-[12.5px] font-medium text-white hover:bg-white/10 transition-colors"
             >
               Explore GST Engine
@@ -1079,7 +1079,7 @@ export const UseCasesPage: React.FC = () => (
               Get Started Free
             </Link>
             <Link
-              to="/features"
+              to="/features/"
               className="inline-flex h-9 items-center justify-center rounded-[3px] border border-white/35 px-4.5 text-[12px] font-medium text-white hover:bg-white/10 transition-colors"
             >
               Explore Features
@@ -1288,7 +1288,7 @@ export const NotFoundPage: React.FC = () => {
             Back to Homepage
           </Button>
           <Link
-            to="/use-cases"
+            to="/use-cases/"
             className="inline-flex h-9 items-center justify-center rounded-[3px] border border-[#E6E9EF] bg-white px-4 text-[13px] font-medium text-[#111827] hover:bg-[#FAFBFD] transition-colors"
           >
             Explore Use Cases

@@ -127,7 +127,11 @@ const APP_ENTRY_ROUTES = [
   { path: '/settings', title: 'Settings | Ujrat' },
 ];
 for (const route of APP_ENTRY_ROUTES) {
-  const routeShell = appShell.replace(/<title>.*?<\/title>/s, `<title>${esc(route.title)}</title>`);
+  const routeShell = appShell
+    .replace(/<title>.*?<\/title>/s, `<title>${esc(route.title)}</title>`)
+    // Self-canonical instead of inheriting the landing page's: these shells are
+    // already noindex, but a canonical pointing at / on every app URL is a lie.
+    .replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*(")/, (_m, pre, post) => `${pre}${BASE}${route.path}/${post}`);
   const routeFile = join(distDir, route.path.slice(1), 'index.html');
   mkdirSync(dirname(routeFile), { recursive: true });
   writeFileSync(routeFile, routeShell);

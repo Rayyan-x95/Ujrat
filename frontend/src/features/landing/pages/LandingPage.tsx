@@ -135,7 +135,7 @@ export const LandingPage: React.FC = () => {
                     Ujrat helps organize proposals, GST invoices, and UPI settlements while maintaining clarity and control.
                   </p>
                   <Link
-                    to="/use-cases"
+                    to="/use-cases/"
                     className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline"
                   >
                     Explore all use cases <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -364,7 +364,7 @@ export const LandingPage: React.FC = () => {
               </ul>
 
               <Link
-                to="/features"
+                to="/features/"
                 className="mt-7 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline"
               >
                 Explore the workspace <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -489,7 +489,7 @@ export const LandingPage: React.FC = () => {
                           </span>
                         </div>
                         <Link
-                          to="/upi"
+                          to="/upi/"
                           className="flex h-10 w-full items-center justify-center gap-2 rounded-[4px] bg-[#0B0E14] px-3 text-[12px] font-semibold text-white hover:bg-[#1E2532] transition-colors"
                         >
                           <QrCode className="h-3.5 w-3.5" aria-hidden="true" />
@@ -648,7 +648,7 @@ export const LandingPage: React.FC = () => {
               </div>
 
               <Link
-                to="/gst"
+                to="/gst/"
                 className="mt-7 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline"
               >
                 How GST is calculated <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -702,7 +702,7 @@ export const LandingPage: React.FC = () => {
                         {hasSession ? 'Open Workspace' : 'Get Started Free'}
                       </button>
                       <Link
-                        to="/pricing"
+                        to="/pricing/"
                         className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-white/92 hover:text-white transition-colors"
                       >
                         Full pricing details <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -727,7 +727,7 @@ export const LandingPage: React.FC = () => {
                 More detail on direct UPI payments, Indian GST splits, and client portal links.
               </p>
               <Link
-                to="/faq"
+                to="/faq/"
                 className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary hover:underline"
               >
                 Visit the help center <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -126,9 +126,9 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
       <footer className="mx-auto flex w-full max-w-[440px] flex-wrap items-center justify-between gap-3 text-[11px] text-muted-foreground lg:max-w-none">
         <span>© {CURRENT_YEAR} Ujrat</span>
         <div className="flex items-center gap-4">
-          <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
-          <Link to="/terms" className="hover:text-foreground">Terms</Link>
-          <Link to="/security" className="hover:text-foreground">Security</Link>
+          <Link to="/privacy/" className="hover:text-foreground">Privacy</Link>
+          <Link to="/terms/" className="hover:text-foreground">Terms</Link>
+          <Link to="/security/" className="hover:text-foreground">Security</Link>
         </div>
       </footer>
     </div>
