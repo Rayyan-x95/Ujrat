@@ -1,7 +1,9 @@
-const CACHE_NAME = 'ujrat-v6';
+const CACHE_NAME = 'ujrat-v7';
 const PRECACHE_ASSETS = [
   '/',
   '/offline.html',
+  // The offline page uses the product font; cache it or it flashes a fallback.
+  '/fonts/plus-jakarta-sans-latin-var.woff2',
   '/logo-mark.webp',
   '/logo-mark-dark.webp',
   '/logo-full.webp',

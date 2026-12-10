@@ -3,133 +3,166 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Offline — Ujrat</title>
-  <link rel="icon" type="image/png" href="/favicon-transparent.png" />
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F9FAFC">
+  <!-- No JS on purpose: the site CSP is script-src 'self', so inline script is
+       blocked. A refresh retries the navigation the service worker failed on. -->
+  <meta http-equiv="refresh" content="20">
+  <title>Offline · Ujrat</title>
+  <link rel="icon" type="image/png" href="/favicon-transparent.png">
   <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('/fonts/plus-jakarta-sans-latin-var.woff2') format('woff2');
+      font-weight: 200 800;
+      font-display: swap;
+    }
+
     :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --border: #1f293d;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --bg: #F9FAFC;
+      --surface: #FFFFFF;
+      --foreground: #131720;
+      --muted: #5F6777;
+      --border: #E4E7EE;
+      --primary: #154ECC;
+      --primary-hover: #0F3FA8;
+      --ring: #154ECC;
+      --shadow: 0 18px 38px -16px rgba(19, 22, 27, 0.12);
     }
-    * {
+
+    *,
+    *::before,
+    *::after {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
     }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      padding: 1.5rem;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--foreground);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main {
+      width: 100%;
+      max-width: 404px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      padding: 36px 32px 28px;
+    }
+
+    .brand {
+      display: block;
+      height: 26px;
+      width: auto;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.25;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .retry {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      margin: 24px 0 20px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 120ms ease;
+    }
+
+    .retry:hover {
+      background: var(--primary-hover);
+    }
+
+    .retry:focus-visible,
+    a:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      flex: none;
+      border-radius: 50%;
+      background: #C2410C;
+    }
+
+    footer {
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: var(--muted);
       text-align: center;
     }
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 1rem;
-      padding: 2.5rem 2rem;
-      max-width: 420px;
-      width: 100%;
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
-    }
-    .icon-wrapper {
-      width: 4rem;
-      height: 4rem;
-      background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(59, 130, 246, 0.2);
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 1.5rem auto;
+
+    footer a {
       color: var(--primary);
+      text-decoration: none;
     }
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.025em;
+
+    footer a:hover {
+      text-decoration: underline;
     }
-    p {
-      color: var(--muted);
-      font-size: 0.875rem;
-      line-height: 1.5;
-      margin-bottom: 1.75rem;
+
+    @media (max-width: 380px) {
+      main {
+        padding: 28px 22px 22px;
+      }
     }
-    .retry-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background-color: var(--primary);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.875rem;
-      padding: 0.75rem 1.5rem;
-      border-radius: 0.5rem;
-      border: none;
-      cursor: pointer;
-      width: 100%;
-      transition: background-color 0.2s ease;
-    }
-    .retry-btn:hover {
-      background-color: var(--primary-hover);
-    }
-    .status-indicator {
-      margin-top: 1.25rem;
-      font-size: 0.75rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.375rem;
-    }
-    .dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: #ef4444;
-    }
-    .dot.online {
-      background-color: #10b981;
+
+    @media (prefers-reduced-motion: reduce) {
+      .retry {
+        transition: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="icon-wrapper">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="1" y1="1" x2="23" y2="23"></line>
-        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
-        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
-        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
-        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
-        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
-        <line x1="12" y1="20" x2="12.01" y2="20"></line>
-      </svg>
-    </div>
-    <h1>You're currently offline</h1>
-    <p>Please check your internet connection. Ujrat will automatically reconnect once your network is restored.</p>
-    <button class="retry-btn" onclick="window.location.reload()">Retry Connection</button>
-    <div class="status-indicator">
-      <span class="dot" id="status-dot"></span>
-      <span id="status-text">Network disconnected</span>
-    </div>
+  <div>
+    <main>
+      <img class="brand" src="/logo-full.webp" alt="Ujrat" width="96" height="26">
+      <h1>You're offline</h1>
+      <p>Ujrat needs a connection to open invoices, payments and client records. Check your network — anything you already saved is on the server.</p>
+      <a class="retry" href="">Try again</a>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Retrying automatically every 20 seconds</p>
+    </main>
+    <footer>Still stuck? <a href="mailto:contact@ninety5.in">contact@ninety5.in</a></footer>
   </div>
-
-  <script>
-    window.addEventListener('online', () => {
-      document.getElementById('status-dot').classList.add('online');
-      document.getElementById('status-text').textContent = 'Connection restored! Reloading...';
-      setTimeout(() => window.location.reload(), 1000);
-    });
-  </script>
 </body>
 </html>
