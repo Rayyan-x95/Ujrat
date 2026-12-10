@@ -43,7 +43,7 @@ export const SEOMeta: React.FC<SEOMetaProps> = ({
     // 3. Update Canonical URL
     const baseUrl = 'https://ujrat.ninety5.in';
     const cleanPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
-    const canonicalUrl = `${baseUrl}${cleanPath === '/' ? '' : cleanPath}`;
+    const canonicalUrl = `${baseUrl}${cleanPath}`;
     
     let canonicalLink = document.querySelector('link[rel="canonical"]');
     if (!canonicalLink) {

@@ -1,43 +1,41 @@
 # Ujrat — Free Freelance Invoicing, Indian GST & Zero-Fee UPI Payments
 
-> Ujrat (https://ujrat.ninety5.in) is a free freelance workspace built for Indian freelancers, independent developers, designers, agencies, and consultants. It covers the freelance billing cycle in one place: client CRM, digital contracts with a tamper-evident signature audit trail, Indian GST (CGST/SGST/IGST) invoicing under SAC 998314, direct zero-commission UPI QR payments, and a token-based client portal for deliverables.
+> Ujrat (https://ujrat.ninety5.in) is a free freelance workspace built for Indian freelancers, independent developers, designers, agencies, and consultants. It covers the client billing lifecycle in one place: client directory with GST profiles, proposals, digital contracts with a tamper-evident acceptance trail, Indian GST & TDS invoicing (CGST, SGST, IGST, SEZ, Export LUT, SAC 998314), direct zero-commission UPI QR payments, GSTR-1 CSV export, and a zero-auth client portal with invoice-gated deliverables.
 
 ## Core Facts
-- Pricing: free to use. No subscription, no payment-gateway commission, no client limit.
-- Payment processing fee: 0% gateway commission. Ujrat generates NPCI-standard UPI intent links and dynamic QR codes, so the client pays from their own UPI app directly to the freelancer's VPA.
-- Tax engine: place-of-supply routing — same state 9% CGST + 9% SGST, different state 18% IGST, exports 0% under LUT where applicable.
+- Pricing: free forever. No subscription fee, no per-client limits, and 0% payment gateway commission on direct UPI payouts.
+- Payment processing fee: 0% gateway commission on UPI. Ujrat generates NPCI-standard `upi://pay` deep links and dynamic QR codes so clients pay from their UPI app directly to the freelancer's VPA, with 12-digit UTR claim verification. (Optional Stripe card checkout can also be enabled via workspace configuration.)
+- Tax engine: integer-paise arithmetic across 40 Indian state/UT GST codes; automatic intra-state (CGST + SGST), inter-state (IGST), SEZ, and zero-rated export (LUT) routing; Section 194J, 194J (Technical), 194C, 194H, and 194Q TDS tracking; multi-currency billing (`INR`, `USD`, `EUR`, `GBP`, `AED`, `SGD`, `JPY`) with INR ledger conversion; and GSTR-1 CSV export.
 - Pre-configured SAC codes: 998314 (IT design and development services) and 998313 (IT consulting services).
-- Contract signing: a signature audit trail recording signer email, UTC timestamp, IP address, and browser user agent. This is evidence of acceptance, not a certifying-authority digital signature.
-- File delivery: deliverables stored in private Supabase Storage buckets; client download links are token-gated and tied to invoice state.
-- Data isolation: multi-tenant PostgreSQL Row-Level Security scoped to the authenticated user.
-- Tech stack: React 19, TypeScript, Vite, Tailwind CSS v4, Supabase.
+- Contract signing: tamper-evident acceptance record capturing signer name, UTC timestamp, and server-derived IP address in an append-only table that rejects edits and deletions. This documents acceptance under Section 10A (IT Act 2000) and Sections 61 & 63 (BSA 2023), and is not Aadhaar eSign or a certifying-authority DSC.
+- File delivery: deliverables are stored in private Supabase Storage buckets; client downloads are served via short-lived signed URLs and remain locked until all issued project invoices are paid.
+- Data isolation: multi-tenant PostgreSQL Row-Level Security (RLS) plus zero-auth `SECURITY DEFINER` portal RPCs gated by expiring tokens.
+- Tech stack: React 19, TypeScript, Vite, Tailwind CSS v4 (Cloudflare Pages), Supabase PostgreSQL, and Deno edge functions.
 
-## Modules
-1. **Client CRM**: contacts, GSTIN, billing history.
-2. **Projects and milestones**: deliverable deadlines and project notes.
-3. **Proposals**: itemised scope, pricing, revision policy, one-click client approval.
-4. **Contracts**: acceptance flow with an audit trail of who signed, when, and from where.
-5. **GST invoicing**: integer-paise arithmetic, CGST/SGST/IGST routing, discounts, print-ready PDF.
-6. **UPI payments**: dynamic QR codes and mobile intents for Google Pay, PhonePe, Paytm, CRED, and BHIM.
-7. **Client portal**: passwordless token link to review contracts, pay by UPI, and download files.
+## Key Modules
+- [Features Overview](https://ujrat.ninety5.in/features): Client directory, proposals, digital contracts, Indian GST & TDS invoicing, direct UPI payouts, and invoice-gated deliverables.
+- [Use Cases](https://ujrat.ninety5.in/use-cases): Fixed-scope escrow handoffs, monthly retainers, domestic zero-fee UPI settlements, and overseas LUT exports.
+- [Indian GST Engine](https://ujrat.ninety5.in/gst): Place-of-supply matrix, SAC 998314/998313, integer-paise rounding, TDS sections, multi-currency, and GSTR-1 CSV export.
+- [Direct UPI Payments](https://ujrat.ninety5.in/upi): Dynamic NPCI UPI URIs, printable & portal QR codes, 1-click mobile intents, and UTR verification.
+- [Freelance Contracts](https://ujrat.ninety5.in/contracts): Append-only acceptance trails under Indian electronic record standards.
+- [Workspace & Platform Guide](https://ujrat.ninety5.in/docs): End-to-end lifecycle, tax/currency summary, and hosting/security architecture.
 
-## Key Questions
-- **What is Ujrat?** A free freelance workspace for Indian freelancers: clients, contracts, GST invoices, and direct 0% commission UPI payments.
-- **How does the zero-fee UPI payment work?** Ujrat builds a standard UPI URI and QR code for the exact invoice amount. The client pays from their own UPI app to the freelancer's VPA, so no payment gateway takes a percentage.
-- **How is GST calculated?** The freelancer's registered state is compared with the client's place of supply: same state is 9% CGST + 9% SGST, different state is 18% IGST, and exports with an LUT are 0% GST.
-- **Are signatures legally binding?** Ujrat records a timestamped acceptance trail (email, UTC timestamp, IP, user agent). Whether a given contract is enforceable depends on its terms and applicable stamp duty; Ujrat does not provide certifying-authority digital signatures.
+## Extended Reference & Discovery
+- [Full AI Context (llms-full.txt)](https://ujrat.ninety5.in/llms-full.txt): Detailed specifications, GST/TDS tables, Q&A, and architecture summary.
+- [XML Sitemap](https://ujrat.ninety5.in/sitemap.xml): Canonical list of all indexable public URLs.
 
 ## Public URLs
 - Homepage: https://ujrat.ninety5.in/
 - Features: https://ujrat.ninety5.in/features
+- Use Cases: https://ujrat.ninety5.in/use-cases
 - Pricing: https://ujrat.ninety5.in/pricing
-- GST: https://ujrat.ninety5.in/gst
-- UPI: https://ujrat.ninety5.in/upi
+- GST Engine: https://ujrat.ninety5.in/gst
+- UPI Payments: https://ujrat.ninety5.in/upi
 - Contracts: https://ujrat.ninety5.in/contracts
-- Docs: https://ujrat.ninety5.in/docs
+- Documentation: https://ujrat.ninety5.in/docs
 - FAQ: https://ujrat.ninety5.in/faq
-- Status: https://ujrat.ninety5.in/status
-- Privacy: https://ujrat.ninety5.in/privacy
-- Terms: https://ujrat.ninety5.in/terms
 - Security: https://ujrat.ninety5.in/security
+- Privacy Policy: https://ujrat.ninety5.in/privacy
+- Terms of Service: https://ujrat.ninety5.in/terms
 - Contact: https://ujrat.ninety5.in/contact
+- Status: https://ujrat.ninety5.in/status

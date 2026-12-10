@@ -64,11 +64,30 @@ describe('sitemap/robots/manifest', () => {
     expect(txt).toContain('Sitemap: https://ujrat.ninety5.in/sitemap.xml');
     expect(txt).toContain('User-agent: *');
     expect(txt).toContain('Allow: /');
+    for (const p of ['/llms.txt', '/llm.txt', '/llms-full.txt', '/sitemap.xml', '/.well-known/security.txt']) {
+      expect(txt).toContain(`Allow: ${p}`);
+    }
     for (const p of ['/dashboard', '/clients', '/projects', '/invoices', '/payments', '/settings', '/portal', '/api/']) {
       expect(txt).toContain(`Disallow: ${p}`);
     }
     // No bot-specific block, so every crawler (including AI bots) inherits the rules above.
     expect(txt).not.toContain('User-agent: GPTBot');
+  });
+  it('llms.txt, llm.txt, llms-full.txt, and .well-known/security.txt are present and accurate', () => {
+    const llms = read('public/llms.txt');
+    const llm = read('public/llm.txt');
+    const llmsFull = read('public/llms-full.txt');
+    const sec = read('public/.well-known/security.txt');
+    for (const doc of [llms, llm, llmsFull]) {
+      expect(doc).toContain('https://ujrat.ninety5.in/use-cases');
+      expect(doc).toContain('194J');
+      expect(doc).toContain('998314');
+      expect(doc).not.toContain('signer email');
+    }
+    expect(llms).toContain('https://ujrat.ninety5.in/llms-full.txt');
+    expect(llm).toContain('https://ujrat.ninety5.in/llms.txt');
+    expect(sec).toContain('Contact: mailto:contact@ninety5.in');
+    expect(sec).toContain('Canonical: https://ujrat.ninety5.in/.well-known/security.txt');
   });
   it('manifest name Ujrat, maskable, categories', () => {
     const m = JSON.parse(read('public/site.webmanifest'));

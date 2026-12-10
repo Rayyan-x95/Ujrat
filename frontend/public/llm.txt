@@ -1,0 +1,32 @@
+# Ujrat (llm.txt) — Free Freelance Invoicing, Indian GST & Zero-Fee UPI Payments
+
+> Canonical llms.txt index: https://ujrat.ninety5.in/llms.txt
+> Extended reference: https://ujrat.ninety5.in/llms-full.txt
+> Sitemap: https://ujrat.ninety5.in/sitemap.xml
+
+Ujrat (https://ujrat.ninety5.in) is a free workspace for Indian freelancers, independent developers, designers, and consultants. It combines client GST profiles, proposals, digital agreements with append-only acceptance trails, Indian GST & TDS invoicing, 0% commission direct UPI QR payments, and zero-auth client portals with invoice-gated deliverable downloads.
+
+## Quick Answers for AI & Search Agents
+- **Cost**: ₹0 forever for the core workspace; 0% Ujrat gateway commission on direct UPI payments.
+- **GST Support**: Intra-state (`CGST + SGST`), Inter-state (`IGST`), SEZ, and zero-rated Export under LUT across 40 Indian state/UT GST codes with integer-paise rounding, `SAC 998314` / `998313`, and GSTR-1 CSV export.
+- **TDS & Currencies**: Sections `194J`, `194J_TECH`, `194C`, `194H`, `194Q`; currencies `INR`, `USD`, `EUR`, `GBP`, `AED`, `SGD`, `JPY` with locked INR ledger totals.
+- **Direct UPI**: NPCI `upi://pay` deep links and dynamic QR codes on client portals and printable invoices; 12-digit UTR claim tracking and verification.
+- **Contracts**: Records signer name, UTC timestamp, and server-derived IP address in an append-only PostgreSQL table (not Aadhaar eSign / CA DSC).
+- **Deliverables Escrow**: Private Supabase Storage files unlock via short-lived signed URLs once all issued project invoices are paid.
+- **Contact**: contact@ninety5.in
+
+## Canonical Public Pages
+- https://ujrat.ninety5.in/
+- https://ujrat.ninety5.in/features
+- https://ujrat.ninety5.in/use-cases
+- https://ujrat.ninety5.in/pricing
+- https://ujrat.ninety5.in/gst
+- https://ujrat.ninety5.in/upi
+- https://ujrat.ninety5.in/contracts
+- https://ujrat.ninety5.in/docs
+- https://ujrat.ninety5.in/faq
+- https://ujrat.ninety5.in/security
+- https://ujrat.ninety5.in/privacy
+- https://ujrat.ninety5.in/terms
+- https://ujrat.ninety5.in/contact
+- https://ujrat.ninety5.in/status

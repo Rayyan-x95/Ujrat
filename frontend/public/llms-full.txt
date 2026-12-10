@@ -1,0 +1,79 @@
+# Ujrat — Complete Product, Tax & Architecture Reference (llms-full.txt)
+
+> Website: https://ujrat.ninety5.in
+> Summary Index: https://ujrat.ninety5.in/llms.txt
+> Sitemap: https://ujrat.ninety5.in/sitemap.xml
+> Contact / Grievance Officer: contact@ninety5.in
+> Jurisdiction: India (`en-IN`, DPDP Act 2023, CGST Act 2017, IT Act 2000, BSA 2023)
+
+## 1. What Ujrat Is
+Ujrat is a free, hosted freelance operations and billing workspace built specifically for Indian independent professionals—developers, designers, writers, consultants, and boutique studios. It replaces disconnected spreadsheets, PDF generators, and commission-charging payment links with one sequential pipeline:
+`Client Directory -> Project & Proposal -> Digital Agreement -> GST/TDS Invoice -> Direct UPI / Portal Payment -> Invoice-Gated Deliverables`.
+
+## 2. Pricing & Economics
+- **Core Workspace**: ₹0 forever. No monthly subscription, no per-client caps, and no feature paywalls.
+- **Direct UPI Payouts**: 0% Ujrat payment gateway commission. Payments go directly from the client's UPI app to the freelancer's linked VPA/bank account. (On ₹5,00,000 of annual invoicing, avoiding typical 2%–4% gateway fees + 18% GST saves roughly ₹10,000–₹20,000+ per year.)
+- **Optional Card Checkout**: Workspaces may optionally enable Stripe checkout where configured; direct UPI remains the default zero-fee rail.
+
+## 3. Indian GST & TDS Engine
+Ujrat implements integer-paise arithmetic (`toPaise` / `fromPaise`) to eliminate IEEE 754 floating-point rounding drift across invoice totals and GSTR-1 exports.
+
+### Place-of-Supply Tax Matrix
+| Transaction Type | Condition | Tax Applied | Typical Rate / Rule |
+|---|---|---|---|
+| Intra-State | Freelancer state matches client state | CGST + SGST | Equal 50/50 split (e.g. 9% CGST + 9% SGST = 18%) |
+| Inter-State | Freelancer state differs from client state | IGST | Integrated GST (e.g. 18% IGST) |
+| Export of Service | Foreign country / export client | Zero-Rated (LUT) | 0% GST under valid Letter of Undertaking (LUT) |
+| SEZ Supply | Special Economic Zone client | IGST or Zero-Rated | With or without IGST per LUT |
+| Composition / Non-GST | Freelancer scheme `composition` or `non_gst` | Tax suppressed | No GST charged on tax-exempt / unregistered supplies |
+
+### Supported Statutory & Billing Features
+- **State Codes**: 40 official & legacy Indian State / UT GST codes (`01` through `38` + `97`) with GSTIN format validation and PAN extraction.
+- **SAC / HSN Codes**: Pre-configured for `998314` (IT design and development services) and `998313` (IT consulting), customizable per line item.
+- **TDS Deductions**: Tracks Section `194J` (10% professional), `194J_TECH` (2% technical), `194C` (1%/2% contractor), `194H` (2% commission/brokerage), and `194Q` (0.1% goods), displaying gross total, TDS withheld, and net receivable.
+- **Currencies**: `INR`, `USD`, `EUR`, `GBP`, `AED`, `SGD`, `JPY` with locked INR conversion snapshots on issued invoices.
+- **GSTR-1 Export**: Period-filtered GSTR-1 summary and CSV export covering B2B, B2C, export, and nil/exempt outward supplies.
+
+## 4. Direct Zero-Fee UPI Workflow
+1. Freelancer configures their VPA (`upi_id`) in Settings.
+2. When an invoice is issued (`sent`, `viewed`, `partially_paid`, or `overdue`), Ujrat builds an NPCI-compliant `upi://pay?pa=...&pn=...&am=...&cu=INR` URI for the exact outstanding amount.
+3. Dynamic high-resolution QR codes render on both the zero-auth client portal and printable PDF invoice views; mobile clients can tap 1-click deep links for Google Pay, PhonePe, Paytm, CRED, or BHIM.
+4. Funds settle directly into the freelancer's bank account (settlement timing determined by the banks). Clients submit their 12-digit UTR reference on the portal, and the freelancer verifies payment in the workspace.
+
+## 5. Digital Contracts & Legal Boundaries
+- Clients review and accept agreements via the private project portal using typed or drawn signatures.
+- Each signature writes an immutable audit record (`signer_name`, UTC timestamp, server-derived session IP address) to an append-only PostgreSQL table that rejects updates and deletions.
+- Provides evidentiary support under Section 10A of the Information Technology Act, 2000 and Sections 61 & 63 of the Bharatiya Sakshya Adhiniyam, 2023.
+- **Important clarity**: Ujrat does **not** issue Aadhaar eSign or certifying-authority Digital Signature Certificates (DSC). Enforceability depends on agreement terms and applicable stamp duty.
+
+## 6. Zero-Auth Client Portal & Deliverable Escrow
+- Clients never create an Ujrat account or password. Each project exposes a private expiring token link (`/portal/:token`).
+- Portal reads and client actions execute strictly through `SECURITY DEFINER` PostgreSQL RPCs gated by valid portal tokens.
+- Deliverables uploaded to private Supabase Storage buckets remain listed on the portal while signed download URLs (`create-signed-url` Deno edge function) are blocked until all issued (non-draft, non-cancelled) project invoices are marked paid.
+
+## 7. Hosting & Security Architecture
+- **Frontend**: React 19, TypeScript, Vite, Tailwind CSS v4 deployed to Cloudflare Pages with strict CSP and HSTS headers (`_headers`).
+- **Backend & Data**: Supabase PostgreSQL with strict tenant Row-Level Security (RLS) scoped by `workspace_id`, `Deno` edge functions (`create-signed-url`, `payment-webhook`, `send-invoice-email`, `stripe-checkout`, `stripe-webhook`), and state-machine lifecycle enforcement.
+- **Privacy**: Designed in alignment with India's Digital Personal Data Protection (DPDP) Act, 2023. Zero monetization or sale of client lists or financial ledgers.
+
+## 8. Frequently Asked Questions
+- **What does Ujrat cost?** ₹0 forever for the core workspace, with 0% gateway commission on direct UPI payments.
+- **Do clients need an Ujrat account?** No. Clients use a private, expiring portal link to review proposals, sign agreements, pay invoices, and download deliverables.
+- **Can I self-host Ujrat?** No. Ujrat is a proprietary hosted SaaS platform.
+- **How are invoices rounded?** All tax calculations use exact integer paise math to match statutory GSTR-1 figures.
+
+## 9. Public URLs
+- https://ujrat.ninety5.in/
+- https://ujrat.ninety5.in/features
+- https://ujrat.ninety5.in/use-cases
+- https://ujrat.ninety5.in/pricing
+- https://ujrat.ninety5.in/gst
+- https://ujrat.ninety5.in/upi
+- https://ujrat.ninety5.in/contracts
+- https://ujrat.ninety5.in/docs
+- https://ujrat.ninety5.in/faq
+- https://ujrat.ninety5.in/security
+- https://ujrat.ninety5.in/privacy
+- https://ujrat.ninety5.in/terms
+- https://ujrat.ninety5.in/contact
+- https://ujrat.ninety5.in/status

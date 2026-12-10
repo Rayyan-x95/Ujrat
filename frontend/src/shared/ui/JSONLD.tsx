@@ -53,10 +53,11 @@ export const getWebsiteSchema = () => ({
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': 'https://ujrat.ninety5.in/#website',
-  'url': 'https://ujrat.ninety5.in',
+  'url': 'https://ujrat.ninety5.in/',
   'name': 'Ujrat',
   'description': 'The complete free freelance workspace and GST invoicing engine for Indian freelancers.',
-  'inLanguage': 'en-IN'
+  'inLanguage': 'en-IN',
+  'publisher': { '@id': 'https://ujrat.ninety5.in/#organization' }
 });
 
 export const getSoftwareApplicationSchema = () => ({
@@ -64,24 +65,31 @@ export const getSoftwareApplicationSchema = () => ({
   '@type': 'SoftwareApplication',
   '@id': 'https://ujrat.ninety5.in/#software',
   'name': 'Ujrat',
-  'url': 'https://ujrat.ninety5.in',
+  'url': 'https://ujrat.ninety5.in/',
   'applicationCategory': 'BusinessApplication',
+  'applicationSubCategory': 'Invoicing, GST Billing & Freelance Workspace',
   'operatingSystem': 'All',
   'inLanguage': 'en-IN',
+  'countriesSupported': 'IN',
+  'publisher': { '@id': 'https://ujrat.ninety5.in/#organization' },
+  'softwareHelp': {
+    '@type': 'CreativeWork',
+    'url': 'https://ujrat.ninety5.in/docs'
+  },
   'offers': {
     '@type': 'Offer',
     'price': '0.00',
-    'priceCurrency': 'INR'
+    'priceCurrency': 'INR',
+    'availability': 'https://schema.org/InStock'
   },
   'featureList': [
-    'Client CRM & Relationship Management',
-    'Project Kanban Workflow & Milestone Tracking',
-    'Digital Contract Templates with Signature Audit Trails',
-    'Client Brief Gathering Portal',
-    'GST-Compliant Invoice Generator (CGST, SGST, IGST, SAC 998314)',
-    'Zero-Fee Dynamic UPI Intent & QR Code Payments',
-    'Secure Deliverables Escrow Download Portal',
-    'Activity Logs & Financial Auditing'
+    'Client Directory & GST Place-of-Supply Profiles',
+    'Project Proposals, Milestones & Private Zero-Auth Client Portals',
+    'Digital Contracts with Append-Only Acceptance Audit Trails',
+    'GST & TDS Invoice Engine (CGST, SGST, IGST, SEZ, Export LUT, SAC 998314, Section 194J/194C)',
+    'Multi-Currency Billing with INR Ledger Conversion & GSTR-1 CSV Export',
+    'Zero-Fee Direct NPCI UPI Intent & Dynamic QR Payments with UTR Verification',
+    'Invoice-Gated Deliverable Escrow via Private Signed URLs'
   ]
 });
 
@@ -115,6 +123,7 @@ export const getTechArticleSchema = (
     },
     'publisher': {
       '@type': 'Organization',
+      '@id': 'https://ujrat.ninety5.in/#organization',
       'name': 'Ujrat',
       'logo': {
         '@type': 'ImageObject',

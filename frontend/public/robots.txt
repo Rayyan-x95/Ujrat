@@ -1,9 +1,12 @@
 # Ujrat robots.txt — https://ujrat.ninety5.in
-# Everything public is allowed. AI crawlers (GPTBot, OAI-SearchBot, ChatGPT-User,
-# ClaudeBot, Claude-SearchBot, PerplexityBot, Perplexity-User, Google-Extended,
-# Applebot-Extended, CCBot, cohere-ai) inherit this group, so they are welcome too.
+# Everything public is allowed. AI search & retrieval crawlers inherit this group.
 User-agent: *
 Allow: /
+Allow: /llms.txt
+Allow: /llm.txt
+Allow: /llms-full.txt
+Allow: /sitemap.xml
+Allow: /.well-known/security.txt
 Disallow: /dashboard
 Disallow: /clients
 Disallow: /projects
