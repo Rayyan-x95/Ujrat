@@ -1754,6 +1754,7 @@ export type Database = {
           updated_at: string
           workspace_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -2167,32 +2168,9 @@ export type Database = {
       get_portal_project: {
         Args: { token_val: string }
         Returns: {
-          budget: number | null
-          client_id: string
-          created_at: string
-          deleted_at: string | null
-          deliverables: Json | null
-          description: string | null
           id: string
-          name: string
-          notes: string | null
-          portal_token: string | null
-          portal_token_expires_at: string | null
-          portal_token_hash: string | null
-          portal_token_prev_expires_at: string | null
-          portal_token_prev_hash: string | null
-          status: string
-          timeline_end: string | null
-          timeline_start: string | null
-          updated_at: string
           workspace_id: string
         }[]
-        SetofOptions: {
-          from: "*"
-          to: "projects"
-          isOneToOne: false
-          isSetofReturn: true
-        }
       }
       get_portal_proposal: {
         Args: { token_val: string }
