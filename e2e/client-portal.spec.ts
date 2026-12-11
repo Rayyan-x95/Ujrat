@@ -75,6 +75,9 @@ test.describe('Client Portal Flow', () => {
 
     // Fill project form
     await page.getByLabel('Project Name', { exact: true }).fill(projectName);
+    // Picker is search-first (50-row page): filter to the just-created client.
+    await page.getByLabel('Search clients').fill(portalClientName);
+    await page.waitForTimeout(700);
     await page.getByLabel('Target Client').selectOption({ label: portalClientName });
     await page.getByLabel('Project Value / Budget (INR)').fill('25000');
     await page.click('button:has-text("Create Project")');

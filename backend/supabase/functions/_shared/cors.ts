@@ -30,7 +30,10 @@ function originAllowlist(): string[] {
     .filter(Boolean);
   const appUrls = [
     Deno.env.get('APP_URL'),
+    // Local dev (5173) + local preview/E2E server (4173). Only outside
+    // production; the E2E server runs against the live project.
     isProduction ? null : 'http://localhost:5173',
+    isProduction ? null : 'http://localhost:4173',
   ].filter((v): v is string => !!v);
   return [...new Set([...configured, ...appUrls].map(normalizeOrigin))];
 }

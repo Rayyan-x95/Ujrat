@@ -31,11 +31,73 @@ export async function signInWithRetry(email = TEST_EMAIL) {
   throw new Error('unreachable');
 }
 
+function adminClient() {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) return null;
+  return createClient(supabaseUrl, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+// Mint a session via admin magic link without a browser round-trip: gotrue
+// always redirects verify to the project Site URL (redirect_to is
+// allow-list-bound), but the tokens ride in the URL hash either way, so
+// capture them here and assemble the session object directly.
+async function sessionViaMagicLink(email: string): Promise<Session | null> {
+  const admin = adminClient();
+  if (!admin) return null;
+  const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email });
+  const actionLink = data?.properties?.action_link;
+  if (error || !actionLink) return null;
+  try {
+    const res = await fetch(actionLink, { redirect: 'manual' });
+    const location = res.headers.get('location') || '';
+    const hash = new URLSearchParams(new URL(location).hash.replace(/^#/, ''));
+    const accessToken = hash.get('access_token');
+    const refreshToken = hash.get('refresh_token');
+    if (!accessToken || !refreshToken) return null;
+    const { data: userData } = await admin.auth.getUser(accessToken);
+    if (!userData.user) return null;
+    return {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Number(hash.get('expires_at')),
+      expires_in: Number(hash.get('expires_in')),
+      token_type: hash.get('token_type') || 'bearer',
+      user: userData.user,
+    } as Session;
+  } catch {
+    return null;
+  }
+}
+
+/** Create a fresh confirmed user via the admin API (signUp is captcha-gated). */
+export async function createDisposableSession(email: string, fullName: string): Promise<Session> {
+  const admin = adminClient();
+  if (!admin) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY is required to create disposable E2E users (captcha blocks signUp).');
+  }
+  const { error } = await admin.auth.admin.createUser({
+    email,
+    password: TEST_PASSWORD,
+    email_confirm: true,
+    user_metadata: { full_name: fullName },
+  });
+  if (error) throw error;
+  const s = await sessionViaMagicLink(email);
+  if (!s) throw new Error(`Magic-link session capture failed for ${email}`);
+  await supabase.auth.setSession(s);
+  return s;
+}
+
 export async function ensureSession(): Promise<Session> {
   if (!session) {
-    const res = await signInWithRetry();
-    if (res.error) throw res.error;
-    session = res.data.session;
+    session = await sessionViaMagicLink(TEST_EMAIL);
+    if (session) {
+      await supabase.auth.setSession(session);
+    } else {
+      const res = await signInWithRetry();
+      if (res.error) throw res.error;
+      session = res.data.session;
+    }
   }
   if (!session) throw new Error('The E2E account did not return an authentication session.');
 
@@ -53,18 +115,21 @@ export async function ensureSession(): Promise<Session> {
   // signup; direct workspace inserts are intentionally not used in tests.
   if (!workspaces?.length) {
     const email = `e2e-workspace-${Date.now()}@example.com`;
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password: TEST_PASSWORD,
-      options: { data: { full_name: 'E2E Workspace User' } },
-    });
-    if (error) throw error;
-
-    session = data.session;
-    if (!session) {
-      const login = await signInWithRetry(email);
-      if (login.error) throw login.error;
-      session = login.data.session;
+    try {
+      session = await createDisposableSession(email, 'E2E Workspace User');
+    } catch {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password: TEST_PASSWORD,
+        options: { data: { full_name: 'E2E Workspace User' } },
+      });
+      if (error) throw error;
+      session = data.session;
+      if (!session) {
+        const login = await signInWithRetry(email);
+        if (login.error) throw login.error;
+        session = login.data.session;
+      }
     }
     if (!session) throw new Error('The new E2E account did not return an authentication session.');
   }
@@ -72,31 +137,10 @@ export async function ensureSession(): Promise<Session> {
 }
 
 // Seed the session instead of driving the login form: headless Chrome
-// occasionally leaves the password POST hanging. The auth spec still covers
-// the real form. When SUPABASE_SERVICE_ROLE_KEY is available (CI/local .env),
-// mint a magic-link session instead: password sign-in is captcha-gated
-// server-side since Turnstile enforcement, which API calls cannot satisfy.
+// occasionally leaves the password POST hanging, and password sign-in is
+// captcha-gated server-side. ensureSession mints via magic link when a
+// service key is configured (see sessionViaMagicLink above).
 export async function signInAsFreelancer(page: Page) {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (serviceKey) {
-    const admin = createClient(supabaseUrl, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email: TEST_EMAIL });
-    const actionLink = data?.properties?.action_link;
-    if (!error && actionLink) {
-      await page.goto(actionLink, { timeout: 45000 });
-      await page.waitForFunction(
-        (key: string) => !!window.localStorage.getItem(key),
-        AUTH_STORAGE_KEY,
-        { timeout: 30000 },
-      ).catch(() => { /* fall through to the visibility assertion below */ });
-      await page.goto('/dashboard');
-      await expect(page.getByRole('button', { name: 'Dashboard' }).first()).toBeVisible({ timeout: 35000 });
-      return;
-    }
-    console.warn('[e2e] magic-link sign-in failed, falling back to password session:', error?.message);
-  }
   const s = await ensureSession();
   await page.addInitScript(
     ([key, value]) => window.localStorage.setItem(key, value),

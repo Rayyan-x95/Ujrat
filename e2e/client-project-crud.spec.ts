@@ -44,6 +44,8 @@ test('client and project create, edit, and soft delete lifecycle', async ({ page
   await page.goto('/projects');
   await page.getByRole('button', { name: 'New Project', exact: true }).click();
   await page.getByLabel('Project Name', { exact: true }).fill(projectName);
+  await page.getByLabel('Search clients').fill(updatedClientName);
+  await page.waitForTimeout(700);
   await page.getByLabel('Target Client').selectOption(createdClient.id);
   await page.getByLabel('Project Value / Budget (INR)').fill('42000');
   await page.getByRole('button', { name: 'Create Project', exact: true }).click();

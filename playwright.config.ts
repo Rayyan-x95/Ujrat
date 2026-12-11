@@ -14,6 +14,10 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    // The prod build registers a service worker; its cache/fetch interception
+    // leaks state across tests and aborts Firefox navigations
+    // (NS_BINDING_ABORTED). No spec exercises SW behavior — block it.
+    serviceWorkers: 'block',
   },
   projects: [
     {

@@ -1,47 +1,10 @@
 import { test, expect } from '@playwright/test';
+import { openAsFreelancer } from './helpers';
 
 test.describe('Proposal → Contract Flow', () => {
   test.beforeEach(async ({ page }) => {
-    // 1. Clear session to prevent cross-test pollution
-    await page.context().clearCookies();
-    await page.goto('/login');
-    try {
-      await page.evaluate(() => {
-        window.localStorage.clear();
-        window.sessionStorage.clear();
-      });
-    } catch {
-      // ignore
-    }
-    
-    // 3. Attempt login
-    await page.fill('input[type="email"]', 'proposal-test@example.com');
-    await page.fill('input[type="password"]', 'password12345');
-    await page.click('button[type="submit"]');
-    
-    try {
-      await page.waitForURL('**/dashboard', { timeout: 35000 });
-    } catch {
-      // User doesn't exist, sign them up
-      await page.goto('/signup');
-      await page.locator('input[placeholder="e.g. Acme Designs"]').fill('Test User');
-      await page.fill('input[type="email"]', 'proposal-test@example.com');
-      await page.locator('input[type="password"]').first().fill('password12345');
-      await page.locator('input[type="password"]').last().fill('password12345');
-      await page.check('input[type="checkbox"]');
-      await page.click('button[type="submit"]');
-      
-      try {
-        await page.waitForURL('**/dashboard', { timeout: 35000 });
-      } catch {
-        // Fallback: sign in again if registration redirected to login
-        await page.goto('/login');
-        await page.fill('input[type="email"]', 'proposal-test@example.com');
-        await page.fill('input[type="password"]', 'password12345');
-        await page.click('button[type="submit"]');
-        await page.waitForURL('**/dashboard', { timeout: 35000 });
-      }
-    }
+    // Session-injected sign-in (UI login is captcha-gated headlessly).
+    await openAsFreelancer(page);
   });
 
   test('should create a project and navigate to details', async ({ page }) => {
