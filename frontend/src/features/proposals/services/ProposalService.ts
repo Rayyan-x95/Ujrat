@@ -24,7 +24,11 @@ export class ProposalService {
     status: 'draft' | 'sent'
   ): Promise<Result<Proposal>> {
     try {
-      const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
+      // Guard and existing-proposal lookup are independent reads: overlap them.
+      const projectPromise = ProjectRepository.getProjectGuard(workspaceId, projectId);
+      const existingPromise = ProposalRepository.getByProjectId(workspaceId, projectId);
+      existingPromise.catch(() => { /* surfaced at the await below */ });
+      const project = await projectPromise;
       if (!project) throw new Error('Unauthorized project workspace access');
 
       // Once the workflow has moved past approval, re-sending the proposal
@@ -62,7 +66,7 @@ export class ProposalService {
       let resolvedProposalId = proposalId;
       let currentStatus: ProposalStatus = 'draft';
 
-      const existingProposal = await ProposalRepository.getByProjectId(workspaceId, projectId);
+      const existingProposal = await existingPromise;
       if (existingProposal) {
         if (proposalId && proposalId !== existingProposal.id) {
           throw new Error('Proposal does not belong to this project');

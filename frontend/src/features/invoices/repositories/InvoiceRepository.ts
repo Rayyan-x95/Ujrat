@@ -47,6 +47,9 @@ export class InvoiceRepository {
     if (options.filter?.status) {
       query = query.eq('status', String(options.filter.status));
     }
+    if (Array.isArray(options.filter?.statuses)) {
+      query = query.in('status', options.filter.statuses as string[]);
+    }
     if (options.filter?.project_id) {
       query = query.eq('project_id', String(options.filter.project_id));
     }

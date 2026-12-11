@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Button } from '@/shared/ui/Button';
 import { Badge, ProjectStatusBadge } from '@/shared/ui/Badge';
 import { Card } from '@/shared/ui/Card';
@@ -8,11 +8,18 @@ import { useClientPortal } from '@/features/portal';
 import type { Invoice } from '@/shared/types';
 import { formatCurrency } from '@/shared/utils/currency';
 import { useToastStore } from '@/shared/hooks/useToastStore';
-import { UPIPaymentCard } from '@/features/payments/components/UPIPaymentCard';
 import { env } from '@/app/config/env';
 
+// Payment card (QR) and signature pad render only after a selection, so
+// keep them (and qrcode.react) out of the initial portal bundle.
+const UPIPaymentCard = lazy(() =>
+  import('@/features/payments/components/UPIPaymentCard').then((m) => ({ default: m.UPIPaymentCard })),
+);
+const SignaturePad = lazy(() =>
+  import('./SignaturePad').then((m) => ({ default: m.SignaturePad })),
+);
 
-import { SignaturePad } from './SignaturePad';
+
 import { PortalInvoiceTable } from './PortalInvoiceTable';
 
 import { 
@@ -412,11 +419,13 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
 
                 {contract.status === 'sent' && (
                   <div className="border-t border-border pt-4">
-                    <SignaturePad
-                      initialName={portalData?.client?.name || ''}
-                      onSign={handleSignContract}
-                      isSubmitting={signing}
-                    />
+                    <Suspense fallback={null}>
+                      <SignaturePad
+                        initialName={portalData?.client?.name || ''}
+                        onSign={handleSignContract}
+                        isSubmitting={signing}
+                      />
+                    </Suspense>
                   </div>
                 )}
 
@@ -501,18 +510,20 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
                 {PAYABLE_STATUSES.includes(selectedInvoice.status) ? (
                   <div className="space-y-4">
                     {settings?.upi_id ? (
-                      <UPIPaymentCard
-                        invoiceId={selectedInvoice.id}
-                        invoiceNumber={selectedInvoice.invoice_number}
-                        amount={selectedInvoice.outstanding_balance ?? selectedInvoice.total}
-                        payeeVpa={settings.upi_id}
-                        payeeName={settings?.company_name || 'Freelancer'}
-                        portalToken={portalToken}
-                        onPaymentSubmitted={() => {
-                          setSelectedInvoice(null);
-                        }}
-                        addToast={addToast}
-                      />
+                      <Suspense fallback={null}>
+                        <UPIPaymentCard
+                          invoiceId={selectedInvoice.id}
+                          invoiceNumber={selectedInvoice.invoice_number}
+                          amount={selectedInvoice.outstanding_balance ?? selectedInvoice.total}
+                          payeeVpa={settings.upi_id}
+                          payeeName={settings?.company_name || 'Freelancer'}
+                          portalToken={portalToken}
+                          onPaymentSubmitted={() => {
+                            setSelectedInvoice(null);
+                          }}
+                          addToast={addToast}
+                        />
+                      </Suspense>
                     ) : (
                       <p className="text-xs text-muted-foreground m-0">UPI configuration VPA is not configured for this freelancer account.</p>
                     )}

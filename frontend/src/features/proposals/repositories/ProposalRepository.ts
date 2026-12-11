@@ -3,11 +3,15 @@ import { COLUMNS } from '@/shared/utils/columns';
 import type { Proposal, ProposalWithSections, ProposalInsert, ProposalUpdate } from '@/shared/types';
 
 export class ProposalRepository {
-  static async getByProjectId(workspaceId: string, projectId: string): Promise<ProposalWithSections | null> {
+  private static async getWithSections(
+    column: 'project_id' | 'id',
+    value: string,
+    workspaceId: string,
+  ): Promise<ProposalWithSections | null> {
     const { data: proposal, error: propError } = await supabase
       .from('proposals')
       .select(COLUMNS.proposals)
-      .eq('project_id', projectId)
+      .eq(column, value)
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null)
       .single();
@@ -33,34 +37,12 @@ export class ProposalRepository {
     };
   }
 
+  static async getByProjectId(workspaceId: string, projectId: string): Promise<ProposalWithSections | null> {
+    return ProposalRepository.getWithSections('project_id', projectId, workspaceId);
+  }
+
   static async getByProposalId(workspaceId: string, proposalId: string): Promise<ProposalWithSections | null> {
-    const { data: proposal, error: propError } = await supabase
-      .from('proposals')
-      .select(COLUMNS.proposals)
-      .eq('id', proposalId)
-      .eq('workspace_id', workspaceId)
-      .is('deleted_at', null)
-      .single();
-
-    if (propError) {
-      if (propError.code === 'PGRST116') return null;
-      throw new Error(propError.message);
-    }
-    if (!proposal) return null;
-
-    const { data: sections, error: sectionsError } = await supabase
-      .from('proposal_sections')
-      .select(COLUMNS.proposalSections)
-      .eq('proposal_id', proposal.id)
-      .eq('workspace_id', workspaceId)
-      .is('deleted_at', null)
-      .order('sort_order', { ascending: true });
-    if (sectionsError) throw new Error(sectionsError.message);
-
-    return {
-      ...proposal,
-      proposal_sections: sections || [],
-    };
+    return ProposalRepository.getWithSections('id', proposalId, workspaceId);
   }
 
   static async create(workspaceId: string, proposalData: ProposalInsert): Promise<Proposal> {

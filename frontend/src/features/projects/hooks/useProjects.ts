@@ -16,6 +16,7 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
       return unwrapResult(res);
     },
     enabled: !!workspaceId && options.enabled !== false,
+    gcTime: 5 * 60_000,
   });
 
   const addProjectMutation = useMutation({

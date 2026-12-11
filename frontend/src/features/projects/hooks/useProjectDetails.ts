@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ProjectService } from '../services/ProjectService';
 import { ProposalService } from '@/features/proposals';
@@ -45,6 +45,15 @@ export function useProjectDetails({
     Array.isArray(value) ? value[0] ?? null : value ?? null;
   const proposal = firstEmbed(project?.proposals);
   const contract = firstEmbed(project?.contracts);
+
+  // Seed the brief query cache from the project embed so BriefTab doesn't
+  // immediately refetch the row the project payload already carried.
+  const embeddedBrief = firstEmbed((project as { project_briefs?: unknown } | null)?.project_briefs);
+  useEffect(() => {
+    if (embeddedBrief) {
+      queryClient.setQueryData(['brief', workspaceId, projectId], embeddedBrief);
+    }
+  }, [embeddedBrief, workspaceId, projectId, queryClient]);
 
   // Invoices query
   const { data: invoicesResult } = useQuery({

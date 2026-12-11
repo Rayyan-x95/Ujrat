@@ -10,7 +10,7 @@ import { Section } from '@/shared/ui/Section';
 import { useWorkspaceSettings } from '@/features/settings';
 import { ProfileSchema, WorkspaceSettingsSchema } from '@/shared/validation/schemas';
 import { AuthService, useAuth } from '@/features/auth';
-import { exportWorkspaceJson } from '@/shared/utils/csvExport';
+import { exportWorkspaceJsonParts } from '@/shared/utils/csvExport';
 import { SettingsRepository, type BackupTableName } from '@/features/settings/repositories/SettingsRepository';
 import { TDS_SECTIONS } from '@/features/invoices/tax/TaxTypes';
 import { Database, HardDriveDownload } from 'lucide-react';
@@ -239,50 +239,28 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         { key: 'project_briefs', columns: 'id, workspace_id, project_id, description, goals, deadline, budget, references, attachments, status, client_feedback, client_feedback_at, submitted_at, created_at, updated_at, deleted_at' },
         { key: 'payment_attempts', columns: 'id, payment_request_id, workspace_id, invoice_id, utr_number, amount, status, rejection_reason, screenshot_url, notes, attempted_at' },
       ] as const;
-      const rowsByTable = new Map<string, Record<string, unknown>[]>();
-      // Bound concurrent PostgREST work; each table fetch may itself request
-      // several 1000-row pages in small parallel batches.
-      for (let start = 0; start < backupTables.length; start += 3) {
-        const batch = backupTables.slice(start, start + 3);
-        const results = await Promise.all(batch.map(table => fetchAllRows(table.key, table.columns, workspaceId)));
-        batch.forEach((table, index) => {
-          const rows = results[index];
-          if (rows) rowsByTable.set(table.key, rows);
-        });
+      // Stream one table at a time into BlobParts: each table's rows are
+      // stringified and released before the next fetch, so peak memory is
+      // the file contents plus one table — not every table's rows retained
+      // plus one giant joined string. Fetches are sequential (fetchAllPages
+      // still batches pages internally).
+      const parts: BlobPart[] = [
+        `{"ujrat_schema_version":"1.0","exported_at":${JSON.stringify(new Date().toISOString())},"workspace_id":${JSON.stringify(workspaceId)},"profile":${JSON.stringify(profile ?? null)},"settings":${JSON.stringify(settings ?? null)}`,
+      ];
+      // Key order mirrors the previous whole-object backup shape.
+      const orderedKeys = [
+        'clients', 'projects', 'invoices', 'invoice_items', 'payments',
+        'payment_attempts', 'contracts', 'contract_signatures', 'deliverables',
+        'proposals', 'project_briefs',
+      ] as const;
+      const columnsByKey = new Map<string, string>(backupTables.map((t) => [t.key, t.columns]));
+      for (const key of orderedKeys) {
+        const rows = await fetchAllRows(key, columnsByKey.get(key)!, workspaceId);
+        parts.push(`,${JSON.stringify(key)}:${JSON.stringify(rows)}`);
       }
-      const rows = (table: string) => rowsByTable.get(table) ?? [];
-      const clients = rows('clients');
-      const projects = rows('projects');
-      const invoices = rows('invoices');
-      const payments = rows('payments');
-      const invoiceItems = rows('invoice_items');
-      const contracts = rows('contracts');
-      const contractSignatures = rows('contract_signatures');
-      const deliverables = rows('deliverables');
-      const proposals = rows('proposals');
-      const briefs = rows('project_briefs');
-      const paymentAttempts = rows('payment_attempts');
+      parts.push('}');
 
-      const backup = {
-        ujrat_schema_version: '1.0',
-        exported_at: new Date().toISOString(),
-        workspace_id: workspaceId,
-        profile: profile,
-        settings: settings,
-        clients,
-        projects,
-        invoices,
-        invoice_items: invoiceItems,
-        payments,
-        payment_attempts: paymentAttempts,
-        contracts,
-        contract_signatures: contractSignatures,
-        deliverables,
-        proposals,
-        project_briefs: briefs,
-      };
-
-      exportWorkspaceJson(backup, `ujrat_backup_${new Date().toISOString().slice(0, 10)}.json`);
+      exportWorkspaceJsonParts(parts, `ujrat_backup_${new Date().toISOString().slice(0, 10)}.json`);
       addToast('success', 'Data Archive Exported', 'Downloaded your workspace data archive (files not included).');
     } catch (err) {
       // Raw PostgREST text leaks table/column names; keep the detail in logs.

@@ -19,8 +19,10 @@ export const InvoicePrintView: React.FC = () => {
 
   useEffect(() => {
     if (!portalToken) return;
+    let cancelled = false;
     PortalService.getPortalData(portalToken)
       .then(res => {
+        if (cancelled) return;
         if (res.success) {
           setData(res.data);
         } else {
@@ -28,9 +30,14 @@ export const InvoicePrintView: React.FC = () => {
         }
       })
       .catch((error: unknown) => {
-        setError(error instanceof Error ? error.message : 'Failed to load invoice details');
+        if (!cancelled) setError(error instanceof Error ? error.message : 'Failed to load invoice details');
       })
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [portalToken]);
 
   if (loading) {

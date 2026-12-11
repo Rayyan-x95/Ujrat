@@ -315,13 +315,13 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
             </p>
           </div>
           <div className="px-4.5 py-3">
-            <p className="text-[11.5px] font-medium text-muted-foreground m-0">GST Registered</p>
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">GST Registered (this page)</p>
             <p className="font-mono tabular-amount text-[18px] font-semibold text-foreground mt-0.5 m-0">
               {clients.filter((c) => Boolean(c.gstin)).length}
             </p>
           </div>
           <div className="px-4.5 py-3">
-            <p className="text-[11.5px] font-medium text-muted-foreground m-0">Active Accounts</p>
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">Active Accounts (this page)</p>
             <p className="font-mono tabular-amount text-[18px] font-semibold text-success mt-0.5 m-0">
               {clients.filter((c) => c.status === 'active').length}
             </p>

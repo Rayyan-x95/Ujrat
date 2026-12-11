@@ -49,7 +49,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [showPicker, setShowPicker] = useState(false);
   const [projectSearch, setProjectSearch] = useState('');
   const debouncedProjectSearch = useDebouncedValue(projectSearch);
-  const { projects } = useProjects(workspaceId, profileId, { pageSize: 1000, search: debouncedProjectSearch || undefined, enabled: showPicker });
+  const { projects } = useProjects(workspaceId, profileId, { pageSize: 50, search: debouncedProjectSearch || undefined, enabled: showPicker });
   const [page, setPage] = useState(1);
   const [invoiceSearch, setInvoiceSearch] = useState('');
   const [sort, setSort] = useState<{ key: string | null; dir: 'asc' | 'desc' | null }>({ key: null, dir: null });
@@ -174,18 +174,18 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       // the rest). Drafts were never issued and cancelled invoices are
       // void, so neither belongs in a GSTR-1 file.
       const issued = ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'];
-      const first = await InvoiceService.listInvoices(workspaceId, { page: 1, pageSize: 1000 });
+      const first = await InvoiceService.listInvoices(workspaceId, { page: 1, pageSize: 1000, filter: { statuses: issued } });
       if (first.success === false) throw first.error;
       const csv = createGstr1CsvWriter();
-      csv.append(first.data.data.filter(i => issued.includes(i.status)));
+      csv.append(first.data.data);
       const totalPages = first.data.totalPages || 1;
       for (let start = 2; start <= totalPages; start += 5) {
         const batch = await Promise.all(
-          Array.from({ length: Math.min(5, totalPages - start + 1) }, (_, i) => InvoiceService.listInvoices(workspaceId, { page: start + i, pageSize: 1000 }))
+          Array.from({ length: Math.min(5, totalPages - start + 1) }, (_, i) => InvoiceService.listInvoices(workspaceId, { page: start + i, pageSize: 1000, filter: { statuses: issued } }))
         );
         for (const res of batch) {
           if (res.success === false) throw res.error;
-          csv.append(res.data.data.filter(i => issued.includes(i.status)));
+          csv.append(res.data.data);
         }
       }
       if (csv.count === 0) {

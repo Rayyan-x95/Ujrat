@@ -16,7 +16,11 @@ export class ContractService {
     fields?: { payment_schedule?: string | undefined; terms?: string | undefined }
   ): Promise<Result<Contract>> {
     try {
-      const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
+      // Guard and existing-contract lookup are independent reads: overlap them.
+      const projectPromise = ProjectRepository.getProjectGuard(workspaceId, projectId);
+      const existingPromise = ContractRepository.getByProjectId(workspaceId, projectId);
+      existingPromise.catch(() => { /* surfaced at the await below */ });
+      const project = await projectPromise;
       if (!project) throw new Error('Unauthorized project workspace access');
 
       // The caller-supplied contractId is never trusted as the update
@@ -25,7 +29,7 @@ export class ContractService {
       let resolvedContractId: string | undefined;
       let currentStatus: ContractStatus = 'draft';
 
-      const existingContract = await ContractRepository.getByProjectId(workspaceId, projectId);
+      const existingContract = await existingPromise;
       if (existingContract) {
         if (contractId && contractId !== existingContract.id) {
           throw new Error('Contract does not belong to this project');

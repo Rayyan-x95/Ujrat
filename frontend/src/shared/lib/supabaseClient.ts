@@ -12,10 +12,9 @@ const fetchWithRetry = async (url: RequestInfo | URL, options?: RequestInit): Pr
   for (let i = 0; i < maxRetries; i++) {
     try {
       const response = await fetch(url, options);
-      // Only retry on transient server errors (500+) if the request is idempotent
-      if (response.status >= 500 && isIdempotent && i < maxRetries - 1) {
-        throw new Error(`Server error: ${response.status}`);
-      }
+      // HTTP 5xx responses are returned as-is: React Query owns status-based
+      // retries (exactly one retry layer), this wrapper only covers
+      // transport failures below.
       return response;
     } catch (error) {
       if (i === maxRetries - 1 || !isIdempotent) throw error;

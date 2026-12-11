@@ -74,3 +74,9 @@ export function exportWorkspaceJson(data: Record<string, unknown>, filename = 'u
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json;charset=utf-8;' });
   triggerDownload(blob, filename);
 }
+
+/** Download pre-stringified JSON parts (streamed backup export). */
+export function exportWorkspaceJsonParts(parts: BlobPart[], filename = 'ujrat_workspace_backup.json'): void {
+  const blob = new Blob(parts, { type: 'application/json;charset=utf-8;' });
+  triggerDownload(blob, filename);
+}

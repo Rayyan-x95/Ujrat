@@ -45,10 +45,12 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
   const [showAdd, setShowAdd] = useState(false);
   const [clientSearch, setClientSearch] = useState('');
   const debouncedClientSearch = useDebouncedValue(clientSearch);
-  // Always loaded (not gated on showAdd): the empty-state action below reads
-  // clients.length to decide between "Add Client First" and "Create First
-  // Project" — gating the query on the dialog made that always see [].
-  const { clients, isLoading: clientsLoading } = useClients(workspaceId, profileId, { pageSize: 1000, search: debouncedClientSearch || undefined });
+  // Count-only query (pageSize 1) drives the empty-state decision; the
+  // picker list itself loads pageSize 50 only while the dialog is open, so
+  // the projects page never downloads up to 1000 clients on mount.
+  const { clientsResult: clientsCountResult, isLoading: clientsLoading } = useClients(workspaceId, profileId, { pageSize: 1 });
+  const { clients, isLoading: pickerLoading } = useClients(workspaceId, profileId, { pageSize: 50, search: debouncedClientSearch || undefined, enabled: showAdd });
+  const hasClients = (clientsCountResult?.total ?? 0) > 0;
 
   // Deleting the last row of the last page shrinks totalPages; clamp back
   // into range instead of stranding the user on an empty page.
@@ -270,10 +272,22 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
     },
   ], [onSelectProject]);
 
-  const clientOptions = React.useMemo(() => [
-    { value: '', label: clientsLoading ? 'Loading clients…' : clients.length === 0 ? 'No clients found' : 'Select a linked client' },
-    ...clients.map(c => ({ value: c.id, label: c.company ? `${c.name} (${c.company})` : c.name })),
-  ], [clients, clientsLoading]);
+  const clientOptions = React.useMemo(() => {
+    const options = [
+      { value: '', label: pickerLoading ? 'Loading clients…' : clients.length === 0 ? 'No clients found' : 'Select a linked client' },
+      ...clients.map(c => ({ value: c.id, label: c.company ? `${c.name} (${c.company})` : c.name })),
+    ];
+    // Editing: the project's current client must stay selectable even when
+    // it falls outside the picker's first page.
+    if (projectToEdit && !clients.some(c => c.id === projectToEdit.client_id)) {
+      const current = projectToEdit.clients;
+      options.push({
+        value: projectToEdit.client_id,
+        label: current?.company ? `${current.name} (${current.company})` : (current?.name ?? 'Current client'),
+      });
+    }
+    return options;
+  }, [clients, pickerLoading, projectToEdit]);
 
   if (error && !isLoading) {
     return (
@@ -317,7 +331,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
             </p>
           </div>
           <div className="px-4.5 py-3">
-            <p className="text-[11.5px] font-medium text-muted-foreground m-0">In Execution / Signed</p>
+            <p className="text-[11.5px] font-medium text-muted-foreground m-0">In Execution / Signed (this page)</p>
             <p className="font-mono tabular-amount text-[18px] font-semibold text-primary mt-0.5 m-0">
               {projects.filter((p) => p.status === 'active' || p.status === 'contract_signed' || p.status === 'delivered').length}
             </p>
@@ -347,7 +361,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           icon: <Briefcase className="h-5 w-5" />,
           title: "No Active Projects Yet",
           description: "Initialize your first project pipeline to manage briefs, send digital proposals, execute contracts, and issue GST invoices.",
-          action: clients.length === 0 && !clientsLoading ? (
+          action: !hasClients && !clientsLoading ? (
             <Button
               variant="primary"
               size="sm"
@@ -379,7 +393,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
 
       <Dialog open={showAdd} onClose={() => { setShowAdd(false); setProjectToEdit(null); }} title={projectToEdit ? 'Edit Project' : 'Initialize New Project Pipeline'} size="md">
         <form onSubmit={handleAddProject} className="space-y-4 pt-2">
-          {clients.length === 0 && !clientsLoading && (
+          {!hasClients && !clientsLoading && (
             <div className="p-3.5 border border-warning/30 bg-warning/5 rounded-lg flex items-start gap-3 text-small">
               <AlertCircle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
               <div className="space-y-1">
@@ -409,7 +423,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
             value={clientId}
             onChange={e => { setClientId(e.target.value); setClientError(''); }}
             error={clientError}
-            disabled={clientsLoading || clients.length === 0}
+            disabled={pickerLoading || clients.length === 0}
             required
           />
 
@@ -422,7 +436,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
 
           <div className="flex justify-end gap-2 border-t border-border pt-4 mt-2">
             <Button variant="ghost" size="sm" onClick={() => { setShowAdd(false); setProjectToEdit(null); }} type="button">Cancel</Button>
-            <Button variant="primary" size="sm" type="submit" loading={submitting} disabled={clientsLoading || clients.length === 0}>{projectToEdit ? 'Save Changes' : 'Create Project'}</Button>
+            <Button variant="primary" size="sm" type="submit" loading={submitting} disabled={pickerLoading || !hasClients}>{projectToEdit ? 'Save Changes' : 'Create Project'}</Button>
           </div>
         </form>
       </Dialog>

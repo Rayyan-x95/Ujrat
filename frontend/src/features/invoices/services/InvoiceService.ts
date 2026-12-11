@@ -158,6 +158,9 @@ export class InvoiceService {
     }
   ): Promise<Result<InvoiceWithItems>> {
     try {
+      // Settings load is independent of the guard/client chain: start it now,
+      // await it at the same point the sequential version reached it.
+      const settingsPromise = WorkspaceService.getSettings(workspaceId);
       const project = await ProjectRepository.getProjectGuard(workspaceId, projectId);
       if (!project) throw new Error('Project not found');
 
@@ -174,7 +177,7 @@ export class InvoiceService {
         workspace_id: workspaceId,
       });
 
-      const workspaceSettingsResult = await WorkspaceService.getSettings(workspaceId);
+      const workspaceSettingsResult = await settingsPromise;
       if (!workspaceSettingsResult.success || !workspaceSettingsResult.data) {
         throw new Error('Failed to load workspace settings');
       }
@@ -339,6 +342,7 @@ export class InvoiceService {
     }
   ): Promise<Result<InvoiceWithItems>> {
     try {
+      const settingsPromise = WorkspaceService.getSettings(workspaceId);
       const current = await InvoiceRepository.getById(workspaceId, id);
       if (!current) {
         throw new Error('Invoice not found');
@@ -360,7 +364,7 @@ export class InvoiceService {
       const client: any = project.client_id ? await ClientRepository.getById(workspaceId, project.client_id) : null;
       if (!client) throw new Error('Client not found');
 
-      const workspaceSettingsResult = await WorkspaceService.getSettings(workspaceId);
+      const workspaceSettingsResult = await settingsPromise;
       if (!workspaceSettingsResult.success || !workspaceSettingsResult.data) {
         throw new Error('Failed to load workspace settings');
       }

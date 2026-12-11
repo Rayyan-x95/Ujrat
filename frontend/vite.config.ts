@@ -102,9 +102,9 @@ export default defineConfig({
             if (normalized.includes('/node_modules/qrcode.react/')) {
               return 'vendor-qr';
             }
-            if (normalized.includes('/node_modules/lucide-react/')) {
-              return 'vendor-icons';
-            }
+            // lucide-react is deliberately NOT chunked into a shared vendor
+            // chunk: every icon then splits with the route chunk that imports
+            // it, instead of the landing page preloading dashboard-only icons.
             if (/\/node_modules\/(?:react|react-dom|react-router|react-router-dom|scheduler)\//.test(normalized)) {
               return 'vendor-react';
             }

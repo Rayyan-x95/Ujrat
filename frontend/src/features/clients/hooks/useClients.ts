@@ -16,6 +16,9 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
       return unwrapResult(res);
     },
     enabled: !!workspaceId && options.enabled !== false,
+    // Search/sort/page variants of this list shouldn't squat in memory for
+    // the global 30min gcTime; 5min is plenty (tab-switch remounts refetch).
+    gcTime: 5 * 60_000,
   });
 
   const addClientMutation = useMutation({

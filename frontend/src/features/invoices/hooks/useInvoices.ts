@@ -37,6 +37,7 @@ export function useInvoices(
     // by a transactional RPC in another tab. Recheck on list mount so actions
     // such as Verify reflect the server state instead of a warm stale row.
     staleTime: 0,
+    gcTime: 5 * 60_000,
   });
 
   const metricsQuery = useQuery({

@@ -49,9 +49,11 @@ export class DashboardService {
     if (rpcError) throw rpcError;
     if (!rpcData) throw new Error('Dashboard RPC returned no data');
 
+    // Keys mirror the live get_dashboard_data contract (metrics.* +
+    // recent_activities); older top-level fallbacks were phantom keys the
+    // RPC never returns.
     const raw = rpcData as {
       profile?: { name?: string };
-      profile_name?: string;
       metrics?: {
         total_clients?: number;
         active_projects?: number;
@@ -64,21 +66,14 @@ export class DashboardService {
         daily_revenue?: unknown[];
         aging?: { overdue?: number; due_7d?: number; later?: number };
       };
-      aging?: { overdue?: number; due_7d?: number; later?: number };
-      total_clients?: number;
-      recent_projects?: { status: string }[];
-      projects?: { status: string }[];
-      recent_invoices?: { total: number | null; outstanding_balance?: number | null; status: string; created_at: string }[];
-      invoices?: { total: number | null; outstanding_balance?: number | null; status: string; created_at: string }[];
       recent_activities?: ActivityLog[];
-      activities?: ActivityLog[];
     };
 
-    const profileName = raw.profile?.name || raw.profile_name || 'Freelancer';
-    const totalClients = raw.metrics?.total_clients ?? raw.total_clients ?? 0;
-    const activities = raw.recent_activities || raw.activities || [];
+    const profileName = raw.profile?.name || 'Freelancer';
+    const totalClients = raw.metrics?.total_clients ?? 0;
+    const activities = raw.recent_activities || [];
 
-    const agingRaw = raw.metrics?.aging ?? raw.aging ?? { overdue: 0, due_7d: 0, later: 0 };
+    const agingRaw = raw.metrics?.aging ?? { overdue: 0, due_7d: 0, later: 0 };
     const aging: DashboardAging = {
       overdue: Number(agingRaw.overdue) || 0,
       due_7d: Number(agingRaw.due_7d) || 0,

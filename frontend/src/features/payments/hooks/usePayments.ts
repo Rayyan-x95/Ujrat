@@ -11,6 +11,7 @@ export function usePayments(workspaceId: string, options: QueryOptions = {}) {
       return unwrapResult(res);
     },
     enabled: !!workspaceId,
+    gcTime: 5 * 60_000,
   });
 
   return {
