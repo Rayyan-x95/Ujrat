@@ -490,6 +490,18 @@ export class InvoiceService {
       }
 
       const currentStatus = currentInvoice.status as InvoiceStatus;
+
+      // Issuing a draft with no line items or a non-positive total would put
+      // a money document with no substance in front of the client; the DB
+      // trigger enforces the same rule, this keeps the failure readable.
+      if (status === 'sent' && currentStatus === 'draft') {
+        if (!currentInvoice.invoice_items?.length) {
+          throw new Error('Cannot issue an invoice with no line items');
+        }
+        if (!(Number(currentInvoice.total) > 0)) {
+          throw new Error('Cannot issue an invoice with a non-positive total');
+        }
+      }
       const transition = currentStatus !== status
         ? InvoiceStateMachine.transition(currentStatus as InvoiceStatus, status as InvoiceStatus, {
             invoiceId: id,

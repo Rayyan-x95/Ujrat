@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
+import { sanitizeSearchTerm } from '@/shared/lib/sanitizer';
 import { StorageService } from '@/features/settings/services/StorageService';
 import {
   InvoiceStateMachine,

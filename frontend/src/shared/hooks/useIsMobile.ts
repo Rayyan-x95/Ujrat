@@ -22,4 +22,3 @@ export function useIsMobile(breakpoint = 768): boolean {
   return isMobile;
 }
 
-export default useIsMobile;

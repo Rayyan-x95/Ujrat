@@ -59,4 +59,3 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
     removeClient: removeClientMutation.mutateAsync,
   };
 }
-export default useClients;

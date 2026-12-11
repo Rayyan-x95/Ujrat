@@ -36,8 +36,8 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
 
   describe('Cross-Project Payment Submission Isolation', () => {
     it('rejects payment submission for an invoice not associated with the verified portal project', async () => {
-      vi.spyOn(PortalRepository, 'getInvoices').mockResolvedValue([
-        {
+      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue({
+        invoices: [{
           id: validInvoiceId,
           project_id: 'proj-1',
           workspace_id: 'ws-1',
@@ -54,8 +54,8 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
           items: [],
           created_at: '',
           updated_at: '',
-        } as any,
-      ]);
+        }],
+      } as any);
 
       const result = await PortalService.submitPayment(validToken, {
         invoiceId: foreignInvoiceId,
@@ -71,16 +71,16 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
     });
 
     it('rejects payment when invoice is already settled and paid', async () => {
-      vi.spyOn(PortalRepository, 'getInvoices').mockResolvedValue([
-        {
+      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue({
+        invoices: [{
           id: validInvoiceId,
           project_id: 'proj-1',
           workspace_id: 'ws-1',
           invoice_number: 'INV-001',
           status: 'paid',
           total: 10000,
-        } as any,
-      ]);
+        }],
+      } as any);
 
       const result = await PortalService.submitPayment(validToken, {
         invoiceId: validInvoiceId,
@@ -97,11 +97,13 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
 
   describe('Digital Contract Signature Verification Gate', () => {
     it('blocks signature submission when contract is in draft state (state machine guard)', async () => {
-      vi.spyOn(PortalRepository, 'getContract').mockResolvedValue({
-        id: 'c-1',
-        project_id: 'p-1',
-        status: 'draft',
-        contract_data: {},
+      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue({
+        contract: {
+          id: 'c-1',
+          project_id: 'p-1',
+          status: 'draft',
+          contract_data: {},
+        },
       } as any);
 
       const result = await PortalService.signContract(validToken, {
@@ -115,7 +117,7 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
     });
 
     it('blocks signature when contract is not found for the project', async () => {
-      vi.spyOn(PortalRepository, 'getContract').mockResolvedValue(null);
+      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue(null);
 
       const result = await PortalService.signContract(validToken, {
         signatureName: 'John Doe',

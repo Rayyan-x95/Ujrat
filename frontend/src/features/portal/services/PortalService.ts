@@ -60,7 +60,10 @@ export class PortalService {
     }
   ): Promise<Result<void>> {
     try {
-      const contract = await PortalRepository.getContract(token);
+      // Bundle-only reads: the bundle contract projection already excludes
+      // draft/void contracts, matching the signing guard below.
+      const bundle = await PortalRepository.getBundle(token);
+      const contract = bundle?.contract ?? null;
       if (!contract) {
         throw new Error('Contract details not found.');
       }
@@ -107,8 +110,9 @@ export class PortalService {
     }
   ): Promise<Result<void>> {
     try {
-      const invoices = await PortalRepository.getInvoices(token);
-      const invoice = invoices.find(i => i.id === paymentData.invoiceId);
+      // Bundle-only reads: invoices arrive with items joined, drafts excluded.
+      const bundle = await PortalRepository.getBundle(token);
+      const invoice = (bundle?.invoices ?? []).find(i => i.id === paymentData.invoiceId);
       if (!invoice) {
         throw new Error('Invoice not found');
       }

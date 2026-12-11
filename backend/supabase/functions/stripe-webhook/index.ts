@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { verifyStripeSignature } from '../_shared/stripe.ts'
+import { readRawBodyCapped, WEBHOOK_BODY_CAP_BYTES } from '../_shared/http.ts'
 
 const HANDLED_EVENTS = new Set([
   'checkout.session.completed',
@@ -15,18 +16,47 @@ function json(body: unknown, status: number): Response {
   })
 }
 
-// Money was captured but the invoice cannot take it: record the conflict in
-// the workspace's activity log (not just the function console) so it is
-// visible to the freelancer, then return 200 so Stripe stops retrying.
-// These need a manual refund in the Stripe dashboard.
+// Money was captured but the invoice cannot take it: refund it at Stripe so
+// no human has to notice a log line, record the conflict in the workspace's
+// activity log (not just the function console) so it is visible to the
+// freelancer, then return 200 so Stripe stops retrying. Refund is skipped
+// (and recorded as such) when STRIPE_SECRET_KEY is not configured.
+async function refundStripePayment(
+  paymentIntentId: string | null,
+  amountPaise?: number,
+): Promise<Record<string, unknown>> {
+  const secret = Deno.env.get('STRIPE_SECRET_KEY') || ''
+  if (!secret) return { refund_skipped: 'STRIPE_SECRET_KEY not configured' }
+  if (!paymentIntentId) return { refund_error: 'session has no payment_intent' }
+  const form = new URLSearchParams({ payment_intent: paymentIntentId, reason: 'duplicate' })
+  if (amountPaise && amountPaise > 0) form.set('amount', String(Math.round(amountPaise)))
+  try {
+    const res = await fetch('https://api.stripe.com/v1/refunds', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: form,
+    })
+    const data = await res.json().catch(() => null) as any
+    if (!res.ok) return { refund_error: String(data?.error?.message || `HTTP ${res.status}`).slice(0, 200) }
+    return { refund_id: data?.id ?? null }
+  } catch (e) {
+    return { refund_error: String(e).slice(0, 200) }
+  }
+}
+
 async function recordConflict(
   adminClient: any,
   invoice: { workspace_id?: string },
   invoiceId: string,
   session: any,
-  reason: string
+  reason: string,
+  refundAmountPaise?: number,
 ): Promise<void> {
   console.error('[stripe-webhook] Paid session conflict:', invoiceId, reason, session.id)
+  const refund = await refundStripePayment(
+    typeof session.payment_intent === 'string' ? session.payment_intent : null,
+    refundAmountPaise,
+  )
   if (!invoice?.workspace_id) return
   const { error } = await adminClient.from('activity_logs').insert({
     workspace_id: invoice.workspace_id,
@@ -36,6 +66,7 @@ async function recordConflict(
       session_id: session.id,
       reason,
       amount_paise: session.amount_total ?? null,
+      ...refund,
     },
   })
   if (error) console.error('[stripe-webhook] Conflict log insert failed:', error.message)
@@ -78,7 +109,11 @@ serve(async (req: Request) => {
     }
 
     // Verify the signature over the raw body before parsing any JSON.
-    const rawBody = await req.text()
+    const rawRead = await readRawBodyCapped(req, WEBHOOK_BODY_CAP_BYTES)
+    if (!rawRead.ok) {
+      return json({ error: 'Payload too large' }, 413)
+    }
+    const rawBody = rawRead.value
     const signatureHeader = req.headers.get('stripe-signature')
     if (!signatureHeader || !(await verifyStripeSignature(rawBody, webhookSecret, signatureHeader))) {
       return json({ error: 'Invalid webhook signature' }, 400)
@@ -141,7 +176,8 @@ serve(async (req: Request) => {
     }
     const outstanding = Number(invoice.outstanding_balance ?? invoice.total)
     if (Number.isFinite(outstanding) && amountPaise / 100 > outstanding) {
-      await recordConflict(adminClient, invoice, invoiceId, session, 'overpayment')
+      const excessPaise = amountPaise - Math.round(outstanding * 100)
+      await recordConflict(adminClient, invoice, invoiceId, session, 'overpayment', excessPaise > 0 ? excessPaise : undefined)
       return json({ received: true, message: 'Payment exceeds outstanding balance' }, 200)
     }
 
@@ -160,15 +196,27 @@ serve(async (req: Request) => {
     })
 
     if (rpcError) {
-      // A concurrent settlement of the same invoice is not retryable.
-      if (rpcError.message?.includes('already fully settled')) {
-        return json({ received: true, message: 'Invoice already settled' }, 200)
-      }
-      // A UPI claim landed between the status read and the RPC: business
-      // conflict, not retryable (manual refund in the Stripe dashboard).
-      if (rpcError.message?.includes('awaiting verification')) {
-        await recordConflict(adminClient, invoice, invoiceId, session, 'pending_upi_claim')
-        return json({ received: true, message: 'Invoice has a pending claim' }, 200)
+      // Business conflicts are not retryable: money was captured but the
+      // invoice cannot take it (settled concurrently, cancelled/draft
+      // drift, cross-invoice replay, or amount now exceeds the balance).
+      // Refund + record, then 200 so Stripe stops retrying.
+      const msg = rpcError.message || ''
+      const nonRetryable = [
+        'already fully settled',
+        'awaiting verification',
+        'Cancelled invoices cannot be reconciled',
+        'Draft invoices cannot be reconciled',
+        'already reconciled against a different invoice',
+        'exceeds outstanding balance',
+      ]
+      if (nonRetryable.some((s) => msg.includes(s))) {
+        const reason = msg.includes('already fully settled')
+          ? 'already_settled'
+          : msg.includes('awaiting verification')
+            ? 'pending_upi_claim'
+            : 'reconcile_conflict'
+        await recordConflict(adminClient, invoice, invoiceId, session, reason)
+        return json({ received: true, message: 'Invoice not reconcilable; payment refunded' }, 200)
       }
       console.error('[stripe-webhook] Reconciliation RPC failed:', rpcError.message)
       // Do not echo raw Postgres SECURITY DEFINER messages to the caller.

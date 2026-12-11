@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/lib/supabaseClient';
-import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
+import { sanitizeSearchTerm } from '@/shared/lib/sanitizer';
 import { getListPage, softDeleteRecord } from '@/shared/utils/repository';
 import type { Project, ProjectWithClient, ProjectInsert, ProjectUpdate, QueryOptions, PaginatedResult } from '@/shared/types';
 

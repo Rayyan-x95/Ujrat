@@ -83,7 +83,7 @@ export class LoggingService {
           stack: stack.slice(0, 1500),
           route,
           userAgent: typeof window !== 'undefined' ? window.navigator?.userAgent?.slice(0, 200) : '',
-          ...(context || {}),
+          ...(scrubContext(context || {}) as Record<string, unknown>),
         },
       });
     } catch {
@@ -100,4 +100,17 @@ export function scrubSensitive(value: string): string {
   return value
     .replace(/portal\/[A-Za-z0-9_-]+/g, 'portal/<token>')
     .replace(/\b[a-zA-Z0-9_-]*(?:token|secret|key)[A-Za-z0-9_-]*\b=(?:[^&\s]+)/gi, (m) => m.slice(0, m.indexOf('=')) + '=<redacted>');
+}
+
+/** Recursively scrub caller-supplied context before it lands in activity_logs. */
+function scrubContext(value: unknown, depth = 0): unknown {
+  if (typeof value === 'string') return scrubSensitive(value).slice(0, 500);
+  if (depth > 3) return undefined;
+  if (Array.isArray(value)) return value.map((v) => scrubContext(v, depth + 1));
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(
+      Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, scrubContext(v, depth + 1)]),
+    );
+  }
+  return value;
 }

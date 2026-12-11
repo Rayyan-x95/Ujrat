@@ -48,30 +48,6 @@ export interface PortalBundleRaw {
 }
 
 export class PortalRepository {
-  static async getContract(token: string): Promise<Contract | null> {
-    const { data, error } = await supabase.rpc('get_portal_contract', { token_val: token });
-    if (error) throw new Error(error.message);
-    return data?.[0] || null;
-  }
-
-  static async getInvoices(token: string): Promise<InvoiceWithItems[]> {
-    const { data, error } = await supabase.rpc('get_portal_invoices', { token_val: token });
-    if (error) throw new Error(error.message);
-    const invoices = (data || []) as InvoiceWithItems[];
-    // Line items are best-effort here: get_portal_bundle already returns them
-    // joined server-side, and this fallback must not blank the portal when the
-    // items RPC degrades. Missing items render as an empty tax breakdown.
-    const { data: items, error: itemsError } = await supabase.rpc('get_portal_invoice_items', { token_val: token });
-    if (itemsError || !items) return invoices.map((inv) => ({ ...inv, invoice_items: inv.invoice_items || [] }));
-    const byInvoice = new Map<string, any[]>();
-    (items || []).forEach((it: any) => {
-      const arr = byInvoice.get(it.invoice_id) || [];
-      arr.push(it);
-      byInvoice.set(it.invoice_id, arr);
-    });
-    return invoices.map((inv) => ({ ...inv, invoice_items: byInvoice.get(inv.id) || inv.invoice_items || [] }));
-  }
-
   static async getBundle(token: string): Promise<PortalBundleRaw | null> {
     const { data, error } = await supabase.rpc('get_portal_bundle', { token_val: token });
     if (error) throw new Error(error.message);

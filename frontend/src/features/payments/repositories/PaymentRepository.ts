@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/lib/supabaseClient';
-import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
+import { sanitizeSearchTerm } from '@/shared/lib/sanitizer';
 import { getPaginationBounds, toPaginatedResult } from '@/shared/utils/repository';
 import { COLUMNS } from '@/shared/utils/columns';
 import type { Payment, PaymentInsert, Invoice, QueryOptions, PaginatedResult } from '@/shared/types';
@@ -76,6 +76,25 @@ export class PaymentRepository {
 
     if (error) throw new Error(error.message);
     return (data as Payment[]) || [];
+  }
+
+  // Earliest claim still awaiting a decision — the verify/reject flows only
+  // ever act on this one row; fetching the invoice's whole payment history
+  // to find it client-side is wasted transfer.
+  static async getPendingByInvoiceId(workspaceId: string, invoiceId: string): Promise<Payment | null> {
+    const { data, error } = await supabase
+      .from('payments')
+      .select(COLUMNS.payments)
+      .eq('invoice_id', invoiceId)
+      .eq('workspace_id', workspaceId)
+      .is('deleted_at', null)
+      .in('status', ['pending', 'pending_verification'])
+      .order('created_at', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+
+    if (error) throw new Error(error.message);
+    return (data as Payment | null) ?? null;
   }
 
   static async getLatestAttempt(

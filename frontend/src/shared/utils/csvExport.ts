@@ -70,12 +70,6 @@ export function createGstr1CsvWriter() {
   };
 }
 
-export function exportGstr1Csv(invoices: Invoice[]): void {
-  const writer = createGstr1CsvWriter();
-  writer.append(invoices);
-  writer.download();
-}
-
 export function exportWorkspaceJson(data: Record<string, unknown>, filename = 'ujrat_workspace_backup.json'): void {
   const blob = new Blob([JSON.stringify(data)], { type: 'application/json;charset=utf-8;' });
   triggerDownload(blob, filename);

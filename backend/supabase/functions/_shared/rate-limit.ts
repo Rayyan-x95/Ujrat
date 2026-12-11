@@ -1,3 +1,5 @@
+import { sha256Hex } from './crypto.ts'
+
 type RateLimitRpcResponse = {
   data: unknown
   error: { message: string } | null
@@ -62,13 +64,7 @@ function computeRetryAfterSeconds(row: RateLimitRow): number {
 }
 
 async function hashPrincipal(principal: string): Promise<string> {
-  const value = new TextEncoder().encode(principal)
-  const digest = await crypto.subtle.digest('SHA-256', value)
-
-  return Array.from(
-    new Uint8Array(digest),
-    (byte) => byte.toString(16).padStart(2, '0'),
-  ).join('')
+  return sha256Hex(principal)
 }
 
 export async function consumeRateLimit(

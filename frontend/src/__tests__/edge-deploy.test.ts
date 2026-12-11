@@ -26,7 +26,7 @@ describe('edge deploy config', () => {
     // HMAC-SHA256 of the raw body compared in constant time — the secret
     // itself must never be the signature (static compare leaked the secret).
     expect(PAYMENT_WEBHOOK_SRC).toContain('HMAC');
-    expect(PAYMENT_WEBHOOK_SRC).toContain('verifyHmacSignature');
+    expect(PAYMENT_WEBHOOK_SRC).toContain('verifyHmacSha256Hex');
     // reconcile_gateway_payment() stores rupees — paise must be converted.
     expect(PAYMENT_WEBHOOK_SRC).toContain('amountPaise / 100');
     // Settled / pending-claim conflicts are acknowledged, not retried forever.

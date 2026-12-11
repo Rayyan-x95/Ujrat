@@ -54,8 +54,11 @@ describe('Audit 4 Wave 2 — settlement choke points', () => {
   });
 
   it('rejects ambiguous bare-decimal webhook amounts instead of guessing the unit', () => {
+    // Behavioral coverage lives in webhook-amount.test.ts; here we only pin
+    // that the handler delegates to the shared normalizer and keeps the
+    // invoice-currency guard.
     const src = read('backend/supabase/functions/payment-webhook/index.ts');
-    expect(src).toContain('amountPaise = undefined');
+    expect(src).toContain('normalizeWebhookAmountPaise');
     expect(src).toContain("String(invoiceRow.currency || 'INR').toUpperCase() !== 'INR'");
   });
 });

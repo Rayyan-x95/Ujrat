@@ -64,4 +64,3 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
     updateProfile: updateProfileMutation.mutateAsync,
   };
 }
-export default useWorkspaceSettings;

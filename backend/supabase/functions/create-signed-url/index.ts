@@ -2,8 +2,12 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.108.2"
 import { consumeRateLimit } from "../_shared/rate-limit.ts"
 import { getCorsHeaders } from "../_shared/cors.ts"
+import { readJsonBodyCapped, JSON_BODY_CAP_BYTES } from "../_shared/http.ts"
 
-const SIGNED_URL_TTL_SECONDS = 60 * 60
+// Short TTL on purpose: Storage signed URLs cannot be revoked, so a minted
+// URL must stop working soon after the portal link is rotated/revoked or
+// escrow state changes. The portal UI opens the URL immediately.
+const SIGNED_URL_TTL_SECONDS = 60 * 5
 // Per-token budget: one client portal (one person holds the token) may open
 // several files and refresh. Per-IP is a much higher abuse ceiling so an office
 // NAT/CGNAT is not locked out by one visitor's downloads.
@@ -66,18 +70,22 @@ serve(async (req) => {
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
 
-    let bodyData: unknown
-    try {
-      bodyData = await req.json()
-    } catch {
-      return json({ error: 'Request body must be valid JSON' }, 400)
+    const bodyRead = await readJsonBodyCapped<unknown>(req, JSON_BODY_CAP_BYTES)
+    if (!bodyRead.ok) {
+      return bodyRead.reason === 'too-large'
+        ? json({ error: 'Payload too large' }, 413)
+        : json({ error: 'Request body must be valid JSON' }, 400)
     }
+    const bodyData = bodyRead.value
 
     if (!isCreateSignedUrlRequest(bodyData) || !bodyData.token || !bodyData.filePath) {
       return json({ error: 'Missing token, filePath, or bucket in request' }, 400)
     }
 
     const { token, filePath, bucket } = bodyData
+    if (token.length > 256 || filePath.length > 1024) {
+      return json({ error: 'Missing token, filePath, or bucket in request' }, 400)
+    }
     if (!SUPPORTED_BUCKETS.has(bucket)) {
       return json({ error: 'Unsupported storage bucket' }, 400)
     }

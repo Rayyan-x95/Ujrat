@@ -92,4 +92,3 @@ const resolveEnv = (): ReturnType<typeof getEnvVars> => (cachedEnv ??= getEnvVar
 export const env: ReturnType<typeof getEnvVars> = new Proxy({} as ReturnType<typeof getEnvVars>, {
   get: (_target, prop) => (resolveEnv() as unknown as Record<string, unknown>)[prop as string],
 });
-export default env;

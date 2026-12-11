@@ -3,6 +3,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { getCorsHeaders, normalizeOrigin } from '../_shared/cors.ts'
 import { invoiceAmountPaise } from '../_shared/stripe.ts'
+import { readJsonBodyCapped, JSON_BODY_CAP_BYTES } from '../_shared/http.ts'
 
 const ALLOWED_METHODS = 'POST, OPTIONS';
 // pending_verification is excluded: a UPI claim is already awaiting review.
@@ -63,16 +64,17 @@ serve(async (req: Request) => {
       return json({ error: 'Card payments are not configured' }, 503, corsHeaders)
     }
 
-    let body: any
-    try {
-      body = await req.json()
-    } catch {
-      return json({ error: 'Malformed JSON payload' }, 400, corsHeaders)
+    const bodyRead = await readJsonBodyCapped<any>(req, JSON_BODY_CAP_BYTES)
+    if (!bodyRead.ok) {
+      return bodyRead.reason === 'too-large'
+        ? json({ error: 'Payload too large' }, 413, corsHeaders)
+        : json({ error: 'Malformed JSON payload' }, 400, corsHeaders)
     }
+    const body = bodyRead.value
 
     const token = typeof body?.token === 'string' ? body.token.trim() : ''
     const invoiceId = typeof body?.invoice_id === 'string' ? body.invoice_id.trim() : ''
-    if (!token || !invoiceId) {
+    if (!token || !invoiceId || token.length > 256 || invoiceId.length > 128) {
       return json({ error: 'token and invoice_id are required' }, 400, corsHeaders)
     }
 

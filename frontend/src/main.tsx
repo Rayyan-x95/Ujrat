@@ -26,14 +26,41 @@ if (sentryDsn) {
       tracesSampleRate: 0.1,
       release: (import.meta.env.VITE_SENTRY_RELEASE as string | undefined) || undefined,
       beforeSend(event) {
-        const scrub = (value: string) => value.replace(/(\/portal\/)[^/?#]+/g, '$1:token');
-        if (event.request?.url) event.request.url = scrub(event.request.url);
-        for (const breadcrumb of event.breadcrumbs ?? []) {
-          if (!breadcrumb.data) continue;
-          for (const key of ['from', 'to']) {
-            const value = breadcrumb.data?.[key];
-            if (typeof value === 'string') breadcrumb.data[key] = scrub(value);
+        // Portal tokens are bearer credentials: scrub them from every string
+        // field that could carry a URL (request, query string, exceptions,
+        // breadcrumbs of any shape, contexts) before anything leaves the app.
+        const scrub = (value: string) => value
+          .replace(/(\/portal\/)[^/?#\s"']+/g, '$1:token')
+          .replace(/([?&]portal=)[^&\s"']+/gi, '$1:token');
+        const scrubDeep = (value: unknown, depth = 0): unknown => {
+          if (typeof value === 'string') return scrub(value);
+          if (depth > 5) return value;
+          if (Array.isArray(value)) return value.map((v) => scrubDeep(v, depth + 1));
+          if (value && typeof value === 'object') {
+            return Object.fromEntries(
+              Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, scrubDeep(v, depth + 1)]),
+            );
           }
+          return value;
+        };
+        if (event.request?.url) event.request.url = scrub(event.request.url);
+        if (typeof event.request?.query_string === 'string') {
+          event.request.query_string = scrub(event.request.query_string);
+        } else if (event.request?.query_string && typeof event.request.query_string === 'object') {
+          event.request.query_string = scrubDeep(event.request.query_string) as typeof event.request.query_string;
+        }
+        for (const ex of event.exception?.values ?? []) {
+          if (ex.value) ex.value = scrub(ex.value);
+          for (const frame of ex.stacktrace?.frames ?? []) {
+            if (frame.filename) frame.filename = scrub(frame.filename);
+          }
+        }
+        for (const breadcrumb of event.breadcrumbs ?? []) {
+          if (typeof breadcrumb.message === 'string') breadcrumb.message = scrub(breadcrumb.message);
+          if (breadcrumb.data) breadcrumb.data = scrubDeep(breadcrumb.data) as typeof breadcrumb.data;
+        }
+        if (event.contexts) {
+          event.contexts = scrubDeep(event.contexts) as typeof event.contexts;
         }
         return event;
       },

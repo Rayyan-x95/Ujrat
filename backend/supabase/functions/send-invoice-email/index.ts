@@ -2,6 +2,7 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { getCorsHeaders } from '../_shared/cors.ts'
+import { readJsonBodyCapped, JSON_BODY_CAP_BYTES } from '../_shared/http.ts'
 
 // Drafts and cancelled invoices are not a payment demand; never email them.
 const SENDABLE_STATUSES = new Set(['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue', 'paid'])
@@ -103,16 +104,17 @@ serve(async (req: Request) => {
       })
     }
 
-    let bodyData: unknown
-    try {
-      bodyData = await req.json()
-    } catch {
-      return json({ error: 'Request body must be valid JSON' }, 400, corsHeaders)
+    const bodyRead = await readJsonBodyCapped<unknown>(req, JSON_BODY_CAP_BYTES)
+    if (!bodyRead.ok) {
+      return bodyRead.reason === 'too-large'
+        ? json({ error: 'Payload too large' }, 413, corsHeaders)
+        : json({ error: 'Request body must be valid JSON' }, 400, corsHeaders)
     }
+    const bodyData = bodyRead.value
     const invoiceId = typeof (bodyData as { invoiceId?: unknown })?.invoiceId === 'string'
       ? ((bodyData as { invoiceId: string }).invoiceId).trim()
       : ''
-    if (!invoiceId) {
+    if (!invoiceId || invoiceId.length > 128) {
       return json({ error: 'invoiceId is required' }, 400, corsHeaders)
     }
 

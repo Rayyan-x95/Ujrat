@@ -1,6 +1,6 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import { getListPage, softDeleteRecord } from '@/shared/utils/repository';
-import { sanitizeSearchTerm } from '@/shared/utils/sanitize';
+import { sanitizeSearchTerm } from '@/shared/lib/sanitizer';
 import type { Invoice, InvoiceStatus, InvoiceWithItems, InvoiceInsert, InvoiceUpdate, InvoiceItemInsert, QueryOptions, PaginatedResult } from '@/shared/types';
 
 // List columns only — detail rows come from getById.
@@ -156,11 +156,16 @@ export class InvoiceRepository {
         // workspace (the RPC re-checks ownership) and soft-deleted rather
         // than hard-deleted, matching every other delete path. Best-effort:
         // the items error below is the one the caller needs.
-        await supabase.rpc('soft_delete_record', {
+        const { data: rolledBack, error: rollbackError } = await supabase.rpc('soft_delete_record', {
           p_table: 'invoices',
           p_workspace_id: workspaceId,
           p_id: invoiceId,
         });
+        if (rollbackError || rolledBack !== true) {
+          // The header may survive as an empty draft; surface it loudly in
+          // logs (the items error below is still the one thrown to caller).
+          console.error('[InvoiceRepository] Orphan header rollback failed for invoice', invoiceId, rollbackError?.message);
+        }
         throw new Error(itemsErr.message || 'Failed to create invoice items');
       }
       insertedItems = inserted || [];

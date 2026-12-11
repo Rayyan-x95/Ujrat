@@ -2,29 +2,12 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { getCorsHeaders } from '../_shared/cors.ts'
+import { verifyHmacSha256Hex } from '../_shared/crypto.ts'
+import { readRawBodyCapped, WEBHOOK_BODY_CAP_BYTES } from '../_shared/http.ts'
+import { normalizeWebhookAmountPaise } from '../_shared/payment-amount.ts'
 
 const ALLOWED_METHODS = 'POST, OPTIONS';
 const EXTRA_HEADERS = 'x-webhook-signature';
-
-async function hmacHex(message: string, secret: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    'raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
-  );
-  const digest = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function verifyHmacSignature(rawBody: string, secret: string, signature: string): Promise<boolean> {
-  const expected = await hmacHex(rawBody, secret);
-  // Constant-time compare (crypto.subtle has no timingSafeEqual in Deno).
-  let diff = 0;
-  const len = Math.max(expected.length, signature.length);
-  for (let i = 0; i < len; i++) {
-    diff |= expected.charCodeAt(i) ^ signature.toLowerCase().charCodeAt(i);
-  }
-  return diff === 0 && expected.length === signature.length;
-}
 
 // In-app alert for a money event that cannot be booked. Acknowledging with 200
 // stops PSP retries, so the activity log is the only place the owner can see it.
@@ -97,11 +80,18 @@ serve(async (req: Request) => {
       })
     }
 
-    const rawBody = await req.text()
+    const rawRead = await readRawBodyCapped(req, WEBHOOK_BODY_CAP_BYTES)
+    if (!rawRead.ok) {
+      return new Response(JSON.stringify({ error: 'Payload too large' }), {
+        status: 413,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+    const rawBody = rawRead.value
     const signature = req.headers.get('x-webhook-signature')
     // Verify HMAC-SHA256 hex of the raw body against the shared secret with a
     // constant-time compare — the secret itself must never be the signature.
-    if (!signature || !(await verifyHmacSignature(rawBody, webhookSecret, signature))) {
+    if (!signature || !(await verifyHmacSha256Hex(rawBody, webhookSecret, signature))) {
       return new Response(JSON.stringify({ error: 'Invalid webhook signature' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -128,24 +118,9 @@ serve(async (req: Request) => {
 
     if (payload.invoice_id && payload.amount && payload.transaction_id) {
       invoiceId = payload.invoice_id
-      // Normalize to paise integer. Accepted forms: explicit rupees
-      // (amount_unit/currency_unit 'INR'|'rupees', or amount_in_rupees), or
-      // the documented paise-integer contract (bare integers are paise).
-      // A bare decimal is ambiguous (1500.50 rupees vs paise?) and is
-      // rejected below instead of guessed — guessing mis-settled by 100x.
-      const unit = String(payload.amount_unit ?? payload.currency_unit ?? '').toLowerCase()
-      const isExplicitRupees = payload.amount_in_rupees != null || unit === 'inr' || unit === 'rupees'
-      const rawAmount = Number(payload.amount_in_rupees ?? payload.amount)
-      const payloadCurrency = payload.currency != null ? String(payload.currency).toLowerCase() : null
-      if (payloadCurrency !== null && payloadCurrency !== 'inr') {
-        amountPaise = undefined
-      } else if (isExplicitRupees) {
-        amountPaise = Math.round(rawAmount * 100)
-      } else if (Number.isInteger(rawAmount)) {
-        amountPaise = Math.round(rawAmount)
-      } else {
-        amountPaise = undefined
-      }
+      // Normalize to paise integer (see _shared/payment-amount.ts): explicit
+      // rupees ×100, bare integers are paise, bare decimals rejected.
+      amountPaise = normalizeWebhookAmountPaise(payload)
       transactionId = payload.transaction_id
       gateway = payload.gateway || 'upi'
     }
@@ -202,7 +177,15 @@ serve(async (req: Request) => {
       // a pending UPI claim) between the payload and the RPC. Retrying would
       // storm forever; log and acknowledge.
       const msg = rpcError.message || ''
-      if (msg.includes('already fully settled') || msg.includes('awaiting verification')) {
+      const nonRetryable = [
+        'already fully settled',
+        'awaiting verification',
+        'Cancelled invoices cannot be reconciled',
+        'Draft invoices cannot be reconciled',
+        'already reconciled against a different invoice',
+        'exceeds outstanding balance',
+      ]
+      if (nonRetryable.some((s) => msg.includes(s))) {
         console.error('[payment-webhook] Non-retryable settlement conflict:', msg)
         // A second real transfer must not vanish: leave an in-app alert the
         // owner sees on the dashboard (workspace_id comes from the invoice).

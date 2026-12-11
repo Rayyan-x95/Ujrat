@@ -136,11 +136,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
       setCaptchaToken(null);
       setCaptchaResetKey((k) => k + 1);
       const message = (e as Error).message || 'Please try again.';
-      if (message.includes('invalid-input-secret')) {
-        addToast('error', 'CAPTCHA Configuration Error', 'The Turnstile secret in Supabase Auth is invalid. Replace it with the secret paired with this site key in Authentication → Bot and CAPTCHA protection.');
-      } else {
-        addToast('error', 'Authentication Failed', message);
-      }
+      // Never surface raw auth-provider messages (account enumeration,
+      // captcha wiring details) to unauthenticated visitors; raw detail
+      // stays in the console/Sentry for the operator.
+      console.error('[auth] Authentication failed:', message);
+      const generic =
+        mode === 'signin'
+          ? 'Invalid email or password.'
+          : mode === 'signup'
+            ? 'Could not create your account. Please try again.'
+            : mode === 'forgot'
+              ? 'Could not send the reset email. Please try again.'
+              : 'Could not update your password. Please try again.';
+      addToast('error', 'Authentication Failed', generic);
     } finally {
       setAuthLoading(false);
     }

@@ -11,6 +11,19 @@ const ANON_TS_KEY = 'ujrat.anonIdAt';
 const ANON_MAX_AGE_MS = 90 * 24 * 60 * 60_000;
 const LANDING_KEY = 'ujrat.landingViewed';
 
+/** Session access token from the stored Supabase session, when signed in. */
+function sessionAccessToken(): string | null {
+  try {
+    const ref = new URL(env.VITE_SUPABASE_URL).hostname.split('.')[0];
+    const raw = localStorage.getItem(`sb-${ref}-auth-token`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.currentSession?.access_token ?? parsed?.access_token ?? null;
+  } catch {
+    return null;
+  }
+}
+
 function anonId(): string {
   try {
     const now = Date.now();
@@ -39,6 +52,9 @@ export function track(event: string, userId?: string): void {
     const params = new URLSearchParams(window.location.search);
     const path = window.location.pathname.replace(/\/portal\/[^/]+/g, '/portal/:token');
     const endpoint = `${env.VITE_SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/analytics-event`;
+    // Authenticated events must carry the real session token or the edge
+    // function cannot attribute them (it discards anon-key bearers).
+    const bearer = sessionAccessToken() || env.VITE_SUPABASE_ANON_KEY;
 
     void fetch(endpoint, {
       method: 'POST',
@@ -46,7 +62,7 @@ export function track(event: string, userId?: string): void {
       headers: {
         'Content-Type': 'application/json',
         apikey: env.VITE_SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${env.VITE_SUPABASE_ANON_KEY}`,
+        Authorization: `Bearer ${bearer}`,
       },
       body: JSON.stringify({
         event,

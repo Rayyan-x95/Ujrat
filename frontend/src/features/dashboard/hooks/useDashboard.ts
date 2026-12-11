@@ -20,4 +20,3 @@ export function useDashboard(workspaceId: string, profileId: string) {
     refetch: dashboardQuery.refetch,
   };
 }
-export default useDashboard;

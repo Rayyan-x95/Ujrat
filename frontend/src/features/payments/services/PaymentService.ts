@@ -72,6 +72,26 @@ export class PaymentService {
     }
   }
 
+  // Verify/reject the single pending claim on an invoice. Owns the
+  // "first pending claim" lookup so hooks don't each reimplement it.
+  static async verifyPendingPayment(
+    workspaceId: string,
+    profileId: string,
+    invoiceId: string,
+    decision: 'completed' | 'failed',
+    notes?: string
+  ): Promise<Result<Payment>> {
+    try {
+      const pending = await PaymentRepository.getPendingByInvoiceId(workspaceId, invoiceId);
+      if (!pending) {
+        return { success: false, error: new Error('No payment awaiting verification on this invoice.') };
+      }
+      return await PaymentService.verifyPayment(workspaceId, profileId, pending.id, decision, notes);
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
+
   static async verifyPayment(
     workspaceId: string,
     profileId: string,

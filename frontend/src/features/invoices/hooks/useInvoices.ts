@@ -1,7 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { InvoiceService } from '@/features/invoices';
 import { PaymentService } from '@/features/payments/services/PaymentService';
-import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { ProjectService } from '@/features/projects/services/ProjectService';
 import type { InvoiceItem, InvoiceWithItems, PaginatedResult } from '@/shared/types';
 import { track } from '@/shared/lib/analytics';
@@ -130,13 +129,8 @@ export function useInvoices(
   });
 
   const rejectPaymentMutation = useMutation({
-    mutationFn: async ({ invoiceId, reason }: { invoiceId: string; reason?: string | undefined }) => {
-      const payments = await PaymentRepository.getByInvoiceId(workspaceId, invoiceId);
-      const pending = payments.find(p => p.status === 'pending' || p.status === 'pending_verification');
-      if (!pending) throw new Error('No payment awaiting verification on this invoice.');
-      const res = await PaymentService.verifyPayment(workspaceId, profileId, pending.id, 'failed', reason);
-      return unwrapResult(res);
-    },
+    mutationFn: async ({ invoiceId, reason }: { invoiceId: string; reason?: string | undefined }) =>
+      unwrapResult(await PaymentService.verifyPendingPayment(workspaceId, profileId, invoiceId, 'failed', reason)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
@@ -148,13 +142,8 @@ export function useInvoices(
   // Approve exactly the pending claim (partial or full) through the atomic
   // RPC — unlike markInvoicePaid, which asserts full settlement only.
   const verifyPaymentMutation = useMutation({
-    mutationFn: async (invoiceId: string) => {
-      const payments = await PaymentRepository.getByInvoiceId(workspaceId, invoiceId);
-      const pending = payments.find(p => p.status === 'pending' || p.status === 'pending_verification');
-      if (!pending) throw new Error('No payment awaiting verification on this invoice.');
-      const res = await PaymentService.verifyPayment(workspaceId, profileId, pending.id, 'completed');
-      return unwrapResult(res);
-    },
+    mutationFn: async (invoiceId: string) =>
+      unwrapResult(await PaymentService.verifyPendingPayment(workspaceId, profileId, invoiceId, 'completed')),
     onSuccess: () => {
       track('payment_received', profileId);
       void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
@@ -195,4 +184,3 @@ export function useInvoices(
     generateUpiLink,
   };
 }
-export default useInvoices;

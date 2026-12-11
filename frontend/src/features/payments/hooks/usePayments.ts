@@ -21,4 +21,3 @@ export function usePayments(workspaceId: string, options: QueryOptions = {}) {
   };
 }
 
-export default usePayments;

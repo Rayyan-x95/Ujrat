@@ -44,12 +44,10 @@ describe('Portal bundle — single RPC', () => {
 
   it('fetches everything with one getBundle call (no legacy fallbacks)', async () => {
     const bundleSpy = vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue(mockBundle() as any);
-    const invoicesSpy = vi.spyOn(PortalRepository, 'getInvoices');
 
     const res = await PortalService.getPortalData('tok');
 
     expect(bundleSpy).toHaveBeenCalledTimes(1);
-    expect(invoicesSpy).not.toHaveBeenCalled();
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data.project.id).toBe('proj-1');
@@ -66,18 +64,6 @@ describe('Portal bundle — single RPC', () => {
     expect(res.success).toBe(false);
   });
 
-  it('getInvoices no longer throws when the items RPC degrades', async () => {
-    const { supabase } = await import('@/shared/lib/supabaseClient');
-    (vi.spyOn(supabase, 'rpc' as never) as any).mockImplementation((fn: string) => {
-      if (fn === 'get_portal_invoices') {
-        return Promise.resolve({ data: [{ id: 'inv-1' }], error: null });
-      }
-      return Promise.resolve({ data: null, error: { message: 'items down' } });
-    });
-    await expect(PortalRepository.getInvoices('tok')).resolves.toEqual([
-      { id: 'inv-1', invoice_items: [] },
-    ]);
-  });
 });
 
 describe('get_portal_bundle migration invariants', () => {
