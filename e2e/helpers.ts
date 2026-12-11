@@ -73,8 +73,30 @@ export async function ensureSession(): Promise<Session> {
 
 // Seed the session instead of driving the login form: headless Chrome
 // occasionally leaves the password POST hanging. The auth spec still covers
-// the real form.
+// the real form. When SUPABASE_SERVICE_ROLE_KEY is available (CI/local .env),
+// mint a magic-link session instead: password sign-in is captcha-gated
+// server-side since Turnstile enforcement, which API calls cannot satisfy.
 export async function signInAsFreelancer(page: Page) {
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (serviceKey) {
+    const admin = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await admin.auth.admin.generateLink({ type: 'magiclink', email: TEST_EMAIL });
+    const actionLink = data?.properties?.action_link;
+    if (!error && actionLink) {
+      await page.goto(actionLink, { timeout: 45000 });
+      await page.waitForFunction(
+        (key: string) => !!window.localStorage.getItem(key),
+        AUTH_STORAGE_KEY,
+        { timeout: 30000 },
+      ).catch(() => { /* fall through to the visibility assertion below */ });
+      await page.goto('/dashboard');
+      await expect(page.getByRole('button', { name: 'Dashboard' }).first()).toBeVisible({ timeout: 35000 });
+      return;
+    }
+    console.warn('[e2e] magic-link sign-in failed, falling back to password session:', error?.message);
+  }
   const s = await ensureSession();
   await page.addInitScript(
     ([key, value]) => window.localStorage.setItem(key, value),

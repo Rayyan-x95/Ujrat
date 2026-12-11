@@ -26,6 +26,7 @@ export const CaptchaWidget: React.FC<{
   useEffect(() => {
     if (!SITE_KEY || !ref.current) return;
     let widgetId: string | undefined;
+    let verifyTimer: ReturnType<typeof setTimeout> | undefined;
     const handleLoadFailure = () => {
       setLoadFailed(true);
       onToken(null);
@@ -34,10 +35,18 @@ export const CaptchaWidget: React.FC<{
       if (window.turnstile && ref.current && !ref.current.firstChild) {
         widgetId = window.turnstile.render(ref.current, {
           sitekey: SITE_KEY,
-          callback: (token: string) => onToken(token),
+          callback: (token: string) => {
+            if (verifyTimer) clearTimeout(verifyTimer);
+            setLoadFailed(false);
+            onToken(token);
+          },
           'expired-callback': () => onToken(null),
           'error-callback': () => onToken(null),
         });
+        // A widget stuck in "Verifying…" (blocked network, bot wall) must not
+        // block auth forever with no explanation: surface the failure state.
+        // A late callback still delivers its token afterwards.
+        verifyTimer = setTimeout(handleLoadFailure, 20_000);
       }
     };
     if (window.turnstile) {
@@ -57,6 +66,7 @@ export const CaptchaWidget: React.FC<{
       }
     }
     return () => {
+      if (verifyTimer) clearTimeout(verifyTimer);
       if (widgetId && window.turnstile?.remove) {
         try { window.turnstile.remove(widgetId); } catch { /* already gone */ }
       }
