@@ -40,7 +40,10 @@ test.describe('Application route smoke checks', () => {
       // The prerendered heading can appear before React finishes loading its
       // lazy route module. Let hydration settle before navigating away so
       // this smoke test doesn't turn an interrupted import into a page error.
-      await page.waitForLoadState('networkidle');
+      // Not networkidle: the Turnstile iframe on auth routes keeps the
+      // network busy indefinitely, so that state never settles headlessly.
+      await page.waitForLoadState('domcontentloaded');
+      await page.waitForTimeout(300);
     }
 
     expect(pageErrors).toEqual([]);
