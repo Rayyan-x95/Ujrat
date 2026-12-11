@@ -111,7 +111,7 @@ export function VerifyPaymentDialog({
                     <span className="text-foreground text-right">{pendingAttempt.notes}</span>
                   </div>
                 )}
-                {pendingAttempt.screenshot_url && (
+                {pendingAttempt.screenshot_url && /^https?:\/\//i.test(pendingAttempt.screenshot_url) && (
                   <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Screenshot:</span>
                     <a href={pendingAttempt.screenshot_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline font-medium">View proof</a>
