@@ -16,8 +16,10 @@ const NGINX = read('backend/docker/nginx.conf');
 const SEC_HEADERS = read('backend/docker/security-headers.conf');
 
 function cspOf(text: string): string {
-  const m = text.match(/Content-Security-Policy:\s*(.+)/);
-  return m ? m[1].trim() : '';
+  // _headers uses `Content-Security-Policy: <value>`; nginx uses
+  // `add_header Content-Security-Policy "<value>" always;`.
+  const m = text.match(/Content-Security-Policy:\s*(.+)/) || text.match(/Content-Security-Policy\s+"([^"]+)"/);
+  return m ? m[1]!.trim() : '';
 }
 
 describe('Cloudflare _headers vs Docker nginx parity', () => {

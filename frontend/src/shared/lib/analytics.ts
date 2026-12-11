@@ -1,8 +1,9 @@
 import { env } from '@/app/config/env';
+import { capturePosthog, identifyPosthog } from '@/shared/lib/posthog';
 
-// First-party analytics beacon (Promotion Plan Step 0): fire-and-forget
-// inserts into analytics_events via native fetch (never pulls @supabase/supabase-js
-// into public landing/marketing chunks). No cookies, no third-party trackers.
+// Analytics beacons: first-party inserts into analytics_events via native
+// fetch (never pulls @supabase/supabase-js into public landing/marketing
+// chunks), dual-written to PostHog when VITE_POSTHOG_KEY is configured.
 // Failures are swallowed — analytics must never break a user flow.
 const ANON_KEY = 'ujrat.anonId';
 const ANON_TS_KEY = 'ujrat.anonIdAt';
@@ -51,6 +52,14 @@ export function track(event: string, userId?: string): void {
 
     const params = new URLSearchParams(window.location.search);
     const path = window.location.pathname.replace(/\/portal\/[^/]+/g, '/portal/:token');
+
+    if (userId) identifyPosthog(userId);
+    capturePosthog(event, {
+      path,
+      utm_source: params.get('utm_source') ?? undefined,
+      utm_medium: params.get('utm_medium') ?? undefined,
+      utm_campaign: params.get('utm_campaign') ?? undefined,
+    });
     const endpoint = `${env.VITE_SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/analytics-event`;
     // Authenticated events must carry the real session token or the edge
     // function cannot attribute them (it discards anon-key bearers).

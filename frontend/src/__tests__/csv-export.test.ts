@@ -45,7 +45,7 @@ describe('GSTR-1 CSV writer', () => {
     ]);
     expect(writer.count).toBe(3);
     writer.download();
-    const text = await created[0].text();
+    const text = await created[0]!.text();
     expect(text).toContain(`"'=2+5"`);
     expect(text).toContain(`"Say ""hi"""`);
     expect(text).toContain(`"'\t@SUM(A1)"`);
@@ -61,7 +61,7 @@ describe('GSTR-1 CSV writer', () => {
     writer.append([fakeInvoice({ invoice_number: 'B-2', subtotal: null, cgst: null })]);
     expect(writer.count).toBe(2);
     writer.download();
-    const text = await created[0].text();
+    const text = await created[0]!.text();
     expect(text).toContain('"A-1"');
     expect(text).toContain('"B-2"');
   });

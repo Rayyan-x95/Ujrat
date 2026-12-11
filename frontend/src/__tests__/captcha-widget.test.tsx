@@ -25,7 +25,7 @@ afterEach(() => {
 
 describe('CaptchaWidget', () => {
   it('forwards the token callback and clears it on expiry/error', async () => {
-    const render = vi.fn(() => 'widget-1');
+    const render = vi.fn((_el: unknown, _opts: unknown) => 'widget-1');
     const remove = vi.fn();
     (window as { turnstile?: unknown }).turnstile = { render, remove };
     const { CaptchaWidget } = await import('@/shared/ui/CaptchaWidget');
@@ -34,7 +34,7 @@ describe('CaptchaWidget', () => {
       root.render(<CaptchaWidget onToken={onToken} />);
     });
     expect(render).toHaveBeenCalledTimes(1);
-    const opts = render.mock.calls[0][1] as {
+    const opts = render.mock.calls[0]![1] as unknown as {
       callback: (t: string) => void;
       'expired-callback': () => void;
       'error-callback': () => void;

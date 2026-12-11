@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import { clearPersistedQueryCache } from '@/shared/lib/queryPersistence';
+import { identifyPosthog, resetPosthog } from '@/shared/lib/posthog';
 import type { Result } from '@/shared/types';
 
 interface AuthState {
@@ -236,6 +237,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           prevUserIdRef.current = typedSession.user.id;
           currentUserIdRef.current = typedSession.user.id;
           setUser(typedSession.user);
+          identifyPosthog(
+            typedSession.user.id,
+            typedSession.user.email ? { email: typedSession.user.email } : undefined,
+          );
           setProfileId(typedSession.user.id);
           // A different user's cached workspace resolves to '' here, so an
           // account switch never carries the previous workspace into state.
@@ -255,6 +260,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           // other tab): drop persisted + in-memory caches too.
           try { clearPersistedQueryCache(); } catch { /* storage unavailable */ }
           queryClient.clear();
+          resetPosthog();
           prevUserIdRef.current = null;
           currentUserIdRef.current = null;
           setUser(null);
@@ -295,6 +301,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       console.warn('[auth] Could not clear local caches on sign-out', error);
     }
     setUser(null);
+    resetPosthog();
     setWorkspaceId('');
     setProfileId('');
     currentUserIdRef.current = null;

@@ -51,7 +51,7 @@ describe('DashboardService RPC-Only Logic', () => {
   it('returns metrics from RPC when rpc succeeds', async () => {
     vi.mocked(supabase.rpc).mockResolvedValue({
       data: {
-        profile_name: 'Jane Doe',
+        profile: { name: 'Jane Doe' },
         metrics: {
           total_clients: 3,
           active_projects: 1,
@@ -60,10 +60,7 @@ describe('DashboardService RPC-Only Logic', () => {
           monthly_revenue: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
           aging: { overdue: 2000, due_7d: 1500, later: 1500 },
         },
-        activities: [],
-        invoices: [{ total: 5000, status: 'paid', created_at: '2026-01-01T00:00:00Z' }],
-        projects: [{ status: 'in_progress' }],
-        total_clients: 3,
+        recent_activities: [],
       },
       error: null,
     } as any);

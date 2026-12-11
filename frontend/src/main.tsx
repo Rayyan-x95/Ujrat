@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import '@/app/styles/index.css'
 import App, { type PreloadedPublicPages } from '@/app/router/App.tsx'
 import { APP_ROUTE } from '@/app/config/routes'
+import { initPosthog } from '@/shared/lib/posthog'
 
 // Error tracking: lazy chunk, only when a DSN is configured — builds without
 // one pay nothing and never break on SDK load failure.
@@ -67,6 +68,12 @@ if (sentryDsn) {
     }))
     .catch(() => { /* tracking must never break the app */ });
 }
+
+// Product analytics: same lazy pattern — inert until VITE_POSTHOG_KEY is set.
+initPosthog(
+  import.meta.env.VITE_POSTHOG_KEY as string | undefined,
+  import.meta.env.VITE_POSTHOG_HOST as string | undefined,
+);
 
 // Auth/portal routes never render marketing pages, so their chunks stay out of
 // the app entry. Public routes preload the matching page module before hydrate

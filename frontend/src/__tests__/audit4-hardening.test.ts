@@ -130,7 +130,9 @@ describe('Audit 4 Wave 5 — exports and locks', () => {
     const src = read('frontend/src/features/settings/components/SettingsTemplate.tsx');
     expect(src).toContain("key: 'invoice_items'");
     expect(src).toContain("key: 'contracts'");
-    expect(src).toContain('invoice_items: invoiceItems');
+    // Streamed export: tables are written in backup-key order via BlobParts.
+    expect(src).toContain("'invoice_items',");
+    expect(src).toContain('exportWorkspaceJsonParts');
   });
 
   it('only logs/emails when portal signing actually inserts', () => {
