@@ -35,15 +35,30 @@ function originAllowlist(): string[] {
   return [...new Set([...configured, ...appUrls].map(normalizeOrigin))];
 }
 
+/**
+ * Exact match, plus single-label wildcard entries like
+ * `https://*.ujrat.pages.dev` (preview/hash deploys). The wildcard prefix
+ * must include a scheme separator so a bare `*` can never allow everything.
+ */
+function isAllowlisted(origin: string): boolean {
+  return originAllowlist().some((entry) => {
+    if (entry.endsWith('*')) {
+      const prefix = entry.slice(0, -1);
+      return prefix.includes('://') && origin.startsWith(prefix);
+    }
+    return entry === origin;
+  });
+}
+
 /** True only for an allow-listed Origin. Empty/absent Origin is not allowed. */
 export function isOriginAllowed(originHeader: string): boolean {
   const origin = normalizeOrigin(originHeader);
-  return origin !== '' && originAllowlist().includes(origin);
+  return origin !== '' && isAllowlisted(origin);
 }
 
 export function getCorsHeaders(req: Request, extraHeaders = ''): Record<string, string> {
   const origin = normalizeOrigin(req.headers.get('origin') || '');
-  const allowOrigin = originAllowlist().includes(origin) ? origin : '';
+  const allowOrigin = origin !== '' && isAllowlisted(origin) ? origin : '';
 
   const allowHeaders = extraHeaders ? `${BASE_HEADERS}, ${extraHeaders}` : BASE_HEADERS;
 
