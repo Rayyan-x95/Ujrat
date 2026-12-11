@@ -50,7 +50,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       await LoggingService.reportClientError(this.props.workspaceId ?? null, error, {
         componentStack: (errorInfo.componentStack ?? '').slice(0, 800),
       });
-    })();
+    })().catch(() => { /* navigation aborted the import — nothing to report to */ });
   }
 
   handleCopyDetails = () => {

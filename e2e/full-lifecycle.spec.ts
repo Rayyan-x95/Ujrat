@@ -312,11 +312,24 @@ test.describe('Complete Freelancer Business Lifecycle', () => {
       /\/storage\/v1\/object\/sign\/deliverables\//.test(response.url()),
     ).catch(() => null);
     const filePopupPromise = page.waitForEvent('popup');
+    const downloadPromise = page.context().waitForEvent('download', { timeout: 20000 }).catch(() => null);
     await fileRow.getByRole('button', { name: 'Download', exact: true }).click();
-    const [filePopup, signedFileResponse] = await Promise.all([filePopupPromise, signedFileResponsePromise]);
-    await filePopup.waitForURL(/\/storage\/v1\/object\/sign\/deliverables\//, { timeout: 20000 });
+    const [filePopup, signedFileResponse, download] = await Promise.all([
+      filePopupPromise,
+      signedFileResponsePromise,
+      downloadPromise,
+    ]);
     if (signedFileResponse) expect(signedFileResponse.ok()).toBe(true);
-    await filePopup.close();
+    let navigated = false;
+    try {
+      await filePopup.waitForURL(/\/storage\/v1\/object\/sign\/deliverables\//, { timeout: 15000 });
+      navigated = true;
+    } catch { /* Firefox may handle the PDF as a download instead of navigating */ }
+    if (!navigated) {
+      expect(download, 'signed download should navigate or download').toBeTruthy();
+      if (download) expect(download.url()).toMatch(/\/storage\/v1\/object\/sign\/deliverables\//);
+    }
+    await filePopup.close().catch(() => { /* popup may already be gone on download */ });
 
     // The freelancer can remove a shared link from the client portal.
     await signInAsTestUser(page);

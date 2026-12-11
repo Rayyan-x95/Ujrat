@@ -31,6 +31,9 @@ test.describe('Authentication Flow', () => {
 
   test('should show validation error for short password on signup', async ({ page }) => {
     await page.goto('/signup');
+    // Wait for the client-rendered password toggle: fills before hydration
+    // hit a not-yet-wired form and silently no-op'd the submit handler.
+    await expect(page.getByRole('button', { name: 'Show password' })).toBeVisible();
     await page.fill('input[type="email"]', 'test@example.com');
     await page.locator('input[type="password"]').first().fill('123');
     await page.locator('input[type="password"]').last().fill('123');
@@ -40,6 +43,7 @@ test.describe('Authentication Flow', () => {
 
   test('should require accepting Terms and Privacy Policy on signup', async ({ page }) => {
     await page.goto('/signup');
+    await expect(page.getByRole('button', { name: 'Show password' })).toBeVisible();
     await page.fill('input[type="email"]', 'test@example.com');
     await page.locator('input[type="password"]').first().fill('ValidPassword123!');
     await page.locator('input[type="password"]').last().fill('ValidPassword123!');

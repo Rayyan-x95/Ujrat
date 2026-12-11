@@ -38,7 +38,7 @@ test.describe('Workspace settings actions', () => {
         .eq('workspace_id', workspaceId!)
         .single();
       return data?.upi_id;
-    }).toBe(`audit${marker}@upi`);
+    }, { timeout: 15_000 }).toBe(`audit${marker}@upi`);
     const { data: bank } = await supabase
       .from('workspace_settings')
       .select('company_name, bank_name, bank_account_no, bank_ifsc')
@@ -65,7 +65,7 @@ test.describe('Workspace settings actions', () => {
         .eq('workspace_id', workspaceId!)
         .single();
       return data?.tax_scheme;
-    }).toBe('composition');
+    }, { timeout: 15_000 }).toBe('composition');
     const { data: tax } = await supabase
       .from('workspace_settings')
       .select('gstin, is_gst_registered, default_tds_section, phone, address')

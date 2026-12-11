@@ -113,8 +113,9 @@ async function bootstrap() {
 
 void bootstrap().catch((err) => {
   // A chunk that vanished mid-deploy fails the public-page preload; reload
-  // once into the fresh index instead of leaving a blank page.
-  if (!reloadOnceForChunkError(err)) {
+  // once into the fresh index instead of leaving a blank page. Forced: this
+  // runs during initial load, before the grace window applies elsewhere.
+  if (!reloadOnceForChunkError(err, undefined, Date.now(), true)) {
     console.error('[bootstrap] failed to start', err);
   }
 });
