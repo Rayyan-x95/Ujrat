@@ -54,7 +54,7 @@ jobs:
       # (Settings → Secrets and variables → Actions → Variables); empty
       # values still build, they just leave auth routes unconfigured.
       - name: Build image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: backend/Dockerfile
