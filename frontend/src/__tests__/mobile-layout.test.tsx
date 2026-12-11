@@ -73,7 +73,7 @@ function cleanup(container: HTMLElement, root: ReturnType<typeof createRoot>) {
   document.body.style.overflow = '';
 }
 
-describe('MobileLayout 320px + drawer', () => {
+describe('MobileLayout 320px + account menu', () => {
   afterEach(() => {
     document.body.style.overflow = '';
   });
@@ -117,40 +117,44 @@ describe('MobileLayout 320px + drawer', () => {
     }
   });
 
-  it('drawer has role=dialog aria-modal, locks body, and closes on Escape', () => {
+  it('uses bottom dock without a duplicate sidebar drawer and opens account menu cleanly', () => {
+    const onViewChange = vi.fn();
     const { container, root } = render(
-      <MobileLayout currentView="dashboard" onViewChange={() => {}} workspaceId="ws" profileId="p">
+      <MobileLayout currentView="dashboard" onViewChange={onViewChange} workspaceId="ws" profileId="p">
         <div>hi</div>
       </MobileLayout>
     );
     try {
-      const openBtn = container.querySelector('button[aria-label="Open navigation menu"]') as HTMLButtonElement;
+      expect(container.querySelector('button[aria-label="Open navigation menu"]')).toBeNull();
+      const openBtn = container.querySelector('button[aria-label="Account and settings"]') as HTMLButtonElement;
       expect(openBtn).not.toBeNull();
       act(() => {
         openBtn.click();
       });
-      const dialog = container.querySelector('aside[role="dialog"]');
+      const dialog = container.querySelector('[role="dialog"]');
       expect(dialog).not.toBeNull();
       expect(dialog?.getAttribute('aria-modal')).toBe('true');
       expect(document.body.style.overflow).toBe('hidden');
+      const menuLabels = Array.from(dialog!.querySelectorAll('nav button span')).map(el => el.textContent);
+      expect(menuLabels).toEqual(['Settings', 'Feedback']);
       act(() => {
         window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       });
-      expect(container.querySelector('aside[role="dialog"]')).toBeNull();
+      expect(container.querySelector('[role="dialog"]')).toBeNull();
       expect(document.body.style.overflow).toBe('');
     } finally {
       cleanup(container, root);
     }
   });
 
-  it('no drawer lock when closed (baseline)', () => {
+  it('no account menu lock when closed (baseline)', () => {
     const { container, root } = render(
       <MobileLayout currentView="dashboard" onViewChange={() => {}} workspaceId="ws" profileId="p">
         <div>hi</div>
       </MobileLayout>
     );
     try {
-      expect(container.querySelector('aside[role="dialog"]')).toBeNull();
+      expect(container.querySelector('[role="dialog"]')).toBeNull();
       expect(document.body.style.overflow).toBe('');
       vi.spyOn(console, 'error').mockImplementation(() => {});
     } finally {

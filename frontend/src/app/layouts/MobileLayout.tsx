@@ -1,19 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
+import {
   LayoutDashboard,
-  Users, 
-  Briefcase, 
-  FileText, 
-  CreditCard, 
+  Users,
+  Briefcase,
+  FileText,
+  CreditCard,
   Settings,
   MessageSquareHeart,
-  Search, 
-  Menu, 
-  X, 
-  Plus, 
-  UserPlus, 
-  FolderPlus, 
-  FilePlus, 
+  Search,
+  X,
+  Plus,
+  UserPlus,
+  FolderPlus,
+  FilePlus,
   ChevronRight,
 } from 'lucide-react';
 import { lockBodyScroll } from '@/shared/lib/scrollLock';
@@ -37,6 +36,9 @@ export const MOBILE_NAV_ITEMS: MobileNavItem[] = [
   { id: 'settings',  name: 'Settings',  icon: Settings },
   { id: 'feedback',  name: 'Feedback',  icon: MessageSquareHeart },
 ];
+
+const PRIMARY_MOBILE_NAV_ITEMS = MOBILE_NAV_ITEMS.slice(0, 5);
+const SECONDARY_MOBILE_NAV_ITEMS = MOBILE_NAV_ITEMS.slice(5);
 
 export interface MobileLayoutProps {
   children: React.ReactNode;
@@ -64,13 +66,13 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   profileId,
   onQuickAction,
 }) => {
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [fabOpen, setFabOpen] = useState(false);
   const [fabHidden, setFabHidden] = useState(false);
   const lastScrollYRef = useRef(0);
   const fabRef = useRef<HTMLDivElement>(null);
-  const drawerRef = useRef<HTMLElement>(null);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
 
   // FAB hide-on-scroll: slide away when scrolling down past the dock, show on scroll up.
   useEffect(() => {
@@ -92,10 +94,10 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'Freelancer';
   const userEmail = user?.email || '';
 
-  // Close FAB on outside click or navigation
+  // Close FAB and account menu on navigation
   useEffect(() => {
     setFabOpen(false);
-    setDrawerOpen(false);
+    setAccountMenuOpen(false);
   }, [currentView]);
 
   // Close FAB speed dial on outside click or Escape
@@ -119,27 +121,27 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
     };
   }, [fabOpen]);
 
-  // Drawer Escape + body scroll lock (mirrors CommandPalette Escape handling)
+  // Account menu Escape + body scroll lock (mirrors CommandPalette Escape handling)
   useEffect(() => {
-    if (!drawerOpen) return;
+    if (!accountMenuOpen) return;
     const unlock = lockBodyScroll();
     const onKeyDown = (e: KeyboardEvent) => {
       const openModals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
-      if (openModals.length && openModals[openModals.length - 1] !== drawerRef.current) {
+      if (openModals.length && openModals[openModals.length - 1] !== accountMenuRef.current) {
         return;
       }
-      if (e.key === 'Escape') setDrawerOpen(false);
+      if (e.key === 'Escape') setAccountMenuOpen(false);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => {
       unlock();
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [drawerOpen]);
+  }, [accountMenuOpen]);
 
   const handleNavClick = (viewId: string) => {
     onViewChange(viewId);
-    setDrawerOpen(false);
+    setAccountMenuOpen(false);
   };
 
   const handleQuickAction = (action: 'client' | 'project' | 'invoice') => {
@@ -157,32 +159,22 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
     <div className="flex flex-col min-h-screen min-h-[100dvh] bg-background text-foreground select-none md:hidden">
       {/* ─── Mobile Header ─────────────────────────────────────────────────── */}
       <header className="sticky top-0 z-30 min-h-14 flex items-center justify-between px-4 bg-background/95 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top,0px)]">
-        {/* Left: Brand & Menu Trigger */}
+        {/* Left: Brand & Current View */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            onClick={() => setDrawerOpen(true)}
-            className="flex h-11 w-11 items-center justify-center -ml-1.5 rounded-lg hover:bg-surface text-muted-foreground active:scale-95 transition-transform cursor-pointer"
-            aria-label="Open navigation menu"
-          >
-            <Menu className="h-5.5 w-5.5 text-foreground" />
-          </button>
-
-          <div className="flex items-center gap-2 min-w-0">
-            <UjratLogo size={24} />
-            <div className="min-w-0">
-              <h1 className="text-[14px] font-display font-semibold text-foreground m-0 truncate leading-tight">
-                {pageTitle}
-              </h1>
-              {breadcrumbs.length > 0 && (
-                <p className="text-[10px] text-muted-foreground m-0 truncate font-medium">
-                  {breadcrumbs.join(' / ')}
-                </p>
-              )}
-            </div>
+          <UjratLogo size={24} />
+          <div className="min-w-0">
+            <h1 className="text-[14px] font-display font-semibold text-foreground m-0 truncate leading-tight">
+              {pageTitle}
+            </h1>
+            {breadcrumbs.length > 0 && (
+              <p className="text-[10px] text-muted-foreground m-0 truncate font-medium">
+                {breadcrumbs.join(' / ')}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Right: Quick Tools */}
+        {/* Right: Quick Tools & Account Menu (Settings / Feedback) */}
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
@@ -192,6 +184,18 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             title="Search"
           >
             <Search className="h-4.5 w-4.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setAccountMenuOpen(true)}
+            aria-expanded={accountMenuOpen}
+            aria-haspopup="dialog"
+            aria-label="Account and settings"
+            className={`flex h-11 w-11 items-center justify-center rounded-lg hover:bg-surface active:scale-95 transition-transform cursor-pointer ${
+              currentView === 'settings' || currentView === 'feedback' ? 'ring-2 ring-primary/40 bg-primary-subtle' : ''
+            }`}
+          >
+            <Avatar name={userName} size="sm" />
           </button>
         </div>
       </header>
@@ -256,7 +260,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         className="fixed bottom-0 inset-x-0 min-h-16 bg-background/92 backdrop-blur-md border-t border-border z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom,0px)]"
         aria-label="Mobile Bottom Navigation"
       >
-        {MOBILE_NAV_ITEMS.slice(0, 5).map(item => {
+        {PRIMARY_MOBILE_NAV_ITEMS.map(item => {
           const Icon = item.icon;
           const isActive = currentView === item.id || (item.id === 'projects' && currentView === 'project-details');
           return (
@@ -287,81 +291,74 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
         })}
       </nav>
 
-      {/* ─── Mobile Navigation Drawer ───────────────────────────────────────── */}
-      {drawerOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          {/* Backdrop */}
+      {/* ─── Account & Secondary Workspace Menu ─────────────────────────────── */}
+      {accountMenuOpen && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
           <button
             type="button"
             tabIndex={-1}
-            aria-label="Close navigation drawer"
+            aria-label="Close account menu"
             className="fixed inset-0 bg-overlay/60 backdrop-blur-xs transition-opacity animate-fade-in cursor-default"
-            onClick={() => setDrawerOpen(false)}
+            onClick={() => setAccountMenuOpen(false)}
           />
 
-          {/* Drawer Body */}
-          <aside ref={drawerRef} role="dialog" aria-modal="true" aria-label="Navigation drawer" className="relative flex w-72 max-w-[85vw] flex-col bg-[#1947d8] text-white border-r border-white/15 shadow-xl animate-slide-up z-10">
-            {/* Drawer Header */}
-            <div className="flex h-14 items-center justify-between px-4 border-b border-white/15 shrink-0">
-              <UjratLogo size={26} showText forceDark />
+          <div
+            ref={accountMenuRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Account and workspace menu"
+            className="relative z-10 w-full rounded-t-2xl border-t border-border bg-card text-foreground shadow-xl animate-slide-up pb-[env(safe-area-inset-bottom,0px)]"
+          >
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-border-subtle">
+              <div className="flex items-center gap-3 min-w-0">
+                <Avatar name={userName} size="md" />
+                <div className="min-w-0">
+                  <p className="text-[13px] font-semibold text-foreground truncate m-0 leading-tight">
+                    {userName}
+                  </p>
+                  {userEmail && (
+                    <p className="text-[11px] font-mono text-muted-foreground truncate m-0 leading-tight mt-0.5">
+                      {userEmail}
+                    </p>
+                  )}
+                </div>
+              </div>
               <button
-                onClick={() => setDrawerOpen(false)}
-                className="p-1.5 rounded-lg hover:bg-white/10 text-white/75 hover:text-white cursor-pointer"
-                aria-label="Close navigation"
+                type="button"
+                onClick={() => setAccountMenuOpen(false)}
+                className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-surface text-muted-foreground hover:text-foreground cursor-pointer"
+                aria-label="Close account menu"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            {/* Workspace & Navigation Links */}
-            <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-              <div>
-                <p className="px-3 text-[11px] font-semibold text-white/75 mb-2">
-                  Navigation
-                </p>
-                <nav className="space-y-1">
-                  {MOBILE_NAV_ITEMS.map(item => {
-                    const Icon = item.icon;
-                    const isActive = currentView === item.id || (item.id === 'projects' && currentView === 'project-details');
-                    return (
-                      <button
-                        key={item.id}
-                        onClick={() => handleNavClick(item.id)}
-                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-[13px] font-medium transition cursor-pointer ${
-                          isActive
-                            ? 'bg-white text-[#1947d8] font-semibold'
-                            : 'text-white/80 hover:bg-white/10 hover:text-white'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <Icon className={`h-4.5 w-4.5 ${isActive ? 'text-[#1947d8]' : 'text-white/65'}`} />
-                          <span>{item.name}</span>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-white/45" />
-                      </button>
-                    );
-                  })}
-                </nav>
-              </div>
-            </div>
-
-            {/* Profile Footer */}
-            <div className="p-4 border-t border-white/15 bg-[#143bb7] shrink-0 space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <Avatar name={userName} size="md" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-semibold text-white truncate m-0 leading-tight">
-                      {userName}
-                    </p>
-                    <p className="text-[11px] font-mono text-white/75 truncate m-0 leading-tight mt-0.5">
-                      {userEmail}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </aside>
+            <nav className="p-2 space-y-1" aria-label="Account and settings navigation">
+              {SECONDARY_MOBILE_NAV_ITEMS.map(item => {
+                const Icon = item.icon;
+                const isActive = currentView === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleNavClick(item.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`flex w-full min-h-[44px] items-center justify-between rounded-xl px-3 py-2.5 text-[13px] font-medium transition cursor-pointer ${
+                      isActive
+                        ? 'bg-primary-subtle text-primary font-semibold'
+                        : 'text-foreground hover:bg-surface'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Icon className={`h-4.5 w-4.5 ${isActive ? 'text-primary' : 'text-muted-foreground'}`} />
+                      <span>{item.name}</span>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
         </div>
       )}
 
