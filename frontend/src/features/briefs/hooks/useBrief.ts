@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { BriefService } from '@/features/briefs';
+import { unwrapResult } from '@/shared/utils/result';
 
 export function useBrief(workspaceId: string, projectId: string, profileId: string) {
   const queryClient = useQueryClient();
@@ -8,8 +9,7 @@ export function useBrief(workspaceId: string, projectId: string, profileId: stri
     queryKey: ['brief', workspaceId, projectId],
     queryFn: async () => {
       const res = await BriefService.getBrief(workspaceId, projectId);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!workspaceId && !!projectId,
   });
@@ -23,8 +23,7 @@ export function useBrief(workspaceId: string, projectId: string, profileId: stri
       references?: string;
     }) => {
       const res = await BriefService.saveBrief(workspaceId, profileId, projectId, data);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['brief', workspaceId, projectId] });

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { PaymentService } from '@/features/payments/services/PaymentService';
 import { track } from '@/shared/lib/analytics';
+import { unwrapResult } from '@/shared/utils/result';
 
 interface UseConfirmPaymentOptions {
   addToast: (type: 'success' | 'info' | 'warning' | 'error', message: string, desc?: string) => void;
@@ -20,8 +21,7 @@ export function useConfirmPayment(workspaceId: string, profileId: string, option
       const pending = payments.find(p => p.status === 'pending' || p.status === 'pending_verification');
       if (!pending) throw new Error('No payment awaiting verification on this invoice.');
       const res = await PaymentService.verifyPayment(workspaceId, profileId, pending.id, 'completed');
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       track('payment_received', profileId);

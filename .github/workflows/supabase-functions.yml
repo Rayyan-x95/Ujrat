@@ -1,15 +1,23 @@
-name: Deploy Edge Functions (manual)
+name: Deploy Edge Functions
 
-# Manual redeploy of the Supabase edge functions from this repo.
+# Deploys Supabase edge functions (and, on migration pushes, applies pending
+# migrations) from this repo, so production never lags the frontend deploy.
 # Prerequisite: repo secret SUPABASE_ACCESS_TOKEN (personal access token).
+# DB push additionally needs SUPABASE_DB_PASSWORD (project DB password);
+# without it the migration step warns loudly instead of failing silently.
 # Frontend production deploys run on Cloudflare Pages (see
-# cloudflare-pages.yml); this workflow only covers the functions under
-# backend/supabase/functions.
+# cloudflare-pages.yml); this workflow only covers backend/supabase.
 
 permissions:
   contents: read
 
 on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'backend/supabase/functions/**'
+      - 'backend/supabase/migrations/**'
+      - '.github/workflows/supabase-functions.yml'
   workflow_dispatch:
     inputs:
       target:
@@ -25,13 +33,27 @@ on:
           - stripe-checkout
           - stripe-webhook
 
+# Never run two deploys against the same ref at once; let queued ones finish.
+concurrency:
+  group: supabase-functions-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      HAS_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Guard manual dispatches to production branches
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/master' && github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Edge functions have no preview environment — dispatch from master/main only."
+          exit 1
 
       - name: Check access token
         shell: bash
@@ -41,19 +63,77 @@ jobs:
             exit 1
           fi
 
-      - name: Link project and deploy
+      - name: Detect changed areas
+        id: areas
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "functions=true" >> "$GITHUB_OUTPUT"
+            echo "migrations=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "${{ github.event.before }}" "${{ github.sha }}")
+          if echo "$changed" | grep -q '^backend/supabase/functions/'; then
+            echo "functions=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "functions=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$changed" | grep -q '^backend/supabase/migrations/'; then
+            echo "migrations=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "migrations=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate security invariants
+        run: node backend/scripts/validate-security.mjs
+
+      - name: Edge function typecheck (Deno)
+        run: |
+          for f in backend/supabase/functions/*/index.ts; do
+            npx -y deno@2 check "$f"
+          done
+
+      - name: Resolve function list
+        id: funcs
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.target }}" != "all" ]; then
+            echo "list=${{ inputs.target }}" >> "$GITHUB_OUTPUT"
+          else
+            # Derive from the directory so a new function is never silently skipped.
+            list=$(find backend/supabase/functions -mindepth 1 -maxdepth 1 -type d ! -name '_*' -printf '%f\n' | sort | tr '\n' ' ')
+            echo "list=$list" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Link project and deploy functions
+        if: steps.areas.outputs.functions == 'true'
         shell: bash
         working-directory: backend
         run: |
           set -e
           npx -y supabase@3.0.0 link --project-ref ipibagojxiwunazkfkdx
-          case "${{ inputs.target }}" in
-            all)
-              for f in analytics-event create-signed-url payment-webhook send-invoice-email stripe-checkout stripe-webhook; do
-                npx -y supabase@3.0.0 functions deploy "$f" --no-verify-jwt --yes
-              done
-              ;;
-            *)
-              npx -y supabase@3.0.0 functions deploy "${{ inputs.target }}" --no-verify-jwt --yes
-              ;;
-          esac
+          for f in ${{ steps.funcs.outputs.list }}; do
+            # config.toml sets verify_jwt=false for every function (auth is
+            # in-function); keep the flag so CLI defaults can't drift it.
+            npx -y supabase@3.0.0 functions deploy "$f" --no-verify-jwt --yes
+          done
+
+      - name: Apply pending migrations
+        if: steps.areas.outputs.migrations == 'true' && env.HAS_DB_PASSWORD == 'true'
+        shell: bash
+        working-directory: backend
+        env:
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -e
+          npx -y supabase@3.0.0 link --project-ref ipibagojxiwunazkfkdx
+          npx -y supabase@3.0.0 db push --yes
+
+      - name: Migrations changed but DB password not set
+        if: steps.areas.outputs.migrations == 'true' && env.HAS_DB_PASSWORD != 'true'
+        run: |
+          echo "::warning::Migration files changed but SUPABASE_DB_PASSWORD secret is not set — migrations were NOT applied. Apply manually (Supabase MCP apply_migration or supabase db push) or set the secret."

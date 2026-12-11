@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ClientService } from '@/features/clients';
 import type { Client, QueryOptions } from '@/shared/types';
+import { unwrapResult } from '@/shared/utils/result';
 
 export function useClients(workspaceId: string, profileId: string, options: QueryOptions = {}) {
   const queryClient = useQueryClient();
@@ -12,8 +13,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
       // with an exact count, so the table never holds more than a page.
       // Pickers that need every row pass { pageSize: 1000 }.
       const res = await ClientService.listClients(workspaceId, { page: 1, pageSize: 25, ...options });
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!workspaceId && options.enabled !== false,
   });
@@ -21,8 +21,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
   const addClientMutation = useMutation({
     mutationFn: async (clientData: Omit<Client, 'id' | 'workspace_id' | 'created_at' | 'updated_at' | 'deleted_at'>) => {
       const res = await ClientService.addClient(workspaceId, profileId, clientData);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });
@@ -32,8 +31,7 @@ export function useClients(workspaceId: string, profileId: string, options: Quer
   const editClientMutation = useMutation({
     mutationFn: async ({ id, ...clientData }: { id: string } & Partial<Client>) => {
       const res = await ClientService.editClient(workspaceId, profileId, id, clientData);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['clients', workspaceId] });

@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { FeedbackService, type SubmitFeedbackInput } from '../services/FeedbackService';
+import { unwrapResult } from '@/shared/utils/result';
 
 export function useFeedback(workspaceId: string, profileId: string) {
   const queryClient = useQueryClient();
@@ -8,8 +9,7 @@ export function useFeedback(workspaceId: string, profileId: string) {
     queryKey: ['feedback', workspaceId, profileId],
     queryFn: async () => {
       const res = await FeedbackService.listFeedback(workspaceId, profileId);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!workspaceId && !!profileId,
   });
@@ -17,8 +17,7 @@ export function useFeedback(workspaceId: string, profileId: string) {
   const submitMutation = useMutation({
     mutationFn: async (input: SubmitFeedbackInput) => {
       const res = await FeedbackService.submitFeedback(workspaceId, profileId, input);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['feedback', workspaceId, profileId] });

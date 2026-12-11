@@ -6,17 +6,13 @@ import { ContractService } from '@/features/contracts';
 import { DeliverableService } from '@/features/deliverables';
 import { InvoiceService } from '@/features/invoices/services/InvoiceService';
 import { StorageService } from '@/features/settings/services/StorageService';
+import { unwrapResult } from '@/shared/utils/result';
 
 interface UseProjectDetailsOptions {
   workspaceId: string;
   profileId: string;
   projectId: string;
   addToast: (type: 'success' | 'info' | 'warning' | 'error', message: string, desc?: string) => void;
-}
-
-function unwrapResult<T>(result: { success: true; data: T } | { success: false; error: Error }): T {
-  if (!result.success) throw result.error;
-  return result.data;
 }
 
 export function useProjectDetails({
@@ -150,8 +146,8 @@ export function useProjectDetails({
   });
 
   const addDeliverableLink = useMutation({
-    mutationFn: (data: { name: string; linkUrl: string }) =>
-      DeliverableService.addDeliverableLink(workspaceId, profileId, projectId, data.name, data.linkUrl),
+    mutationFn: async (data: { name: string; linkUrl: string }) =>
+      unwrapResult(await DeliverableService.addDeliverableLink(workspaceId, profileId, projectId, data.name, data.linkUrl)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
       addToast('success', 'Link Added', 'External link saved as deliverable');
@@ -160,8 +156,8 @@ export function useProjectDetails({
   });
 
   const removeDeliverable = useMutation({
-    mutationFn: (id: string) =>
-      DeliverableService.removeDeliverable(workspaceId, profileId, id),
+    mutationFn: async (id: string) =>
+      unwrapResult(await DeliverableService.removeDeliverable(workspaceId, profileId, id)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['deliverables', workspaceId, projectId] });
       addToast('success', 'Deliverable Removed', 'File removed from the project');
@@ -210,7 +206,7 @@ export function useProjectDetails({
 
   // Status change mutation
   const changeStatus = useMutation({
-    mutationFn: (status: string) => ProjectService.updateProjectStatus(workspaceId, profileId, projectId, status as any),
+    mutationFn: async (status: string) => unwrapResult(await ProjectService.updateProjectStatus(workspaceId, profileId, projectId, status as any)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
       void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });

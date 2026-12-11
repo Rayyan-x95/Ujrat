@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { PortalService } from '@/features/portal';
+import { unwrapResult } from '@/shared/utils/result';
 
 export function useClientPortal(portalToken: string) {
   const queryClient = useQueryClient();
@@ -8,8 +9,7 @@ export function useClientPortal(portalToken: string) {
     queryKey: ['portalData', portalToken],
     queryFn: async () => {
       const res = await PortalService.getPortalData(portalToken);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!portalToken,
   });
@@ -83,14 +83,12 @@ export function useClientPortal(portalToken: string) {
 
   const downloadDeliverable = async (fileUrl: string) => {
     const res = await PortalService.getSignedDownloadUrl(portalToken, fileUrl);
-    if (res.success === false) throw res.error;
-    return res.data;
+    return unwrapResult(res);
   };
 
   const startCardPayment = async (invoiceId: string) => {
     const res = await PortalService.startStripeCheckout(portalToken, invoiceId);
-    if (res.success === false) throw res.error;
-    return res.data;
+    return unwrapResult(res);
   };
 
   return {

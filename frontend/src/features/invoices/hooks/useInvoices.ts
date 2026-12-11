@@ -5,6 +5,7 @@ import { PaymentRepository } from '@/features/payments/repositories/PaymentRepos
 import { ProjectService } from '@/features/projects/services/ProjectService';
 import type { InvoiceItem, InvoiceWithItems, PaginatedResult } from '@/shared/types';
 import { track } from '@/shared/lib/analytics';
+import { unwrapResult } from '@/shared/utils/result';
 
 export function useInvoices(
   workspaceId: string,
@@ -30,8 +31,7 @@ export function useInvoices(
         ...(search ? { search } : {}),
         ...(sortBy ? { sortBy, sortOrder } : {}),
       });
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!workspaceId,
     // Invoice state can be changed from the unauthenticated client portal or
@@ -44,8 +44,7 @@ export function useInvoices(
     queryKey: ['invoices', workspaceId, 'metrics'],
     queryFn: async () => {
       const res = await InvoiceService.getMetrics(workspaceId);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!workspaceId,
   });
@@ -63,8 +62,7 @@ export function useInvoices(
     }) => {
       const { project_id, ...rest } = invoiceData;
       const res = await InvoiceService.createInvoice(workspaceId, profileId, project_id, rest);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       track('invoice_created', profileId);
@@ -77,8 +75,7 @@ export function useInvoices(
   const issueInvoiceMutation = useMutation({
     mutationFn: async (invoiceId: string) => {
       const res = await InvoiceService.updateInvoiceStatus(workspaceId, profileId, invoiceId, 'sent');
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       track('invoice_sent', profileId);
@@ -91,8 +88,7 @@ export function useInvoices(
   const payInvoiceMutation = useMutation({
     mutationFn: async (invoiceId: string) => {
       const res = await InvoiceService.markInvoicePaid(workspaceId, profileId, invoiceId);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       track('payment_received', profileId);
@@ -112,8 +108,7 @@ export function useInvoices(
       items: { description: string; quantity: number; rate: number; gst_rate: number; hsn_code?: string | null }[];
     }) => {
       const res = await InvoiceService.editInvoiceDraft(workspaceId, profileId, invoiceId, invoiceData);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
@@ -140,8 +135,7 @@ export function useInvoices(
       const pending = payments.find(p => p.status === 'pending' || p.status === 'pending_verification');
       if (!pending) throw new Error('No payment awaiting verification on this invoice.');
       const res = await PaymentService.verifyPayment(workspaceId, profileId, pending.id, 'failed', reason);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
@@ -159,8 +153,7 @@ export function useInvoices(
       const pending = payments.find(p => p.status === 'pending' || p.status === 'pending_verification');
       if (!pending) throw new Error('No payment awaiting verification on this invoice.');
       const res = await PaymentService.verifyPayment(workspaceId, profileId, pending.id, 'completed');
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       track('payment_received', profileId);
@@ -173,8 +166,7 @@ export function useInvoices(
 
   const getInvoiceDetails = async (invoiceId: string) => {
     const res = await InvoiceService.getInvoiceDetails(workspaceId, invoiceId);
-    if (res.success === false) throw res.error;
-    return res.data;
+    return unwrapResult(res);
   };
 
   // Templates go through the hook, not services directly (layering).

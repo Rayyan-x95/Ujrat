@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ProjectService } from '../services/ProjectService';
 import type { Project, QueryOptions } from '@/shared/types';
+import { unwrapResult } from '@/shared/utils/result';
 
 export function useProjects(workspaceId: string, profileId: string, options: QueryOptions = {}) {
   const queryClient = useQueryClient();
@@ -12,8 +13,7 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
       // with an exact count, so the table never holds more than a page.
       // Pickers that need every row pass { pageSize: 1000 }.
       const res = await ProjectService.listProjects(workspaceId, { page: 1, pageSize: 25, ...options });
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!workspaceId && options.enabled !== false,
   });
@@ -21,8 +21,7 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
   const addProjectMutation = useMutation({
     mutationFn: async (projectData: Omit<Project, 'id' | 'workspace_id' | 'portal_token' | 'portal_token_hash' | 'deliverables' | 'created_at' | 'updated_at' | 'deleted_at'>) => {
       const res = await ProjectService.addProject(workspaceId, profileId, projectData);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
@@ -33,8 +32,7 @@ export function useProjects(workspaceId: string, profileId: string, options: Que
   const editProjectMutation = useMutation({
     mutationFn: async ({ id, ...projectData }: { id: string } & Partial<Project>) => {
       const res = await ProjectService.editProject(workspaceId, profileId, id, projectData);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });

@@ -3,6 +3,7 @@ import { WorkspaceService } from '@/features/workspace';
 import { AuthService } from '@/features/auth';
 import type { WorkspaceSettings, Profile } from '@/shared/types';
 import { WorkspaceSettingsSchema, ProfileSchema } from '@/shared/validation/schemas';
+import { unwrapResult } from '@/shared/utils/result';
 
 export function useWorkspaceSettings(workspaceId: string, profileId: string) {
   const queryClient = useQueryClient();
@@ -11,8 +12,7 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
     queryKey: ['workspaceSettings', workspaceId],
     queryFn: async () => {
       const res = await WorkspaceService.getSettings(workspaceId);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!workspaceId,
     staleTime: 5 * 60_000,
@@ -23,8 +23,7 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
     queryKey: ['profile', profileId],
     queryFn: async () => {
       const res = await AuthService.getProfile(profileId);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     enabled: !!profileId,
   });
@@ -35,8 +34,7 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
       WorkspaceSettingsSchema.parse(settingsData);
       
       const res = await WorkspaceService.updateSettings(workspaceId, settingsData, profileId);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['workspaceSettings', workspaceId] });
@@ -50,8 +48,7 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
       ProfileSchema.partial().parse(profileData);
 
       const res = await AuthService.updateProfile(profileId, profileData);
-      if (res.success === false) throw res.error;
-      return res.data;
+      return unwrapResult(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['profile', profileId] });
