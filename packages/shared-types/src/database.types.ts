@@ -1324,6 +1324,25 @@ export type Database = {
           },
         ]
       }
+      portal_bundle_throttle: {
+        Row: {
+          hits: number
+          project_id: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          hits?: number
+          project_id: string
+          window_start?: string
+        }
+        Update: {
+          hits?: number
+          project_id?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
