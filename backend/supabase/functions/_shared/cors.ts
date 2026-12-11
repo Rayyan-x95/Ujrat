@@ -37,16 +37,20 @@ function originAllowlist(): string[] {
 
 /**
  * Exact match, plus single-label wildcard entries like
- * `https://*.ujrat.pages.dev` (preview/hash deploys). The wildcard prefix
- * must include a scheme separator so a bare `*` can never allow everything.
+ * `https://*.ujrat.pages.dev` (preview/hash deploys). The `*` spans exactly
+ * one host label and the entry must contain a scheme separator, so a bare
+ * `*` can never allow everything.
  */
 function isAllowlisted(origin: string): boolean {
   return originAllowlist().some((entry) => {
-    if (entry.endsWith('*')) {
-      const prefix = entry.slice(0, -1);
-      return prefix.includes('://') && origin.startsWith(prefix);
-    }
-    return entry === origin;
+    const star = entry.indexOf('*');
+    if (star === -1) return entry === origin;
+    const prefix = entry.slice(0, star);
+    const suffix = entry.slice(star + 1);
+    if (!prefix.includes('://')) return false;
+    if (!origin.startsWith(prefix) || !origin.endsWith(suffix)) return false;
+    const middle = origin.slice(prefix.length, origin.length - suffix.length);
+    return middle.length > 0 && !middle.includes('/');
   });
 }
 
