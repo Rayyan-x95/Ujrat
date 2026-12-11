@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ujrat-v8';
+const CACHE_NAME = 'ujrat-v9';
 const PRECACHE_ASSETS = [
   '/',
   '/offline.html',
@@ -40,15 +40,14 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Exclude Supabase, Google Fonts, and non-GET requests from caching.
-  // Cross-origin font CSS must bypass the SW: the page CSP `connect-src`
-  // governs fetch() inside the worker, and a cache-first put() of an
-  // opaque/CSP-blocked response breaks the stylesheet load.
+  // Bypass non-GET requests, all cross-origin requests (e.g. Cloudflare
+  // Turnstile, Supabase, Google Fonts), and backend API paths. Fetch() inside
+  // the SW is governed by CSP `connect-src` rather than `script-src` /
+  // `frame-src`, so intercepting third-party scripts such as
+  // challenges.cloudflare.com/turnstile breaks their load with ERR_FAILED.
   if (
     request.method !== 'GET' ||
-    url.hostname.includes('supabase.co') ||
-    url.hostname.includes('fonts.googleapis.com') ||
-    url.hostname.includes('fonts.gstatic.com') ||
+    url.origin !== self.location.origin ||
     url.pathname.startsWith('/functions/v1') ||
     url.pathname.startsWith('/rest/v1') ||
     url.pathname.startsWith('/auth/v1')
