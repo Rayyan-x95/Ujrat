@@ -50,7 +50,7 @@ RUN npm run build
 # Static prerendered dist only; no Node, no source, no dev dependencies.
 # Standard nginx image pattern: master process root, workers run as the
 # unprivileged `nginx` user (main nginx.conf `user` directive).
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.29-alpine AS runtime
 COPY backend/docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY backend/docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/frontend/dist /usr/share/nginx/html
