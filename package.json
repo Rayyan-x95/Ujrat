@@ -28,9 +28,9 @@
     "preview": "npm run preview --workspace=@ujrat/frontend"
   },
   "devDependencies": {
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "^1.65.2",
     "dotenv": "^16.0.0",
-    "oxlint": "^1.69.0",
+    "oxlint": "^1.97.0",
     "typescript": "~6.0.2"
   },
   "overrides": {
