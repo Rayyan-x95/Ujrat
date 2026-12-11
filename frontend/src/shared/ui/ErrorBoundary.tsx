@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from './Button';
+import { reloadOnceForChunkError } from '@/shared/utils/chunkReload';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -22,6 +23,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    // Stale-chunk failures (tab open across a deploy) recover by reloading
+    // into the fresh index instead of stranding the user on this fallback.
+    if (reloadOnceForChunkError(error)) {
+      return { hasError: true, error, showDetails: false };
+    }
     return { hasError: true, error, showDetails: false };
   }
 

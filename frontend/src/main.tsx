@@ -4,6 +4,7 @@ import '@/app/styles/index.css'
 import App, { type PreloadedPublicPages } from '@/app/router/App.tsx'
 import { APP_ROUTE } from '@/app/config/routes'
 import { initPosthog } from '@/shared/lib/posthog'
+import { reloadOnceForChunkError } from '@/shared/utils/chunkReload'
 
 // Error tracking: lazy chunk, only when a DSN is configured — builds without
 // one pay nothing and never break on SDK load failure.
@@ -110,7 +111,22 @@ async function bootstrap() {
   }
 }
 
-void bootstrap();
+void bootstrap().catch((err) => {
+  // A chunk that vanished mid-deploy fails the public-page preload; reload
+  // once into the fresh index instead of leaving a blank page.
+  if (!reloadOnceForChunkError(err)) {
+    console.error('[bootstrap] failed to start', err);
+  }
+});
+
+// Vite fires this when a preloaded dep chunk fails (also a stale-deploy
+// symptom); recover the same way as bootstrap chunk failures.
+window.addEventListener('vite:preloadError', (event) => {
+  const err = (event as unknown as { payload?: unknown }).payload;
+  if (reloadOnceForChunkError(err instanceof Error ? err : new Error(String(err ?? 'chunk preload failed')))) {
+    event.preventDefault();
+  }
+});
 
 // Register the PWA service worker after first paint (production only —
 // in dev it serves stale chunks and invites cache debugging sessions).
