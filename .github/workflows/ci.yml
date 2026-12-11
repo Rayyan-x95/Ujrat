@@ -19,7 +19,7 @@ jobs:
       # Secrets cannot be read in step `if:` directly; gate via env instead.
       HAS_SUPABASE_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Full history for the secret scan below.
           fetch-depth: 0
