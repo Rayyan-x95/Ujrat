@@ -47,11 +47,23 @@ async function loadUrls() {
   return extractSitemapUrls(await res.text());
 }
 
+async function waitForIndexNowKey(): Promise<boolean> {
+  // The key file is checked seconds after `wrangler pages deploy` — the new
+  // deployment (and CDN propagation) may lag. Retry for ~2 minutes total
+  // instead of silently skipping the submission.
+  for (let attempt = 1; attempt <= 12; attempt++) {
+    try {
+      const res = await fetch(keyLocation);
+      if (res.ok && (await res.text()).trim() === indexNowKey) return true;
+    } catch { /* network blip — retry */ }
+    if (attempt < 12) await new Promise((r) => setTimeout(r, 10_000));
+  }
+  return false;
+}
+
 async function submitIndexNow(urlList) {
-  const keyCheck = await fetch(keyLocation);
-  const keyBody = keyCheck.ok ? (await keyCheck.text()).trim() : '';
-  if (!keyCheck.ok || keyBody !== indexNowKey) {
-    const reason = `IndexNow key file ${keyLocation} returned HTTP ${keyCheck.status} (deploy latest build first)`;
+  if (!(await waitForIndexNowKey())) {
+    const reason = `IndexNow key file ${keyLocation} not serving the key after retries (deploy latest build first)`;
     if (STRICT) throw new Error(reason);
     console.warn(`[seo:submit] SKIP IndexNow: ${reason}`);
     return;

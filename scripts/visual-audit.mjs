@@ -10,70 +10,18 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { createStaticServer } from './static-server.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '../frontend/dist');
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ujrat-ui-audit-'));
 const realRoot = fs.realpathSync(root);
 
-const mime = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
-  '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
-  '.json': 'application/json', '.txt': 'text/plain', '.xml': 'application/xml',
-};
 const APP_ROUTE = /^\/(?:dashboard|clients|projects|invoices|payments|settings|feedback|login|signup|forgot|reset|portal|waitlist)(?:\/|$)/;
 
-const isInsideRoot = (candidate) => {
-  const relative = path.relative(realRoot, candidate);
-  return relative === '' || (!path.isAbsolute(relative) && relative !== '..' && !relative.startsWith(`..${path.sep}`));
-};
-
-const server = http.createServer((req, res) => {
-  let urlPath;
-  try {
-    urlPath = decodeURIComponent(new URL(req.url || '/', 'file:///').pathname);
-  } catch {
-    res.writeHead(400).end('Bad request');
-    return;
-  }
-
-  const requestedFile = path.resolve(realRoot, `.${urlPath}`);
-  if (!isInsideRoot(requestedFile)) {
-    res.writeHead(404).end('Not found');
-    return;
-  }
-
-  let file = requestedFile;
-  if (fs.existsSync(file)) {
-    file = fs.realpathSync(file);
-    if (!isInsideRoot(file)) {
-      res.writeHead(404).end('Not found');
-      return;
-    }
-  }
-  let status = 200;
-  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-  if (!fs.existsSync(file)) {
-    if (APP_ROUTE.test(urlPath)) file = path.join(realRoot, 'app.html');
-    else { file = path.join(realRoot, '404.html'); status = 404; }
-  }
-  if (!fs.existsSync(file)) {
-    res.writeHead(404).end('Not found');
-    return;
-  }
-  try {
-    file = fs.realpathSync(file);
-  } catch {
-    res.writeHead(404).end('Not found');
-    return;
-  }
-  if (!isInsideRoot(file)) {
-    res.writeHead(404).end('Not found');
-    return;
-  }
-  res.writeHead(status, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' });
-  fs.createReadStream(file).pipe(res);
+const server = createStaticServer({
+  root,
+  isAppRoute: (urlPath) => APP_ROUTE.test(urlPath),
 });
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;

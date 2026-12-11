@@ -8,6 +8,7 @@ on:
       - .dockerignore
       - backend/docker/**
       - backend/docker-compose.yml
+      - backend/supabase/functions/_shared/**
       - frontend/**
       - packages/**
       - scripts/**
@@ -21,6 +22,7 @@ on:
       - .dockerignore
       - backend/docker/**
       - backend/docker-compose.yml
+      - backend/supabase/functions/_shared/**
       - frontend/**
       - packages/**
       - scripts/**
@@ -68,6 +70,8 @@ jobs:
             VITE_SENTRY_RELEASE=${{ github.sha }}
             VITE_STRIPE_ENABLED=${{ vars.VITE_STRIPE_ENABLED }}
             VITE_CAPTCHA_SITE_KEY=${{ vars.VITE_CAPTCHA_SITE_KEY }}
+            VITE_GOOGLE_SITE_VERIFICATION=${{ vars.VITE_GOOGLE_SITE_VERIFICATION }}
+            VITE_BING_SITE_VERIFICATION=${{ vars.VITE_BING_SITE_VERIFICATION }}
 
       - name: Smoke test container
         shell: bash
@@ -75,6 +79,7 @@ jobs:
           set -e
           docker run -d --name ujrat -p 8080:80 ujrat:ci
           cleanup() { docker logs ujrat || true; docker rm -f ujrat || true; }
+          trap cleanup EXIT
           # nginx can reset connections while the entrypoint finishes setup;
           # retry each check instead of failing on the first reset.
           fetch_retry() {
@@ -84,12 +89,23 @@ jobs:
             done
             return 1
           }
+          status_retry() {
+            for i in $(seq 1 15); do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "$1" || true)
+              if [ "$code" = "$2" ]; then return 0; fi
+              sleep 1
+            done
+            echo "expected HTTP $2 from $1, last got ${code:-none}" >&2
+            return 1
+          }
           fetch_retry http://127.0.0.1:8080/ /tmp/home.html
           fetch_retry http://127.0.0.1:8080/pricing /tmp/pricing.html
           grep -q "Free Pricing" /tmp/pricing.html
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/login)" = "200"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/no-such-page)" = "404"
-          cleanup
+          status_retry http://127.0.0.1:8080/login 200
+          status_retry http://127.0.0.1:8080/no-such-page 404
+          # Header parity with Cloudflare _headers (see headers-parity.test.ts).
+          curl -fsS -D - http://127.0.0.1:8080/portal/test -o /dev/null | grep -qi 'x-robots-tag: noindex'
+          curl -fsS -D - http://127.0.0.1:8080/sw.js -o /dev/null | grep -qi 'cache-control: public, max-age=0, must-revalidate'
 
       # Publish only from master/main pushes when both VITE_SUPABASE_URL and an
       # explicit CONTAINER_IMAGE (e.g. ghcr.io/<org>/ujrat) are configured —
@@ -102,22 +118,17 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push GHCR image
+      # Publish by retagging the exact image that just passed the smoke test —
+      # never ship a second, untested build of the same commit.
+      - name: Push smoke-tested GHCR image
         if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') && vars.VITE_SUPABASE_URL != '' && vars.CONTAINER_IMAGE != ''
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: backend/Dockerfile
-          push: true
-          tags: |
-            ${{ vars.CONTAINER_IMAGE }}:latest
-            ${{ vars.CONTAINER_IMAGE }}:sha-${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          build-args: |
-            VITE_SUPABASE_URL=${{ vars.VITE_SUPABASE_URL }}
-            VITE_SUPABASE_ANON_KEY=${{ vars.VITE_SUPABASE_ANON_KEY }}
-            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
-            VITE_SENTRY_RELEASE=${{ github.sha }}
-            VITE_STRIPE_ENABLED=${{ vars.VITE_STRIPE_ENABLED }}
-            VITE_CAPTCHA_SITE_KEY=${{ vars.VITE_CAPTCHA_SITE_KEY }}
+        shell: bash
+        run: |
+          docker tag ujrat:ci "${{ vars.CONTAINER_IMAGE }}:latest"
+          docker tag ujrat:ci "${{ vars.CONTAINER_IMAGE }}:sha-${{ github.sha }}"
+          docker push "${{ vars.CONTAINER_IMAGE }}:latest"
+          docker push "${{ vars.CONTAINER_IMAGE }}:sha-${{ github.sha }}"
+
+      - name: Publishing skipped (vars not configured)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') && (vars.VITE_SUPABASE_URL == '' || vars.CONTAINER_IMAGE == '')
+        run: echo "::warning::GHCR publish skipped — set VITE_SUPABASE_URL and CONTAINER_IMAGE repository variables to publish images (see docs/DOCKER.md)."

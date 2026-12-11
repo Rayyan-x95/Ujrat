@@ -11,11 +11,11 @@ unless you choose to roll the image out yourself.
 | Piece | Purpose |
 |---|---|
 | `backend/Dockerfile` | Multi-stage build: Node 22 builds `frontend/dist` (incl. SSR prerender), nginx:alpine serves it. Final image has no Node, source, or dev deps. |
-| `backend/docker/nginx.conf` | Routing/caching/security headers mirroring `vercel.json`: prerendered route dirs, app routes → `app.html`, real 404s, immutable `/assets/` + `/fonts/`, `/waitlist` → `/signup`. |
+| `backend/docker/nginx.conf` | Routing/caching/security headers mirroring `frontend/public/_headers` + `_redirects`: prerendered route dirs, app routes → `app.html`, real 404s, immutable `/assets/` + `/fonts/`, `/waitlist` → `/signup`. |
 | `backend/docker/security-headers.conf` | CSP/HSTS/etc., shared by every location that sets its own `Cache-Control`. |
 | `backend/docker-compose.yml` | App replicas behind an nginx round-robin load balancer (`lb`), published on `http://localhost:8080`. Scale with `--scale app=N`. |
-| `.github/workflows/docker.yml` | Builds the image, smoke-tests the running container (home, `/pricing` prerender, `/login` shell, unknown → 404), and publishes to GHCR on master pushes. |
-| `.github/workflows/supabase-functions.yml` | Manual (workflow_dispatch) redeploy of the 6 edge functions via the Supabase CLI. |
+| `.github/workflows/docker.yml` | Builds the image, smoke-tests the running container (home, `/pricing` prerender, `/login` shell, unknown → 404, header checks), and publishes to GHCR on master pushes when `CONTAINER_IMAGE` is configured. |
+| `.github/workflows/supabase-functions.yml` | Deploys the 6 edge functions on pushes touching `backend/supabase/functions/**` (manual dispatch also available); applies pending migrations on migration pushes when `SUPABASE_DB_PASSWORD` is set. |
 | `.github/workflows/ci.yml` | Existing verify pipeline (validators, typecheck, lint, tests, audit, build). Unchanged. |
 
 ## Build & run locally
@@ -23,7 +23,7 @@ unless you choose to roll the image out yourself.
 ```bash
 # Public Vite config is baked in at build time (same values as Cloudflare Pages;
 # the anon key is a public client key — never put service-role keys here).
-docker build \
+docker build -f backend/Dockerfile \
   --build-arg VITE_SUPABASE_URL=https://<project>.supabase.co \
   --build-arg VITE_SUPABASE_ANON_KEY=<anon-key> \
   --build-arg VITE_CAPTCHA_SITE_KEY=<turnstile-site-key> \
@@ -52,20 +52,25 @@ database/API pooling server-side.
 ## Pipelines
 
 - **Docker CI** runs on pushes/PRs touching the app or Docker files. Every
-  run builds the image and smoke-tests it. Publishing to
-  `<private-registry>/ujrat` (`latest` + `sha-<commit>`) additionally
-  requires the repo variable `VITE_SUPABASE_URL` to be set
-  (Settings → Secrets and variables → Actions → Variables, alongside
-  `VITE_SUPABASE_ANON_KEY` / `VITE_CAPTCHA_SITE_KEY`) — the workflow deliberately
-  refuses to publish an unconfigured image.
-- **Edge-function deploys** are manual: Actions → "Deploy Edge Functions
-  (manual)" → Run workflow. Requires the `SUPABASE_ACCESS_TOKEN` secret.
+  run builds the image and smoke-tests it. Publishing additionally requires
+  both repo variables `VITE_SUPABASE_URL` and `CONTAINER_IMAGE`
+  (e.g. `ghcr.io/<org>/ujrat`; Settings → Secrets and variables → Actions →
+  Variables, alongside `VITE_SUPABASE_ANON_KEY` / `VITE_CAPTCHA_SITE_KEY`) —
+  the workflow refuses to publish an unconfigured image and warns when the
+  variables are missing.
+- **Edge-function deploys** are automatic on pushes touching
+  `backend/supabase/functions/**`, and can also be run manually: Actions →
+  "Deploy Edge Functions" → Run workflow. Requires the
+  `SUPABASE_ACCESS_TOKEN` secret; migration pushes additionally apply
+  pending migrations when `SUPABASE_DB_PASSWORD` is set.
   Equivalent local commands (from `backend/`):
 
   ```bash
   npx supabase link --project-ref ipibagojxiwunazkfkdx
+  npx supabase functions deploy analytics-event --no-verify-jwt --yes
   npx supabase functions deploy create-signed-url --no-verify-jwt --yes
   npx supabase functions deploy payment-webhook --no-verify-jwt --yes
+  npx supabase functions deploy send-invoice-email --no-verify-jwt --yes
   npx supabase functions deploy stripe-checkout --no-verify-jwt --yes
   npx supabase functions deploy stripe-webhook --no-verify-jwt --yes
   ```

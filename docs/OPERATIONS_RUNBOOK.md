@@ -102,11 +102,11 @@ LIMIT 50;
 
 ### Common Failures & Remediation
 1. **Status stuck in `pending`:**
-   - Expected today: there is no `send-email` edge function, so nothing ever
-     dispatches the queued row. Deploy the function (see section 1) to fix it.
-   - Once deployed, check Supabase Edge Function logs (`supabase functions logs send-email`)
-     and whether `SMTP_HOST` / `SMTP_USER` / `SMTP_PASS` are configured correctly
-     and the mail server is reachable.
+   - Expected today: `email_logs` is legacy — nothing writes it and there is
+     no `send-email` edge function. Treat `pending` rows as "not sent".
+   - Invoice email goes through `send-invoice-email` instead: if that fails,
+     check its function logs (`supabase functions logs send-invoice-email`)
+     and whether `RESEND_API_KEY` / `RESEND_FROM` / `APP_URL` are configured.
 2. **Client did not receive verification OTP:**
    - Verify client email in `clients` table.
    - Client can trigger OTP resend button on portal (subject to 60-second cooldown).
@@ -130,9 +130,11 @@ LIMIT 50;
    ```bash
    npx supabase secrets set PAYMENT_WEBHOOK_SECRET=your_webhook_secret_here
    ```
-3. Deploy the Edge Function:
+3. Deploy the Edge Function (from `backend/`; `--no-verify-jwt` is required —
+   `verify_jwt = false` is set in `config.toml` and auth happens in-function,
+   or gateway reconciliation breaks):
    ```bash
-   npx supabase functions deploy payment-webhook
+   npx supabase functions deploy payment-webhook --no-verify-jwt
    ```
 4. Verify reconciliation by querying `financial_audit_trail`:
    ```sql

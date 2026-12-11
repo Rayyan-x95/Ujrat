@@ -13,6 +13,9 @@ services:
         VITE_STRIPE_ENABLED: ${VITE_STRIPE_ENABLED:-}
         VITE_CAPTCHA_SITE_KEY: ${VITE_CAPTCHA_SITE_KEY:-}
         VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        VITE_SENTRY_RELEASE: ${VITE_SENTRY_RELEASE:-}
+        VITE_GOOGLE_SITE_VERIFICATION: ${VITE_GOOGLE_SITE_VERIFICATION:-}
+        VITE_BING_SITE_VERIFICATION: ${VITE_BING_SITE_VERIFICATION:-}
     image: ujrat:latest
     # No host port / container_name here: replicas sit behind `lb` and the
     # service scales with `--scale app=N` (see docs/DOCKER.md).
@@ -26,6 +29,7 @@ services:
       interval: 30s
       timeout: 3s
       retries: 3
+      start_period: 10s
 
   lb:
     image: nginx:1.27-alpine
@@ -35,5 +39,6 @@ services:
     ports:
       - "${APP_PORT:-8080}:80"
     depends_on:
-      - app
+      app:
+        condition: service_healthy
     restart: unless-stopped

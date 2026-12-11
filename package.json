@@ -15,7 +15,7 @@
     "seo:submit": "node scripts/submit-seo.mjs",
     "lint": "oxlint frontend",
     "typecheck": "tsc -b --noEmit",
-    "typecheck:edge": "npx -y deno check backend/supabase/functions/analytics-event/index.ts backend/supabase/functions/create-signed-url/index.ts backend/supabase/functions/payment-webhook/index.ts backend/supabase/functions/send-invoice-email/index.ts backend/supabase/functions/stripe-checkout/index.ts backend/supabase/functions/stripe-webhook/index.ts",
+    "typecheck:edge": "npx -y deno@2 check backend/supabase/functions/analytics-event/index.ts backend/supabase/functions/create-signed-url/index.ts backend/supabase/functions/payment-webhook/index.ts backend/supabase/functions/send-invoice-email/index.ts backend/supabase/functions/stripe-checkout/index.ts backend/supabase/functions/stripe-webhook/index.ts",
     "validate:migrations": "node backend/scripts/validate-migrations.mjs",
     "validate:security": "node backend/scripts/validate-security.mjs",
     "check:db-types": "node backend/scripts/check-db-types.mjs",

@@ -105,8 +105,10 @@ async function bootstrap() {
 
 void bootstrap();
 
-// Register the PWA service worker after first paint
+// Register the PWA service worker after first paint (production only —
+// in dev it serves stale chunks and invites cache debugging sessions).
 const registerServiceWorker = () => {
+  if (!import.meta.env.PROD) return;
   if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('/sw.js').catch((err) => {
       if (import.meta.env.DEV) {

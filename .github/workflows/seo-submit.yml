@@ -1,0 +1,26 @@
+name: SEO submission (weekly)
+
+# Backstop for the post-deploy submission in cloudflare-pages.yml: if the
+# IndexNow key check or GSC call was skipped right after a deploy, this
+# weekly run re-submits the live sitemap so the skip is never permanent.
+
+on:
+  schedule:
+    - cron: '0 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Submit sitemap (IndexNow + GSC when configured)
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: node scripts/submit-seo.mjs --strict

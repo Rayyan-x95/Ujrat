@@ -1,0 +1,3 @@
+-- Local development seed (supabase db reset). Intentionally empty:
+-- production data is never seeded from here, and local dev fixtures are
+-- created through the app sign-up flow instead.

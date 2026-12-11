@@ -402,6 +402,12 @@ separately. Both are configured in production as of 2026-12-09.
    user is already confirmed and default SMTP never sent a verification mail,
    so turning it on is a behavior change. Test one signup first.
 
-**Do not run `supabase config push` from `backend/`.** `config.toml` stays on
-dev values (`localhost`), while the live project now holds the production
-`smtp`/`site_url`/redirect settings above. A push would silently revert them.
+**`supabase config push` safety (updated):** `backend/supabase/config.toml`
+now mirrors the production values (`site_url`, redirect allowlist incl.
+localhost + previews, Resend SMTP via `env()` refs), so the repo file is the
+source of truth and a push is safe **only** when the referenced env vars
+(`SUPABASE_SMTP_*`, S3/auth secrets as applicable) are present in the shell —
+missing vars push empty values. The earlier blanket "do not push" warning is
+superseded by this note. `enable_confirmations = false` remains a deliberate
+owner decision (see item 3 above); `secure_password_change = true` in the
+repo file takes effect only after a push.

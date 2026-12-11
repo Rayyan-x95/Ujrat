@@ -53,8 +53,14 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      # Secrets cannot be read in step `if:` directly; gate via env instead.
+      HAS_SUPABASE_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history for the secret scan below (parity with ci.yml).
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -67,11 +73,59 @@ jobs:
       - name: Migration naming & schema validation
         run: npm run validate:migrations
 
+      # Parity with ci.yml: the deploy pipeline must not ship what CI rejects.
+      - name: Supabase config validation
+        run: python3 -c "import tomllib; tomllib.load(open('backend/supabase/config.toml','rb')); print('backend/supabase/config.toml parses')"
+
       - name: Security invariant validation (RLS / payments / webhook / storage)
         run: npm run validate:security
 
       - name: DB types drift check
         run: npm run check:db-types
+
+      - name: DB types match live schema
+        if: env.HAS_SUPABASE_TOKEN == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          npx -y supabase@3.0.0 gen types typescript --project-id ipibagojxiwunazkfkdx > /tmp/database.types.ts
+          if ! diff -u packages/shared-types/src/database.types.ts /tmp/database.types.ts; then
+            echo "::error::database.types.ts has drifted from the live schema. Regenerate it and commit the result."
+            exit 1
+          fi
+
+      - name: DB types live check skipped (no SUPABASE_ACCESS_TOKEN secret)
+        if: env.HAS_SUPABASE_TOKEN != 'true'
+        run: echo "::warning::Live DB-types regeneration skipped; set SUPABASE_ACCESS_TOKEN to enable it."
+
+      - name: Secret scan (git history + working tree)
+        shell: bash
+        run: |
+          set -e
+          PATTERNS=(
+            'sk_live_[A-Za-z0-9]{16,}'
+            'pk_live_[A-Za-z0-9]{16,}'
+            'rzp_live_[A-Za-z0-9]{10,}'
+            'AIza[0-9A-Za-z_-]{30,}'
+            'gh[pousr]_[A-Za-z0-9]{30,}'
+            'xox[baprs]-[A-Za-z0-9-]{10,}'
+            '-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
+            'SUPABASE_SERVICE_ROLE_KEY=eyJ'
+          )
+          FAIL=0
+          for p in "${PATTERNS[@]}"; do
+            if git grep -I -n -E "$p" $(git rev-list --all) -- . ':!package-lock.json' ':!.github/workflows/ci.yml' ':!.github/workflows/cloudflare-pages.yml' 2>/dev/null | head -5; then
+              echo "::error::Potential secret matching pattern detected"
+              FAIL=1
+            fi
+            if grep -RInE "$p" --exclude-dir=node_modules --exclude-dir=dist \
+               --exclude-dir=.venv --exclude-dir=__pycache__ --exclude-dir=.pytest_cache --exclude-dir=.artifacts \
+               --exclude=package-lock.json --exclude=.env* --exclude='*.env*' --exclude=ci.yml --exclude=cloudflare-pages.yml . 2>/dev/null | head -5; then
+              echo "::error::Potential secret in working tree"
+              FAIL=1
+            fi
+          done
+          exit $FAIL
 
       - name: Typecheck
         run: npm run typecheck
@@ -81,6 +135,12 @@ jobs:
 
       - name: Frontend unit tests
         run: npm test
+
+      - name: Edge function typecheck (Deno)
+        run: npm run typecheck:edge
+
+      - name: Dependency audit (high+ blocks deploy)
+        run: npm audit --omit=dev --audit-level=high
 
   deploy:
     needs: verify
@@ -96,7 +156,7 @@ jobs:
           cache: npm
 
       - name: Require deploy secret on production pushes
-        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN == ''
+        if: (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))) && env.CLOUDFLARE_API_TOKEN == ''
         shell: bash
         run: |
           echo "::error::CLOUDFLARE_API_TOKEN secret is not set — refusing to report a successful production deploy that uploaded nothing. Set it in Settings → Secrets and variables → Actions (see docs/POST_AUDIT_FIXES.md)."
@@ -119,7 +179,7 @@ jobs:
         run: npm ci
 
       - name: Require build variables on production pushes
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'))
         shell: bash
         env:
           SUPABASE_URL_VAR: ${{ vars.VITE_SUPABASE_URL }}

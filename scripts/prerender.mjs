@@ -69,8 +69,12 @@ const distDir = resolve(process.argv[2] ?? join(frontendDir, 'dist'));
 const source = join(distDir, 'index.html');
 
 if (!existsSync(source)) {
-  console.warn(`[prerender] skip: ${source} not found (run build first)`);
-  process.exit(0);
+  if (process.argv.includes('--allow-missing')) {
+    console.warn(`[prerender] skip: ${source} not found (run build first)`);
+    process.exit(0);
+  }
+  console.error(`[prerender] ERROR: ${source} not found — build first (or pass --allow-missing to skip intentionally)`);
+  process.exit(1);
 }
 
 // The SSR bundle is built once per client build. Only the real dist gets content;

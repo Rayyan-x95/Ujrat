@@ -16,3 +16,5 @@ playwright-report
 .env.*
 *.log
 npm-debug.log*
+
+**/.temp
