@@ -98,6 +98,10 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
       - name: Edge function typecheck (Deno)
         run: npm run typecheck:edge
 
