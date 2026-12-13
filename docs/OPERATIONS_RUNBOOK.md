@@ -33,7 +33,7 @@ Two paths, both opt-in and both Resend:
 invoices, mints the portal token itself (a client-supplied URL is never
 trusted), and rate-limits per user at 10 emails per 10 minutes.
 
-`public.email_logs` was dropped in `20261213000001` (nothing wrote or
+`public.email_logs` was dropped in `20261213135755` (nothing wrote or
 dispatched it). Invoice email is `send-invoice-email` → Resend; do not
 resurrect a queued-email table without a sender.
 

@@ -10,7 +10,7 @@ const SRC = existsSync(path.join(ROOT, 'src/features/portal'))
   ? path.join(ROOT, 'src')
   : path.join(ROOT, '../frontend/src');
 
-const SQL = readFileSync(path.join(BACKEND, '20261212000004_mark_portal_invoices_viewed.sql'), 'utf8');
+const SQL = readFileSync(path.join(BACKEND, '20261212151346_mark_portal_invoices_viewed.sql'), 'utf8');
 
 describe('mark_portal_invoices_viewed', () => {
   it('flips sent invoices to viewed only for a live portal token', () => {

@@ -10,7 +10,7 @@ const PROOF_TOKEN_RATE_LIMIT_MAX_REQUESTS = 10
 const PROOF_IP_RATE_LIMIT_MAX_REQUESTS = 40
 const PROOF_RATE_LIMIT_WINDOW_SECONDS = 15 * 60
 
-// Mirrors the `invoices` bucket MIME allowlist (20261210140000).
+// Mirrors the `invoices` bucket MIME allowlist (20261210190829).
 const EXTENSION_BY_TYPE: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',

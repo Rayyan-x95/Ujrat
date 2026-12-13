@@ -28,7 +28,7 @@ const absent = [
   'get_next_invoice_serial:',
   'waitlist:',
   'WaitlistRow',
-  // Dropped by 20261212000003_cleanup_dead_db_surface.sql (zero callers/writers).
+  // Dropped by 20261212151310_cleanup_dead_db_surface.sql (zero callers/writers).
   'create_invoice_transactional_service:',
   'sign_contract_transactional:',
   'get_portal_project:',

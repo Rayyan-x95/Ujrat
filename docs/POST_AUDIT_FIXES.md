@@ -416,8 +416,8 @@ repo file takes effect only after a push.
 
 | Item | Status | Evidence |
 |---|---|---|
-| Finding #12: payment proof was a pasted URL that 403s | Fixed | `portal-upload-proof` edge function mints a signed upload slot after token/invoice checks; client uploads directly to the private `invoices` bucket; `submit_portal_payment` (`20261213000001`) accepts only `<workspace>/<project>/payment-proof-<uuid>.(jpg\|jpeg\|png\|pdf)` or http(s); freelancer verify dialog resolves the path to a 1-hour signed URL. |
-| `email_logs` dead table + retention batch | Fixed | Dropped in `20261213000001`; `ujrat-log-retention` rescheduled for `activity_logs`/`file_uploads`/`analytics_events` only. |
+| Finding #12: payment proof was a pasted URL that 403s | Fixed | `portal-upload-proof` edge function mints a signed upload slot after token/invoice checks; client uploads directly to the private `invoices` bucket; `submit_portal_payment` (`20261213135755`) accepts only `<workspace>/<project>/payment-proof-<uuid>.(jpg\|jpeg\|png\|pdf)` or http(s); freelancer verify dialog resolves the path to a 1-hour signed URL. |
+| `email_logs` dead table + retention batch | Fixed | Dropped in `20261213135755`; `ujrat-log-retention` rescheduled for `activity_logs`/`file_uploads`/`analytics_events` only. |
 | Static-by-default columns | Fixed | Dropped `project_briefs.attachments`, `proposals.revision_policy`, `contracts.scope`, `deliverables.version/status/client_feedback`; shared DB types and validation schemas updated in the same change. |
 | `proposal_sections` half-wire | Fixed (read plumbing removed) | `ProposalRepository`, `COLUMNS`, `ProposalWithSections`/`ProposalSection` types deleted; table kept because the soft-delete RPC still has a branch for it. |
-| Gates | Green | `typecheck`, 447 unit tests, lint, `validate:migrations`, `validate:security`, `check:db-types`, production build (prerender 15 routes). Edge typecheck still needs Deno locally; E2E still needs seeded staging credentials. |
+| Gates | Green | `typecheck`, unit tests, lint, `validate:migrations`, `validate:security`, `check:db-types`, production build (prerender 15 routes), `deno check` over every edge function, Playwright chromium client-portal / invoice-payment-actions / ugly-inputs specs against the migrated live DB. |
