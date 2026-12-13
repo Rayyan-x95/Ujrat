@@ -13,7 +13,7 @@ const EXPECTED: Array<[string, string]> = [
   ['/privacy', 'Privacy Policy | Ujrat'],
   ['/terms', 'Terms of Service | Ujrat'],
   ['/security', 'Security & Isolation Architecture | Ujrat'],
-  ['/pricing', 'Free Pricing — No Subscription, No Commission | Ujrat'],
+  ['/pricing', 'Pricing — Free Forever, Solo & Pro Coming Soon | Ujrat'],
   ['/features', 'Freelance CRM, GST Invoices & UPI Payments Features | Ujrat'],
   ['/use-cases', 'Freelance Use Cases — Client Portals, GST & UPI Workflows | Ujrat'],
   ['/gst', 'Indian GST Invoicing for Freelancers — CGST, SGST, IGST & SAC 998314 | Ujrat'],

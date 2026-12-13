@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ColumnDef } from '@/shared/ui/Table';
 import Table, { PaginationFooter } from '@/shared/ui/Table';
@@ -54,9 +54,21 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [invoiceSearch, setInvoiceSearch] = useState('');
   const [sort, setSort] = useState<{ key: string | null; dir: 'asc' | 'desc' | null }>({ key: null, dir: null });
   const debouncedInvoiceSearch = useDebouncedValue(invoiceSearch);
-  const { invoices, isLoading, error, refetch, metrics, total, totalPages, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: debouncedInvoiceSearch, sortBy: sort.key ?? undefined, sortOrder: sort.dir ?? undefined });
+  const { invoices, isLoading, error, refetch, metrics, total, totalPages, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, getInvoiceVersions, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: debouncedInvoiceSearch, sortBy: sort.key ?? undefined, sortOrder: sort.dir ?? undefined });
   const { settings, isLoading: settingsLoading } = useWorkspaceSettings(workspaceId, profileId);
   const vpa = settings?.upi_id ?? null;
+  // One portal token per project per page session. Tokens are hashed at rest,
+  // so every mint retires the previous link; without this, printing after
+  // emailing would invalidate the link the client just received.
+  const portalTokens = useRef(new Map<string, string>());
+  const getPortalToken = useCallback(async (projectId: string): Promise<string | undefined> => {
+    const cached = portalTokens.current.get(projectId);
+    if (cached) return cached;
+    const res = await regeneratePortalToken(projectId);
+    const token = res.success ? res.data : undefined;
+    if (token) portalTokens.current.set(projectId, token);
+    return token;
+  }, [regeneratePortalToken]);
   const [invoiceToVerify, setInvoiceToVerify] = useState<Invoice | null>(null);
   const [pendingAttempt, setPendingAttempt] = useState<{ utr_number: string; amount: number; screenshot_url: string | null; notes: string | null } | null>(null);
 
@@ -202,17 +214,9 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
   const handleWhatsAppShare = async (row: InvoiceWithItems) => {
     // Share the zero-auth client portal, never the freelancer's auth-gated
-    // /invoices route. Tokens are hashed at rest, so mint a fresh link for
-    // the share (issue-and-copy; the previous link keeps a 30-day grace window).
-    let portalUrl: string | undefined;
-    try {
-      const tokenRes = await regeneratePortalToken(row.project_id);
-      if (tokenRes.success && tokenRes.data) {
-        portalUrl = `${window.location.origin}/portal/${tokenRes.data}`;
-      }
-    } catch {
-      // Without a link, the message still sends (invoice details only).
-    }
+    // /invoices route.
+    const token = await getPortalToken(row.project_id);
+    const portalUrl = token ? `${window.location.origin}/portal/${token}` : undefined;
     const url = generateInvoiceWhatsAppUrl({
       invoiceNumber: row.invoice_number,
       total: row.total,
@@ -265,20 +269,20 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
 
   const handlePrintInvoice = useCallback(async (row: InvoiceWithItems) => {
     try {
-      const tokenRes = await regeneratePortalToken(row.project_id);
-      if (!tokenRes.success) throw tokenRes.error || new Error('Could not open print view');
-      if (!tokenRes.data) throw new Error('Could not open print view');
-      window.open(`/portal/${tokenRes.data}/invoice/${row.id}/print`, '_blank', 'noopener,noreferrer');
+      const token = await getPortalToken(row.project_id);
+      if (!token) throw new Error('Could not open print view');
+      window.open(`/portal/${token}/invoice/${row.id}/print`, '_blank', 'noopener,noreferrer');
     } catch (e: any) {
       addToast('error', 'Print Failed', e?.message || 'Could not open print view');
     }
-  }, [regeneratePortalToken, addToast]);
+  }, [getPortalToken, addToast]);
 
   const handleEmailInvoice = useCallback(async (row: InvoiceWithItems) => {
     if (emailingId) return;
     try {
       setEmailingId(row.id);
-      const res = await InvoiceService.emailInvoiceToClient(row.id);
+      const portalToken = await getPortalToken(row.project_id);
+      const res = await InvoiceService.emailInvoiceToClient(row.id, portalToken);
       if (res.success === false) throw res.error;
       track('invoice_emailed');
       addToast('success', 'Invoice Emailed', `${row.invoice_number} was emailed to your client with a portal link.`);
@@ -287,7 +291,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     } finally {
       setEmailingId(null);
     }
-  }, [emailingId, addToast]);
+  }, [emailingId, getPortalToken, addToast]);
 
   const startEditInvoice = useCallback(async (row: InvoiceWithItems) => {
     try {
@@ -579,6 +583,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         setEditNotes={setEditNotes}
         editSubmitting={editSubmitting}
         saveEditedInvoice={() => void saveEditedInvoice()}
+        onLoadVersions={getInvoiceVersions}
       />
 
       <ProjectPickerDialog

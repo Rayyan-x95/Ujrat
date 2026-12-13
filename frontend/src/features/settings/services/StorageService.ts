@@ -98,6 +98,17 @@ export class StorageService {
     }
   }
 
+  /** Public URL for objects in the public buckets (avatars/branding).
+   *  Accepts a stored path or an already-absolute URL. */
+  static publicUrl(
+    bucket: 'avatars' | 'branding',
+    filePath: string | null | undefined,
+  ): string | undefined {
+    if (!filePath) return undefined;
+    if (/^https?:\/\//i.test(filePath)) return filePath;
+    return supabase.storage.from(bucket).getPublicUrl(filePath).data.publicUrl;
+  }
+
   static async deleteFile(
     bucket: 'avatars' | 'contracts' | 'proposals' | 'invoices' | 'deliverables' | 'branding',
     filePath: string

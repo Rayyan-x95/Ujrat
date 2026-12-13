@@ -3,10 +3,10 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { getCorsHeaders } from '../_shared/cors.ts'
 import { readJsonBodyCapped, JSON_BODY_CAP_BYTES } from '../_shared/http.ts'
+import { sha256Hex, timingSafeEqualHex } from '../_shared/crypto.ts'
 
 // Drafts and cancelled invoices are not a payment demand; never email them.
 const SENDABLE_STATUSES = new Set(['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue', 'paid'])
-const PORTAL_TOKEN_TTL_MS = 90 * 24 * 60 * 60 * 1000
 const EMAIL_RATE_LIMIT_MAX_REQUESTS = 10
 const EMAIL_RATE_LIMIT_WINDOW_SECONDS = 10 * 60
 
@@ -114,8 +114,16 @@ serve(async (req: Request) => {
     const invoiceId = typeof (bodyData as { invoiceId?: unknown })?.invoiceId === 'string'
       ? ((bodyData as { invoiceId: string }).invoiceId).trim()
       : ''
+    // The app mints a portal link before emailing; reuse it when valid so a
+    // send does not retire the link the client is about to receive.
+    const providedToken = typeof (bodyData as { portalToken?: unknown })?.portalToken === 'string'
+      ? ((bodyData as { portalToken: string }).portalToken).trim()
+      : ''
     if (!invoiceId || invoiceId.length > 128) {
       return json({ error: 'invoiceId is required' }, 400, corsHeaders)
+    }
+    if (providedToken.length > 128) {
+      return json({ error: 'portalToken is invalid' }, 400, corsHeaders)
     }
 
     // Everything below runs as the caller: RLS is the authorization check, so
@@ -127,7 +135,7 @@ serve(async (req: Request) => {
 
     const { data: invoice, error: invoiceError } = await userClient
       .from('invoices')
-      .select('id, workspace_id, invoice_number, status, total, currency, due_date, project_id, projects(client_id, clients(name, email))')
+      .select('id, workspace_id, invoice_number, status, total, currency, due_date, project_id, projects(client_id, clients(name, email), portal_token_hash, portal_token_expires_at)')
       .eq('id', invoiceId)
       .maybeSingle()
     if (invoiceError) {
@@ -155,30 +163,50 @@ serve(async (req: Request) => {
       return json({ error: 'The client email address is not valid' }, 400, corsHeaders)
     }
 
-    // Mint the portal link server-side and load workspace sender details concurrently.
-    const rawToken = crypto.randomUUID().replace(/-/g, '')
-    const [rotateRes, settingsRes] = await Promise.all([
-      userClient
-        .from('projects')
-        .update({
-          portal_token: rawToken,
-          portal_token_expires_at: new Date(Date.now() + PORTAL_TOKEN_TTL_MS).toISOString(),
-        })
-        .eq('id', invoice.project_id)
-        .select('id'),
-      userClient
-        .from('workspace_settings')
-        .select('company_name, email')
-        .eq('workspace_id', invoice.workspace_id)
-        .maybeSingle(),
-    ])
-    const { data: rotated, error: rotateError } = rotateRes
-    if (rotateError || !rotated?.length) {
-      console.error('[send-invoice-email] Portal token rotation failed:', rotateError?.message)
-      return json({ error: 'Unable to create a portal link' }, 500, corsHeaders)
+    // Reuse the caller's link when it is the live token; otherwise mint one
+    // server-side and load workspace sender details concurrently.
+    const settingsPromise = userClient
+      .from('workspace_settings')
+      .select('company_name, email')
+      .eq('workspace_id', invoice.workspace_id)
+      .maybeSingle()
+
+    let rawToken = ''
+    const projectRecord = project as {
+      portal_token_hash?: string | null
+      portal_token_expires_at?: string | null
+    }
+    if (providedToken) {
+      const providedHash = await sha256Hex(providedToken)
+      const providedExpiresAt = projectRecord.portal_token_expires_at
+      const isLive = typeof projectRecord.portal_token_hash === 'string'
+        && timingSafeEqualHex(projectRecord.portal_token_hash, providedHash)
+        && typeof providedExpiresAt === 'string'
+        && new Date(providedExpiresAt).getTime() > Date.now()
+      if (isLive) rawToken = providedToken
     }
 
-    const { data: settings } = settingsRes
+    let settings: { company_name?: string | null; email?: string | null } | null = null
+    if (rawToken) {
+      settings = (await settingsPromise).data
+    } else {
+      const mintedToken = crypto.randomUUID().replace(/-/g, '')
+      const [rotateRes, settingsRes] = await Promise.all([
+        userClient.rpc('rotate_portal_token', {
+          p_workspace_id: invoice.workspace_id,
+          p_project_id: invoice.project_id,
+          p_token: mintedToken,
+          p_revoke_previous: false,
+        }),
+        settingsPromise,
+      ])
+      if (rotateRes.error) {
+        console.error('[send-invoice-email] Portal token rotation failed:', rotateRes.error.message)
+        return json({ error: 'Unable to create a portal link' }, 500, corsHeaders)
+      }
+      rawToken = mintedToken
+      settings = settingsRes.data
+    }
 
     const companyName = (settings?.company_name || 'Your freelancer').toString()
     const replyTo = typeof settings?.email === 'string' ? settings.email.trim() : ''

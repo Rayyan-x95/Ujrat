@@ -106,6 +106,7 @@ export class PortalService {
       paymentMethod?: string;
       transactionReference: string;
       screenshotUrl?: string | null;
+      proofFile?: File | null;
       notes?: string | null;
     }
   ): Promise<Result<void>> {
@@ -143,6 +144,25 @@ export class PortalService {
         throw new Error(`Submitted payment amount (${validated.amount}) exceeds outstanding invoice balance (${outstandingBalance}).`);
       }
 
+      // Upload the proof directly to Storage via a signed slot; the RPC
+      // accepts the resulting project-folder path as p_screenshot_url.
+      // shortcut: a failed submit after a successful upload leaves an orphaned
+      // object (the portal has no storage delete policy); raise a sweeper if
+      // orphans ever accumulate.
+      let proofPath = paymentData.screenshotUrl || null;
+      if (paymentData.proofFile) {
+        const upload = await PortalRepository.createPaymentProofUpload(
+          token,
+          validated.invoice_id,
+          paymentData.proofFile.type
+        );
+        const { error: uploadError } = await supabase.storage
+          .from('invoices')
+          .uploadToSignedUrl(upload.path, upload.token, paymentData.proofFile);
+        if (uploadError) throw new Error(uploadError.message);
+        proofPath = upload.path;
+      }
+
       try {
         await PortalRepository.submitPayment(
           token,
@@ -150,7 +170,7 @@ export class PortalService {
           validated.amount,
           validated.payment_method || 'UPI',
           validated.transaction_reference,
-          paymentData.screenshotUrl || null,
+          proofPath,
           paymentData.notes || null
         );
       } catch (err: any) {

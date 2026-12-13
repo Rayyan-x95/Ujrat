@@ -49,8 +49,8 @@ export class ClientService {
     clientData: Partial<Client>
   ): Promise<Result<Client>> {
     try {
-      // Partial schema strips unknown fields (pan/billing_address/currency)
-      // instead of letting an edit form null columns it did not load.
+      // Partial schema strips unknown fields instead of letting an edit
+      // form null columns it did not load.
       const validated = ClientSchema.partial().parse(clientData);
       const client = await ClientRepository.update(workspaceId, id, validated as Partial<Client>);
 

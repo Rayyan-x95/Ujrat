@@ -5,22 +5,20 @@ export interface SitemapEntry {
 
 export const SITE_URL = 'https://ujrat.ninety5.in';
 
-const PUBLIC_ROUTES: ReadonlyArray<{ path: string; lastModified: string }> = [
-  { path: '/', lastModified: '2026-12-10' },
-  { path: '/features', lastModified: '2026-12-10' },
-  { path: '/use-cases', lastModified: '2026-12-10' },
-  { path: '/pricing', lastModified: '2026-12-10' },
-  { path: '/gst', lastModified: '2026-12-10' },
-  { path: '/upi', lastModified: '2026-12-05' },
-  { path: '/contracts', lastModified: '2026-12-05' },
-  { path: '/docs', lastModified: '2026-12-10' },
-  { path: '/faq', lastModified: '2026-12-10' },
-  { path: '/security', lastModified: '2026-12-05' },
-  { path: '/privacy', lastModified: '2026-12-10' },
-  { path: '/terms', lastModified: '2026-12-10' },
-  { path: '/contact', lastModified: '2026-12-05' },
-  { path: '/status', lastModified: '2026-12-05' },
-];
+// Shared with scripts/prerender.mjs and the auth deferred-check list.
+import publicRoutes from './app/config/publicRoutes.json' with { type: 'json' };
+
+interface PublicRoute {
+  path: string;
+  title: string;
+  description: string;
+  lastModified?: string;
+  noindex?: boolean;
+}
+
+// noindex pages (404) are prerendered but never belong in the sitemap.
+const PUBLIC_ROUTES = (publicRoutes as ReadonlyArray<PublicRoute>)
+  .filter((route): route is PublicRoute & { lastModified: string } => !route.noindex && Boolean(route.lastModified));
 
 function escapeXml(value: string): string {
   return value

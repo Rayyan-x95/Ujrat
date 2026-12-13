@@ -65,7 +65,7 @@ describe('DashboardService RPC-Only Logic', () => {
       error: null,
     } as any);
 
-    const res = await DashboardService.getDashboardData('ws_123', 'prof_123');
+    const res = await DashboardService.getDashboardData('ws_123');
     expect(res.profileName).toBe('Jane Doe');
     expect(res.totalClients).toBe(3);
     expect(res.activeProjects).toBe(1);
@@ -79,7 +79,7 @@ describe('DashboardService RPC-Only Logic', () => {
     } as any);
     vi.mocked(supabase.from).mockClear();
 
-    await expect(DashboardService.getDashboardData('ws_123', 'prof_123')).rejects.toMatchObject({
+    await expect(DashboardService.getDashboardData('ws_123')).rejects.toMatchObject({
       message: 'function get_dashboard_data does not exist',
     });
     expect(supabase.from).not.toHaveBeenCalled();

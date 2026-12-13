@@ -31,7 +31,7 @@ describe('Dashboard aging (RPC-only)', () => {
   it('maps RPC aging buckets onto metrics', async () => {
     vi.mocked(supabase.rpc).mockResolvedValue({ data: rpcWithAging, error: null } as any);
 
-    const res = await DashboardService.getDashboardData('ws_123', 'prof_123');
+    const res = await DashboardService.getDashboardData('ws_123');
     expect(res.aging).toEqual({ overdue: 4000, due_7d: 3000, later: 2000 });
     expect(res.profileName).toBe('Jane Doe');
     expect(res.totalClients).toBe(3);
@@ -42,7 +42,7 @@ describe('Dashboard aging (RPC-only)', () => {
     vi.mocked(supabase.rpc).mockResolvedValue({ data: rpcWithAging, error: null } as any);
     vi.mocked(supabase.from).mockClear();
 
-    await DashboardService.getDashboardData('ws_123', 'prof_123');
+    await DashboardService.getDashboardData('ws_123');
     expect(supabase.rpc).toHaveBeenCalledTimes(1);
     expect(supabase.from).not.toHaveBeenCalled();
   });
@@ -53,7 +53,7 @@ describe('Dashboard aging (RPC-only)', () => {
       error: null,
     } as any);
 
-    const res = await DashboardService.getDashboardData('ws_123', 'prof_123');
+    const res = await DashboardService.getDashboardData('ws_123');
     expect(res.aging).toEqual({ overdue: 0, due_7d: 0, later: 0 });
   });
 
@@ -64,14 +64,14 @@ describe('Dashboard aging (RPC-only)', () => {
     } as any);
     vi.mocked(supabase.from).mockClear();
 
-    await expect(DashboardService.getDashboardData('ws_123', 'prof_123')).rejects.toMatchObject({
+    await expect(DashboardService.getDashboardData('ws_123')).rejects.toMatchObject({
       message: 'function get_dashboard_data does not exist',
     });
     expect(supabase.from).not.toHaveBeenCalled();
   });
 
   it('returns empty metrics (with zero aging) without a workspace', async () => {
-    const res = await DashboardService.getDashboardData('', '');
+    const res = await DashboardService.getDashboardData('');
     expect(res.aging).toEqual({ overdue: 0, due_7d: 0, later: 0 });
     expect(supabase.rpc).not.toHaveBeenCalled();
   });

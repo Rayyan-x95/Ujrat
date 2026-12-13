@@ -33,8 +33,9 @@ Two paths, both opt-in and both Resend:
 invoices, mints the portal token itself (a client-supplied URL is never
 trusted), and rate-limits per user at 10 emails per 10 minutes.
 
-`public.email_logs` is legacy: nothing writes it and nothing dispatches it.
-Treat `pending` rows as "not sent". Do not resurrect it without a sender.
+`public.email_logs` was dropped in `20261213000001` (nothing wrote or
+dispatched it). Invoice email is `send-invoice-email` → Resend; do not
+resurrect a queued-email table without a sender.
 
 ### Auth Password Policy (owner action)
 
@@ -91,25 +92,24 @@ To verify that all public client access goes strictly through `SECURITY DEFINER`
 
 ## 4. Email Pipeline & SMTP Troubleshooting
 
-### Monitoring Email Logs
-All OTP codes and system transaction emails generate logs in `email_logs`:
-```sql
-SELECT id, recipient, subject, status, created_at 
-FROM email_logs 
-ORDER BY created_at DESC 
-LIMIT 50;
+### Monitoring Invoice Email
+`send-invoice-email` persists no log table. Delivery outcome lives in the
+function logs and the Resend dashboard:
+```bash
+supabase functions logs send-invoice-email
 ```
+Resend → Emails shows delivered/bounced/complained per message.
 
 ### Common Failures & Remediation
-1. **Status stuck in `pending`:**
-   - Expected today: `email_logs` is legacy — nothing writes it and there is
-     no `send-email` edge function. Treat `pending` rows as "not sent".
-   - Invoice email goes through `send-invoice-email` instead: if that fails,
-     check its function logs (`supabase functions logs send-invoice-email`)
-     and whether `RESEND_API_KEY` / `RESEND_FROM` / `APP_URL` are configured.
-2. **Client did not receive verification OTP:**
-   - Verify client email in `clients` table.
-   - Client can trigger OTP resend button on portal (subject to 60-second cooldown).
+1. **`send-invoice-email` returns 503:**
+   - `RESEND_API_KEY`, `RESEND_FROM`, or `APP_URL` is missing. Set the edge
+     secret and retry; the function refuses to half-send.
+2. **Client did not receive the invoice email:**
+   - Verify the client email in `clients`, check Resend delivery/bounce status,
+     then resend from the invoice row. The portal link is also in the invoice.
+3. **Client cannot open the portal:**
+   - Tokens expire (90 days) and rotating a link retires the previous one after
+     a 30-day grace. Re-send from the invoice; the client needs no login.
 
 ---
 

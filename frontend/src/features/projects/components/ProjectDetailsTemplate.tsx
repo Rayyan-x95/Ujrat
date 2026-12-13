@@ -14,6 +14,7 @@ import { DeliverablesTab } from '@/features/deliverables/components/Deliverables
 import { InvoicesTab } from '@/features/invoices/components/InvoicesTab';
 import { ChevronLeft, Share2, AlertCircle, RotateCcw } from 'lucide-react';
 import { useConfirmPayment } from '@/features/payments';
+import { useWorkspaceSettings } from '@/features/settings';
 
 interface ProjectDetailsProps {
   projectId: string;
@@ -34,6 +35,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
 }) => {
   const {
     project,
+    portalViewStats,
     deliverables,
     invoices,
     isLoading,
@@ -58,6 +60,7 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
   });
 
   const confirmPaymentMutation = useConfirmPayment(workspaceId, profileId, { addToast });
+  const { settings: workspaceSettings } = useWorkspaceSettings(workspaceId, profileId);
   const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
@@ -136,9 +139,9 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
     }
   };
 
-  const handleGenerateInvoice = async (invoiceNo: string, amount: number, note: string) => {
+  const handleGenerateInvoice = async (invoiceNo: string, amount: number, note: string, currency?: string, exchangeRate?: number) => {
     try {
-      await generateInvoice([invoiceNo, amount, note]);
+      await generateInvoice([invoiceNo, amount, note, currency, exchangeRate]);
       addToast('success', 'Invoice Generated', `Draft created — issue it to share with the client.`);
     } catch (e: any) {
       addToast('error', 'Invoice Generation Failed', e.message);
@@ -350,6 +353,14 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
               <span className="truncate">{client?.name || 'Client Details'}</span>
             </div>
             <h1 className="font-serif text-[28px] sm:text-[34px] text-foreground font-normal tracking-[-0.04em] m-0 select-text">{project.name}</h1>
+            {portalViewStats && portalViewStats.count > 0 && (
+              <p className="text-[12px] text-muted-foreground m-0">
+                Client portal viewed {portalViewStats.count}×
+                {portalViewStats.lastViewedAt && (
+                  <> · last {new Date(portalViewStats.lastViewedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</>
+                )}
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2 shrink-0 select-none">
             <ProjectStatusBadge status={project.status} />
@@ -513,6 +524,8 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
             projectStatus={project.status}
             projectBudget={project.budget ?? 0}
             onGenerateInvoice={handleGenerateInvoice}
+            invoicePrefix={workspaceSettings?.invoice_prefix ?? null}
+            invoiceNextNumber={workspaceSettings?.invoice_next_number ?? null}
             onIssueInvoice={async (invoiceId) => { await issueInvoice(invoiceId); }}
             onShowInvoice={onShowInvoice}
             onConfirmPayment={async (invoiceId) => {

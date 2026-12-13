@@ -52,6 +52,9 @@ export class PortalRepository {
     const { data, error } = await supabase.rpc('get_portal_bundle', { token_val: token });
     if (error) throw new Error(error.message);
     if (!data) return null;
+    // Best-effort: opening the portal is what moves sent -> viewed for the
+    // freelancer. A failure here must never blank the client's portal.
+    void supabase.rpc('mark_portal_invoices_viewed', { token_val: token }).then(() => {}, () => {});
     return (Array.isArray(data) ? data[0] : data) as unknown as PortalBundleRaw;
   }
 
@@ -69,6 +72,26 @@ export class PortalRepository {
     });
     if (error) throw new Error(error.message);
     return data ?? null;
+  }
+
+  /** Mints a one-shot upload slot for a payment proof (portal-upload-proof). */
+  static async createPaymentProofUpload(
+    token: string,
+    invoiceId: string,
+    contentType: string
+  ): Promise<{ path: string; token: string }> {
+    const { data, error } = await supabase.functions.invoke('portal-upload-proof', {
+      body: { token, invoiceId, contentType },
+    });
+    if (error) {
+      const context = (error as any).context;
+      const payload = context && typeof context.json === 'function'
+        ? await context.json().catch(() => null)
+        : null;
+      throw new Error(payload?.error || error.message || 'Unable to start proof upload');
+    }
+    if (!data?.path || !data?.token) throw new Error('Unable to start proof upload');
+    return { path: data.path as string, token: data.token as string };
   }
 
   static async submitPayment(

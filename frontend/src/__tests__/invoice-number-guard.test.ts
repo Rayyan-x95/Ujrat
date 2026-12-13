@@ -1,0 +1,58 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { InvoiceService } from '@/features/invoices/services/InvoiceService';
+import { InvoiceRepository } from '@/features/invoices/repositories/InvoiceRepository';
+import { ProjectRepository } from '@/features/projects/repositories/ProjectRepository';
+import { ClientRepository } from '@/features/clients/repositories/ClientRepository';
+import { WorkspaceService } from '@/features/workspace/services/WorkspaceService';
+import { LoggingService } from '@/features/auth/services/LoggingService';
+
+const { existingInvoice } = vi.hoisted(() => ({ existingInvoice: vi.fn() }));
+
+vi.mock('@/shared/lib/supabaseClient', () => {
+  const chain: Record<string, unknown> = {};
+  chain.select = vi.fn(() => chain);
+  chain.eq = vi.fn(() => chain);
+  chain.maybeSingle = () => existingInvoice();
+  return { supabase: { from: vi.fn(() => chain) } };
+});
+
+const input = {
+  invoice_number: 'INV-2026-007',
+  invoice_date: '2026-11-08',
+  due_date: '2026-11-22',
+  items: [{ description: 'Design', quantity: 1, rate: 1000, gst_rate: 18 }],
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.spyOn(ProjectRepository, 'getProjectGuard').mockResolvedValue({
+    id: 'proj-1',
+    client_id: 'cli-1',
+    status: 'in_progress',
+    name: 'Project',
+  } as never);
+  vi.spyOn(ClientRepository, 'getById').mockResolvedValue({
+    id: 'cli-1',
+    name: 'Acme',
+    state: 'KA',
+    gstin: null,
+  } as never);
+  vi.spyOn(WorkspaceService, 'getSettings').mockResolvedValue({
+    success: true,
+    data: { is_gst_registered: true, state: 'KA', gstin: '29AAAAA1111A1Z1', tax_scheme: 'regular' },
+  } as never);
+  vi.spyOn(LoggingService, 'logActivity').mockResolvedValue(undefined as never);
+});
+
+describe('InvoiceService.createInvoice invoice numbering', () => {
+  it('rejects a duplicate user-entered number instead of silently renumbering', async () => {
+    existingInvoice.mockResolvedValue({ data: { id: 'other-invoice' }, error: null });
+    const create = vi.spyOn(InvoiceRepository, 'create');
+
+    const res = await InvoiceService.createInvoice('ws-1', 'prof-1', 'proj-1', input);
+
+    expect(res.success).toBe(false);
+    expect((res as { error: Error }).error.message).toMatch(/INV-2026-007 is already used/);
+    expect(create).not.toHaveBeenCalled();
+  });
+});

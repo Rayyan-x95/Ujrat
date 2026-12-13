@@ -158,7 +158,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
     <div className="w-full min-h-screen bg-background">
       <SEOMeta title={AUTH_SEO[mode].title} description={AUTH_SEO[mode].description} canonicalPath={AUTH_SEO[mode].path} />
       <AuthLayout>
-        <form onSubmit={handleAuth} className="auth-flow-form space-y-5">
+        <form onSubmit={handleAuth} className="auth-flow-form space-y-5" noValidate>
           {(mode === 'signin' || mode === 'signup') && (
             <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-[#E6E9EF] bg-[#F8FAFC] p-1">
               <button
@@ -227,15 +227,6 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <label htmlFor="auth-password" className="text-[12px] font-semibold text-foreground select-none">Password</label>
-                  {mode === 'signin' && (
-                    <button
-                      type="button"
-                      className="text-[11px] text-primary hover:underline font-medium cursor-pointer"
-                      onClick={() => void navigate('/forgot')}
-                    >
-                      Forgot password?
-                    </button>
-                  )}
                 </div>
                 <div className="relative">
                   <Input
@@ -256,6 +247,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
                 </div>
+                {mode === 'signin' && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      className="text-[11px] text-primary hover:underline font-medium cursor-pointer"
+                      onClick={() => void navigate('/forgot')}
+                    >
+                      Forgot password?
+                    </button>
+                  </div>
+                )}
                 {mode === 'signup' && (
                   <p className="text-[11px] text-muted-foreground mt-1">
                     Must be at least 12 characters.

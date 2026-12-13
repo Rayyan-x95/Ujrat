@@ -8,7 +8,6 @@ export type Client = Database['public']['Tables']['clients']['Row'];
 export type Project = Database['public']['Tables']['projects']['Row'];
 export type ProjectBrief = Database['public']['Tables']['project_briefs']['Row'];
 export type Proposal = Database['public']['Tables']['proposals']['Row'];
-export type ProposalSection = Database['public']['Tables']['proposal_sections']['Row'];
 export type Contract = Database['public']['Tables']['contracts']['Row'];
 export type ContractSignature = Database['public']['Tables']['contract_signatures']['Row'];
 export type Invoice = Database['public']['Tables']['invoices']['Row'];
@@ -59,11 +58,6 @@ export interface ProjectWithClient extends Project {
 
 export interface InvoiceWithItems extends Invoice {
   invoice_items?: InvoiceItem[];
-  projects?: Project & { clients?: Client | null };
-}
-
-export interface ProposalWithSections extends Proposal {
-  proposal_sections?: ProposalSection[];
   projects?: Project & { clients?: Client | null };
 }
 

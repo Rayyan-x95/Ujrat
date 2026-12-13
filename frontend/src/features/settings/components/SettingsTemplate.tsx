@@ -11,8 +11,9 @@ import { useWorkspaceSettings } from '@/features/settings';
 import { ProfileSchema, WorkspaceSettingsSchema } from '@/shared/validation/schemas';
 import { AuthService, useAuth } from '@/features/auth';
 import { exportWorkspaceJsonParts } from '@/shared/utils/csvExport';
-import { SettingsRepository, type BackupTableName } from '@/features/settings/repositories/SettingsRepository';
-import { TDS_SECTIONS } from '@/features/invoices/tax/TaxTypes';
+import { SettingsRepository, BACKUP_TABLES, type BackupTableName } from '@/features/settings/repositories/SettingsRepository';
+import { StorageService } from '@/features/settings/services/StorageService';
+import { TDS_SECTIONS, SUPPORTED_CURRENCIES } from '@/features/invoices/tax/TaxTypes';
 import { Database, HardDriveDownload } from 'lucide-react';
 
 // One PostgREST request returns at most 1000 rows; a backup must be
@@ -44,6 +45,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   };
 
   const { profile, settings, isLoading, updateProfile, updateSettings } = useWorkspaceSettings(workspaceId, profileId);
+  const avatarSrc = StorageService.publicUrl('avatars', profile?.avatar_url);
   
   // Profile state
   const [fullName, setFullName] = useState('');
@@ -66,6 +68,10 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   const [lutNumber, setLutNumber] = useState('');
   const [lutExpiryDate, setLutExpiryDate] = useState('');
   const [defaultTdsSection, setDefaultTdsSection] = useState('');
+  const [invoicePrefix, setInvoicePrefix] = useState('');
+  const [invoiceNextNumber, setInvoiceNextNumber] = useState('');
+  const [preferredCurrency, setPreferredCurrency] = useState('INR');
+  const [logoPath, setLogoPath] = useState('');
 
   useEffect(() => {
     if (profile) {
@@ -90,6 +96,10 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       setLutNumber(settings.lut_number || '');
       setLutExpiryDate(settings.lut_expiry_date || '');
       setDefaultTdsSection(settings.default_tds_section || '');
+      setInvoicePrefix(settings.invoice_prefix || '');
+      setInvoiceNextNumber(settings.invoice_next_number != null ? String(settings.invoice_next_number) : '');
+      setPreferredCurrency(settings.preferred_currency || 'INR');
+      setLogoPath(settings.logo_url || '');
       const scheme = settings.tax_scheme || (settings.is_gst_registered ? 'regular' : 'non_gst');
       setGstType(scheme === 'non_gst' ? 'unregistered' : scheme);
     }
@@ -125,6 +135,34 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       }
     } catch (e: any) {
       addToast('error', 'Profile Update Failed', e.message || 'Validation failed');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleLogoUpload = async (file: File) => {
+    try {
+      setSaving(true);
+      const res = await StorageService.uploadFile(workspaceId, 'branding', `logo-${Date.now()}-${file.name}`, file);
+      if (!res.success) throw res.error;
+      setLogoPath(res.data.path);
+      addToast('success', 'Logo uploaded', 'Save branding settings to persist it.');
+    } catch (e: any) {
+      addToast('error', 'Logo Upload Failed', e?.message || 'Could not upload logo');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAvatarUpload = async (file: File) => {
+    try {
+      setSaving(true);
+      const res = await StorageService.uploadFile(workspaceId, 'avatars', `${profileId}/${Date.now()}-${file.name}`, file);
+      if (!res.success) throw res.error;
+      await updateProfile({ avatar_url: StorageService.publicUrl('avatars', res.data.path) ?? null });
+      addToast('success', 'Profile photo updated');
+    } catch (e: any) {
+      addToast('error', 'Photo Upload Failed', e?.message || 'Could not upload photo');
     } finally {
       setSaving(false);
     }
@@ -171,6 +209,10 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         lut_number: lutNumber || null,
         lut_expiry_date: lutExpiryDate || null,
         default_tds_section: defaultTdsSection || null,
+        invoice_prefix: invoicePrefix.trim().toUpperCase() || null,
+        invoice_next_number: invoiceNextNumber.trim() === '' ? null : Number(invoiceNextNumber),
+        preferred_currency: preferredCurrency || 'INR',
+        logo_url: logoPath || null,
       });
 
       await updateSettings({
@@ -182,6 +224,10 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         lut_number: validated.lut_number ?? null,
         lut_expiry_date: validated.lut_expiry_date ?? null,
         default_tds_section: validated.default_tds_section ?? null,
+        invoice_prefix: validated.invoice_prefix ? validated.invoice_prefix.toUpperCase() : null,
+        invoice_next_number: validated.invoice_next_number ?? null,
+        preferred_currency: validated.preferred_currency ?? 'INR',
+        logo_url: validated.logo_url ?? null,
       });
       addToast('success', 'Tax & Branding Settings Saved');
     } catch (e: any) {
@@ -226,19 +272,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       // Explicit columns: portal token hashes are credentials, `ip_address`
       // is third-party personal data, and `file_url` points at files that are
       // not in this archive — none of them belong in a shared backup file.
-      const backupTables = [
-        { key: 'clients', columns: 'id, workspace_id, name, company, email, phone, whatsapp, address, notes, status, state, gstin, pan, billing_address, currency, created_at, updated_at, deleted_at' },
-        { key: 'projects', columns: 'id, workspace_id, client_id, name, description, budget, timeline_start, timeline_end, deliverables, notes, status, portal_token_expires_at, created_at, updated_at, deleted_at' },
-        { key: 'invoices', columns: 'id, workspace_id, project_id, invoice_number, invoice_date, due_date, notes, gstin, subtotal, taxable_amount, discount_amount, discount_type, discount_scope, cess_amount, cgst, sgst, igst, total, tds_section, tds_rate, tds_amount, net_receivable, round_off, currency, exchange_rate, exchange_rate_date, inr_total, supply_type, tax_scheme, lut_number, lut_date, status, pdf_url, freelancer_gstin, client_gstin, freelancer_state, client_state, is_interstate, is_zero_rated, is_reverse_charge, outstanding_balance, prefix, year, serial_number, revision_number, created_at, updated_at, deleted_at' },
-        { key: 'payments', columns: 'id, workspace_id, invoice_id, amount, payment_method, transaction_reference, payment_date, status, verifier_id, verified_at, notes, created_at, updated_at, deleted_at' },
-        { key: 'invoice_items', columns: 'id, workspace_id, invoice_id, description, quantity, rate, gst_rate, hsn_code, sac_code, unit, discount_amount, taxable_amount, cess_rate, cess_amount, cgst_amount, sgst_amount, igst_amount, line_total, amount' },
-        { key: 'contracts', columns: 'id, workspace_id, project_id, title, content, introduction, payment_schedule, terms, status, created_at, updated_at, deleted_at' },
-        { key: 'contract_signatures', columns: 'id, workspace_id, contract_id, signature_name, signature_image, signature_type, signature_date, created_at' },
-        { key: 'deliverables', columns: 'id, workspace_id, project_id, name, file_type, file_size, uploaded_at, downloaded_at, created_at, deleted_at' },
-        { key: 'proposals', columns: 'id, workspace_id, project_id, introduction, scope, deliverables, timeline, pricing, revision_policy, terms, status, client_feedback, created_at, updated_at, deleted_at' },
-        { key: 'project_briefs', columns: 'id, workspace_id, project_id, description, goals, deadline, budget, references, attachments, status, client_feedback, client_feedback_at, submitted_at, created_at, updated_at, deleted_at' },
-        { key: 'payment_attempts', columns: 'id, payment_request_id, workspace_id, invoice_id, utr_number, amount, status, rejection_reason, screenshot_url, notes, attempted_at' },
-      ] as const;
+      // Table/column list lives in SettingsRepository (BACKUP_TABLES).
       // Stream one table at a time into BlobParts: each table's rows are
       // stringified and released before the next fetch, so peak memory is
       // the file contents plus one table — not every table's rows retained
@@ -247,15 +281,8 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       const parts: BlobPart[] = [
         `{"ujrat_schema_version":"1.0","exported_at":${JSON.stringify(new Date().toISOString())},"workspace_id":${JSON.stringify(workspaceId)},"profile":${JSON.stringify(profile ?? null)},"settings":${JSON.stringify(settings ?? null)}`,
       ];
-      // Key order mirrors the previous whole-object backup shape.
-      const orderedKeys = [
-        'clients', 'projects', 'invoices', 'invoice_items', 'payments',
-        'payment_attempts', 'contracts', 'contract_signatures', 'deliverables',
-        'proposals', 'project_briefs',
-      ] as const;
-      const columnsByKey = new Map<string, string>(backupTables.map((t) => [t.key, t.columns]));
-      for (const key of orderedKeys) {
-        const rows = await fetchAllRows(key, columnsByKey.get(key)!, workspaceId);
+      for (const { key, columns } of BACKUP_TABLES) {
+        const rows = await fetchAllRows(key, columns, workspaceId);
         parts.push(`,${JSON.stringify(key)}:${JSON.stringify(rows)}`);
       }
       parts.push('}');
@@ -287,10 +314,14 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
           <Section title="Profile Details" description="This information will appear on client proposals and agreements.">
             <div className="space-y-6 pt-1">
               <div className="flex items-center gap-4 border border-border p-4 rounded-xl bg-surface/60">
-                <Avatar name={fullName || 'Freelancer'} size="xl" />
+                <Avatar name={fullName || 'Freelancer'} size="xl" {...(avatarSrc ? { src: avatarSrc } : {})} />
                 <div className="min-w-0">
                   <p className="text-small font-bold text-foreground m-0">{fullName || 'Freelancer'}</p>
                   <p className="text-[11px] text-muted-foreground m-0 font-medium">{profileEmail || 'No email configured'}</p>
+                  <label className="block mt-2 text-[11px] font-semibold text-muted-foreground">
+                    Profile photo
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block mt-1 text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleAvatarUpload(f); }} />
+                  </label>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -346,9 +377,18 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
                 <Input label="LUT Number (For Zero-Rated Exports)" placeholder="e.g. AD290324000123L" value={lutNumber} onChange={e => setLutNumber(e.target.value)} hint="Required for zero-rated foreign export invoices" />
                 <Input label="LUT Expiry Date" type="date" value={lutExpiryDate} onChange={e => setLutExpiryDate(e.target.value)} hint="Exports use IGST after this date" />
                 <Select label="Default TDS Section" options={[{ value: '', label: 'None' }, ...Object.values(TDS_SECTIONS).map(s => ({ value: s.code, label: `${s.code} — ${s.defaultRate}%` }))]} value={defaultTdsSection} onChange={e => setDefaultTdsSection(e.target.value)} />
+                <Input label="Invoice Number Prefix" placeholder="INV" value={invoicePrefix} onChange={e => setInvoicePrefix(e.target.value.toUpperCase())} maxLength={10} hint="Used when an invoice number is auto-generated" />
+                <Input label="Next Invoice Number" type="number" min="0" placeholder="Auto" value={invoiceNextNumber} onChange={e => setInvoiceNextNumber(e.target.value)} hint="Lowest serial for the next auto-generated invoice" />
+                <Select label="Preferred Currency" options={SUPPORTED_CURRENCIES.map(c => ({ value: c, label: c }))} value={preferredCurrency} onChange={e => setPreferredCurrency(e.target.value)} />
                 <Input label="Office Phone Number" placeholder="e.g. 9876543210" value={profilePhone} onChange={e => setProfilePhone(e.target.value)} />
               </div>
               <Textarea label="Registered Office Address" placeholder="Street name, landmark, City, State, PIN code" value={address} onChange={e => setAddress(e.target.value)} />
+              <div>
+                <span className="block text-[11px] font-semibold text-muted-foreground mb-1.5">Business Logo</span>
+                {logoPath && <img src={StorageService.publicUrl('branding', logoPath)} alt="Business logo" className="h-10 w-auto mb-2" />}
+                <input type="file" accept="image/png,image/jpeg,image/webp" className="block text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleLogoUpload(f); }} />
+                <p className="text-[11px] text-muted-foreground mt-1">Shown on printed invoices and your client portal. Click Save GST Settings to persist.</p>
+              </div>
               <div className="flex justify-end pt-2 border-t border-border mt-4">
                 <Button variant="primary" onClick={saveGst} loading={saving}>Save GST Settings</Button>
               </div>
