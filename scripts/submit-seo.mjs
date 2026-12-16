@@ -47,7 +47,7 @@ async function loadUrls() {
   return extractSitemapUrls(await res.text());
 }
 
-async function waitForIndexNowKey(): Promise<boolean> {
+async function waitForIndexNowKey() {
   // The key file is checked seconds after `wrangler pages deploy` — the new
   // deployment (and CDN propagation) may lag. Retry for ~2 minutes total
   // instead of silently skipping the submission.
