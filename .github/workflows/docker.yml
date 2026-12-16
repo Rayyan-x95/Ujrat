@@ -102,7 +102,7 @@ jobs:
           }
           fetch_retry http://127.0.0.1:8080/ /tmp/home.html
           fetch_retry http://127.0.0.1:8080/pricing /tmp/pricing.html
-          grep -q "Free Pricing" /tmp/pricing.html
+          grep -q "Start free with the full workspace" /tmp/pricing.html
           status_retry http://127.0.0.1:8080/login 200
           status_retry http://127.0.0.1:8080/no-such-page 404
           # Header parity with Cloudflare _headers (see headers-parity.test.ts).
