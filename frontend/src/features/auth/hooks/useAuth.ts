@@ -194,8 +194,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Pages serves prerendered routes with a trailing slash (/pricing/);
+    // publicRoutes.json lists them without one.
+    const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const isPortalOrPrint = location.pathname.startsWith('/portal/');
-    if (DEFERRED_AUTH_PATHS.has(location.pathname) || isPortalOrPrint) {
+    if (DEFERRED_AUTH_PATHS.has(pathname) || isPortalOrPrint) {
       if (!authInitializedRef.current) setAuthLoading(false);
       return;
     }
