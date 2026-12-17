@@ -4,7 +4,7 @@ import { DashboardService } from '@/features/dashboard';
 export function useDashboard(workspaceId: string, profileId: string) {
   const dashboardQuery = useQuery({
     queryKey: ['dashboard', workspaceId, profileId],
-    queryFn: () => DashboardService.getDashboardData(workspaceId, profileId),
+    queryFn: () => DashboardService.getDashboardData(workspaceId),
     enabled: Boolean(workspaceId),
     staleTime: 5 * 60_000,
     retry: 1,

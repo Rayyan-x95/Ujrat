@@ -1,4 +1,4 @@
-import { InvoiceRepository } from '../repositories/InvoiceRepository';
+import { InvoiceRepository, type InvoiceVersionSnapshot } from '../repositories/InvoiceRepository';
 import { ProjectRepository } from '@/features/projects/repositories/ProjectRepository';
 import { ClientRepository } from '@/features/clients/repositories/ClientRepository';
 import { InvoiceItemSchema, InvoiceSchema } from '@/shared/validation/schemas';
@@ -34,10 +34,12 @@ export class InvoiceService {
   }
 
   /** Emails the client a freshly minted portal link for an already-issued invoice. */
-  static async emailInvoiceToClient(invoiceId: string): Promise<Result<void>> {
+  static async emailInvoiceToClient(invoiceId: string, portalToken?: string): Promise<Result<void>> {
     try {
       const { data, error } = await supabase.functions.invoke('send-invoice-email', {
-        body: { invoiceId },
+        // Reuse the link the app already minted for this project; the function
+        // verifies it against the stored hash and only rotates when absent.
+        body: { invoiceId, ...(portalToken ? { portalToken } : {}) },
       });
       if (error) {
         // Surface the function's message (e.g. "Email sending is not configured").
@@ -51,6 +53,15 @@ export class InvoiceService {
       return { success: true, data: undefined };
     } catch (e: any) {
       return { success: false, error: e };
+    }
+  }
+
+  static async getInvoiceVersions(workspaceId: string, invoiceId: string): Promise<Result<InvoiceVersionSnapshot[]>> {
+    try {
+      const data = await InvoiceRepository.getVersions(workspaceId, invoiceId);
+      return { success: true, data };
+    } catch (e) {
+      return { success: false, error: e as Error };
     }
   }
 
@@ -153,6 +164,8 @@ export class InvoiceService {
       }[];
       freelancer_gstin?: string | null;
       client_gstin?: string | null;
+      currency?: string | null;
+      exchange_rate?: number | null;
       freelancer_state?: string | null;
       client_state?: string | null;
     }
@@ -183,17 +196,32 @@ export class InvoiceService {
       }
       const workspaceSettings = workspaceSettingsResult.data;
 
+      // Currency defaults chain: explicit per-invoice value, then the
+      // client's billing currency, then the workspace preference.
+      // validated.currency defaults to INR in the schema, so read the raw
+      // caller value to tell "explicitly INR" from "not specified".
+      const effectiveCurrency = ((invoiceData as any).currency as string | undefined)
+        || client.currency
+        || workspaceSettings.preferred_currency
+        || 'INR';
+      const rawExchangeRate = (invoiceData as any).exchange_rate as number | undefined;
+      if (effectiveCurrency !== 'INR' && !(Number(rawExchangeRate) > 0)) {
+        throw new Error(`Exchange rate to INR is required for ${effectiveCurrency} invoices.`);
+      }
+
       const { breakdown, itemsWithGST } = this.buildInvoiceTax(
         workspaceSettings,
         client,
         validated.items,
-        (validated.currency as any) || 'INR',
+        effectiveCurrency as any,
         validated.exchange_rate || 1
       );
 
-      // Generate invoice number with prefix, year, and serial
-      let prefix = validated.prefix || 'INV';
-      let finalInvoiceNumber = validated.invoice_number;
+      // A number the user typed is never silently replaced: a duplicate is a
+      // clear error so the GST document series stays under their control.
+      let prefix = (validated.prefix?.trim() || workspaceSettings.invoice_prefix?.trim() || 'INV').replace(/-+$/, '') || 'INV';
+      const userInvoiceNumber = validated.invoice_number?.trim() || '';
+      let finalInvoiceNumber = userInvoiceNumber;
       let serial_number: number = 0;
       // The invoice number's year must follow the document date, not the wall
       // clock: a backdated invoice issued in January must stay in its own FY
@@ -201,35 +229,23 @@ export class InvoiceService {
       const invoiceYear = Number.parseInt(String(validated.invoice_date).slice(0, 4), 10) || new Date().getFullYear();
       let year: number = invoiceYear;
 
-      // Check if candidate invoice number already exists in this workspace
-      let isDuplicate = false;
       if (finalInvoiceNumber) {
-        const { data: existing } = await supabase
+        const { data: existing, error: duplicateError } = await supabase
           .from('invoices')
           .select('id')
           .eq('workspace_id', workspaceId)
           .eq('invoice_number', finalInvoiceNumber)
           .maybeSingle();
+        if (duplicateError) throw new Error(duplicateError.message);
         if (existing) {
-          isDuplicate = true;
+          return {
+            success: false,
+            error: new Error(
+              `Invoice number ${finalInvoiceNumber} is already used in this workspace. Pick another number or leave it blank to auto-generate.`
+            ),
+          };
         }
-      }
-
-      if (!finalInvoiceNumber || isDuplicate) {
-        const { data: latest } = await supabase
-          .from('invoices')
-          .select('serial_number')
-          .eq('workspace_id', workspaceId)
-          .order('serial_number', { ascending: false })
-          .limit(1)
-          .maybeSingle();
-
-        let seq = (Number(latest?.serial_number) || 0) + 1;
-        let candidate = `${prefix}-${year}-${String(seq).padStart(3, '0')}`;
-        finalInvoiceNumber = candidate;
-        serial_number = seq;
-      } else {
-        const parts = validated.invoice_number.split('-');
+        const parts = finalInvoiceNumber.split('-');
         if (parts.length >= 3) {
           prefix = parts[0] || 'INV';
           // Custom references may contain arbitrary segments (including a
@@ -240,6 +256,19 @@ export class InvoiceService {
           year = Number.isInteger(parsedYear) && parsedYear >= 1900 && parsedYear <= 9999 ? parsedYear : invoiceYear;
           serial_number = Number.isInteger(parsedSerial) && parsedSerial >= 0 && parsedSerial <= 2_147_483_647 ? parsedSerial : 0;
         }
+      } else {
+        const { data: latest } = await supabase
+          .from('invoices')
+          .select('serial_number')
+          .eq('workspace_id', workspaceId)
+          .order('serial_number', { ascending: false })
+          .limit(1)
+          .maybeSingle();
+
+        let seq = Math.max((Number(latest?.serial_number) || 0) + 1, Number(workspaceSettings.invoice_next_number) || 0);
+        let candidate = `${prefix}-${year}-${String(seq).padStart(3, '0')}`;
+        finalInvoiceNumber = candidate;
+        serial_number = seq;
       }
 
       // Create invoice
@@ -278,7 +307,6 @@ export class InvoiceService {
           lut_number: workspaceSettings.lut_number ?? null,
           total: breakdown.grand_total,
           status: 'draft',
-          pdf_url: null,
           gstin: null,
           freelancer_gstin: workspaceSettings?.gstin,
           client_gstin: client.gstin,
@@ -299,7 +327,8 @@ export class InvoiceService {
         } catch (e: any) {
           const msg = String(e?.message || e).toLowerCase();
           const isDup = msg.includes('duplicate') || msg.includes('unique') || msg.includes('23505');
-          if (!isDup || attempt === 2) throw e;
+          // Never renumber a number the user chose: surface the collision.
+          if (!isDup || attempt === 2 || userInvoiceNumber) throw e;
           const { data: latest } = await supabase
             .from('invoices')
             .select('serial_number')
@@ -307,7 +336,7 @@ export class InvoiceService {
             .order('serial_number', { ascending: false })
             .limit(1)
             .maybeSingle();
-          let seq2 = (Number(latest?.serial_number) || 0) + 1 + attempt;
+          let seq2 = Math.max((Number(latest?.serial_number) || 0) + 1, Number(workspaceSettings.invoice_next_number) || 0) + attempt;
           let cand = `${prefix}-${year}-${String(seq2).padStart(3, '0')}`;
           finalInvoiceNumber = cand;
           serial_number = seq2;

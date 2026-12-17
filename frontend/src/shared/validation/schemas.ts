@@ -22,7 +22,7 @@ export const WorkspaceSettingsSchema = z.object({
   upi_id: z.string().regex(/^[\w.-]+@[\w.-]+$/, 'Invalid UPI ID format (e.g. name@upi)').optional().nullable(),
   address: z.string().min(5, 'Address must be descriptive').optional().nullable(),
   phone: z.string().regex(/^[6-9]\d{9}$/, 'Invalid 10-digit Indian phone number').optional().nullable(),
-  logo_url: z.string().url().optional().nullable().or(z.string().length(0)),
+  logo_url: z.string().optional().nullable().or(z.string().length(0)),
   state: z.string().optional().nullable(),
   is_gst_registered: z.boolean().default(false),
   tax_scheme: z.enum(['regular', 'composition', 'non_gst']).default('regular'),
@@ -30,6 +30,10 @@ export const WorkspaceSettingsSchema = z.object({
   lut_expiry_date: z.string().optional().nullable(),
   default_tds_section: TDSSectionEnum.optional().nullable(),
   preferred_currency: CurrencyEnum.default('INR'),
+  // Trailing dash allowed: the DB default is 'INV-' (legacy convention);
+  // InvoiceService strips trailing dashes when composing numbers.
+  invoice_prefix: z.string().regex(/^[A-Za-z0-9-]{1,10}$/, 'Prefix must be 1-10 letters, digits or dashes').optional().nullable().or(z.string().length(0)),
+  invoice_next_number: z.coerce.number().int('Next invoice number must be a whole number').nonnegative('Next invoice number cannot be negative').max(2147483647).optional().nullable(),
 });
 
 // Client schema
@@ -46,6 +50,9 @@ export const ClientSchema = z.object({
   gstin: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/, 'Invalid Indian GSTIN format').optional().nullable().or(z.string().length(0)),
   country: z.string().optional().nullable(),
   is_sez: z.boolean().optional(),
+  pan: z.string().regex(/^[A-Z]{5}[0-9]{4}[A-Z]$/, 'Invalid PAN format (e.g. ABCDE1234F)').optional().nullable().or(z.string().length(0)),
+  billing_address: z.string().optional().nullable(),
+  currency: CurrencyEnum.optional().nullable(),
 });
 
 // Project schema
@@ -78,11 +85,6 @@ export const BriefSchema = z.object({
   deadline: z.string().optional().nullable(),
   budget: z.coerce.number().nonnegative().optional().nullable(),
   references: z.string().optional().nullable(),
-  attachments: z.array(z.object({
-    name: z.string(),
-    url: z.string().url(),
-    size: z.number().optional(),
-  })).default([]),
 });
 
 export const ProposalDeliverableItemSchema = z.object({
@@ -99,7 +101,6 @@ export const ProposalSchema = z.object({
   deliverables: z.array(ProposalDeliverableItemSchema).default([]),
   timeline: z.string().optional().nullable(),
   pricing: z.coerce.number().nonnegative('Pricing cannot be negative'),
-  revision_policy: z.string().optional().nullable(),
   terms: z.string().optional().nullable(),
   status: z.enum(['draft', 'sent', 'approved', 'rejected', 'revision_requested']).default('draft'),
   client_feedback: z.string().optional().nullable(),
@@ -135,7 +136,9 @@ export const TaxSchemeEnum = z.enum(['regular', 'composition', 'non_gst']);
 export const InvoiceStatusEnum = z.enum(['draft', 'sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue', 'paid', 'cancelled']);
 
 export const InvoiceBaseSchema = z.object({
-  invoice_number: z.string().min(1, 'Invoice number is required'),
+  // Empty = auto-generate (workspace prefix + next serial). A typed value
+  // is honoured exactly and duplicate-checked in InvoiceService.
+  invoice_number: z.string().optional().default(''),
   client_id: z.string().min(1, 'Client is required'),
   project_id: z.string().optional().nullable(),
   invoice_date: z.string().min(1, 'Invoice date is required'),

@@ -25,7 +25,9 @@ if (sentryDsn) {
       dsn: sentryDsn,
       environment: sentryEnvironment(),
       // Errors are never sampled; this only governs performance traces.
+      // v11 needs the integration explicitly, or no traces are sent.
       tracesSampleRate: 0.1,
+      integrations: [Sentry.browserTracingIntegration()],
       release: (import.meta.env.VITE_SENTRY_RELEASE as string | undefined) || undefined,
       beforeSend(event) {
         // Portal tokens are bearer credentials: scrub them from every string

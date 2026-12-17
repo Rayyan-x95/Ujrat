@@ -37,6 +37,13 @@ export function useProjectDetails({
 
   const project = projectResult || null;
 
+  const { data: portalViewStats } = useQuery({
+    queryKey: ['portal-view-stats', workspaceId, projectId],
+    queryFn: async () => unwrapResult(await ProjectService.getPortalViewStats(workspaceId, projectId)),
+    enabled: !!projectId,
+    staleTime: 5 * 60_000,
+  });
+
   // Proposal/contract come from the project embed above (one row each,
   // enforced by unique project_id). Separate tab queries duplicated that
   // fetch and the template ignored their results. Embeds are typed as a
@@ -176,8 +183,10 @@ export function useProjectDetails({
 
   // Invoice mutations - matching template's expected interface
   const generateInvoice = useMutation({
-    mutationFn: async (args: [string, number, string]) =>
+    mutationFn: async (args: [string, number, string, (string | undefined)?, (number | undefined)?]) =>
       unwrapResult(await InvoiceService.createInvoice(workspaceId, profileId, projectId, {
+        ...(args[3] ? { currency: args[3] } : {}),
+        ...(args[4] != null ? { exchange_rate: args[4] } : {}),
         invoice_number: args[0],
         invoice_date: new Date().toISOString().split('T')[0] || '',
         due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '',
@@ -241,6 +250,7 @@ export function useProjectDetails({
 
   return {
     project,
+    portalViewStats: portalViewStats ?? null,
     proposal,
     contract,
     invoices,

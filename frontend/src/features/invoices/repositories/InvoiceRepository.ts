@@ -34,7 +34,20 @@ function toItemRows(workspaceId: string, invoiceId: string, items: Array<Omit<In
   });
 }
 
+export interface InvoiceVersionSnapshot {
+  id: string;
+  version: number;
+  created_at: string;
+  invoice_data: { status?: string; total?: number; invoice_number?: string } | null;
+}
+
 export class InvoiceRepository {
+  // Caller-supplied sort must resolve to a real column, or PostgREST 400s on
+  // clicking a UI-only header (e.g. "actions").
+  private static readonly sortableColumns = new Set([
+    'invoice_number', 'status', 'invoice_date', 'due_date', 'total', 'created_at',
+  ]);
+
   static async getAll(
     workspaceId: string,
     options: QueryOptions = {}
@@ -57,7 +70,9 @@ export class InvoiceRepository {
       query = query.ilike('invoice_number', `%${sanitizeSearchTerm(options.search)}%`);
     }
 
-    const sortBy = options.sortBy || 'created_at';
+    const sortBy = options.sortBy && this.sortableColumns.has(options.sortBy)
+      ? options.sortBy
+      : 'created_at';
     const sortOrder = options.sortOrder || 'desc';
     query = query.order(sortBy, { ascending: sortOrder === 'asc' });
 
@@ -79,6 +94,18 @@ export class InvoiceRepository {
     }
     if (!data) return null;
     return data as InvoiceWithItems;
+  }
+
+  /** Statutory snapshots written by invoice_revision_archive_trigger. */
+  static async getVersions(workspaceId: string, invoiceId: string): Promise<InvoiceVersionSnapshot[]> {
+    const { data, error } = await supabase
+      .from('invoice_versions')
+      .select('id,version,created_at,invoice_data')
+      .eq('workspace_id', workspaceId)
+      .eq('invoice_id', invoiceId)
+      .order('version', { ascending: false });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as InvoiceVersionSnapshot[];
   }
 
   static async getMetrics(

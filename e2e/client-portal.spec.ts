@@ -145,20 +145,58 @@ test.describe('Client Portal Flow', () => {
     await page.click('button:has-text("Issue to Client")');
     await expect(page.locator('text=Invoice Issued')).toBeVisible({ timeout: 35000 });
 
-    // 10. Client submits payment reference
+    const { data: issuedInvoice } = await supabase
+      .from('invoices')
+      .select('id, workspace_id, invoice_number')
+      .eq('project_id', projectId)
+      .is('deleted_at', null)
+      .single();
+    if (!issuedInvoice) throw new Error('issued invoice not found');
+
+    // 10. Client submits payment reference (and an optional proof upload)
     await page.goto(portalUrl);
+    // Opening the portal stamps issued invoices sent -> viewed.
+    await expect.poll(async () => {
+      const { data } = await supabase
+        .from('invoices')
+        .select('status')
+        .eq('id', issuedInvoice.id)
+        .single();
+      return data?.status;
+    }, { timeout: 35000 }).toBe('viewed');
     await clickTab(page, 'Invoices', true);
     await page.click('p:has-text("INV-")');
+    // 1x1 transparent PNG: exercises the signed upload path, not image rendering.
+    await page.getByLabel('Payment Proof (Optional)').setInputFiles({
+      name: 'proof.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'),
+    });
     const portalUtr = String(Math.floor(100000000000 + Math.random() * 900000000000));
     await page.fill('input[placeholder="e.g. 423156789012"]', portalUtr);
     await page.click('button:has-text("Submit UTR for Verification")');
     await expect(page.locator('text=Payment Submitted').first()).toBeVisible({ timeout: 35000 });
 
-    // 11. Freelancer verifies Payment
+    // The proof is stored as a project-folder path, never a public URL.
+    const proofPrefix = `${issuedInvoice.workspace_id}/${projectId}/payment-proof-`;
+    await expect.poll(async () => {
+      const { data } = await supabase
+        .from('payment_attempts')
+        .select('screenshot_url')
+        .eq('invoice_id', issuedInvoice.id)
+        .order('attempted_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data?.screenshot_url ?? '';
+    }, { timeout: 35000 }).toMatch(new RegExp(`^${proofPrefix}[0-9a-f-]{36}\\.png$`));
+
+    // 11. Freelancer verifies Payment from the global invoices page, where the
+    // verify dialog resolves the proof path to a scoped signed URL.
     await signInAsFreelancer(page);
-    await page.goto(projectUrl);
-    await clickTab(page, 'invoices');
-    await page.click('button:has-text("View")');
+    await page.goto('/invoices');
+    const invoiceRow = page.locator('tr', { hasText: issuedInvoice.invoice_number }).first();
+    await invoiceRow.getByRole('button', { name: 'Verify', exact: true }).click();
+    await expect(page.getByRole('link', { name: 'View proof' })).toBeVisible({ timeout: 20000 });
     await page.click('button:has-text("Confirm Payment")');
     await expect.poll(async () => {
       const { data: paidInvoice } = await supabase

@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 
 import { PublicLayout, PublicHeader } from './PublicLayout';
+import { PLAN_TIERS } from '@/app/config/plans';
 
 export const PricingPage: React.FC = () => (
   <PublicLayout
@@ -39,14 +40,14 @@ export const PricingPage: React.FC = () => (
     header={
       <PublicHeader
         eyebrow="Pricing"
-        title="Free — no subscription, no commission"
-        description="No hidden commissions. No tiered paywalls. Every freelancer gets the full workspace and GST invoicing."
+        title="Free forever — Solo & Pro coming soon"
+        description="Start free with the full workspace. Paid Solo and Pro tiers are planned for later; nothing is paywalled today."
       />
     }
   >
     <SEOMeta
-      title="Free Pricing — No Subscription, No Commission"
-      description="Ujrat is free to use. No monthly subscription, 0% payment gateway commission, and no client limits for Indian freelancers."
+      title="Pricing — Free Forever, Solo & Pro Coming Soon"
+      description="Ujrat is free to use today: full workspace, GST invoicing, 0% commission UPI. Solo and Pro tiers are planned for later — no payment wall yet."
       canonicalPath="/pricing"
     />
     <JSONLD schema={[getOrganizationSchema(), getPricingOfferSchema()]} />
@@ -129,6 +130,54 @@ export const PricingPage: React.FC = () => (
             </div>
           </div>
         </div>
+      </Reveal>
+
+      <Reveal delayMs={40}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {PLAN_TIERS.filter((tier) => tier.comingSoon).map((tier) => (
+            <div
+              key={tier.id}
+              className="p-6 sm:p-7 border border-[#E6E9EF] bg-white rounded-[6px] text-left flex flex-col"
+            >
+              <div className="flex items-baseline justify-between gap-3">
+                <h3 className="font-editorial text-[22px] font-normal text-[#111827] m-0">
+                  {tier.name}
+                </h3>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
+                  Coming soon
+                </span>
+              </div>
+              <p className="text-[20px] font-bold text-[#111827] mt-2 mb-0">
+                {tier.priceLabel}
+              </p>
+              <p className="text-[12px] text-[#6B7280] mt-0.5 mb-0">
+                {tier.periodLabel}
+              </p>
+              <p className="text-[13.5px] text-[#4B5563] mt-2 mb-0">
+                {tier.blurb}
+              </p>
+              <ul className="space-y-2.5 text-[13.5px] text-[#374151] mt-4 mb-6 p-0 list-none">
+                {tier.features.map((feature) => (
+                  <li key={feature} className="flex items-start gap-2.5">
+                    <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                    <span>{feature}</span>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                className="mt-auto inline-flex h-10 items-center justify-center rounded-[3px] border border-[#E6E9EF] px-5 text-[12.5px] font-semibold text-[#9CA3AF] cursor-not-allowed"
+              >
+                {tier.ctaLabel}
+              </button>
+            </div>
+          ))}
+        </div>
+        <p className="text-[13px] text-[#6B7280] mt-3 m-0 text-center">
+          Everything is free while Ujrat is in beta — no payment wall. Paid tiers come later, only if they earn their keep.
+        </p>
       </Reveal>
 
       <Reveal delayMs={80}>
@@ -414,7 +463,7 @@ export const UseCasesPage: React.FC = () => (
           {
             tag: 'CONSULTANTS & ADVISORS',
             title: 'Monthly retainers with clean GST splits',
-            desc: 'Reuse saved client billing profiles and SAC codes (998314 / 998313) so recurring invoices calculate CGST + SGST or IGST accurately with zero manual spreadsheets.',
+            desc: 'Reuse saved client billing profiles and SAC codes (998314 / 998313) so every retainer invoice calculates CGST + SGST or IGST accurately with zero manual spreadsheets.',
             link: '/gst/',
             linkLabel: 'Review GST rules',
           },

@@ -17,7 +17,8 @@ export class DeliverableRepository {
       .limit(500);
 
     if (error) throw new Error(error.message);
-    return data || [];
+    // Cast: select(COLUMNS.deliverables) is typed generically.
+    return (data || []) as unknown as Deliverable[];
   }
 
   static async addDeliverable(workspaceId: string, deliverableData: DeliverableInsert): Promise<Deliverable> {

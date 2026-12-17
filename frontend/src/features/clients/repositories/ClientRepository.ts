@@ -10,6 +10,8 @@ export const CLIENT_LIST_COLUMNS =
   'id,name,email,company,phone,whatsapp,address,notes,status,state,gstin,pan,billing_address,currency,country,is_sez,created_at,updated_at,deleted_at';
 
 export class ClientRepository {
+  private static readonly sortableColumns = new Set(['name', 'company', 'phone', 'status', 'created_at']);
+
   static async getAll(
     workspaceId: string,
     options: QueryOptions = {}
@@ -31,7 +33,9 @@ export class ClientRepository {
       }
     }
 
-    const sortBy = options.sortBy || 'name';
+    const sortBy = options.sortBy && this.sortableColumns.has(options.sortBy)
+      ? options.sortBy
+      : 'name';
     const sortOrder = options.sortOrder || 'asc';
     query = query.order(sortBy, { ascending: sortOrder === 'asc' });
 

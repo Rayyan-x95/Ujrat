@@ -9,6 +9,7 @@ import { TDS_SECTIONS } from '@/features/invoices/tax/TaxTypes';
 import { PaymentService } from '@/features/payments/services/PaymentService';
 import { formatCurrency, numberToIndianRupeeWords } from '@/shared/utils/currency';
 import { formatIndianDate } from '@/shared/utils/date';
+import { StorageService } from '@/features/settings/services/StorageService';
 
 export const InvoicePrintView: React.FC = () => {
   const { portalToken, invoiceId } = useParams<{ portalToken: string; invoiceId: string }>();
@@ -84,8 +85,9 @@ export const InvoicePrintView: React.FC = () => {
   const supplierState = invoice.freelancer_state || settings?.state;
   const billName = hasSnapshot ? snap.client_name : client?.name;
   const billCompany = hasSnapshot ? snap.client_company : client?.company;
-  const billAddress = hasSnapshot ? snap.client_address : client?.address;
+  const billAddress = hasSnapshot ? snap.client_address : (client?.billing_address || client?.address);
   const billPhone = hasSnapshot ? snap.client_phone : client?.phone;
+const supplierLogo = StorageService.publicUrl('branding', settings?.logo_url);
   const billState = invoice.client_state || client?.state;
   const snapUpiId = hasSnapshot ? snap.upi_id : settings?.upi_id;
   const snapBankName = hasSnapshot ? snap.bank_name : settings?.bank_name;
@@ -193,6 +195,7 @@ export const InvoicePrintView: React.FC = () => {
         {/* Header Section */}
         <div className="grid grid-cols-2 gap-8 mb-8 pb-6 border-b border-neutral-200">
           <div>
+            {supplierLogo && <img src={supplierLogo} alt="" className="h-10 w-auto mb-2" />}
             <h2 className="text-lg font-bold text-neutral-900 mb-1">{supplierName}</h2>
             {supplierAddress && <p className="text-neutral-600 whitespace-pre-line">{supplierAddress}</p>}
             {supplierPhone && <p className="text-neutral-500 mt-0.5">Phone: {supplierPhone}</p>}
@@ -239,6 +242,11 @@ export const InvoicePrintView: React.FC = () => {
             {(invoice.client_gstin) && (
               <div className="text-neutral-700 font-semibold mt-1">
                 GSTIN: <span className="font-mono">{invoice.client_gstin}</span>
+              </div>
+            )}
+            {!hasSnapshot && client?.pan && (
+              <div className="text-neutral-700 mt-1">
+                PAN: <span className="font-mono">{client.pan}</span>
               </div>
             )}
             {billState && <div className="text-neutral-500">State: {billState}</div>}

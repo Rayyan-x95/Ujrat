@@ -282,7 +282,7 @@ describe('Form errors + UPI readiness (Track B)', () => {
       const dismiss = container.querySelector('button[title="Dismiss guide"]') as HTMLButtonElement;
       expect(dismiss).not.toBeNull();
       act(() => { dismiss.click(); });
-      expect(localStorage.getItem('ujrat.onboardingDismissed')).toBe('1');
+      expect(localStorage.getItem('ujrat.onboardingDismissed.p')).toBe('1');
       expect(container.textContent).not.toContain('Add your first Client');
     } finally {
       cleanup(container, root);

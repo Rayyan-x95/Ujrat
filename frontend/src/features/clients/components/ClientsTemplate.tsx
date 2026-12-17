@@ -7,7 +7,8 @@ import { Badge } from '@/shared/ui/Badge';
 import { Avatar } from '@/shared/ui/Containers';
 import { Button } from '@/shared/ui/Button';
 import { Dialog } from '@/shared/ui/Dialog';
-import { Input, Textarea, Checkbox } from '@/shared/ui/Input';
+import { Input, Textarea, Checkbox, Select } from '@/shared/ui/Input';
+import { SUPPORTED_CURRENCIES } from '@/features/invoices/tax/TaxTypes';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { useClients } from '@/features/clients';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
@@ -61,6 +62,9 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
   const [state, setState] = useState('');
   const [country, setCountry] = useState('');
   const [isSez, setIsSez] = useState(false);
+  const [pan, setPan] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+  const [currency, setCurrency] = useState('');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [nameError, setNameError] = useState('');
@@ -77,6 +81,9 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
     setState('');
     setCountry('');
     setIsSez(false);
+    setPan('');
+    setBillingAddress('');
+    setCurrency('');
     setNotes('');
   };
 
@@ -107,10 +114,9 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
         state: state.trim() || null,
         country: country.trim() || null,
         is_sez: isSez,
-        // No dialog inputs for these yet — preserve on edit, null on add.
-        pan: clientToEdit?.pan ?? null,
-        billing_address: clientToEdit?.billing_address ?? null,
-        currency: clientToEdit?.currency ?? null,
+        pan: pan.trim().toUpperCase() || null,
+        billing_address: billingAddress.trim() || null,
+        currency: currency || null,
       };
       if (clientToEdit) {
         await editClient({ id: clientToEdit.id, ...payload });
@@ -142,6 +148,9 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
     setState(client.state || '');
     setCountry(client.country || '');
     setIsSez(client.is_sez ?? false);
+    setPan(client.pan || '');
+    setBillingAddress(client.billing_address || '');
+    setCurrency(client.currency || '');
     setNotes(client.notes || '');
     setNameError('');
     setEmailError('');
@@ -401,8 +410,11 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
             <Input label="GSTIN" placeholder="29ABCDE1234F1Z5" value={gstin} onChange={e => setGstin(e.target.value.toUpperCase())} maxLength={15} />
             <Input label="State" placeholder="Karnataka" value={state} onChange={e => setState(e.target.value)} />
             <Input label="Country" placeholder="India" value={country} onChange={e => setCountry(e.target.value)} />
+            <Input label="PAN" placeholder="ABCDE1234F" value={pan} onChange={e => setPan(e.target.value.toUpperCase())} maxLength={10} />
+            <Select label="Default Currency" value={currency} onChange={e => setCurrency(e.target.value)} options={[{ value: '', label: 'Workspace default' }, ...SUPPORTED_CURRENCIES.map((c) => ({ value: c, label: c }))]} />
           </div>
           <Checkbox label="SEZ client (supply under LUT is zero-rated)" checked={isSez} onChange={e => setIsSez(e.target.checked)} />
+          <Textarea label="Billing Address" placeholder="Address printed for this client (falls back to Address / Region)" value={billingAddress} onChange={e => setBillingAddress(e.target.value)} />
           <Textarea label="Client Notes (Internal)" placeholder="Preferred payment schedules, GST registration number, brief outline..." value={notes} onChange={e => setNotes(e.target.value)} />
           <div className="flex justify-end gap-2 border-t border-border pt-4 mt-2">
             <Button variant="ghost" size="sm" onClick={() => { setShowAdd(false); setClientToEdit(null); }} type="button">Cancel</Button>

@@ -31,7 +31,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
   addToast,
 }) => {
   const [utrNumber, setUtrNumber] = useState('');
-  const [screenshotUrl, setScreenshotUrl] = useState('');
+  const [proofFile, setProofFile] = useState<File | null>(null);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -76,6 +76,21 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
     window.location.href = targetLink;
   };
 
+  const handleProofChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] ?? null;
+    if (file && !['image/jpeg', 'image/png', 'application/pdf'].includes(file.type)) {
+      if (addToast) addToast('warning', 'Unsupported File', 'Payment proof must be a JPEG, PNG, or PDF.');
+      e.target.value = '';
+      return;
+    }
+    if (file && file.size > 10 * 1024 * 1024) {
+      if (addToast) addToast('warning', 'File Too Large', 'Payment proof must be 10 MB or smaller.');
+      e.target.value = '';
+      return;
+    }
+    setProofFile(file);
+  };
+
   const handleSubmitUtr = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -86,19 +101,6 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
       return;
     }
 
-    if (screenshotUrl.trim()) {
-      try {
-        const parsed = new URL(screenshotUrl.trim());
-        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-          if (addToast) addToast('warning', 'Invalid Screenshot URL', 'Please provide a valid HTTP/HTTPS URL.');
-          return;
-        }
-      } catch {
-        if (addToast) addToast('warning', 'Invalid Screenshot URL', 'Please provide a valid HTTP/HTTPS URL.');
-        return;
-      }
-    }
-
     try {
       setSubmitting(true);
       const res = await PortalService.submitPayment(portalToken, {
@@ -106,7 +108,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
         amount,
         paymentMethod: 'UPI',
         transactionReference: utrNumber.trim(),
-        screenshotUrl: screenshotUrl.trim() || null,
+        proofFile,
         notes: notes.trim() || null,
       });
       if (res.success) {
@@ -232,11 +234,11 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
           />
 
           <Input
-            label="Payment Screenshot URL (Optional)"
-            placeholder="https://..."
-            value={screenshotUrl}
-            onChange={e => setScreenshotUrl(e.target.value)}
-            maxLength={2048}
+            type="file"
+            accept="image/jpeg,image/png,application/pdf"
+            label="Payment Proof (Optional)"
+            onChange={handleProofChange}
+            hint="Screenshot or PDF receipt, up to 10 MB"
           />
 
           <Input

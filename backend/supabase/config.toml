@@ -395,6 +395,9 @@ verify_jwt = false
 [functions.payment-webhook]
 verify_jwt = false
 
+[functions.portal-upload-proof]
+verify_jwt = false
+
 [functions.send-invoice-email]
 verify_jwt = false
 
