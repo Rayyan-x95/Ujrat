@@ -72,6 +72,8 @@ Invoice Sent
    ↓
 Paid
    ↓
+Completed
+   ↓
 Archived
 ```
 
@@ -91,12 +93,11 @@ Archived
 
 ## 📂 Projects
 
-* Kanban workflow
-* Status tracking
-* Milestones
-* Deliverables
-* Timeline
+* Workflow status tracking (lead to archived)
+* Timeline and budget
+* Milestones and deliverables
 * Project notes
+* Activity history
 
 ---
 
@@ -151,11 +152,12 @@ Generate professional invoices with
 * CGST
 * SGST
 * IGST
-* HSN Codes
+* HSN / SAC codes
 * Discounts
 * Notes
+* Invoice version history
 
-PDF Export included.
+PDF export included.
 
 ---
 
@@ -171,11 +173,9 @@ Supports
 * PhonePe
 * Paytm
 * BHIM
-* Card payments via Stripe Checkout (optional; requires API keys)
-
-Future support
-
-* Razorpay
+* Payment proof upload from the client portal
+* Partial payments and manual verification
+* Card payments via Stripe Checkout (optional; off by default, requires API keys)
 
 ---
 
@@ -195,7 +195,7 @@ Clients receive a secure download portal.
 
 ## 🌐 Client Portal
 
-Every project includes a dedicated client portal.
+Every project includes a dedicated client portal accessed through an expiring, zero-login secure link.
 
 Clients can
 
@@ -204,21 +204,15 @@ Clients can
 * Track progress
 * Download deliverables
 * View invoices
-* Make payments
+* Make UPI payments and upload payment proof
 
 ---
 
 ## 🔔 Notifications
 
-Automatic emails for
-
-* Proposal sent
-* Proposal approved
-* Contract signed
-* Invoice generated
-* Payment reminder
-* Payment received
-* Project delivered
+* Invoice delivery emails with the secure portal link (via Resend; optional)
+* Portal status reflects invoice views and payment verification
+* Activity log records changes across projects, invoices and payments
 
 ---
 
@@ -240,7 +234,8 @@ Automatic emails for
 * **Supabase Infrastructure**:
   * PostgreSQL & Row-Level Security (RLS)
   * Timestamped database migrations & baseline
-  * Deno Edge Functions (payment webhooks, signed URLs, opt-in Stripe checkout)
+  * `SECURITY DEFINER` RPCs with workspace checks (including zero-auth portal RPCs)
+  * Deno Edge Functions (invoice email, signed URLs, proof upload, payment webhooks, opt-in Stripe checkout, analytics)
   * Storage bucket policies
 
 ---
@@ -248,7 +243,10 @@ Automatic emails for
 ## Infrastructure
 
 * Cloudflare Pages (Frontend SPA Hosting & Strict CSP)
-* Supabase Storage & Database
+* Supabase Cloud (Database, Auth, Storage, Edge Functions)
+* GitHub Actions (CI, deploy, weekly SEO submission)
+* Resend (transactional email, optional)
+* Sentry & PostHog (error/analytics telemetry, optional)
 
 ---
 
@@ -257,26 +255,28 @@ Automatic emails for
 ```
 ujrat/
 ├── frontend/                     # React 19 SPA (@ujrat/frontend)
-│   ├── public/                   # Static assets, sitemap, manifest
+│   ├── public/                   # Static assets, sitemap, manifest, _headers (CSP), _redirects
 │   ├── src/
 │   │   ├── app/                  # Router, layouts, providers, config, styles
-│   │   ├── features/             # Feature DDD modules (auth, clients, projects,
-│   │   │                         # briefs, proposals, contracts, invoices,
-│   │   │                         # payments, portal, deliverables, settings)
+│   │   ├── features/             # Feature modules (auth, dashboard, workspace, clients,
+│   │   │                         # projects, briefs, proposals, contracts, invoices,
+│   │   │                         # payments, portal, deliverables, settings, landing, public)
 │   │   ├── shared/               # UI components, hooks, utils, validation
-│   │   ├── __tests__/            # Centralized Vitest test harness (43 suites)
+│   │   ├── __tests__/            # Centralized Vitest test suite
 │   │   └── main.tsx              # Application bootstrap
 │   ├── vite.config.ts
 │   └── package.json
 │
 ├── backend/                      # Supabase infra (migrations, edge functions, validators, k6)
 │   ├── supabase/                 # Migrations & Deno Edge Functions
-│   ├── scripts/                  # Migration & security validators
+│   ├── scripts/                  # Migration, security & DB type validators
 │   └── k6/                       # Load tests
 │
 ├── packages/
 │   └── shared-types/             # Shared database types (@ujrat/shared-types)
 │
+├── scripts/                      # Prerender, SEO submission, E2E server
+├── docs/                         # Architecture, operations, ADRs, launch assets
 ├── e2e/                          # Playwright end-to-end test suite
 └── package.json                  # Root workspace orchestrator
 ```
@@ -289,6 +289,8 @@ Core tables
 
 ```
 profiles
+
+workspaces
 
 workspace_settings
 
@@ -310,13 +312,25 @@ invoices
 
 invoice_items
 
+invoice_versions
+
 payments
+
+payment_attempts
+
+payment_verifications
 
 deliverables
 
-notifications
+file_uploads
 
 activity_logs
+
+analytics_events
+
+tds_certificates
+
+user_feedback
 ```
 
 Every table uses
@@ -325,7 +339,7 @@ Every table uses
 * Foreign Keys
 * Indexes
 * Row Level Security
-* Audit timestamps
+* Audit timestamps and soft deletes where applicable
 
 ---
 
@@ -336,12 +350,13 @@ Security is a first-class feature.
 Implemented using
 
 * Supabase Auth
-* Row Level Security
-* Secure Storage Policies
-* Input Validation
-* Environment Variables
-* Workspace Isolation
-* Activity Logs
+* Row Level Security on every table
+* `SECURITY DEFINER` RPCs with workspace authorization checks
+* Zero-auth client portal tokens (hashed, expiring, rotatable)
+* Constant-time HMAC verification on payment webhooks
+* Edge-function rate limits (per identity and per IP)
+* Strict Content-Security-Policy and cache headers in `frontend/public/_headers`
+* Input validation, environment variables, activity logs
 
 Every user only has access to their own workspace.
 
@@ -367,7 +382,6 @@ Built with
 * Spacious layouts
 * Fast interactions
 * Accessible components
-* Dark mode first
 
 ---
 
@@ -412,6 +426,10 @@ Paid
 
 ↓
 
+Completed
+
+↓
+
 Archived
 ```
 
@@ -437,20 +455,22 @@ npm install
 
 ## Environment Variables
 
-Create a `.env` file in the root of the project with the following keys:
+Copy `.env.example` to `.env`. Only `VITE_*` values are exposed to the browser — never put server secrets there.
 
 ```env
 # Supabase Configuration (Required)
 VITE_SUPABASE_URL=your-supabase-url
 VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
 
-# Cloudflare Turnstile site key (Optional; CAPTCHA skipped when unset)
+# Optional frontend keys
 # VITE_CAPTCHA_SITE_KEY=
-
-# Email is not wired up: no send-email function exists, so no transport
-# secrets are needed. See docs/OPERATIONS_RUNBOOK.md before adding any.
+# VITE_SENTRY_DSN=
+# VITE_POSTHOG_KEY=
+# VITE_POSTHOG_HOST=https://us.i.posthog.com
+# VITE_STRIPE_ENABLED=false
 ```
+
+Server-side secrets (Stripe, payment webhook, Resend email, CORS allow-list, Turnstile) are set on Supabase with `npx supabase secrets set KEY=...` and via `backend/supabase/config.toml` for Auth settings. See `.env.example` and `docs/OPERATIONS_RUNBOOK.md` for the full list.
 
 ---
 
@@ -466,15 +486,25 @@ npm run dev
 ## Testing & Verification
 
 ```bash
-# Run frontend Vitest suite (43 suites, 328 tests)
+# Run frontend Vitest suite
 npm test
 
 # TypeScript typecheck across monorepo project references
 npm run typecheck
 
+# Deno typecheck edge functions
+npm run typecheck:edge
+
 # Run linter
 npm run lint
+
+# Validate migrations, security invariants and DB type surface
+npm run validate:migrations
+npm run validate:security
+npm run check:db-types
 ```
+
+End-to-end tests (`npm run test:e2e`) build the production bundle and need real Supabase credentials in `.env` plus a seeded test user, so they are run against staging rather than in plain CI.
 
 ---
 
@@ -484,19 +514,27 @@ npm run lint
 npm run build
 ```
 
+`npm run build` compiles the SPA and prerenders the public marketing routes into `frontend/dist`.
+
+---
+
+## Deploy
+
+Pushes to `master` run CI and deploy the built SPA to Cloudflare Pages via GitHub Actions. Database migrations and Deno edge functions are deployed to Supabase from `backend/` with the Supabase CLI (or the `supabase-functions` workflow).
+
 ---
 
 # 📚 Comprehensive Documentation Portal
 
 Detailed technical specifications, architecture records, schema definitions, and design guidelines:
 
-* 🏛️ **[System Architecture](docs/ARCHITECTURE.md)**: Clean DDD layering, state machines, and multi-tenant security model.
-* 🗄️ **[API & Database Schema](docs/API_AND_DATABASE_SCHEMA.md)**: PostgreSQL schemas, Row-Level Security policies, and RPC procedures.
-* 🇮🇳 **[Indian GST & UPI Payments Guide](docs/TAX_AND_PAYMENTS_GUIDE.md)**: Interstate/Intrastate GST rules, TDS rates, and NPCI UPI deep links.
-* 🎨 **[UX & Design System Guidelines](docs/UX_DESIGN_SYSTEM.md)**: Design tokens, typography hierarchy, WCAG 2.1 AA, and Day-0 onboarding.
-* 🛡️ **[Testing & Security Infrastructure](docs/TESTING_AND_SECURITY.md)**: Zero-trust authentication, RLS boundary, and 43-suite Vitest test harness.
+* 🏛️ **[System Architecture](docs/ARCHITECTURE.md)**: Feature layering, state machines, and multi-tenant security model.
 * 🛠️ **[Developer Onboarding Guide](docs/DEVELOPMENT_GUIDE.md)**: Local setup, environment configuration, scripts, and deployment.
-* 🏛️ **[Architecture Decision Records (ADRs)](docs/INDEX.md#architecture-decision-records-adrs)**: Key architectural choices documented.
+* 🧰 **[Operations Runbook](docs/OPERATIONS_RUNBOOK.md)**: Secret rotation, email pipeline, rate limits, and production checks.
+* 🎨 **[UX & Design System Guidelines](docs/UX_DESIGN_SYSTEM.md)**: Design tokens, typography hierarchy, and accessibility.
+* 🐳 **[Docker Self-Hosting](docs/DOCKER.md)**: Container build and compose setup for the SPA.
+* ↩️ **[Rollback Strategy](docs/ROLLBACK_STRATEGY.md)**: Recovery procedures for deploys, migrations, and secrets.
+* 🏛️ **[Documentation Index & ADRs](docs/INDEX.md)**: Architecture decision records and the full docs map.
 
 ---
 

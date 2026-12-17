@@ -15,7 +15,6 @@ const required = [
   'update_invoice_draft_transactional:',
   'reconcile_gateway_payment:',
   'consume_edge_rate_limit:',
-  'create_invoice_transactional_service:',
   'freelancer_name?:',
   'client_name?:',
 ];
@@ -29,6 +28,21 @@ const absent = [
   'get_next_invoice_serial:',
   'waitlist:',
   'WaitlistRow',
+  // Dropped by 20261212151310_cleanup_dead_db_surface.sql (zero callers/writers).
+  'create_invoice_transactional_service:',
+  'sign_contract_transactional:',
+  'get_portal_project:',
+  'get_portal_client:',
+  'get_portal_settings:',
+  'get_portal_proposal:',
+  'get_portal_contract:',
+  'get_portal_invoices:',
+  'get_portal_deliverables:',
+  'get_portal_invoice_items:',
+  'payment_receipts:',
+  'payment_requests:',
+  'payment_audit_logs:',
+  'tax_audit_logs:',
 ];
 
 const failures = [];

@@ -35,6 +35,18 @@ export class ProjectService {
     }
   }
 
+  static async getPortalViewStats(
+    workspaceId: string,
+    id: string,
+  ): Promise<Result<{ count: number; lastViewedAt: string | null }>> {
+    try {
+      const data = await ProjectRepository.getPortalViewStats(workspaceId, id);
+      return { success: true, data };
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
+
   /**
    * Regenerate-to-reveal: tokens are hashed at rest, so the raw value can
    * never be read back. Each call issues a fresh link and rotates the old one

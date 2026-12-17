@@ -9,6 +9,7 @@ import type { Invoice } from '@/shared/types';
 import { formatCurrency } from '@/shared/utils/currency';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import { env } from '@/app/config/env';
+import { StorageService } from '@/features/settings/services/StorageService';
 
 // Payment card (QR) and signature pad render only after a selection, so
 // keep them (and qrcode.react) out of the initial portal bundle.
@@ -214,7 +215,11 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
             <Badge variant="neutral" size="sm">Client Portal</Badge>
             <h1 className="font-serif text-[28px] sm:text-[34px] text-foreground font-normal tracking-[-0.04em] m-0">{project.name}</h1>
             <p className="text-[13px] text-muted-foreground m-0 flex items-center gap-1.5 font-medium">
-              <Building className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              {settings?.logo_url ? (
+                <img src={StorageService.publicUrl('branding', settings.logo_url)} alt="" className="h-5 w-auto shrink-0" />
+              ) : (
+                <Building className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              )}
               <span>Workspace provided by <span className="text-foreground font-semibold">{settings?.company_name || 'Freelancer'}</span></span>
             </p>
           </div>

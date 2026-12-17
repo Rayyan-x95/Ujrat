@@ -102,7 +102,11 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
   const [hoveredChartIdx, setHoveredChartIdx] = useState<number | null>(null);
   const [dismissOnboarding, setDismissOnboarding] = useState(() => {
     try {
-      return localStorage.getItem('ujrat.onboardingDismissed') === '1';
+      // Per-profile key: a shared browser must not hide one account's
+      // onboarding because another account dismissed it. Legacy global
+      // key still honoured for backwards compatibility.
+      return localStorage.getItem(`ujrat.onboardingDismissed.${profileId}`) === '1'
+        || localStorage.getItem('ujrat.onboardingDismissed') === '1';
     } catch {
       return false;
     }
@@ -111,7 +115,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
   const handleDismissOnboarding = () => {
     setDismissOnboarding(true);
     try {
-      localStorage.setItem('ujrat.onboardingDismissed', '1');
+      localStorage.setItem(`ujrat.onboardingDismissed.${profileId}`, '1');
     } catch {
       // ignore storage errors
     }

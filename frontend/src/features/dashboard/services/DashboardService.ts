@@ -40,7 +40,7 @@ export class DashboardService {
     };
   }
 
-  static async getDashboardData(workspaceId: string, _profileId: string): Promise<DashboardMetrics> {
+  static async getDashboardData(workspaceId: string): Promise<DashboardMetrics> {
     if (!workspaceId) return this.getEmptyMetrics('Freelancer');
 
     const { data: rpcData, error: rpcError } = await supabase.rpc('get_dashboard_data', {

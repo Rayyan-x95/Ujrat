@@ -109,7 +109,17 @@ export class PaymentRepository {
       .limit(1)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return data ?? null;
+    const attempt = data ?? null;
+    // proof may be a legacy http(s) link or a path in the private `invoices`
+    // bucket. Resolve stored paths to a short-lived URL for the verify dialog;
+    // a signing hiccup must not hide the claim itself.
+    if (attempt?.screenshot_url && !/^https?:\/\//i.test(attempt.screenshot_url)) {
+      const { data: signed } = await supabase.storage
+        .from('invoices')
+        .createSignedUrl(attempt.screenshot_url, 60 * 60);
+      return { ...attempt, screenshot_url: signed?.signedUrl ?? null };
+    }
+    return attempt;
   }
 
   static async create(workspaceId: string, paymentData: PaymentInsert): Promise<Payment> {

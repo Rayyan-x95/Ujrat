@@ -45,16 +45,16 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       # Build + load locally so the runtime config gets smoke-tested before
       # anything is published. VITE_* values come from repo variables
       # (Settings → Secrets and variables → Actions → Variables); empty
       # values still build, they just leave auth routes unconfigured.
       - name: Build image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           file: backend/Dockerfile
@@ -102,7 +102,7 @@ jobs:
           }
           fetch_retry http://127.0.0.1:8080/ /tmp/home.html
           fetch_retry http://127.0.0.1:8080/pricing /tmp/pricing.html
-          grep -q "Free Pricing" /tmp/pricing.html
+          grep -q "Start free with the full workspace" /tmp/pricing.html
           status_retry http://127.0.0.1:8080/login 200
           status_retry http://127.0.0.1:8080/no-such-page 404
           # Header parity with Cloudflare _headers (see headers-parity.test.ts).
@@ -114,7 +114,7 @@ jobs:
       # never publish an unconfigured image or hardcode personal handles.
       - name: Log in to GHCR
         if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main') && vars.VITE_SUPABASE_URL != '' && vars.CONTAINER_IMAGE != ''
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

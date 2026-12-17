@@ -159,6 +159,11 @@ export function useInvoices(
     return unwrapResult(res);
   };
 
+  const getInvoiceVersions = async (invoiceId: string) => {
+    const res = await InvoiceService.getInvoiceVersions(workspaceId, invoiceId);
+    return unwrapResult(res);
+  };
+
   // Templates go through the hook, not services directly (layering).
   const regeneratePortalToken = (projectId: string) =>
     ProjectService.regeneratePortalToken(workspaceId, projectId, false, profileId);
@@ -181,6 +186,7 @@ export function useInvoices(
     rejectPayment: rejectPaymentMutation.mutateAsync,
     verifyPayment: verifyPaymentMutation.mutateAsync,
     getInvoiceDetails,
+    getInvoiceVersions,
     regeneratePortalToken,
     generateUpiLink,
   };

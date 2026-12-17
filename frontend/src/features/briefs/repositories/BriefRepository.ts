@@ -16,7 +16,8 @@ export class BriefRepository {
       if (error.code === 'PGRST116') return null;
       throw new Error(error.message);
     }
-    return data;
+    // Cast: select(COLUMNS.projectBriefs) is typed generically.
+    return data as unknown as ProjectBrief | null;
   }
 
   static async createOrUpdate(

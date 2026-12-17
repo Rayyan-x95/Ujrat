@@ -30,7 +30,7 @@ export class ContractRepository {
     return {
       ...contract,
       contract_signatures: signature || null,
-    };
+    } as unknown as ContractWithSignature;
   }
 
   static async create(workspaceId: string, contractData: ContractInsert): Promise<Contract> {
@@ -38,7 +38,8 @@ export class ContractRepository {
     // The sync_contracts_introduction_and_content trigger keeps introduction ↔ content in sync,
     // but `title` has no trigger fallback — we must always supply it explicitly.
   const cd = contractData as any;
-    const derivedTitle = cd.title || cd.introduction || 'Contract';
+    const firstLine = String(cd.introduction || cd.content || '').split('\n').find((l: string) => l.trim())?.trim() || '';
+    const derivedTitle = (typeof cd.title === 'string' && cd.title.trim()) || firstLine.slice(0, 80) || 'Contract';
     const payload = {
       workspace_id: workspaceId,
       project_id: contractData.project_id,

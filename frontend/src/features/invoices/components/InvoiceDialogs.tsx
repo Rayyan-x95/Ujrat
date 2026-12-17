@@ -1,4 +1,4 @@
-import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { Dialog } from '@/shared/ui/Dialog';
 import { Button } from '@/shared/ui/Button';
 import { Metric } from '@/shared/ui/Card';
@@ -6,6 +6,13 @@ import { Input, Textarea, CurrencyInput } from '@/shared/ui/Input';
 import { formatCurrency } from '@/shared/utils/currency';
 import type { Invoice, InvoiceWithItems, ProjectWithClient } from '@/shared/types';
 import { AlertCircle, TrendingUp, ShieldCheck, X, Plus } from 'lucide-react';
+
+export interface InvoiceVersionDisplay {
+  id: string;
+  version: number;
+  created_at: string;
+  invoice_data: { status?: string; total?: number; invoice_number?: string } | null;
+}
 
 export interface PendingAttempt {
   utr_number: string;
@@ -229,6 +236,7 @@ export function EditInvoiceDialog({
   setEditNotes,
   editSubmitting,
   saveEditedInvoice,
+  onLoadVersions,
 }: {
   invoiceToEdit: InvoiceWithItems | null;
   setInvoiceToEdit: Dispatch<SetStateAction<InvoiceWithItems | null>>;
@@ -242,7 +250,18 @@ export function EditInvoiceDialog({
   setEditNotes: Dispatch<SetStateAction<string>>;
   editSubmitting: boolean;
   saveEditedInvoice: () => void;
+  onLoadVersions?: (invoiceId: string) => Promise<InvoiceVersionDisplay[]>;
 }) {
+  const [versions, setVersions] = useState<InvoiceVersionDisplay[]>([]);
+  const editingId = invoiceToEdit?.id;
+  useEffect(() => {
+    if (!editingId || !onLoadVersions) { setVersions([]); return; }
+    let cancelled = false;
+    onLoadVersions(editingId)
+      .then((rows) => { if (!cancelled) setVersions(rows); })
+      .catch(() => { if (!cancelled) setVersions([]); });
+    return () => { cancelled = true; };
+  }, [editingId, onLoadVersions]);
   return (
       <Dialog
         open={!!invoiceToEdit}
@@ -300,6 +319,21 @@ export function EditInvoiceDialog({
           </div>
 
           <Textarea label="Notes" placeholder="Invoice notes / bank details" value={editNotes} onChange={e => setEditNotes(e.target.value)} />
+
+          {versions.length > 0 && (
+            <div className="space-y-1.5">
+              <span className="block text-[11px] font-semibold text-muted-foreground">Saved snapshots</span>
+              <ul className="space-y-1">
+                {versions.map((v) => (
+                  <li key={v.id} className="text-xs text-muted-foreground">
+                    v{v.version} · {new Date(v.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {v.invoice_data?.status && <> · {v.invoice_data.status}</>}
+                    {v.invoice_data?.total != null && <> · {formatCurrency(Number(v.invoice_data.total))}</>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="flex justify-end gap-2 border-t border-border pt-4">
             <Button variant="ghost" size="sm" onClick={() => setInvoiceToEdit(null)} type="button">Cancel</Button>

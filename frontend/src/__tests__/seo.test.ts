@@ -43,11 +43,18 @@ describe('index.html SEO', () => {
 });
 
 describe('sitemap/robots/manifest', () => {
-  it('14 public routes, no login/signup or protected routes', () => {
+  it('one public route list drives the sitemap and the router', () => {
     expect(existsSync(join(root, 'public/sitemap.xml'))).toBe(false);
+    const routes = JSON.parse(read('src/app/config/publicRoutes.json')) as Array<{ path: string; noindex?: boolean }>;
     const xml = renderSitemapXml();
     const locs = xml.match(/<loc>(.*?)<\/loc>/g) ?? [];
-    expect(locs).toHaveLength(14);
+    expect(locs).toHaveLength(routes.filter((route) => !route.noindex).length);
+    // A route that is prerendered but not routed ships a shell pointing at a 404.
+    const app = read('src/app/router/App.tsx');
+    for (const { path } of routes) {
+      if (path === '/404') continue; // rendered by the path="*" catch-all
+      expect(app, `${path} is prerendered but not routed`).toContain(`path="${path}"`);
+    }
     expect(xml).not.toContain('2026-08-20');
     for (const p of ['/faq', '/privacy', '/terms', '/security', '/contact', '/status']) {
       expect(xml).toContain(`https://ujrat.ninety5.in${p}/</loc>`);

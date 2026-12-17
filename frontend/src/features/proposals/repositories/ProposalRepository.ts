@@ -1,14 +1,14 @@
 import { supabase } from '@/shared/lib/supabaseClient';
 import { COLUMNS } from '@/shared/utils/columns';
-import type { Proposal, ProposalWithSections, ProposalInsert, ProposalUpdate } from '@/shared/types';
+import type { Proposal, ProposalInsert, ProposalUpdate } from '@/shared/types';
 
 export class ProposalRepository {
-  private static async getWithSections(
+  private static async getOne(
     column: 'project_id' | 'id',
     value: string,
     workspaceId: string,
-  ): Promise<ProposalWithSections | null> {
-    const { data: proposal, error: propError } = await supabase
+  ): Promise<Proposal | null> {
+    const { data, error } = await supabase
       .from('proposals')
       .select(COLUMNS.proposals)
       .eq(column, value)
@@ -16,33 +16,19 @@ export class ProposalRepository {
       .is('deleted_at', null)
       .single();
 
-    if (propError) {
-      if (propError.code === 'PGRST116') return null;
-      throw new Error(propError.message);
+    if (error) {
+      if (error.code === 'PGRST116') return null;
+      throw new Error(error.message);
     }
-    if (!proposal) return null;
-
-    const { data: sections, error: sectionsError } = await supabase
-      .from('proposal_sections')
-      .select(COLUMNS.proposalSections)
-      .eq('proposal_id', proposal.id)
-      .eq('workspace_id', workspaceId)
-      .is('deleted_at', null)
-      .order('sort_order', { ascending: true });
-    if (sectionsError) throw new Error(sectionsError.message);
-
-    return {
-      ...proposal,
-      proposal_sections: sections || [],
-    };
+    return data as unknown as Proposal | null;
   }
 
-  static async getByProjectId(workspaceId: string, projectId: string): Promise<ProposalWithSections | null> {
-    return ProposalRepository.getWithSections('project_id', projectId, workspaceId);
+  static async getByProjectId(workspaceId: string, projectId: string): Promise<Proposal | null> {
+    return ProposalRepository.getOne('project_id', projectId, workspaceId);
   }
 
-  static async getByProposalId(workspaceId: string, proposalId: string): Promise<ProposalWithSections | null> {
-    return ProposalRepository.getWithSections('id', proposalId, workspaceId);
+  static async getByProposalId(workspaceId: string, proposalId: string): Promise<Proposal | null> {
+    return ProposalRepository.getOne('id', proposalId, workspaceId);
   }
 
   static async create(workspaceId: string, proposalData: ProposalInsert): Promise<Proposal> {

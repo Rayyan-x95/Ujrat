@@ -8,6 +8,11 @@ export const PROJECT_LIST_COLUMNS =
   'id,name,status,budget,timeline_start,timeline_end,client_id,created_at,clients(id,name,deleted_at)';
 
 export class ProjectRepository {
+  // UI-only headers ("client", "progress") must not reach the query.
+  private static readonly sortableColumns = new Set([
+    'name', 'status', 'budget', 'created_at', 'timeline_start', 'timeline_end',
+  ]);
+
   static async getAll(
     workspaceId: string,
     options: QueryOptions = {}
@@ -35,7 +40,9 @@ export class ProjectRepository {
       query = query.eq('client_id', String(options.filter.client_id));
     }
 
-    const sortBy = options.sortBy || 'created_at';
+    const sortBy = options.sortBy && this.sortableColumns.has(options.sortBy)
+      ? options.sortBy
+      : 'created_at';
     const sortOrder = options.sortOrder || 'desc';
     query = query.order(sortBy, { ascending: sortOrder === 'asc' });
 
@@ -97,6 +104,27 @@ export class ProjectRepository {
     return data;
   }
 
+  /** Portal-view telemetry written by get_portal_bundle (throttled 1/hr). */
+  static async getPortalViewStats(
+    workspaceId: string,
+    id: string,
+  ): Promise<{ count: number; lastViewedAt: string | null }> {
+    const base = () => supabase
+      .from('activity_logs')
+      .select('created_at', { count: 'exact' })
+      .eq('workspace_id', workspaceId)
+      .eq('project_id', id)
+      .eq('action', 'portal_view');
+    const { count, error } = await base().limit(1);
+    if (error) throw new Error(error.message);
+    if (!count) return { count: 0, lastViewedAt: null };
+    const { data: latest, error: latestError } = await base()
+      .order('created_at', { ascending: false })
+      .limit(1);
+    if (latestError) throw new Error(latestError.message);
+    return { count, lastViewedAt: latest?.[0]?.created_at ?? null };
+  }
+
   static async create(workspaceId: string, projectData: ProjectInsert): Promise<Project> {
     const { data, error } = await supabase
       .from('projects')
@@ -142,28 +170,25 @@ export class ProjectRepository {
   ): Promise<Project> {
     for (let attempt = 0; attempt < 2; attempt++) {
       const raw = crypto.randomUUID().replace(/-/g, '');
-      try {
-        const row = await this.update(workspaceId, id, {
-          portal_token: raw,
-          portal_token_expires_at: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
-        });
-        if (options?.revokePrevious) {
-          // Explicit "new link": the grace slot the trigger just filled is
-          // cleared so the previous link dies now, as the UI promises.
-          await this.update(workspaceId, id, {
-            portal_token_prev_hash: null,
-            portal_token_prev_expires_at: null,
-          } as any);
-        }
-        return { ...row, portal_token: raw };
-      } catch (e: any) {
+      // Rotation + optional grace-slot clear happen in one statement, so a
+      // failed revoke can no longer leave the old link live while the UI
+      // reports failure.
+      const { data, error } = await supabase.rpc('rotate_portal_token', {
+        p_workspace_id: workspaceId,
+        p_project_id: id,
+        p_token: raw,
+        p_revoke_previous: options?.revokePrevious ?? false,
+      });
+      if (error) {
         // Retry once on the unique index: randomUUID collisions are
-        // astronomically unlikely, but on write failure the user’s action
+        // astronomically unlikely, but on write failure the user's action
         // fails with a raw Postgres error.
-        if (attempt === 1 || !(e?.code === '23505' || e?.message?.includes('duplicate key'))) {
-          throw e;
+        if (attempt === 1 || !(error.code === '23505' || error.message.includes('duplicate key'))) {
+          throw new Error(error.message);
         }
+        continue;
       }
+      return { ...(data as unknown as Project), portal_token: raw };
     }
     throw new Error('Could not generate a unique portal token');
   }

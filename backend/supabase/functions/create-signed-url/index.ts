@@ -14,7 +14,7 @@ const SIGNED_URL_TTL_SECONDS = 60 * 5
 const SIGNED_URL_TOKEN_RATE_LIMIT_MAX_REQUESTS = 60
 const SIGNED_URL_IP_RATE_LIMIT_MAX_REQUESTS = 240
 const SIGNED_URL_RATE_LIMIT_WINDOW_SECONDS = 15 * 60
-const SUPPORTED_BUCKETS = new Set(['deliverables', 'invoices'])
+const SUPPORTED_BUCKETS = new Set(['deliverables'])
 
 type CreateSignedUrlRequest = {
   bucket: string
@@ -23,7 +23,7 @@ type CreateSignedUrlRequest = {
 }
 
 type PortalDeliverable = { file_url: string | null }
-type PortalInvoice = { pdf_url: string | null; status?: string }
+type PortalInvoice = { status?: string }
 
 function jsonResponse(body: Record<string, string>, status: number, headers: HeadersInit = {}): Response {
   return new Response(JSON.stringify(body), {
@@ -147,22 +147,12 @@ serve(async (req) => {
 
     if (bucket === 'deliverables') {
       isAuthorized = deliverables.some((deliverable) => deliverable.file_url === filePath)
-    } else if (bucket === 'invoices') {
-      // The invoice PDF is downloadable only once the invoice is issued
-      // (drafts are excluded by get_portal_bundle) and only while it is a
-      // live, payable document (cancelled invoices are excluded).
-      const PAYABLE_OR_PAID = new Set(['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue', 'paid'])
-      isAuthorized = invoices.some(
-        (invoice) => invoice.pdf_url === filePath && invoice.status !== undefined && PAYABLE_OR_PAID.has(invoice.status),
-      )
     }
 
     // Defense in depth: the authorized file must be a plain storage path
     // (no leading slash, not empty) and live inside this workspace's folder
     // prefix. Uploads are stored by StorageService as
-    // `<workspaceId>/...`; pdf_url is a row value the workspace owner can
-    // rewrite, so an exact pdf_url match alone would authorize another
-    // tenant's path that was copied into it.
+    // `<workspaceId>/<projectId>/...`.
     if (isAuthorized) {
       const safePath = filePath.replace(/^\/+/, '')
       const isPlainPath = safePath !== '' && safePath === filePath
@@ -173,10 +163,6 @@ serve(async (req) => {
           ? `${project.workspace_id}/${project.id}/`
           : null
         if (!requiredPrefix || !safePath.startsWith(requiredPrefix)) {
-          isAuthorized = false
-        }
-      } else if (bucket === 'invoices') {
-        if (!project.workspace_id || !safePath.startsWith(`${project.workspace_id}/`)) {
           isAuthorized = false
         }
       }
@@ -208,6 +194,20 @@ serve(async (req) => {
     if (signedError || !signedData) {
       console.error('Failed to create signed URL:', signedError)
       return json({ error: 'Failed to create signed URL' }, 500)
+    }
+
+    // Stamp the download (best-effort: a failed stamp must not block the
+    // client's download). This is the freelancer's "client downloaded
+    // deliverables" signal.
+    if (bucket === 'deliverables') {
+      const { error: stampError } = await supabase
+        .from('deliverables')
+        .update({ downloaded_at: new Date().toISOString() })
+        .eq('file_url', filePath)
+        .eq('project_id', project.id)
+      if (stampError) {
+        console.error('Failed to stamp downloaded_at:', stampError.message)
+      }
     }
 
     return json({ signedUrl: signedData.signedUrl }, 200, { 'Cache-Control': 'private, max-age=0' })

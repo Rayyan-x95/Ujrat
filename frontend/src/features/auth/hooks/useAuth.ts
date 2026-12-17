@@ -6,6 +6,7 @@ import { useToastStore } from '@/shared/hooks/useToastStore';
 import { clearPersistedQueryCache } from '@/shared/lib/queryPersistence';
 import { identifyPosthog, resetPosthog } from '@/shared/lib/posthog';
 import type { Result } from '@/shared/types';
+import publicRoutes from '@/app/config/publicRoutes.json';
 
 interface AuthState {
   user: User | null;
@@ -24,9 +25,11 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 const WORKSPACE_CACHE_KEY = 'ujrat.workspaceId';
+// Prerendered marketing routes share one list (publicRoutes.json); /waitlist only
+// redirects, so it is deferred but never prerendered.
 const DEFERRED_AUTH_PATHS = new Set([
-  '/', '/privacy', '/terms', '/security', '/pricing', '/features', '/use-cases',
-  '/gst', '/upi', '/contracts', '/docs', '/contact', '/status', '/faq', '/waitlist',
+  ...(publicRoutes as ReadonlyArray<{ path: string }>).map((route) => route.path),
+  '/waitlist',
 ]);
 
 // Auth/workspace services pull in the Supabase client (+ Zod schemas).
@@ -191,8 +194,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // Pages serves prerendered routes with a trailing slash (/pricing/);
+    // publicRoutes.json lists them without one.
+    const pathname = location.pathname.replace(/\/+$/, '') || '/';
     const isPortalOrPrint = location.pathname.startsWith('/portal/');
-    if (DEFERRED_AUTH_PATHS.has(location.pathname) || isPortalOrPrint) {
+    if (DEFERRED_AUTH_PATHS.has(pathname) || isPortalOrPrint) {
       if (!authInitializedRef.current) setAuthLoading(false);
       return;
     }

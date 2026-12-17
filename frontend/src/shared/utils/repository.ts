@@ -99,7 +99,7 @@ export async function getListPage<T>(
  */
 export type SoftDeletableTable =
   | 'projects' | 'clients' | 'deliverables' | 'invoices'
-  | 'contracts' | 'payments' | 'proposals' | 'project_briefs' | 'proposal_sections' | 'workspaces';
+  | 'contracts' | 'payments' | 'proposals' | 'project_briefs' | 'workspaces';
 
 export async function softDeleteRecord(
   table: SoftDeletableTable,

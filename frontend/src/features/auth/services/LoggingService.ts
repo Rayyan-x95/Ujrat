@@ -24,9 +24,15 @@ export class LoggingService {
           details: details as unknown as Json,
         });
 
-      if (error) return { success: false, error: new Error(error.message) };
+      if (error) {
+        // Callers fire-and-forget this; without the warn, a broken audit log
+        // is invisible.
+        logger.warn(`[Ujrat Warning] Activity log failed: ${action}`, { error: error.message });
+        return { success: false, error: new Error(error.message) };
+      }
       return { success: true, data: undefined };
     } catch (e) {
+      logger.warn(`[Ujrat Warning] Activity log failed: ${params.action}`, { error: (e as Error)?.message });
       return { success: false, error: e as Error };
     }
   }

@@ -6,15 +6,6 @@ import { LoggingService } from '@/features/auth/services/LoggingService';
 import { ProposalStateMachine, ProjectStateMachine } from '@/shared/utils/StateMachine';
 
 export class ProposalService {
-  static async getProposal(workspaceId: string, projectId: string): Promise<Result<Proposal | null>> {
-    try {
-      const data = await ProposalRepository.getByProjectId(workspaceId, projectId);
-      return { success: true, data };
-    } catch (e) {
-      return { success: false, error: e as Error };
-    }
-  }
-
   static async saveProposal(
     workspaceId: string,
     profileId: string,
@@ -44,7 +35,6 @@ export class ProposalService {
         deliverables: proposalData.deliverables || [],
         timeline: proposalData.timeline || '',
         pricing: proposalData.pricing || 0,
-        revision_policy: proposalData.revision_policy || '',
         terms: proposalData.terms || '',
         status,
       });
@@ -55,7 +45,6 @@ export class ProposalService {
         deliverables: validated.deliverables ?? [],
         timeline: validated.timeline ?? null,
         pricing: validated.pricing,
-        revision_policy: validated.revision_policy ?? null,
         terms: validated.terms ?? null,
         status: validated.status,
         client_feedback: validated.client_feedback ?? null,

@@ -25,7 +25,7 @@ export function PricingSection({ hasSession, startPath }: { hasSession: boolean;
                       Simple pricing
                     </span>
                     <h2 className="font-editorial mt-5 mb-0 text-[36px] sm:text-[46px] leading-[1.03] tracking-[-0.035em] text-white">
-                      The core workspace costs ₹0 forever.
+                      The core workspace costs <span className="tabular-amount">₹0</span> forever.
                     </h2>
                     <p className="mt-4 mb-0 max-w-md text-[13.5px] sm:text-[14px] leading-[1.6] text-white/86">
                       No subscription tiers, per-client limits, or payment gateway cuts on your direct UPI transfers. Payments go straight to your UPI ID — Ujrat never touches the money.

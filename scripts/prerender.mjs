@@ -10,23 +10,9 @@ import { execFileSync } from 'node:child_process';
 
 const BASE = 'https://ujrat.ninety5.in';
 
-const ROUTES = [
-  { path: '/', title: 'Ujrat — Free Freelance Invoicing, GST & Zero-Fee UPI Payments Platform', description: 'The free workspace for Indian freelancers. Manage clients, create digital contracts, generate GST invoices, and get paid directly via zero-fee UPI QR codes.' },
-  { path: '/privacy', title: 'Privacy Policy', description: 'Ujrat Privacy Policy and Digital Personal Data Protection (DPDP) Act 2023 compliance guidelines for Indian freelancers.' },
-  { path: '/terms', title: 'Terms of Service', description: 'Ujrat Terms of Service and legal usage agreement under the Indian Information Technology Act 2000.' },
-  { path: '/security', title: 'Security & Isolation Architecture', description: 'Ujrat security model: PostgreSQL Row-Level Security, private storage escrow, and tamper-evident audit logs.' },
-  { path: '/pricing', title: 'Free Pricing — No Subscription, No Commission', description: 'Ujrat is free to use. No monthly subscription, 0% payment gateway commission, and no client limits for Indian freelancers.' },
-  { path: '/features', title: 'Freelance CRM, GST Invoices & UPI Payments Features', description: "Explore Ujrat's freelance workspace: client CRM, contract templates, digital signature audit trails, Indian GST invoices, and zero-fee UPI QR payments." },
-  { path: '/use-cases', title: 'Freelance Use Cases — Client Portals, GST & UPI Workflows | Ujrat', description: 'Explore how Indian freelancers, studios, and consultants use Ujrat for client portals, digital contracts, CGST/SGST/IGST invoicing, and direct UPI payouts.' },
-  { path: '/gst', title: 'Indian GST Invoicing for Freelancers — CGST, SGST, IGST & SAC 998314', description: 'GST calculation for freelancers: place-of-supply routing for CGST + SGST vs IGST, HSN/SAC codes, and Section 194J TDS handling.' },
-  { path: '/upi', title: 'Zero-Fee UPI QR & Intent Payment Invoicing for Freelancers | Ujrat', description: 'Accept freelance client payments with 0% payment gateway commission. Generate dynamic UPI QR codes and intent links compatible with GPay, PhonePe, and Paytm.' },
-  { path: '/contracts', title: 'Freelance Contracts & Signature Audit Trails | Ujrat', description: 'Create freelance agreements in India with a tamper-evident signature audit trail: signer name, UTC timestamp, and IP address.' },
-  { path: '/docs', title: 'Workspace & Platform Documentation | Ujrat', description: 'Product and architecture guide for Ujrat: project lifecycle, Indian GST & TDS engine, direct UPI QR & UTR verification, zero-auth portals, and Supabase RLS isolation.' },
-  { path: '/contact', title: 'Contact & Community Support | Ujrat', description: 'Connect with the Ujrat team for assistance, developer feedback, and product support.' },
-  { path: '/status', title: 'Service Status | Ujrat', description: 'Ujrat service status information and how to report an outage.' },
-  { path: '/faq', title: 'Freelance Invoicing & Tax FAQs — GST, UPI, Contracts | Ujrat', description: 'Frequently asked questions about Indian freelance invoicing, CGST/SGST/IGST tax rates, zero-fee UPI QR codes, and digital contracts.' },
-  { path: '/404', title: 'Page Not Found', description: 'This page does not exist.', noindex: true },
-];
+const ROUTES = JSON.parse(
+  readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'frontend', 'src', 'app', 'config', 'publicRoutes.json'), 'utf8'),
+);
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

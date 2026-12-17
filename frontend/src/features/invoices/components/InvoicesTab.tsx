@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Card } from '@/shared/ui/Card';
 import { Button } from '@/shared/ui/Button';
-import { Input, CurrencyInput, Textarea } from '@/shared/ui/Input';
+import { Input, CurrencyInput, Textarea, Select } from '@/shared/ui/Input';
+import { SUPPORTED_CURRENCIES } from '../tax/TaxTypes';
 import { Badge } from '@/shared/ui/Badge';
 import { Receipt, PlusCircle, Printer, Copy, MessageSquareShare, Send } from 'lucide-react';
 import { COMMON_FREELANCE_SAC_CODES } from '../constants/sacCodes';
@@ -12,7 +13,9 @@ interface InvoicesTabProps {
   invoices: any[];
   projectStatus: string;
   projectBudget: number;
-  onGenerateInvoice: (invoiceNo: string, amount: number, note: string) => Promise<void>;
+  onGenerateInvoice: (invoiceNo: string, amount: number, note: string, currency?: string, exchangeRate?: number) => Promise<void>;
+  invoicePrefix?: string | null;
+  invoiceNextNumber?: number | null;
   onShowInvoice: (invoiceId: string) => void;
   onConfirmPayment?: (invoiceId: string) => Promise<void>;
   onIssueInvoice?: (invoiceId: string) => Promise<void>;
@@ -30,31 +33,45 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
   onShowInvoice,
   onConfirmPayment,
   onIssueInvoice,
+  invoicePrefix,
+  invoiceNextNumber,
   portalUrl,
   onGetPortalUrl,
 }) => {
   const generateNewInvoiceNo = (existingInvoices: any[] = invoices) => {
     const year = new Date().getFullYear();
-    const nextSeq = String(existingInvoices.length + 1).padStart(3, '0');
-    const candidate = `INV-${year}-${nextSeq}`;
-    if (existingInvoices.some(i => i.invoice_number === candidate)) {
-      return `INV-${year}-${String(existingInvoices.length + 101).padStart(3, '0')}`;
+    const prefix = (invoicePrefix?.trim() || 'INV').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'INV';
+    const maxSerial = existingInvoices.reduce((max: number, i: any) => {
+      const fromField = Number(i.serial_number) || 0;
+      const parts = String(i.invoice_number || '').split('-');
+      const fromNumber = parts.length >= 3 ? Number.parseInt(parts[2] || '', 10) || 0 : 0;
+      return Math.max(max, fromField, fromNumber);
+    }, 0);
+    let seq = Math.max(maxSerial + 1, Number(invoiceNextNumber) || 0);
+    let candidate = `${prefix}-${year}-${String(seq).padStart(3, '0')}`;
+    while (existingInvoices.some(i => i.invoice_number === candidate)) {
+      seq += 1;
+      candidate = `${prefix}-${year}-${String(seq).padStart(3, '0')}`;
     }
     return candidate;
   };
 
   const [showGenInvoice, setShowGenInvoice] = useState(false);
-  const [invoiceNo, setInvoiceNo] = useState(generateNewInvoiceNo(invoices));
+  // Blank = auto-generate in InvoiceService (workspace-wide serial +
+  // configured prefix/next number). Prefilling a project-scoped guess
+  // collided with numbers from other projects and hard-errored.
+  const [invoiceNo, setInvoiceNo] = useState('');
   const [invoiceNote, setInvoiceNote] = useState('');
   const [invoiceAmount, setInvoiceAmount] = useState('0');
+  const [invoiceCurrency, setInvoiceCurrency] = useState('');
+  const [exchangeRate, setExchangeRate] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [issuingId, setIssuingId] = useState<string | null>(null);
 
   useEffect(() => {
     setInvoiceAmount(String(projectBudget || '0'));
-    setInvoiceNo(generateNewInvoiceNo(invoices));
-  }, [projectBudget, invoices]);
+  }, [projectBudget]);
 
   const canIssueInvoice = projectStatus !== 'lead' && projectStatus !== 'proposal';
 
@@ -62,16 +79,17 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
     try {
       setSubmitting(true);
       const amt = Number.parseFloat(invoiceAmount) || 0;
-      await onGenerateInvoice(invoiceNo, amt, invoiceNote);
+      const rate = exchangeRate.trim() === '' ? undefined : Number.parseFloat(exchangeRate);
+      await onGenerateInvoice(invoiceNo, amt, invoiceNote, invoiceCurrency || undefined, rate);
       setShowGenInvoice(false);
-      setInvoiceNo(generateNewInvoiceNo(invoices));
+      setInvoiceNo('');
     } finally {
       setSubmitting(false);
     }
   };
 
   const handleDuplicate = (inv: any) => {
-    setInvoiceNo(generateNewInvoiceNo(invoices));
+    setInvoiceNo('');
     setInvoiceAmount(String(inv.total || projectBudget || '0'));
     setInvoiceNote(inv.notes || '');
     setShowGenInvoice(true);
@@ -122,7 +140,7 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
           variant="primary" 
           size="sm" 
           onClick={() => {
-            setInvoiceNo(generateNewInvoiceNo());
+            setInvoiceNo('');
             setShowGenInvoice(true);
           }} 
           disabled={!canIssueInvoice}
@@ -136,8 +154,12 @@ export const InvoicesTab: React.FC<InvoicesTabProps> = ({
         <Card className="p-5.5 space-y-4 border-primary/20">
           <h3 className="text-xs font-bold text-foreground m-0">Invoice Specifications</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input label="Invoice Number Reference" value={invoiceNo} onChange={e => setInvoiceNo(e.target.value)} />
-            <CurrencyInput label="Milestone Value (INR)" value={invoiceAmount} onChange={e => setInvoiceAmount(e.target.value)} />
+            <Input label="Invoice Number Reference" placeholder={`Auto-generate (next: ${generateNewInvoiceNo(invoices)})`} value={invoiceNo} onChange={e => setInvoiceNo(e.target.value)} />
+            <CurrencyInput label={`Milestone Value${invoiceCurrency && invoiceCurrency !== 'INR' ? ` (${invoiceCurrency})` : ' (INR)'}`} value={invoiceAmount} onChange={e => setInvoiceAmount(e.target.value)} />
+            <Select label="Currency" value={invoiceCurrency} onChange={e => setInvoiceCurrency(e.target.value)} options={[{ value: '', label: 'Client / workspace default' }, ...SUPPORTED_CURRENCIES.map((c) => ({ value: c, label: c }))]} />
+            {invoiceCurrency && invoiceCurrency !== 'INR' && (
+              <Input label="Exchange Rate (to INR)" type="number" step="any" min="0" placeholder="e.g. 83.5" value={exchangeRate} onChange={e => setExchangeRate(e.target.value)} required />
+            )}
           </div>
 
           {/* SAC Code Quick Selector */}

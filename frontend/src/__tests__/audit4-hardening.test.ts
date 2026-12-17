@@ -47,10 +47,14 @@ describe('Audit 4 Wave 2 — settlement choke points', () => {
     expect(SETTLEMENT_SQL).toContain("RAISE EXCEPTION 'Project is not awaiting proposal approval'");
   });
 
-  it('rate-limits signed-url by IP before token verification and prefixes invoice paths', () => {
+  it('rate-limits signed-url by IP before token verification and prefixes deliverable paths', () => {
     const src = read('backend/supabase/functions/create-signed-url/index.ts');
     expect(src.indexOf("principal: clientIp")).toBeLessThan(src.indexOf("supabase.rpc('get_portal_bundle'"));
-    expect(src).toContain('safePath.startsWith(`${project.workspace_id}/`)');
+    expect(src).toContain('safePath.startsWith(requiredPrefix)');
+    // The invoices-bucket PDF branch was removed (2026-12-12 deep scan):
+    // pdf_url was always null and nothing uploaded invoice PDFs.
+    expect(src).not.toContain('pdf_url');
+    expect(src).not.toContain("'invoices'");
   });
 
   it('rejects ambiguous bare-decimal webhook amounts instead of guessing the unit', () => {
@@ -127,12 +131,14 @@ describe('Audit 4 Wave 5 — exports and locks', () => {
   });
 
   it('includes invoice_items and contracts in the workspace backup', () => {
-    const src = read('frontend/src/features/settings/components/SettingsTemplate.tsx');
+    // Backup table list is single-sourced in the repository (2026-12-12);
+    // the template only streams BACKUP_TABLES in order via BlobParts.
+    const src = read('frontend/src/features/settings/repositories/SettingsRepository.ts');
     expect(src).toContain("key: 'invoice_items'");
     expect(src).toContain("key: 'contracts'");
-    // Streamed export: tables are written in backup-key order via BlobParts.
-    expect(src).toContain("'invoice_items',");
-    expect(src).toContain('exportWorkspaceJsonParts');
+    const tpl = read('frontend/src/features/settings/components/SettingsTemplate.tsx');
+    expect(tpl).toContain('BACKUP_TABLES');
+    expect(tpl).toContain('exportWorkspaceJsonParts');
   });
 
   it('only logs/emails when portal signing actually inserts', () => {

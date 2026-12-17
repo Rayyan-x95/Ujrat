@@ -46,7 +46,10 @@ test.describe('Application route smoke checks', () => {
       await page.waitForTimeout(300);
     }
 
-    expect(pageErrors).toEqual([]);
+    // WebKit throws a cross-protocol pageerror for the Turnstile HTTPS
+    // iframe on the HTTP localhost origin; production is HTTPS-only so
+    // this cannot occur there. Filter that exact artifact.
+    expect(pageErrors.filter((e) => !e.includes('challenges.cloudflare.com'))).toEqual([]);
   });
 
   test('all primary workspace sections render after sign in', async ({ page }) => {
