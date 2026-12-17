@@ -29,6 +29,7 @@ on:
           - analytics-event
           - create-signed-url
           - payment-webhook
+          - portal-upload-proof
           - send-invoice-email
           - stripe-checkout
           - stripe-webhook
@@ -86,7 +87,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
 
       - name: Validate security invariants
         run: node backend/scripts/validate-security.mjs
