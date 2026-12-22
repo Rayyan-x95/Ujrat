@@ -70,9 +70,22 @@ const ssrEntry = join(frontendDir, 'dist-ssr', 'entry-server.js');
 const isDefaultDist = !process.argv[2];
 if (isDefaultDist && !process.env.UJRAT_SKIP_PRERENDER) {
   console.log('[prerender] building server bundle…');
+  // Vite >=8.4 refuses a second CLI build while the outer `vite build` holds
+  // the project command lock ("Found another Vite build process"). This nested
+  // build writes to dist-ssr/ (not dist/), so --bypass-lock is safe — but the
+  // flag is a hard error on older Vite, so gate it on the installed version.
+  const viteVersion = JSON.parse(
+    readFileSync(resolve(here, '..', 'node_modules', 'vite', 'package.json'), 'utf8'),
+  ).version;
+  const [vMajor, vMinor] = viteVersion.split('.').map(Number);
+  const nestedArgs = [
+    resolve(here, '..', 'node_modules', 'vite', 'bin', 'vite.js'),
+    'build', '--ssr', 'src/entry-server.tsx', '--outDir', 'dist-ssr', '--emptyOutDir',
+  ];
+  if (vMajor > 8 || (vMajor === 8 && vMinor >= 4)) nestedArgs.push('--bypass-lock');
   execFileSync(
     process.execPath,
-    [resolve(here, '..', 'node_modules', 'vite', 'bin', 'vite.js'), 'build', '--ssr', 'src/entry-server.tsx', '--outDir', 'dist-ssr', '--emptyOutDir'],
+    nestedArgs,
     { cwd: frontendDir, stdio: 'inherit', env: { ...process.env, UJRAT_SKIP_PRERENDER: '1' } },
   );
 }
