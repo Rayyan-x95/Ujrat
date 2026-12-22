@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { withTrailingSlash } from '../../sitemap';
 
 interface JSONLDProps {
@@ -6,27 +6,17 @@ interface JSONLDProps {
   id?: string;
 }
 
-export const JSONLD: React.FC<JSONLDProps> = ({ schema, id = 'jsonld-schema' }) => {
-  useEffect(() => {
-    let script = document.getElementById(id) as HTMLScriptElement | null;
-    if (!script) {
-      script = document.createElement('script');
-      script.id = id;
-      script.type = 'application/ld+json';
-      document.head.appendChild(script);
-    }
-    script.textContent = JSON.stringify(schema);
-
-    return () => {
-      const existing = document.getElementById(id);
-      if (existing) {
-        existing.remove();
-      }
-    };
-  }, [schema, id]);
-
-  return null;
-};
+// Rendered as a real <script> element (not injected via useEffect) so the
+// JSON-LD ships inside the prerendered SSR HTML for crawlers that never run
+// JavaScript. Schema objects below are static, so JSON.stringify is safe to
+// inline directly.
+export const JSONLD: React.FC<JSONLDProps> = ({ schema, id = 'jsonld-schema' }) => (
+  <script
+    type="application/ld+json"
+    id={id}
+    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+  />
+);
 
 // Ready-made Schemas
 export const getOrganizationSchema = () => ({

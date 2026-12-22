@@ -377,7 +377,7 @@ export const DocsPage: React.FC = () => (
     header={
       <PublicHeader
         eyebrow="Resources"
-        title="Workspace & Platform Guide"
+        title="Freelance Invoicing, GST & UPI Platform Guide"
         description="How Ujrat structures client workflows, Indian GST & TDS calculations, direct UPI verification, and zero-auth client portals."
       />
     }

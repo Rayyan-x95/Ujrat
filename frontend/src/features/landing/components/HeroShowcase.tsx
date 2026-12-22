@@ -94,9 +94,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
         {/* Centered Editorial Hero Copy */}
         <div className="hero-parallax-copy flex flex-col items-center text-center">
           <h1 className="hero-enter hero-enter-2 font-editorial max-w-[780px] text-[32px] sm:text-[44px] lg:text-[48px] min-[1400px]:text-[54px] leading-[1.02] tracking-[-0.035em] text-white">
-            Client work that
-            <br />
-            adapts to every project
+            Free GST Invoicing &amp; Zero-Fee UPI Payments for Indian Freelancers
           </h1>
 
           <p className="hero-enter hero-enter-3 mt-2 max-w-[600px] text-[13px] sm:text-[13.5px] leading-[1.45] text-white/84">

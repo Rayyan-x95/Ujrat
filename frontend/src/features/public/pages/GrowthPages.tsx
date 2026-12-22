@@ -34,6 +34,28 @@ import {
 import { PublicLayout, PublicHeader } from './PublicLayout';
 import { PLAN_TIERS } from '@/app/config/plans';
 
+// Pricing comparison matrix rendered as a real HTML table for crawlers/AI.
+// Kept in sync with PLAN_TIERS: Free is live; Solo/Pro are "coming soon".
+const PRICING_MATRIX: { feature: string; free: string; solo: string; pro: string }[] = [
+  { feature: 'Unlimited clients & projects', free: 'yes', solo: 'yes', pro: 'yes' },
+  { feature: 'Indian GST invoicing (CGST, SGST, IGST)', free: 'yes', solo: 'yes', pro: 'yes' },
+  { feature: '0% commission direct UPI payouts', free: 'yes', solo: 'yes', pro: 'yes' },
+  { feature: 'Digital contracts with audit trail', free: 'yes', solo: 'yes', pro: 'yes' },
+  { feature: 'Invoice-gated deliverable vault', free: 'yes', solo: 'yes', pro: 'yes' },
+  { feature: 'V2 early access & founding-user perks', free: 'no', solo: 'yes', pro: 'yes' },
+  { feature: 'Custom invoice branding', free: 'no', solo: 'Planned', pro: 'Planned' },
+  { feature: 'Team seats, roles & approvals', free: 'no', solo: 'no', pro: 'Planned' },
+];
+
+const PlanMark: React.FC<{ value: string }> = ({ value }) =>
+  value === 'yes' ? (
+    <span className="font-semibold text-[#15803D]">✓</span>
+  ) : value === 'no' ? (
+    <span className="text-[#9CA3AF]">—</span>
+  ) : (
+    <span className="text-[#6B7280]">{value}</span>
+  );
+
 export const PricingPage: React.FC = () => (
   <PublicLayout
     activePath="/pricing"
@@ -133,6 +155,32 @@ export const PricingPage: React.FC = () => (
       </Reveal>
 
       <Reveal delayMs={40}>
+        <div className="overflow-x-auto rounded-[6px] border border-[#E6E9EF] bg-white text-left">
+          <table className="w-full border-collapse text-[13.5px]">
+            <caption className="sr-only">Ujrat plan comparison: Free, Solo and Pro</caption>
+            <thead>
+              <tr className="border-b border-[#E6E9EF] bg-[#FAFBFD] text-[#111827]">
+                <th scope="col" className="px-4 py-3 text-left font-semibold">What you get</th>
+                <th scope="col" className="px-4 py-3 text-center font-semibold">Free<span className="block text-[11px] font-normal text-[#6B7280]">₹0 forever</span></th>
+                <th scope="col" className="px-4 py-3 text-center font-semibold">Solo<span className="block text-[11px] font-normal text-[#6B7280]">Coming soon</span></th>
+                <th scope="col" className="px-4 py-3 text-center font-semibold">Pro<span className="block text-[11px] font-normal text-[#6B7280]">Coming soon</span></th>
+              </tr>
+            </thead>
+            <tbody className="text-[#374151]">
+              {PRICING_MATRIX.map((row) => (
+                <tr key={row.feature} className="border-b border-[#EAECEF] last:border-0">
+                  <th scope="row" className="px-4 py-3 text-left font-medium text-[#111827]">{row.feature}</th>
+                  <td className="px-4 py-3 text-center"><PlanMark value={row.free} /></td>
+                  <td className="px-4 py-3 text-center"><PlanMark value={row.solo} /></td>
+                  <td className="px-4 py-3 text-center"><PlanMark value={row.pro} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </Reveal>
+
+      <Reveal delayMs={40}>
         <div className="grid gap-4 sm:grid-cols-2">
           {PLAN_TIERS.filter((tier) => tier.comingSoon).map((tier) => (
             <div
@@ -202,7 +250,7 @@ export const FeaturesPage: React.FC = () => (
     header={
       <PublicHeader
         eyebrow="Features"
-        title="The Complete Freelancer Operating System"
+        title="Freelance CRM, GST Invoicing & UPI Payment Features"
         description="From initial client lead to final zero-fee UPI bank settlement, Ujrat unifies your entire freelance lifecycle into one sequential pipeline."
         cta={
           <>
@@ -309,7 +357,7 @@ export const UseCasesPage: React.FC = () => (
     header={
       <PublicHeader
         eyebrow="Use Cases"
-        title="Workflows built for independent work"
+        title="Freelance Use Cases: Client Portals, GST & UPI Workflows"
         description="See how independent studios, developers, and consultants manage proposals, Indian GST billing, and zero-commission UPI settlements in one pipeline."
         cta={
           <>
