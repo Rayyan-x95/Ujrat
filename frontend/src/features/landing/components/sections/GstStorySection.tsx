@@ -69,7 +69,7 @@ export function GstStorySection() {
                         {supplyType === 'intra' ? 'Intra-state' : 'Inter-state'}
                       </span>
                     </div>
-                    <div className="space-y-2.5 py-3.5 text-[12.5px]">
+                    <div key={supplyType} className="animate-fade-in space-y-2.5 py-3.5 text-[12.5px]">
                       <div className="flex justify-between">
                         <span className="text-[#6B7280]">Service amount</span>
                         <span className="tabular-amount font-medium text-[#111827]">₹35,000.00</span>

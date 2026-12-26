@@ -31,38 +31,40 @@ export function FaqSection() {
               </Link>
             </Reveal>
 
-            <div className="lg:col-span-7 divide-y divide-[#EAECEF] border-y border-[#EAECEF]">
-              {LANDING_FAQS.map((faq, i) => {
-                const open = openFaq === i;
-                return (
-                  <div key={faq.q}>
-                    <button
-                      type="button"
-                      aria-expanded={open}
-                      onClick={() => setOpenFaq(open ? null : i)}
-                      className="group flex w-full items-center justify-between gap-4 py-5 text-left cursor-pointer"
-                    >
-                      <span className="text-[15px] font-semibold text-[#111827] group-hover:text-primary transition-colors">
-                        {faq.q}
-                      </span>
-                      <Plus
-                        className={`h-4 w-4 shrink-0 text-[#6B7280] transition-transform duration-200 ${
-                          open ? 'rotate-45 text-primary' : 'rotate-0'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                    <div className="accordion-panel" data-open={open ? 'true' : 'false'}>
-                      <div>
-                        <p className="mb-0 pb-5 pr-8 text-[13.5px] leading-[1.7] text-[#4B5563]">
-                          {faq.a}
-                        </p>
+            <Reveal delayMs={80} className="lg:col-span-7">
+              <div className="divide-y divide-[#EAECEF] border-y border-[#EAECEF]">
+                {LANDING_FAQS.map((faq, i) => {
+                  const open = openFaq === i;
+                  return (
+                    <div key={faq.q}>
+                      <button
+                        type="button"
+                        aria-expanded={open}
+                        onClick={() => setOpenFaq(open ? null : i)}
+                        className="group flex w-full items-center justify-between gap-4 py-5 text-left cursor-pointer"
+                      >
+                        <span className="text-[15px] font-semibold text-[#111827] group-hover:text-primary transition-colors">
+                          {faq.q}
+                        </span>
+                        <Plus
+                          className={`h-4 w-4 shrink-0 text-[#6B7280] transition-transform duration-200 ${
+                            open ? 'rotate-45 text-primary' : 'rotate-0'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      </button>
+                      <div className="accordion-panel" data-open={open ? 'true' : 'false'}>
+                        <div>
+                          <p className="mb-0 pb-5 pr-8 text-[13.5px] leading-[1.7] text-[#4B5563]">
+                            {faq.a}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            </Reveal>
           </div>
         </section>
     </>

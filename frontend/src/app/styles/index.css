@@ -454,19 +454,19 @@
 /* Scroll-triggered reveals (default visible for SSR / no-JS; JS arms below-fold smoothly) */
 .reveal-item {
   transition:
-    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 560ms var(--ease-out),
+    transform 560ms var(--ease-out);
   will-change: opacity, transform;
 }
 
 .reveal-item[data-reveal="hidden"] {
   opacity: 0;
-  transform: translate3d(0, 22px, 0) scale(0.985);
+  transform: translate3d(0, 16px, 0);
 }
 
 .reveal-item[data-reveal="visible"] {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Scroll-choreographed hero depth & SVG stroke reveal */

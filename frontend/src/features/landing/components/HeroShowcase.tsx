@@ -54,11 +54,18 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
   onPrimaryCta,
 }) => {
   const heroRef = useRef<HTMLElement>(null);
+  const userInteractedRef = useRef(false);
   const [stage, setStage] = useState<number>(1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [gstSupply, setGstSupply] = useState<'intra' | 'inter'>('intra');
 
   useHeroScrollParallax(heroRef);
+
+  const selectStage = (next: number) => {
+    userInteractedRef.current = true;
+    setIsPlaying(false);
+    setStage(next);
+  };
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -69,6 +76,16 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
     timers.push(window.setTimeout(() => setIsPlaying(false), 4600));
     return () => timers.forEach(clearTimeout);
   }, [isPlaying]);
+
+  // Run the workflow preview once after the hero entrance, unless the visitor
+  // prefers reduced motion or has already taken control of the demo.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => {
+      if (!userInteractedRef.current) setIsPlaying(true);
+    }, 1100);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleExploreClick = () => {
     if (hasSession) {
@@ -112,7 +129,10 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
 
             <button
               type="button"
-              onClick={() => setIsPlaying(true)}
+              onClick={() => {
+                userInteractedRef.current = true;
+                setIsPlaying(true);
+              }}
               disabled={isPlaying}
               className="inline-flex h-10 items-center justify-center gap-2 bg-transparent px-2 text-[12.5px] font-medium text-white/85 underline-offset-8 transition-colors hover:text-white hover:underline cursor-pointer disabled:opacity-70"
             >
@@ -155,10 +175,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                       <button
                         key={'altKey' in item ? item.altKey : item.label}
                         type="button"
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setStage(item.id);
-                        }}
+                        onClick={() => selectStage(item.id)}
                         className={`flex w-full items-center justify-between gap-2 rounded-[4px] px-2.5 py-1.5 text-left text-[11.5px] transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#F3F4F6] font-semibold text-[#111827]'
@@ -236,7 +253,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                     </div>
                     <button
                       type="button"
-                      onClick={() => setStage((s) => (s + 1) % 3)}
+                      onClick={() => selectStage((stage + 1) % 3)}
                       className="hidden sm:inline-flex rounded-[4px] border border-[#E5E7EB] bg-white px-2.5 py-0.5 text-[10.5px] font-medium text-[#374151] hover:bg-[#F9FAFB] cursor-pointer"
                     >
                       Save Draft
@@ -273,10 +290,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                       {/* Node 1 */}
                       <button
                         type="button"
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setStage(0);
-                        }}
+                        onClick={() => selectStage(0)}
                         className={`relative w-full max-w-[220px] rounded-[6px] border bg-white p-1.5 sm:p-2 text-left shadow-[0_2px_8px_rgba(15,23,42,0.05)] transition-all cursor-pointer ${
                           stage === 0
                             ? 'border-primary ring-2 ring-primary/15'
@@ -319,10 +333,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                       {/* Node 2 */}
                       <button
                         type="button"
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setStage(1);
-                        }}
+                        onClick={() => selectStage(1)}
                         className={`relative ml-8 sm:ml-24 w-full max-w-[240px] rounded-[6px] border bg-white p-1.5 sm:p-2 text-left shadow-[0_6px_18px_rgba(20,64,214,0.1)] transition-all cursor-pointer ${
                           stage === 1
                             ? 'border-primary ring-2 ring-primary/15'
@@ -348,10 +359,7 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                       {/* Node 3 (tucking into the rolling meadow crest) */}
                       <button
                         type="button"
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setStage(2);
-                        }}
+                        onClick={() => selectStage(2)}
                         className={`ml-4 sm:ml-14 mt-2 w-full max-w-[215px] rounded-[6px] border bg-white p-1.5 sm:p-2 text-left shadow-xs transition-all cursor-pointer ${
                           stage === 2
                             ? 'border-[#15803D] ring-2 ring-[#15803D]/15'
@@ -386,70 +394,75 @@ export const HeroShowcase: React.FC<HeroShowcaseProps> = ({
                         <X className="h-3 w-3 text-[#9CA3AF]" aria-hidden="true" />
                       </div>
 
-                      {stage === 0 && (
-                        <div className="mt-1.5 space-y-1.5 text-[10.5px]">
-                          <p className="m-0 text-[#4B5563]">
-                            Client accepted scope and fee schedule via private portal link.
-                          </p>
-                          <div className="rounded-[4px] bg-[#F8FAFC] px-2.5 py-1.5 tabular-amount text-[11px] font-semibold text-[#111827]">
-                            ACCEPTED · ₹35,000 + GST
+                      <div key={stage} className="animate-slide-up">
+                        {stage === 0 && (
+                          <div className="mt-1.5 space-y-1.5 text-[10.5px]">
+                            <p className="m-0 text-[#4B5563]">
+                              Client accepted scope and fee schedule via private portal link.
+                            </p>
+                            <div className="rounded-[4px] bg-[#F8FAFC] px-2.5 py-1.5 tabular-amount text-[11px] font-semibold text-[#111827]">
+                              ACCEPTED · ₹35,000 + GST
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
-                      {stage === 1 && (
-                        <div className="mt-1.5 space-y-1.5 text-[10.5px]">
-                          <div className="flex rounded-[4px] border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-[10px]">
-                            <button
-                              type="button"
-                              onClick={() => setGstSupply('intra')}
-                              className={`flex-1 rounded-[3px] py-0.5 sm:py-1 font-medium cursor-pointer transition-colors ${
-                                gstSupply === 'intra'
-                                  ? 'bg-[#0B0E14] text-white'
-                                  : 'text-[#6B7280] hover:text-[#111827]'
-                              }`}
+                        {stage === 1 && (
+                          <div className="mt-1.5 space-y-1.5 text-[10.5px]">
+                            <div className="flex rounded-[4px] border border-[#E5E7EB] bg-[#F9FAFB] p-0.5 text-[10px]">
+                              <button
+                                type="button"
+                                onClick={() => setGstSupply('intra')}
+                                className={`flex-1 rounded-[3px] py-0.5 sm:py-1 font-medium cursor-pointer transition-colors ${
+                                  gstSupply === 'intra'
+                                    ? 'bg-[#0B0E14] text-white'
+                                    : 'text-[#6B7280] hover:text-[#111827]'
+                                }`}
+                              >
+                                CGST+SGST
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setGstSupply('inter')}
+                                className={`flex-1 rounded-[3px] py-0.5 sm:py-1 font-medium cursor-pointer transition-colors ${
+                                  gstSupply === 'inter'
+                                    ? 'bg-[#0B0E14] text-white'
+                                    : 'text-[#6B7280] hover:text-[#111827]'
+                                }`}
+                              >
+                                IGST 18%
+                              </button>
+                            </div>
+                            <div
+                              key={gstSupply}
+                              className="animate-fade-in space-y-0.5 sm:space-y-1 rounded-[4px] border border-[#F1F3F5] bg-[#F8FAFC] px-2.5 py-1 sm:py-1.5 tabular-amount text-[11px] text-[#111827]"
                             >
-                              CGST+SGST
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setGstSupply('inter')}
-                              className={`flex-1 rounded-[3px] py-0.5 sm:py-1 font-medium cursor-pointer transition-colors ${
-                                gstSupply === 'inter'
-                                  ? 'bg-[#0B0E14] text-white'
-                                  : 'text-[#6B7280] hover:text-[#111827]'
-                              }`}
-                            >
-                              IGST 18%
-                            </button>
-                          </div>
-                          <div className="space-y-0.5 sm:space-y-1 rounded-[4px] border border-[#F1F3F5] bg-[#F8FAFC] px-2.5 py-1 sm:py-1.5 tabular-amount text-[11px] text-[#111827]">
-                            <div className="hidden md:flex justify-between text-[#6B7280]">
-                              <span>Subtotal</span>
-                              <span className="font-medium text-[#111827]">₹35,000</span>
-                            </div>
-                            <div className="flex justify-between text-[#6B7280]">
-                              <span>{gstSupply === 'intra' ? 'CGST + SGST' : 'IGST (18%)'}</span>
-                              <span className="font-medium text-[#111827]">{gstSupply === 'intra' ? '₹3,150 × 2' : '₹6,300'}</span>
-                            </div>
-                            <div className="flex justify-between border-t border-[#E5E7EB] pt-0.5 sm:pt-1 font-bold text-primary">
-                              <span>Total</span>
-                              <span>₹41,300</span>
+                              <div className="hidden md:flex justify-between text-[#6B7280]">
+                                <span>Subtotal</span>
+                                <span className="font-medium text-[#111827]">₹35,000</span>
+                              </div>
+                              <div className="flex justify-between text-[#6B7280]">
+                                <span>{gstSupply === 'intra' ? 'CGST + SGST' : 'IGST (18%)'}</span>
+                                <span className="font-medium text-[#111827]">{gstSupply === 'intra' ? '₹3,150 × 2' : '₹6,300'}</span>
+                              </div>
+                              <div className="flex justify-between border-t border-[#E5E7EB] pt-0.5 sm:pt-1 font-bold text-primary">
+                                <span>Total</span>
+                                <span>₹41,300</span>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
+                        )}
 
-                      {stage === 2 && (
-                        <div className="mt-1.5 space-y-1.5 text-[10.5px]">
-                          <p className="m-0 text-[#4B5563]">
-                            Dynamic UPI QR settled straight to your linked bank account.
-                          </p>
-                          <div className="rounded-[4px] bg-[#ECFDF5] px-2.5 py-1.5 tabular-amount text-[11px] font-semibold text-[#15803D]">
-                            Paid ₹41,300 · ₹0 commission
+                        {stage === 2 && (
+                          <div className="mt-1.5 space-y-1.5 text-[10.5px]">
+                            <p className="m-0 text-[#4B5563]">
+                              Dynamic UPI QR settled straight to your linked bank account.
+                            </p>
+                            <div className="rounded-[4px] bg-[#ECFDF5] px-2.5 py-1.5 tabular-amount text-[11px] font-semibold text-[#15803D]">
+                              Paid ₹41,300 · ₹0 commission
+                            </div>
                           </div>
-                        </div>
-                      )}
+                        )}
+                      </div>
 
                       <div className="hidden md:block mt-1.5 border-t border-[#F1F3F5] pt-1.5">
                         <p className="m-0 text-[9.5px] font-medium text-[#9CA3AF]">Next Step</p>
