@@ -91,6 +91,13 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
   const location = useLocation();
   useEffect(() => { if (location.pathname === '/') track('landing_view'); }, [location.pathname]);
 
+  // Every route starts at the top. Manual restoration also stops the browser
+  // from restoring an old scroll offset on back/forward or reload.
+  useClientLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+  }, [location.pathname]);
+
   // Warm the workspace cache once the signed-in user is known, so the stored
   // rows are keyed to (and restored for) the right account.
   const stopPersistence = useRef<(() => void) | undefined>(undefined);
