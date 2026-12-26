@@ -46,12 +46,13 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
     }
 
     const rect = canvas.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
     const dpr = window.devicePixelRatio || 1;
 
     // Scale for high DPI
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-    ctx.scale(dpr, dpr);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     // Default styles
     ctx.strokeStyle = '#0f172a';
@@ -214,9 +215,10 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         </div>
 
         {/* Mode Selector Tabs */}
-        <div className="flex bg-muted p-1 rounded-full border border-border select-none shrink-0 self-start sm:self-auto">
+        <div className="flex bg-muted p-1 rounded-full border border-border select-none shrink-0 self-start sm:self-auto" role="group" aria-label="Signature input mode">
           <button
             type="button"
+            aria-pressed={mode === 'drawn'}
             onClick={() => setMode('drawn')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
               mode === 'drawn'
@@ -229,6 +231,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={mode === 'typed'}
             onClick={() => setMode('typed')}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors cursor-pointer ${
               mode === 'typed'
@@ -275,6 +278,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           <div className="relative border border-dashed border-neutral-300 rounded-xl bg-white hover:border-primary transition-colors overflow-hidden shadow-xs">
             <canvas
               ref={canvasRef}
+              aria-label="Signature drawing pad"
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
@@ -305,6 +309,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
                 <button
                   key={style}
                   type="button"
+                  aria-pressed={selectedFont === style}
                   onClick={() => setSelectedFont(style)}
                   className={`text-[10px] px-2 py-0.5 rounded capitalize font-medium cursor-pointer border ${
                     selectedFont === style

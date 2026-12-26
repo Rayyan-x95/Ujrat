@@ -30,8 +30,8 @@ export function useWorkspaceSettings(workspaceId: string, profileId: string) {
 
   const updateSettingsMutation = useMutation({
     mutationFn: async (settingsData: Partial<WorkspaceSettings>) => {
-      // Validate with Zod
-      WorkspaceSettingsSchema.parse(settingsData);
+      // Validate partial update with Zod without forcing defaults for omitted tabs
+      WorkspaceSettingsSchema.partial().parse(settingsData);
       
       const res = await WorkspaceService.updateSettings(workspaceId, settingsData, profileId);
       return unwrapResult(res);

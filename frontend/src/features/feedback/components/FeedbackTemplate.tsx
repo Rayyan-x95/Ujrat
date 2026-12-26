@@ -277,7 +277,7 @@ export const FeedbackTemplate: React.FC<FeedbackTemplateProps> = ({
           ) : (
             <div className="divide-y divide-border-subtle max-h-[460px] overflow-y-auto mt-1">
               {feedbackList.map((entry) => (
-                <article key={entry.id} className="py-3.5 space-y-1.5">
+                <article key={entry.id} className="py-3.5 flex flex-col gap-1.5">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-1.5">
                       <Badge variant="outline" size="sm">

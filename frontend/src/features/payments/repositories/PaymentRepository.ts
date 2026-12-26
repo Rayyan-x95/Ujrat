@@ -21,7 +21,7 @@ export class PaymentRepository {
 
     let query = supabase
       .from('payments')
-      .select('*, invoices:invoice_id (invoice_number, total)', { count: 'exact' })
+      .select('*, invoices:invoice_id (invoice_number, total, currency)', { count: 'exact' })
       .eq('workspace_id', workspaceId)
       .is('deleted_at', null);
 

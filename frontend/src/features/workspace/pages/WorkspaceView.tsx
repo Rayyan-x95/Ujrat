@@ -6,8 +6,6 @@ import { Button } from '@/shared/ui/Button';
 import { useAuth } from '@/features/auth';
 import { useToastStore } from '@/shared/hooks/useToastStore';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
-import { ProjectService } from '@/features/projects/services/ProjectService';
-import { InvoiceService } from '@/features/invoices/services/InvoiceService';
 
 // Lazy-loaded Templates with preloader references
 const loadDashboard = () => import('@/features/dashboard/components/DashboardTemplate').then(m => ({ default: m.DashboardTemplate }));
@@ -15,6 +13,7 @@ const loadClients = () => import('@/features/clients/components/ClientsTemplate'
 const loadProjects = () => import('@/features/projects/components/ProjectsTemplate').then(m => ({ default: m.ProjectsTemplate }));
 const loadProjectDetails = () => import('@/features/projects/components/ProjectDetailsTemplate').then(m => ({ default: m.ProjectDetailsTemplate }));
 const loadInvoices = () => import('@/features/invoices/components/InvoicesTemplate').then(m => ({ default: m.InvoicesTemplate }));
+const loadInvoiceDetails = () => import('@/features/invoices/components/FreelancerInvoiceView').then(m => ({ default: m.FreelancerInvoiceView }));
 const loadSettings = () => import('@/features/settings/components/SettingsTemplate').then(m => ({ default: m.SettingsTemplate }));
 const loadPayments = () => import('@/features/payments/components/PaymentsTemplate').then(m => ({ default: m.PaymentsTemplate }));
 const loadFeedback = () => import('@/features/feedback/components/FeedbackTemplate').then(m => ({ default: m.FeedbackTemplate }));
@@ -24,17 +23,18 @@ const ClientsTemplate = React.lazy(loadClients);
 const ProjectsTemplate = React.lazy(loadProjects);
 const ProjectDetailsTemplate = React.lazy(loadProjectDetails);
 const InvoicesTemplate = React.lazy(loadInvoices);
+const FreelancerInvoiceView = React.lazy(loadInvoiceDetails);
 const SettingsTemplate = React.lazy(loadSettings);
 const PaymentsTemplate = React.lazy(loadPayments);
 const FeedbackTemplate = React.lazy(loadFeedback);
 
 export interface WorkspaceViewProps {
-  view: 'dashboard' | 'clients' | 'projects' | 'project-details' | 'invoices' | 'payments' | 'settings' | 'feedback';
+  view: 'dashboard' | 'clients' | 'projects' | 'project-details' | 'invoices' | 'invoice-details' | 'payments' | 'settings' | 'feedback';
 }
 
 export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
   const navigate = useNavigate();
-  const { projectId, tab } = useParams<{ projectId?: string; tab?: string }>();
+  const { projectId, invoiceId, tab } = useParams<{ projectId?: string; invoiceId?: string; tab?: string }>();
   const addToast = useToastStore((state) => state.addToast);
 
   const { user, workspaceId, profileId, authLoading, signOut: handleSignOut } = useAuth();
@@ -70,32 +70,22 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
     }
   }, [navigate]);
 
-  const handleShowInvoiceForProject = useCallback(async (invoiceId: string) => {
-    try {
-      const tokenRes = await ProjectService.getProjectPortalToken(workspaceId, projectId || '', profileId);
-      if (tokenRes.success && tokenRes.data) {
-        window.open(`/portal/${tokenRes.data}/invoice/${invoiceId}/print`, '_blank', 'noopener,noreferrer');
-      } else {
-        addToast('warning', 'No portal token', 'This project does not have a portal link yet.');
-      }
-    } catch (e: any) {
-      addToast('error', 'Failed to open invoice', e.message);
-    }
-  }, [workspaceId, projectId, addToast]);
+  // Open invoices inside the authenticated workspace route so viewing an
+  // invoice never rotates client portal links or marks it VIEWED.
+  const handleShowInvoiceForProject = useCallback((targetInvoiceId: string) => {
+    void navigate(`/invoices/${targetInvoiceId}`, { state: { from: 'project', projectId } });
+  }, [navigate, projectId]);
 
-  const handleShowInvoiceDetail = useCallback(async (invoiceId: string) => {
-    try {
-      const invoiceRes = await InvoiceService.getInvoiceDetails(workspaceId, invoiceId);
-      if (invoiceRes.success && invoiceRes.data?.project_id) {
-        const tokenRes = await ProjectService.getProjectPortalToken(workspaceId, invoiceRes.data.project_id, profileId);
-        if (tokenRes.success && tokenRes.data) {
-          void navigate(`/portal/${tokenRes.data}`);
-        }
-      }
-    } catch (e: any) {
-      addToast('error', 'Failed to open invoice link', e.message);
-    }
-  }, [workspaceId, navigate, addToast]);
+  const handleShowInvoiceDetail = useCallback((targetInvoiceId: string) => {
+    void navigate(`/invoices/${targetInvoiceId}`, { state: { from: 'invoices' } });
+  }, [navigate]);
+
+  const layoutCurrentView = view === 'project-details' ? 'projects' : view === 'invoice-details' ? 'invoices' : view;
+  const breadcrumbs = view === 'invoice-details'
+    ? ['Ujrat Workspace', 'Invoices', 'Invoice Details']
+    : view === 'project-details'
+      ? ['Ujrat Workspace', 'Projects', 'Project Details']
+      : ['Ujrat Workspace', view.charAt(0).toUpperCase() + view.slice(1)];
 
   if (authLoading) {
     return (
@@ -109,9 +99,9 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
     return (
       <div className="min-h-screen bg-background text-foreground">
         <DashboardLayout
-          currentView={view === 'project-details' ? 'projects' : view}
+          currentView={layoutCurrentView}
           onViewChange={handleViewChange}
-          breadcrumbs={['Ujrat Workspace', view.charAt(0).toUpperCase() + view.slice(1)]}
+          breadcrumbs={breadcrumbs}
           user={user}
           workspaceId={workspaceId}
           profileId={profileId}
@@ -137,15 +127,15 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
   return (
     <div className="min-h-screen bg-background text-foreground">
       <DashboardLayout
-        currentView={view === 'project-details' ? 'projects' : view}
+        currentView={layoutCurrentView}
         onViewChange={handleViewChange}
-        breadcrumbs={['Ujrat Workspace', view.charAt(0).toUpperCase() + view.slice(1)]}
+        breadcrumbs={breadcrumbs}
         user={user}
         workspaceId={workspaceId}
         profileId={profileId}
         onQuickAction={handleQuickAction}
       >
-        <ErrorBoundary key={`${view}-${projectId || ''}`} workspaceId={workspaceId}>
+        <ErrorBoundary key={`${view}-${projectId || invoiceId || ''}`} workspaceId={workspaceId}>
           <React.Suspense fallback={<div className="flex items-center justify-center p-24"><Spinner size="lg" /></div>}>
             {view === 'project-details' && projectId ? (
               <ProjectDetailsTemplate
@@ -154,6 +144,13 @@ export const WorkspaceView: React.FC<WorkspaceViewProps> = ({ view }) => {
                 profileId={profileId}
                 onBack={() => void navigate('/projects')}
                 onShowInvoice={handleShowInvoiceForProject}
+                addToast={addToast}
+              />
+            ) : view === 'invoice-details' && invoiceId ? (
+              <FreelancerInvoiceView
+                workspaceId={workspaceId}
+                profileId={profileId}
+                invoiceId={invoiceId}
                 addToast={addToast}
               />
             ) : (

@@ -161,6 +161,7 @@ export class InvoiceService {
         rate: number;
         gst_rate: number;
         hsn_code?: string | null;
+        sac_code?: string | null;
       }[];
       freelancer_gstin?: string | null;
       client_gstin?: string | null;

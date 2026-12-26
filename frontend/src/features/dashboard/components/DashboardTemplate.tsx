@@ -201,7 +201,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
     return <DashboardSkeleton />;
   }
 
-  const firstName = metrics.profileName.split(' ')[0] || metrics.profileName;
+  const firstName = metrics.profileName?.trim().split(/\s+/)[0] || 'there';
   const hasActions = actionItems.length > 0;
   const outstandingProposalsCount = metrics.pipeline.find((p) => p.label === 'Proposal Sent')?.count || 0;
   const unpaidInvoicesCount =
@@ -225,7 +225,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
       path: '/projects?create=true',
     },
     {
-      done: metrics.outstanding > 0,
+      done: metrics.outstanding > 0 || metrics.earnedThisMonth > 0,
       title: 'Send a UPI invoice',
       description: 'Payments land directly in your bank — 0% fees.',
       cta: 'Create invoice',
@@ -317,6 +317,10 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
   const openBanking = () => void navigate('/settings/banking');
   const go = (path: string) => void navigate(path);
 
+  const outstandingTotalBase = metrics.outstanding + metrics.earnedThisMonth;
+  const outstandingRatio =
+    outstandingTotalBase > 0 ? Math.min(100, Math.round((metrics.outstanding / outstandingTotalBase) * 100)) : 0;
+
   return (
     <div className="space-y-6 animate-slide-up max-w-6xl">
       <DashboardHeader
@@ -343,7 +347,7 @@ export const DashboardTemplate: React.FC<DashboardTemplateProps> = ({ workspaceI
         />
       )}
 
-      <KpiGrid kpis={kpis} sparklinePath={sparklinePath} hasOutstanding={metrics.outstanding > 0} onNavigate={go} />
+      <KpiGrid kpis={kpis} sparklinePath={sparklinePath} outstandingRatio={outstandingRatio} onNavigate={go} />
 
       <ReceivablesAging buckets={aging} total={agingTotal} onOpenInvoices={() => void navigate('/invoices')} />
 

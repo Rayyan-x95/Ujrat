@@ -72,6 +72,30 @@ export class PaymentService {
     }
   }
 
+  static async getPaymentsByInvoice(
+    workspaceId: string,
+    invoiceId: string
+  ): Promise<Result<Payment[]>> {
+    try {
+      const data = await PaymentRepository.getByInvoiceId(workspaceId, invoiceId);
+      return { success: true, data };
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
+
+  static async getLatestAttempt(
+    workspaceId: string,
+    invoiceId: string
+  ): Promise<Result<{ utr_number: string; amount: number; screenshot_url: string | null; notes: string | null } | null>> {
+    try {
+      const data = await PaymentRepository.getLatestAttempt(workspaceId, invoiceId);
+      return { success: true, data };
+    } catch (e) {
+      return { success: false, error: e as Error };
+    }
+  }
+
   // Verify/reject the single pending claim on an invoice. Owns the
   // "first pending claim" lookup so hooks don't each reimplement it.
   static async verifyPendingPayment(

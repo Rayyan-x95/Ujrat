@@ -12,8 +12,8 @@ const BENEFITS = [
 ];
 
 export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div className="auth-flow-layout grid min-h-screen w-full bg-background lg:grid-cols-2">
-    <aside className="auth-flow-brand relative hidden overflow-hidden border-r border-border bg-surface px-10 py-9 text-foreground lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-11">
+  <div className="auth-flow-layout grid min-h-[100dvh] w-full bg-background lg:grid-cols-2">
+    <aside className="auth-flow-brand relative hidden overflow-hidden border-r border-border bg-surface px-10 py-6 text-foreground lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-9">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-dot-grid opacity-55"
@@ -35,41 +35,41 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         </Link>
       </div>
 
-      <div className="relative z-10 my-auto max-w-[500px] py-12">
-        <p className="auth-flow-kicker mb-3.5 flex items-center gap-2 font-mono text-[12px] font-semibold text-primary">
+      <div className="relative z-10 my-auto max-w-[500px] py-4 xl:py-8">
+        <p className="auth-flow-kicker mb-2.5 flex items-center gap-2 font-mono text-[12px] font-semibold text-primary">
           <span className="h-px w-4 bg-white/65" aria-hidden="true" />
           Ujrat workspace
         </p>
         <h2 className="m-0 max-w-[460px] font-display text-[36px] font-bold leading-[1.08] tracking-[-0.032em] text-foreground xl:text-[42px]">
           More time for the work. Less time chasing it.
         </h2>
-        <p className="auth-flow-copy mb-0 mt-4 max-w-[420px] text-[14.5px] leading-[1.65] text-muted-foreground">
+        <p className="auth-flow-copy mb-0 mt-3 max-w-[420px] text-[14px] leading-[1.55] text-muted-foreground">
           Manage client work, issue clear GST invoices and keep payment records together.
         </p>
 
-        <div className="mt-8 bezel-outer">
+        <div className="mt-5 xl:mt-7 bezel-outer">
           <div className="bezel-inner overflow-hidden">
-            <div className="flex items-start justify-between gap-4 px-5 py-4.5">
+            <div className="flex items-start justify-between gap-4 px-4.5 py-3.5 xl:px-5 xl:py-4">
               <div>
                 <p className="m-0 font-mono text-[11px] font-medium text-muted-foreground">
                   Invoice UJ-0268 · Kaya Studio
                 </p>
-                <p className="mb-0 mt-2 tabular-amount text-[28px] font-semibold tracking-[-0.03em] text-foreground">
+                <p className="mb-0 mt-1.5 tabular-amount text-[26px] xl:text-[28px] font-semibold tracking-[-0.03em] text-foreground">
                   ₹41,300.00
                 </p>
               </div>
-              <span className="mt-1 rounded-full border border-primary/20 bg-primary-subtle px-2.5 py-1 text-[12px] font-semibold text-primary">
+              <span className="mt-1 rounded-full border border-primary/20 bg-primary-subtle px-2.5 py-1 text-[11.5px] font-semibold text-primary">
                 Ready to pay
               </span>
             </div>
-            <div className="flex justify-between border-t border-border-subtle bg-surface/50 px-5 py-3 text-[11.5px]">
+            <div className="flex justify-between border-t border-border-subtle bg-surface/50 px-4.5 py-2.5 text-[11.5px] xl:px-5">
               <span className="text-muted-foreground">Direct UPI</span>
               <span className="tabular-amount font-semibold text-success">₹0 Ujrat commission</span>
             </div>
           </div>
         </div>
 
-        <ul className="auth-flow-benefits mt-7 space-y-3 p-0 text-[13px] text-foreground">
+        <ul className="auth-flow-benefits mt-5 xl:mt-6 space-y-2 p-0 text-[12.5px] xl:text-[13px] text-foreground">
           {BENEFITS.map((item) => (
             <li key={item} className="flex list-none items-center gap-2.5">
               <span className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md bg-success-subtle text-success">
@@ -103,7 +103,7 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
       />
     </aside>
 
-    <div className="auth-flow-panel flex min-h-screen flex-col justify-between bg-background bg-dot-grid px-4 py-6 sm:px-8 sm:py-8">
+    <div className="auth-flow-panel flex min-h-[100dvh] flex-col justify-between bg-background bg-dot-grid px-4 py-3 sm:px-8 sm:py-4 xl:py-6">
       <header className="mx-auto flex w-full max-w-[440px] items-center justify-between gap-4 lg:max-w-none">
         <Link to="/" className="inline-flex items-center lg:hidden" aria-label="Ujrat home">
           <UjratLogo className="auth-flow-mobile-logo" showText size={24} forceDark />
@@ -119,9 +119,9 @@ export const AuthLayout: React.FC<{ children: React.ReactNode }> = ({ children }
         </Link>
       </header>
 
-      <main className="flex flex-1 items-center justify-center py-8">
+      <main className="flex flex-1 items-center justify-center py-4 sm:py-3">
         <div className="w-full max-w-[440px] animate-slide-up">
-          <div className="auth-flow-card rounded-[8px] border border-[#E6E9EF] bg-white p-6 sm:p-8 shadow-[0_14px_40px_-14px_rgba(15,23,42,0.08)]">
+          <div className="auth-flow-card rounded-[8px] border border-[#E6E9EF] bg-white p-5 sm:px-7 sm:py-5.5 xl:p-7 shadow-[0_14px_40px_-14px_rgba(15,23,42,0.08)]">
             {children}
           </div>
         </div>

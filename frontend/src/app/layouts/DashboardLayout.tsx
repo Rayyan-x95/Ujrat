@@ -109,8 +109,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 }) => {
   const isMobile = useIsMobile(768);
   const [expanded, setExpanded] = useState(() => {
-    const saved = localStorage.getItem('ujrat_sidebar_expanded');
-    return saved !== 'false';
+    try {
+      const saved = localStorage.getItem('ujrat_sidebar_expanded');
+      return saved !== 'false';
+    } catch {
+      return true;
+    }
   });
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
@@ -129,7 +133,11 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   const pageTitle = currentView === 'dashboard' ? 'Dashboard' : (breadcrumbs[breadcrumbs.length - 1] || 'Workspace');
 
   useEffect(() => {
-    localStorage.setItem('ujrat_sidebar_expanded', String(expanded));
+    try {
+      localStorage.setItem('ujrat_sidebar_expanded', String(expanded));
+    } catch {
+      // ignore storage errors
+    }
   }, [expanded]);
 
   // Handle Ctrl+K globally (desktop only; ignore when another modal dialog is active)
@@ -172,10 +180,10 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground font-sans">
+    <div className="flex min-h-screen bg-background text-foreground font-sans print:block print:min-h-0 print:bg-white">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden md:flex flex-col shrink-0 sticky top-0 h-screen z-30 bg-card border-r border-border transition-[width] duration-200 ease-out select-none ${
+        className={`hidden md:flex print:hidden flex-col shrink-0 sticky top-0 h-screen z-30 bg-card border-r border-border transition-[width] duration-200 ease-out select-none ${
           expanded ? 'w-56' : 'w-16'
         }`}
       >
@@ -231,7 +239,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </div>
 
         {/* Sidebar Navigation */}
-        <nav className={`flex-1 py-2 space-y-4 overflow-y-auto ${expanded ? 'px-3' : 'px-2'}`}>
+        <nav aria-label="Primary navigation" className={`flex-1 py-2 space-y-4 overflow-y-auto ${expanded ? 'px-3' : 'px-2'}`}>
           {(['Practice', 'Finance', 'Workspace'] as const).map((group) => {
             const groupItems = NAV_ITEMS.filter((i) => i.section === group);
             return (
@@ -282,13 +290,16 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
         {/* Sidebar Footer */}
         <div className={`shrink-0 border-t border-border-subtle bg-surface/40 ${expanded ? 'p-3' : 'p-2 flex flex-col items-center'}`}>
-          <div
-            className={`flex items-center rounded-lg transition-colors ${
+          <button
+            type="button"
+            onClick={() => onViewChange('settings')}
+            aria-label="Open workspace settings"
+            title={expanded ? 'Open settings' : `${userName} — Settings`}
+            className={`flex items-center rounded-lg text-left transition-colors cursor-pointer ${
               expanded
-                ? 'gap-2.5 p-1.5 hover:bg-surface'
-                : 'h-10 w-10 justify-center hover:bg-surface cursor-pointer'
+                ? 'w-full gap-2.5 p-1.5 hover:bg-surface'
+                : 'h-10 w-10 justify-center hover:bg-surface'
             }`}
-            title={expanded ? undefined : userName}
           >
             <Avatar name={userName} size="sm" />
             {expanded && (
@@ -297,22 +308,22 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
                 <p className="text-[11px] text-muted-foreground truncate m-0 leading-tight mt-0.5">{userEmail}</p>
               </div>
             )}
-          </div>
+          </button>
         </div>
       </aside>
 
       {/* Main content viewport column */}
       <div className="flex-1 flex flex-col min-w-0 transition duration-200">
         {/* Sticky Page Header */}
-        <header className="sticky top-0 z-20 h-14 flex items-center justify-between px-5 md:px-8 bg-background/88 backdrop-blur-md border-b border-border">
+        <header className="sticky top-0 z-20 h-14 flex print:hidden items-center justify-between px-5 md:px-8 bg-background/88 backdrop-blur-md border-b border-border">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[12.5px] font-medium text-muted-foreground truncate">
               Ujrat
             </span>
             <span className="text-muted-foreground/45 text-xs">/</span>
-            <h1 className="font-display text-[13.5px] font-semibold text-foreground m-0 truncate select-none tracking-[-0.01em]">
+            <span className="font-display text-[13.5px] font-semibold text-foreground truncate select-none tracking-[-0.01em]">
               {pageTitle}
-            </h1>
+            </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -321,8 +332,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         </header>
 
         {/* Main Content Area */}
-        <main className="flex-1 min-w-0 px-4 md:px-8 py-6 md:py-8 pb-24 md:pb-8 bg-background">
-          <div className="page-container mx-auto animate-slide-up">
+        <main className="flex-1 min-w-0 px-4 md:px-8 py-6 md:py-8 pb-24 md:pb-8 bg-background print:p-0 print:bg-white">
+          <div className="page-container mx-auto animate-slide-up print:max-w-none print:animate-none">
             {children}
           </div>
         </main>

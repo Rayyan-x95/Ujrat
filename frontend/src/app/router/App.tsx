@@ -177,6 +177,7 @@ function UjratApp({ preloaded }: { preloaded?: PreloadedPublicPages | undefined 
         <Route path="/projects" element={authGate(<ErrorBoundary><WorkspaceView view="projects" /></ErrorBoundary>)} />
         <Route path="/projects/:projectId" element={authGate(<ErrorBoundary><WorkspaceView view="project-details" /></ErrorBoundary>)} />
         <Route path="/invoices" element={authGate(<ErrorBoundary><WorkspaceView view="invoices" /></ErrorBoundary>)} />
+        <Route path="/invoices/:invoiceId" element={authGate(<ErrorBoundary><WorkspaceView view="invoice-details" /></ErrorBoundary>)} />
         <Route path="/payments" element={authGate(<ErrorBoundary><WorkspaceView view="payments" /></ErrorBoundary>)} />
         <Route path="/settings" element={authGate(<ErrorBoundary><WorkspaceView view="settings" /></ErrorBoundary>)} />
         <Route path="/settings/:tab" element={authGate(<ErrorBoundary><WorkspaceView view="settings" /></ErrorBoundary>)} />

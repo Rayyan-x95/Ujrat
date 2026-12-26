@@ -52,8 +52,12 @@ export const ContractTab: React.FC<ContractTabProps> = ({
 
   const isDirty = useMemo(() => {
     const saved = contract?.introduction ?? contract?.content ?? defaultContractText;
-    return contractContent.trim() !== saved.trim();
-  }, [contract?.introduction, contract?.content, contractContent, defaultContractText]);
+    return (
+      contractContent.trim() !== saved.trim() ||
+      paymentSchedule.trim() !== (contract?.payment_schedule || '').trim() ||
+      contractTerms.trim() !== (contract?.terms || '').trim()
+    );
+  }, [contract?.introduction, contract?.content, contract?.payment_schedule, contract?.terms, contractContent, paymentSchedule, contractTerms, defaultContractText]);
 
   const handleAction = async (status: 'draft' | 'sent') => {
     if (status === 'draft') setLoadingDraft(true);
@@ -101,11 +105,14 @@ export const ContractTab: React.FC<ContractTabProps> = ({
                 </span>
               )}
             </div>
+            {contract?.status === 'draft' && !isContractSigned && (
+              <Badge variant="outline" size="sm">Draft</Badge>
+            )}
             {contract?.status === 'sent' && (
-              <Badge variant="warning">Sent to Client</Badge>
+              <Badge variant="warning" size="sm">Sent to Client</Badge>
             )}
             {isContractSigned && (
-              <Badge variant="success">Signed &amp; Recorded</Badge>
+              <Badge variant="success" size="sm">Signed &amp; Recorded</Badge>
             )}
           </div>
 

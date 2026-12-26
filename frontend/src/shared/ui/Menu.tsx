@@ -4,6 +4,7 @@ import { MoreHorizontal } from 'lucide-react';
 
 export interface OverflowMenuItem {
   label: string;
+  hint?: string;
   icon?: React.ReactNode;
   danger?: boolean;
   disabled?: boolean;
@@ -27,7 +28,7 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
     const r = button.getBoundingClientRect();
     const bottomInset = window.innerWidth < 768 ? 112 : 8;
     const availableHeight = Math.max(120, window.innerHeight - bottomInset - 16);
-    const panelHeight = Math.min(items.length * 36 + 12, availableHeight);
+    const panelHeight = Math.min(items.length * 44 + 12, availableHeight);
     const naturalTop = r.bottom + 6;
     const top = naturalTop + panelHeight > window.innerHeight - bottomInset
       ? Math.max(8, r.top - panelHeight - 6)
@@ -121,7 +122,12 @@ export const OverflowMenu: React.FC<{ items: OverflowMenuItem[]; label: string }
               }`}
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span className="flex flex-col min-w-0 leading-tight">
+                <span>{item.label}</span>
+                {item.hint && (
+                  <span className="text-[10.5px] font-normal text-muted-foreground mt-0.5">{item.hint}</span>
+                )}
+              </span>
             </button>
           ))}
         </div>,

@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/shared/ui/Button';
 import { ProjectStatusBadge } from '@/shared/ui/Badge';
 import { Card } from '@/shared/ui/Card';
-import { ProgressBar } from '@/shared/ui/Feedback';
 import { useProjectDetails } from '@/features/projects';
 import { PROJECT_PROGRESS } from '@/features/projects/workflowProgress';
 import type { ProjectStatus } from '@/shared/types';
@@ -50,6 +49,10 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
     removeDeliverable,
     generateInvoice,
     issueInvoice,
+    editInvoice,
+    removeInvoice,
+    getInvoiceDetails,
+    getInvoiceVersions,
     regeneratePortalToken,
     changeStatus,
   } = useProjectDetails({
@@ -139,9 +142,18 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
     }
   };
 
-  const handleGenerateInvoice = async (invoiceNo: string, amount: number, note: string, currency?: string, exchangeRate?: number) => {
+  const handleGenerateInvoice = async (
+    invoiceNo: string,
+    amount: number,
+    note: string,
+    currency?: string,
+    exchangeRate?: number,
+    sacCode?: string,
+    gstRate?: number,
+    description?: string,
+  ) => {
     try {
-      await generateInvoice([invoiceNo, amount, note, currency, exchangeRate]);
+      await generateInvoice([invoiceNo, amount, note, currency, exchangeRate, sacCode, gstRate, description]);
       addToast('success', 'Invoice Generated', `Draft created — issue it to share with the client.`);
     } catch (e: any) {
       addToast('error', 'Invoice Generation Failed', e.message);
@@ -221,6 +233,75 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
   }
 
   const getWorkflowProgress = () => PROJECT_PROGRESS[project.status as ProjectStatus] ?? 10;
+  const issuedInvoices = invoices.filter((inv) => inv.status !== 'draft' && inv.status !== 'cancelled');
+  const allIssuedInvoicesPaid = issuedInvoices.length > 0 && issuedInvoices.every((inv) => inv.status === 'paid');
+  const hasUnpaidIssuedInvoice = issuedInvoices.some((inv) => inv.status !== 'paid');
+  const lifecycleSteps: Array<{ num: string; name: string; fill: number; tone: 'done' | 'active' | 'pending' }> = [
+    {
+      num: '1',
+      name: 'Brief',
+      fill: project.status === 'lead' ? 50 : 100,
+      tone: project.status === 'lead' ? 'active' : 'done',
+    },
+    {
+      num: '2',
+      name: 'Proposal',
+      fill: ['approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status)
+        ? 100
+        : project.status === 'proposal'
+          ? 50
+          : 0,
+      tone: ['approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status)
+        ? 'done'
+        : project.status === 'proposal'
+          ? 'active'
+          : 'pending',
+    },
+    {
+      num: '3',
+      name: 'Contract',
+      fill: ['contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status)
+        ? 100
+        : project.status === 'approved'
+          ? 50
+          : 0,
+      tone: ['contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status)
+        ? 'done'
+        : project.status === 'approved'
+          ? 'active'
+          : 'pending',
+    },
+    {
+      num: '4',
+      name: 'Deliver',
+      fill: ['delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status)
+        ? 100
+        : project.status === 'in_progress'
+          ? 75
+          : project.status === 'advance_paid'
+            ? 50
+            : 0,
+      tone: ['delivered', 'invoice_sent', 'paid', 'completed', 'archived'].includes(project.status)
+        ? 'done'
+        : ['in_progress', 'advance_paid'].includes(project.status)
+          ? 'active'
+          : 'pending',
+    },
+    {
+      num: '5',
+      name: 'Payout',
+      fill: ['paid', 'completed', 'archived'].includes(project.status)
+        ? 100
+        : project.status === 'invoice_sent' || (project.status === 'delivered' && hasUnpaidIssuedInvoice)
+          ? 50
+          : 0,
+      tone: ['paid', 'completed', 'archived'].includes(project.status)
+        ? 'done'
+        : project.status === 'invoice_sent' || (project.status === 'delivered' && issuedInvoices.length > 0)
+          ? 'active'
+          : 'pending',
+    },
+  ];
 
   const getWorkflowMessage = () => {
     switch (project.status) {
@@ -228,9 +309,16 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
       case 'approved': return 'Proposal approved! Draft a contract to lock requirements.';
       case 'contract_signed': return 'Contract signed by client. Ready to activate.';
       case 'in_progress': return 'Work in progress. Upload deliverables and milestones.';
-      case 'delivered': return 'Milestone delivered. Generate compliance invoice.';
-      case 'invoice_sent': return 'GST invoice sent. Awaiting UPI transaction reference.';
+      case 'delivered':
+        if (allIssuedInvoicesPaid) return 'All issued invoices are paid. Update project status to Paid.';
+        if (hasUnpaidIssuedInvoice) return 'Invoice issued. Awaiting client payment.';
+        return 'Milestone delivered. Generate compliance invoice.';
+      case 'invoice_sent':
+        if (allIssuedInvoicesPaid) return 'All issued invoices are paid. Update project status to Paid.';
+        return 'GST invoice sent. Awaiting UPI transaction reference.';
       case 'paid': return 'Project fully paid. Workflow complete!';
+      case 'completed': return 'Project completed.';
+      case 'archived': return 'Project archived.';
       default: return 'Draft a proposal to align on pricing and scope.';
     }
   };
@@ -290,6 +378,30 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
             : () => setActiveTab('deliverables'),
         };
       case 'delivered':
+        if (allIssuedInvoicesPaid) {
+          return {
+            title: 'Payment Received — Complete Payout Step',
+            desc: 'All issued invoices on this project are marked as Paid. Advance the project status to match.',
+            btn: 'Mark Project as Paid',
+            onClick: async () => {
+              try {
+                await changeStatus('invoice_sent');
+                await changeStatus('paid');
+                addToast('success', 'Project Paid', 'Project status updated to Paid.');
+              } catch (e: any) {
+                addToast('error', 'Status Update Failed', e.message);
+              }
+            },
+          };
+        }
+        if (hasUnpaidIssuedInvoice) {
+          return {
+            title: 'Awaiting Client Payment',
+            desc: 'An issued invoice already exists for this project. Track or share it from Invoices & Tax.',
+            btn: 'View Invoices',
+            onClick: () => setActiveTab('invoices'),
+          };
+        }
         return {
           title: 'Issue Invoice & Request Payout',
           desc: 'Work deliverables have been uploaded. Generate a compliant GST invoice to collect final payment.',
@@ -297,6 +409,21 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
           onClick: () => setActiveTab('invoices'),
         };
       case 'invoice_sent':
+        if (allIssuedInvoicesPaid) {
+          return {
+            title: 'Payment Received — Complete Payout Step',
+            desc: 'All issued invoices on this project are marked as Paid. Advance the project status to match.',
+            btn: 'Mark Project as Paid',
+            onClick: async () => {
+              try {
+                await changeStatus('paid');
+                addToast('success', 'Project Paid', 'Project status updated to Paid.');
+              } catch (e: any) {
+                addToast('error', 'Status Update Failed', e.message);
+              }
+            },
+          };
+        }
         return {
           title: 'Awaiting Client Transfer',
           desc: 'The milestone invoice was sent to the client portal. Wait for them to submit their transaction reference.',
@@ -385,34 +512,54 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
         </div>
 
         {/* Status progression bar & Action Anchor */}
-        <div className="border border-border bg-card p-5 rounded-xl shadow-xs space-y-4 select-none">
+        <div className="border border-border bg-card p-5 rounded-xl shadow-xs flex flex-col gap-4 select-none">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13px] font-medium">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-primary" />
+              <span className="h-2 w-2 rounded-full bg-primary shrink-0" />
               <span className="text-foreground font-semibold">{getWorkflowMessage()}</span>
             </div>
-            <span className="font-semibold text-primary font-mono tabular-amount bg-primary-subtle border border-primary/15 px-2.5 py-0.5 rounded-full text-[11.5px]">
+            <span className="font-semibold text-primary font-mono tabular-amount bg-primary-subtle border border-primary/15 px-2.5 py-0.5 rounded-full text-[11.5px] self-start sm:self-auto whitespace-nowrap">
               {getWorkflowProgress()}% Complete
             </span>
           </div>
-          <ProgressBar value={getWorkflowProgress()} showPercent={false} variant="success" />
 
-          {/* Sequential Lifecycle Steps */}
-          <div className="grid grid-cols-5 gap-2 pt-2 text-[11px] text-muted-foreground font-medium border-t border-border-subtle">
-            {[
-              { num: '1', name: 'Brief', active: true },
-              { num: '2', name: 'Proposal', active: ['proposal', 'approved', 'contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid'].includes(project.status) },
-              { num: '3', name: 'Contract', active: ['contract_signed', 'advance_paid', 'in_progress', 'delivered', 'invoice_sent', 'paid'].includes(project.status) },
-              { num: '4', name: 'Deliver', active: ['in_progress', 'delivered', 'invoice_sent', 'paid'].includes(project.status) },
-              { num: '5', name: 'Payout', active: ['invoice_sent', 'paid'].includes(project.status) },
-            ].map(step => (
-              <div key={step.num} className={`flex items-center gap-1.5 truncate ${step.active ? 'text-primary font-semibold' : 'text-muted-foreground/60'}`}>
-                <span className={`h-4 w-4 rounded-md flex items-center justify-center font-mono text-[10px] shrink-0 ${step.active ? 'bg-primary text-primary-foreground font-semibold' : 'bg-surface border border-border-subtle text-muted-foreground'}`}>
-                  {step.num}
-                </span>
-                <span className="truncate hidden sm:inline">{step.name}</span>
-              </div>
-            ))}
+          {/* 5-segment step progress bar: every bar segment sits directly above its step */}
+          <div className="grid grid-cols-5 gap-2" role="list" aria-label="Project progress">
+            {lifecycleSteps.map((step) => {
+              const barColor = step.tone === 'done' ? 'bg-success' : step.tone === 'active' ? 'bg-primary' : 'bg-transparent';
+              return (
+                <div key={step.num} role="listitem" className="flex flex-col gap-2 min-w-0">
+                  <div className="h-1.5 w-full rounded-full bg-secondary overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-[width] duration-300 ${barColor}`}
+                      style={{ width: `${step.fill}%` }}
+                    />
+                  </div>
+                  <div
+                    className={`flex items-center gap-1.5 min-w-0 text-[11px] font-medium ${
+                      step.tone === 'done'
+                        ? 'text-foreground font-semibold'
+                        : step.tone === 'active'
+                          ? 'text-primary font-semibold'
+                          : 'text-muted-foreground/65'
+                    }`}
+                  >
+                    <span
+                      className={`h-4 w-4 rounded-md flex items-center justify-center font-mono text-[10px] shrink-0 ${
+                        step.tone === 'done'
+                          ? 'bg-success text-white font-semibold'
+                          : step.tone === 'active'
+                            ? 'bg-primary text-primary-foreground font-semibold'
+                            : 'bg-surface border border-border-subtle text-muted-foreground'
+                      }`}
+                    >
+                      {step.num}
+                    </span>
+                    <span className="truncate hidden sm:inline">{step.name}</span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 
@@ -523,10 +670,21 @@ export const ProjectDetailsTemplate: React.FC<ProjectDetailsProps> = ({
             invoices={invoices}
             projectStatus={project.status}
             projectBudget={project.budget ?? 0}
+            defaultCurrency={client?.currency || workspaceSettings?.preferred_currency || 'INR'}
             onGenerateInvoice={handleGenerateInvoice}
             invoicePrefix={workspaceSettings?.invoice_prefix ?? null}
             invoiceNextNumber={workspaceSettings?.invoice_next_number ?? null}
             onIssueInvoice={async (invoiceId) => { await issueInvoice(invoiceId); }}
+            onEditInvoice={async (payload) => {
+              await editInvoice(payload);
+              addToast('success', 'Invoice Updated', 'Draft invoice totals have been recalculated.');
+            }}
+            onDeleteInvoice={async (invoiceId) => {
+              await removeInvoice(invoiceId);
+              addToast('info', 'Invoice Deleted', 'Draft invoice has been deleted.');
+            }}
+            onLoadInvoiceDetails={getInvoiceDetails}
+            onLoadInvoiceVersions={getInvoiceVersions}
             onShowInvoice={onShowInvoice}
             onConfirmPayment={async (invoiceId) => {
               await confirmPaymentMutation.mutateAsync(invoiceId);

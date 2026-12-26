@@ -209,12 +209,12 @@ export function OnboardingChecklist({
 export function KpiGrid({
   kpis,
   sparklinePath,
-  hasOutstanding,
+  outstandingRatio,
   onNavigate,
 }: {
   kpis: KpiItem[];
   sparklinePath: string | null;
-  hasOutstanding: boolean;
+  outstandingRatio: number;
   onNavigate: (path: string) => void;
 }) {
   return (
@@ -228,7 +228,7 @@ export function KpiGrid({
           >
             <div className="flex items-center justify-between gap-2 w-full">
               <span className="text-[12px] font-medium text-muted-foreground">{kpi.label}</span>
-              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/45 opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/45 opacity-45 sm:opacity-0 sm:group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
             </div>
 
             <div className="flex items-end justify-between gap-2 w-full">
@@ -248,10 +248,14 @@ export function KpiGrid({
                 </svg>
               )}
               {idx === 0 && (
-                <span className="h-1.5 w-10 rounded-full bg-surface overflow-hidden flex shrink-0" aria-hidden="true">
+                <span
+                  className="h-1.5 w-10 rounded-full bg-surface overflow-hidden flex shrink-0"
+                  title={`${outstandingRatio}% of open + collected this month`}
+                  aria-hidden="true"
+                >
                   <span
-                    className="h-full bg-primary rounded-full"
-                    style={{ width: hasOutstanding ? '68%' : '0%' }}
+                    className="h-full bg-primary rounded-full transition-[width] duration-300"
+                    style={{ width: `${outstandingRatio}%` }}
                   />
                 </span>
               )}
@@ -302,19 +306,21 @@ export function ReceivablesAging({
             ))}
           </div>
         </div>
-        {total > 0 && (
-          <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden flex">
-            {buckets.map((b) =>
+        <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden flex">
+          {total > 0 ? (
+            buckets.map((b) =>
               b.value > 0 ? (
                 <div
                   key={b.label}
-                  className={`${b.barClass} h-full`}
+                  className={`${b.barClass} h-full transition-[width] duration-300`}
                   style={{ width: `${Math.max(4, (b.value / total) * 100)}%` }}
                 />
               ) : null
-            )}
-          </div>
-        )}
+            )
+          ) : (
+            <span className="sr-only">No open receivables</span>
+          )}
+        </div>
       </section>
   );
 }
@@ -380,9 +386,10 @@ export function RevenueChartPanel({
             )}
 
             {/* Chart / Table Toggle */}
-            <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+            <div className="inline-flex rounded-lg border border-border bg-surface p-0.5" role="group" aria-label="Revenue display mode">
               <button
                 type="button"
+                aria-pressed={view === 'chart'}
                 onClick={() => onViewChange('chart')}
                 aria-label="Chart view"
                 className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
@@ -396,6 +403,7 @@ export function RevenueChartPanel({
               </button>
               <button
                 type="button"
+                aria-pressed={view === 'table'}
                 onClick={() => onViewChange('table')}
                 aria-label="Table view"
                 className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
@@ -410,9 +418,10 @@ export function RevenueChartPanel({
             </div>
 
             {/* Range Switch */}
-            <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
+            <div className="inline-flex rounded-lg border border-border bg-surface p-0.5" role="group" aria-label="Revenue date range">
               <button
                 type="button"
+                aria-pressed={range === 'month'}
                 onClick={() => onRangeChange('month')}
                 className={`rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
                   range === 'month'
@@ -424,6 +433,7 @@ export function RevenueChartPanel({
               </button>
               <button
                 type="button"
+                aria-pressed={range === 'week'}
                 onClick={() => onRangeChange('week')}
                 className={`rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors cursor-pointer ${
                   range === 'week'
@@ -525,24 +535,27 @@ export function RevenueChartPanel({
                   })}
                 </div>
 
-                {/* X-Axis Labels aligned strictly via matching xPct */}
+                {/* X-Axis Labels aligned strictly via matching xPct (thin on narrow phones) */}
                 <div className="relative h-6 pt-1.5 font-mono text-[10.5px] text-muted-foreground select-none">
-                  {points.map((pt, idx) => (
-                    <button
-                      key={`${pt.label}-${idx}`}
-                      type="button"
-                      onMouseEnter={() => onHover(idx)}
-                      onFocus={() => onHover(idx)}
-                      onMouseLeave={() => onHover(null)}
-                      onBlur={() => onHover(null)}
-                      style={{ left: `${pt.xPct}%` }}
-                      className={`absolute -translate-x-1/2 whitespace-nowrap px-1 rounded transition-colors cursor-pointer ${
-                        hoveredIdx === idx ? 'text-foreground font-semibold' : ''
-                      }`}
-                    >
-                      {pt.label}
-                    </button>
-                  ))}
+                  {points.map((pt, idx) => {
+                    const hideOnMobile = points.length > 5 && idx % 2 === 1 && idx !== points.length - 1;
+                    return (
+                      <button
+                        key={`${pt.label}-${idx}`}
+                        type="button"
+                        onMouseEnter={() => onHover(idx)}
+                        onFocus={() => onHover(idx)}
+                        onMouseLeave={() => onHover(null)}
+                        onBlur={() => onHover(null)}
+                        style={{ left: `${pt.xPct}%` }}
+                        className={`absolute -translate-x-1/2 whitespace-nowrap px-1 rounded transition-colors cursor-pointer ${
+                          hideOnMobile ? 'hidden sm:inline-block' : ''
+                        } ${hoveredIdx === idx ? 'text-foreground font-semibold' : ''}`}
+                      >
+                        {pt.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -661,7 +674,7 @@ export function AttentionActivity({
                 No recent activity. Updates appear as proposals, contracts, and invoices change state.
               </p>
             ) : (
-              <div className="mt-1 divide-y divide-border-subtle max-h-60 overflow-y-auto">
+              <div className="mt-1 divide-y divide-border-subtle max-h-60 overflow-y-auto pr-1">
                 {activities.map((a) => (
                   <div key={a.id} className="flex items-baseline gap-3 py-2.5">
                     <span className="flex-1 min-w-0 text-[12.5px] text-foreground leading-snug">
@@ -694,7 +707,7 @@ export function AttentionActivity({
                   key={path}
                   type="button"
                   onClick={() => onNavigate(path)}
-                  className="group flex w-full items-center gap-2 py-2.5 text-left cursor-pointer"
+                  className="group flex w-full min-h-10 items-center gap-2 py-2.5 text-left cursor-pointer"
                 >
                   <span className="flex-1 text-[13px] font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                     {label}

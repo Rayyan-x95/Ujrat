@@ -85,6 +85,18 @@ export function useInvoices(
     },
   });
 
+  const cancelInvoiceMutation = useMutation({
+    mutationFn: async (invoiceId: string) => {
+      const res = await InvoiceService.updateInvoiceStatus(workspaceId, profileId, invoiceId, 'cancelled');
+      return unwrapResult(res);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+    },
+  });
+
   const payInvoiceMutation = useMutation({
     mutationFn: async (invoiceId: string) => {
       const res = await InvoiceService.markInvoicePaid(workspaceId, profileId, invoiceId);
@@ -180,6 +192,7 @@ export function useInvoices(
     refetch: () => Promise.all([invoicesQuery.refetch(), metricsQuery.refetch()]),
     addInvoice: addInvoiceMutation.mutateAsync,
     issueInvoice: issueInvoiceMutation.mutateAsync,
+    cancelInvoice: cancelInvoiceMutation.mutateAsync,
     editInvoice: editInvoiceMutation.mutateAsync,
     removeInvoice: removeInvoiceMutation.mutateAsync,
     payInvoice: payInvoiceMutation.mutateAsync,

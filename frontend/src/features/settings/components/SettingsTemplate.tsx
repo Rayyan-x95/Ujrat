@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SettingsLayout } from '@/app/layouts/SettingsLayout';
 import { Input, Textarea, Select } from '@/shared/ui/Input';
@@ -13,8 +13,35 @@ import { AuthService, useAuth } from '@/features/auth';
 import { exportWorkspaceJsonParts } from '@/shared/utils/csvExport';
 import { SettingsRepository, BACKUP_TABLES, type BackupTableName } from '@/features/settings/repositories/SettingsRepository';
 import { StorageService } from '@/features/settings/services/StorageService';
-import { TDS_SECTIONS, SUPPORTED_CURRENCIES } from '@/features/invoices/tax/TaxTypes';
-import { Database, HardDriveDownload } from 'lucide-react';
+import { TDS_SECTIONS, SUPPORTED_CURRENCIES, GST_STATE_CODES } from '@/features/invoices/tax/TaxTypes';
+import { Database, HardDriveDownload, Image as ImageIcon, Trash2, Upload } from 'lucide-react';
+import { ZodError } from 'zod';
+
+const INDIAN_STATE_OPTIONS = [
+  { value: '', label: 'Select state' },
+  ...Object.values(GST_STATE_CODES)
+    .sort((a, b) => a.localeCompare(b))
+    .map((stateName) => ({ value: stateName, label: stateName })),
+];
+
+function sanitizeUploadFilename(name: string): string {
+  const cleaned = name.trim().replace(/[^a-zA-Z0-9._-]/g, '-').replace(/-+/g, '-');
+  return cleaned || 'image';
+}
+
+function normalizeIndianPhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  return digits;
+}
+
+function formatSettingsError(err: unknown, fallback: string): string {
+  if (err instanceof ZodError) {
+    const first = err.issues[0];
+    return first?.message || fallback;
+  }
+  return err instanceof Error ? err.message : fallback;
+}
 
 // One PostgREST request returns at most 1000 rows; a backup must be
 // complete, so page through until the server reports no more rows.
@@ -38,6 +65,11 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   const navigate = useNavigate();
   const { user } = useAuth();
   const [saving, setSaving] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [logoPreviewError, setLogoPreviewError] = useState(false);
+  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   const [exportingData, setExportingData] = useState(false);
   
   const handleTabChange = (tabId: string) => {
@@ -65,6 +97,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   const [bankIfsc, setBankIfsc] = useState('');
   const [upiVpa, setUpiVpa] = useState('');
   const [address, setAddress] = useState('');
+  const [businessState, setBusinessState] = useState('');
   const [lutNumber, setLutNumber] = useState('');
   const [lutExpiryDate, setLutExpiryDate] = useState('');
   const [defaultTdsSection, setDefaultTdsSection] = useState('');
@@ -92,6 +125,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       setBankIfsc(settings.bank_ifsc || '');
       setUpiVpa(settings.upi_id || '');
       setAddress(settings.address || '');
+      setBusinessState(settings.state || '');
       setProfilePhone(settings.phone || '');
       setLutNumber(settings.lut_number || '');
       setLutExpiryDate(settings.lut_expiry_date || '');
@@ -100,6 +134,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       setInvoiceNextNumber(settings.invoice_next_number != null ? String(settings.invoice_next_number) : '');
       setPreferredCurrency(settings.preferred_currency || 'INR');
       setLogoPath(settings.logo_url || '');
+      setLogoPreviewError(false);
       const scheme = settings.tax_scheme || (settings.is_gst_registered ? 'regular' : 'non_gst');
       setGstType(scheme === 'non_gst' ? 'unregistered' : scheme);
     }
@@ -141,45 +176,91 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   };
 
   const handleLogoUpload = async (file: File) => {
+    const validation = StorageService.validateFile('branding', file);
+    if (!validation.valid) {
+      addToast('error', 'Invalid Logo File', validation.error || 'Use PNG, JPG, or WebP up to 10 MB.');
+      return;
+    }
     try {
-      setSaving(true);
-      const res = await StorageService.uploadFile(workspaceId, 'branding', `logo-${Date.now()}-${file.name}`, file);
+      setUploadingLogo(true);
+      const safeName = sanitizeUploadFilename(file.name);
+      const res = await StorageService.uploadFile(workspaceId, 'branding', `logo-${Date.now()}-${safeName}`, file);
       if (!res.success) throw res.error;
       setLogoPath(res.data.path);
-      addToast('success', 'Logo uploaded', 'Save branding settings to persist it.');
-    } catch (e: any) {
-      addToast('error', 'Logo Upload Failed', e?.message || 'Could not upload logo');
+      setLogoPreviewError(false);
+      await updateSettings({ logo_url: res.data.path });
+      addToast('success', 'Business logo updated', 'It will now appear on printed invoices and your client portal.');
+    } catch (e: unknown) {
+      addToast('error', 'Logo Upload Failed', formatSettingsError(e, 'Could not upload logo'));
     } finally {
-      setSaving(false);
+      setUploadingLogo(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
+  };
+
+  const handleLogoRemove = async () => {
+    try {
+      setUploadingLogo(true);
+      const previousPath = logoPath;
+      await updateSettings({ logo_url: null });
+      setLogoPath('');
+      setLogoPreviewError(false);
+      if (previousPath && !/^https?:\/\//i.test(previousPath)) {
+        void StorageService.deleteFile('branding', previousPath);
+      }
+      addToast('info', 'Business logo removed');
+    } catch (e: unknown) {
+      addToast('error', 'Remove Failed', formatSettingsError(e, 'Could not remove logo'));
+    } finally {
+      setUploadingLogo(false);
     }
   };
 
   const handleAvatarUpload = async (file: File) => {
+    const validation = StorageService.validateFile('avatars', file);
+    if (!validation.valid) {
+      addToast('error', 'Invalid Photo File', validation.error || 'Use JPG, PNG, WebP, or GIF up to 10 MB.');
+      return;
+    }
     try {
-      setSaving(true);
-      const res = await StorageService.uploadFile(workspaceId, 'avatars', `${profileId}/${Date.now()}-${file.name}`, file);
+      setUploadingAvatar(true);
+      const safeName = sanitizeUploadFilename(file.name);
+      const res = await StorageService.uploadFile(workspaceId, 'avatars', `${profileId}/${Date.now()}-${safeName}`, file);
       if (!res.success) throw res.error;
       await updateProfile({ avatar_url: StorageService.publicUrl('avatars', res.data.path) ?? null });
       addToast('success', 'Profile photo updated');
-    } catch (e: any) {
-      addToast('error', 'Photo Upload Failed', e?.message || 'Could not upload photo');
+    } catch (e: unknown) {
+      addToast('error', 'Photo Upload Failed', formatSettingsError(e, 'Could not upload photo'));
     } finally {
-      setSaving(false);
+      setUploadingAvatar(false);
+      if (avatarInputRef.current) avatarInputRef.current.value = '';
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    try {
+      setUploadingAvatar(true);
+      await updateProfile({ avatar_url: null });
+      addToast('info', 'Profile photo removed');
+    } catch (e: unknown) {
+      addToast('error', 'Remove Failed', formatSettingsError(e, 'Could not remove photo'));
+    } finally {
+      setUploadingAvatar(false);
     }
   };
 
   const saveBanking = async () => {
     try {
       setSaving(true);
-      
+
       const validated = WorkspaceSettingsSchema.parse({
-        company_name: companyName || null,
-        bank_name: bankName || null,
-        bank_account_no: bankAcc || null,
-        bank_ifsc: bankIfsc || null,
-        upi_id: upiVpa || null,
+        company_name: companyName.trim() || null,
+        bank_name: bankName.trim() || null,
+        bank_account_no: bankAcc.trim() || null,
+        bank_ifsc: bankIfsc.trim().toUpperCase() || null,
+        upi_id: upiVpa.trim() || null,
       });
-      
+
       await updateSettings({
         bank_name: validated.bank_name ?? null,
         bank_account_no: validated.bank_account_no ?? null,
@@ -188,8 +269,8 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         company_name: validated.company_name ?? null,
       });
       addToast('success', 'Banking & UPI Info Saved');
-    } catch (e: any) {
-      addToast('error', 'Banking Update Failed', e.message || 'Validation failed');
+    } catch (e: unknown) {
+      addToast('error', 'Banking Update Failed', formatSettingsError(e, 'Validation failed'));
     } finally {
       setSaving(false);
     }
@@ -198,18 +279,22 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
   const saveGst = async () => {
     try {
       setSaving(true);
-      
+
+      const normalizedPhone = normalizeIndianPhone(profilePhone);
+      const trimmedAddress = address.trim();
+      const trimmedPrefix = invoicePrefix.trim().toUpperCase();
       const taxScheme = gstType === 'composition' ? 'composition' : gstType === 'unregistered' ? 'non_gst' : 'regular';
       const validated = WorkspaceSettingsSchema.parse({
-        gstin: gstin || null,
-        address: address || null,
-        phone: profilePhone || null,
+        gstin: gstin.trim().toUpperCase() || null,
+        address: trimmedAddress || null,
+        state: businessState || null,
+        phone: normalizedPhone || null,
         is_gst_registered: gstType !== 'unregistered',
         tax_scheme: taxScheme,
-        lut_number: lutNumber || null,
+        lut_number: lutNumber.trim().toUpperCase() || null,
         lut_expiry_date: lutExpiryDate || null,
         default_tds_section: defaultTdsSection || null,
-        invoice_prefix: invoicePrefix.trim().toUpperCase() || null,
+        invoice_prefix: trimmedPrefix || null,
         invoice_next_number: invoiceNextNumber.trim() === '' ? null : Number(invoiceNextNumber),
         preferred_currency: preferredCurrency || 'INR',
         logo_url: logoPath || null,
@@ -218,6 +303,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
       await updateSettings({
         gstin: validated.gstin ?? null,
         address: validated.address ?? null,
+        state: validated.state ?? null,
         phone: validated.phone ?? null,
         is_gst_registered: validated.is_gst_registered ?? false,
         tax_scheme: validated.tax_scheme,
@@ -229,9 +315,10 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         preferred_currency: validated.preferred_currency ?? 'INR',
         logo_url: validated.logo_url ?? null,
       });
+      if (normalizedPhone) setProfilePhone(normalizedPhone);
       addToast('success', 'Tax & Branding Settings Saved');
-    } catch (e: any) {
-      addToast('error', 'Failed to Save GST Settings', e.message || 'Validation failed');
+    } catch (e: unknown) {
+      addToast('error', 'Failed to Save GST Settings', formatSettingsError(e, 'Validation failed'));
     } finally {
       setSaving(false);
     }
@@ -313,15 +400,52 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
         {activeTab === 'profile' && (
           <Section title="Profile Details" description="This information will appear on client proposals and agreements.">
             <div className="space-y-6 pt-1">
-              <div className="flex items-center gap-4 border border-border p-4 rounded-xl bg-surface/60">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-4 border border-border p-4 rounded-xl bg-surface/60">
                 <Avatar name={fullName || 'Freelancer'} size="xl" {...(avatarSrc ? { src: avatarSrc } : {})} />
-                <div className="min-w-0">
-                  <p className="text-small font-bold text-foreground m-0">{fullName || 'Freelancer'}</p>
-                  <p className="text-[11px] text-muted-foreground m-0 font-medium">{profileEmail || 'No email configured'}</p>
-                  <label className="block mt-2 text-[11px] font-semibold text-muted-foreground">
-                    Profile photo
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="block mt-1 text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleAvatarUpload(f); }} />
-                  </label>
+                <div className="min-w-0 flex-1 flex flex-col gap-2">
+                  <div>
+                    <p className="text-small font-bold text-foreground m-0">{fullName || 'Freelancer'}</p>
+                    <p className="text-[11px] text-muted-foreground m-0 font-medium">{profileEmail || 'No email configured'}</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={avatarInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      className="sr-only"
+                      aria-label="Upload profile photo"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) void handleAvatarUpload(f);
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      loading={uploadingAvatar}
+                      icon={<Upload className="h-3.5 w-3.5" />}
+                      onClick={() => avatarInputRef.current?.click()}
+                    >
+                      {avatarSrc ? 'Replace Photo' : 'Upload Photo'}
+                    </Button>
+                    {avatarSrc && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={uploadingAvatar}
+                        className="text-destructive hover:bg-destructive/5"
+                        icon={<Trash2 className="h-3.5 w-3.5" />}
+                        onClick={() => void handleAvatarRemove()}
+                      >
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground m-0">
+                    JPG, PNG, WebP, or GIF (max 10 MB). Saved automatically.
+                  </p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -341,7 +465,7 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
                 />
               </div>
               <div className="flex justify-end pt-2 border-t border-border mt-4">
-                <Button variant="primary" onClick={saveProfile} loading={saving}>Save Changes</Button>
+                <Button variant="primary" onClick={saveProfile} loading={saving} disabled={uploadingAvatar}>Save Changes</Button>
               </div>
             </div>
           </Section>
@@ -380,17 +504,85 @@ export const SettingsTemplate: React.FC<SettingsTemplateProps> = ({
                 <Input label="Invoice Number Prefix" placeholder="INV" value={invoicePrefix} onChange={e => setInvoicePrefix(e.target.value.toUpperCase())} maxLength={10} hint="Used when an invoice number is auto-generated" />
                 <Input label="Next Invoice Number" type="number" min="0" placeholder="Auto" value={invoiceNextNumber} onChange={e => setInvoiceNextNumber(e.target.value)} hint="Lowest serial for the next auto-generated invoice" />
                 <Select label="Preferred Currency" options={SUPPORTED_CURRENCIES.map(c => ({ value: c, label: c }))} value={preferredCurrency} onChange={e => setPreferredCurrency(e.target.value)} />
-                <Input label="Office Phone Number" placeholder="e.g. 9876543210" value={profilePhone} onChange={e => setProfilePhone(e.target.value)} />
+                <Input
+                  label="Office Phone Number"
+                  type="tel"
+                  placeholder="e.g. 9876543210"
+                  value={profilePhone}
+                  onChange={e => setProfilePhone(e.target.value)}
+                  hint="10-digit Indian mobile number (+91 accepted)"
+                />
+                <div className="flex flex-col gap-1">
+                  <Select
+                    label="Registered Business State"
+                    options={INDIAN_STATE_OPTIONS}
+                    value={businessState}
+                    onChange={e => setBusinessState(e.target.value)}
+                  />
+                  <p className="text-[11px] text-muted-foreground m-0">Determines CGST+SGST vs IGST place of supply</p>
+                </div>
               </div>
               <Textarea label="Registered Office Address" placeholder="Street name, landmark, City, State, PIN code" value={address} onChange={e => setAddress(e.target.value)} />
-              <div>
-                <span className="block text-[11px] font-semibold text-muted-foreground mb-1.5">Business Logo</span>
-                {logoPath && <img src={StorageService.publicUrl('branding', logoPath)} alt="Business logo" className="h-10 w-auto mb-2" />}
-                <input type="file" accept="image/png,image/jpeg,image/webp" className="block text-xs" onChange={(e) => { const f = e.target.files?.[0]; if (f) void handleLogoUpload(f); }} />
-                <p className="text-[11px] text-muted-foreground mt-1">Shown on printed invoices and your client portal. Click Save GST Settings to persist.</p>
+              <div className="flex flex-col gap-2">
+                <span className="text-[11px] font-semibold text-muted-foreground">Business Logo</span>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-dashed border-border bg-surface/50 p-4">
+                  <div className="h-16 w-16 shrink-0 rounded-lg border border-border bg-card flex items-center justify-center overflow-hidden p-1.5">
+                    {logoPath && !logoPreviewError ? (
+                      <img
+                        src={StorageService.publicUrl('branding', logoPath)}
+                        alt="Business logo"
+                        className="h-full w-full object-contain"
+                        onError={() => setLogoPreviewError(true)}
+                      />
+                    ) : (
+                      <ImageIcon className="h-6 w-6 text-muted-foreground/60" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="flex flex-col gap-2 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={logoInputRef}
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="sr-only"
+                        aria-label="Upload business logo"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) void handleLogoUpload(f);
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        loading={uploadingLogo}
+                        icon={<Upload className="h-3.5 w-3.5" />}
+                        onClick={() => logoInputRef.current?.click()}
+                      >
+                        {logoPath ? 'Replace Logo' : 'Upload Logo'}
+                      </Button>
+                      {logoPath && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          disabled={uploadingLogo}
+                          className="text-destructive hover:bg-destructive/5"
+                          icon={<Trash2 className="h-3.5 w-3.5" />}
+                          onClick={() => void handleLogoRemove()}
+                        >
+                          Remove
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground m-0">
+                      PNG, JPG, or WebP (max 10 MB). Saved automatically and shown on printed invoices and your client portal.
+                    </p>
+                  </div>
+                </div>
               </div>
               <div className="flex justify-end pt-2 border-t border-border mt-4">
-                <Button variant="primary" onClick={saveGst} loading={saving}>Save GST Settings</Button>
+                <Button variant="primary" onClick={saveGst} loading={saving} disabled={uploadingLogo}>Save GST Settings</Button>
               </div>
             </div>
           </Section>

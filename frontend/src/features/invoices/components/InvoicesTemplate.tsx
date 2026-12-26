@@ -12,7 +12,7 @@ import { PaymentRepository } from '@/features/payments/repositories/PaymentRepos
 import { useWorkspaceSettings } from '@/features/settings';
 import { track } from '@/shared/lib/analytics';
 import type { Invoice, InvoiceWithItems } from '@/shared/types';
-import { Printer, Check, Link, Download, MessageSquareShare, FileSpreadsheet, FileText, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X, Mail } from 'lucide-react';
+import { Printer, Check, Download, MessageSquareShare, FileSpreadsheet, FileText, Briefcase, Copy, Share2, Plus, Pencil, Trash2, X, Mail } from 'lucide-react';
 import { useProjects } from '@/features/projects';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import { createGstr1CsvWriter } from '@/shared/utils/csvExport';
@@ -27,6 +27,7 @@ import {
   VerifyPaymentDialog,
   RejectPaymentDialog,
   DeleteInvoiceDialog,
+  VoidInvoiceDialog,
   EditInvoiceDialog,
   ProjectPickerDialog,
 } from './InvoiceDialogs';
@@ -54,7 +55,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [invoiceSearch, setInvoiceSearch] = useState('');
   const [sort, setSort] = useState<{ key: string | null; dir: 'asc' | 'desc' | null }>({ key: null, dir: null });
   const debouncedInvoiceSearch = useDebouncedValue(invoiceSearch);
-  const { invoices, isLoading, error, refetch, metrics, total, totalPages, rejectPayment, verifyPayment, issueInvoice, editInvoice, removeInvoice, getInvoiceDetails, getInvoiceVersions, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: debouncedInvoiceSearch, sortBy: sort.key ?? undefined, sortOrder: sort.dir ?? undefined });
+  const { invoices, isLoading, error, refetch, metrics, total, totalPages, rejectPayment, verifyPayment, issueInvoice, cancelInvoice, editInvoice, removeInvoice, getInvoiceDetails, getInvoiceVersions, regeneratePortalToken, generateUpiLink } = useInvoices(workspaceId, profileId, { page, search: debouncedInvoiceSearch, sortBy: sort.key ?? undefined, sortOrder: sort.dir ?? undefined });
   const { settings, isLoading: settingsLoading } = useWorkspaceSettings(workspaceId, profileId);
   const vpa = settings?.upi_id ?? null;
   // One portal token per project per page session. Tokens are hashed at rest,
@@ -89,6 +90,8 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
   const [showTaxReports, setShowTaxReports] = useState(false);
   const [invoiceToDelete, setInvoiceToDelete] = useState<InvoiceWithItems | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [invoiceToVoid, setInvoiceToVoid] = useState<Invoice | null>(null);
+  const [voiding, setVoiding] = useState(false);
   const [invoiceToEdit, setInvoiceToEdit] = useState<InvoiceWithItems | null>(null);
   const [issuingId, setIssuingId] = useState<string | null>(null);
   const [emailingId, setEmailingId] = useState<string | null>(null);
@@ -267,15 +270,9 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     }
   };
 
-  const handlePrintInvoice = useCallback(async (row: InvoiceWithItems) => {
-    try {
-      const token = await getPortalToken(row.project_id);
-      if (!token) throw new Error('Could not open print view');
-      window.open(`/portal/${token}/invoice/${row.id}/print`, '_blank', 'noopener,noreferrer');
-    } catch (e: any) {
-      addToast('error', 'Print Failed', e?.message || 'Could not open print view');
-    }
-  }, [getPortalToken, addToast]);
+  const handlePrintInvoice = useCallback((row: InvoiceWithItems) => {
+    onShowInvoiceDetail(row.id);
+  }, [onShowInvoiceDetail]);
 
   const handleEmailInvoice = useCallback(async (row: InvoiceWithItems) => {
     if (emailingId) return;
@@ -336,6 +333,20 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
     }
   };
 
+  const confirmVoidInvoice = async () => {
+    if (!invoiceToVoid) return;
+    try {
+      setVoiding(true);
+      await cancelInvoice(invoiceToVoid.id);
+      addToast('info', 'Invoice Voided', `${invoiceToVoid.invoice_number} has been marked as cancelled.`);
+      setInvoiceToVoid(null);
+    } catch (e) {
+      addToast('error', 'Void Failed', (e as Error).message);
+    } finally {
+      setVoiding(false);
+    }
+  };
+
   const saveEditedInvoice = async () => {
     if (!invoiceToEdit || !editDate || !editDue) return;
     const items = editItems
@@ -346,6 +357,7 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         rate: Number.parseFloat(l.rate) || 0,
         gst_rate: Number.parseFloat(l.gst_rate) || 0,
         hsn_code: l.hsn_code.trim() || null,
+        sac_code: l.hsn_code.trim() || null,
         unit: l.unit.trim() || 'NOS',
         cess_rate: Number.parseFloat(l.cess_rate) || 0,
         discount_amount: Number.parseFloat(l.discount_amount) || 0,
@@ -377,7 +389,15 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       key: 'invoice_number',
       header: 'Invoice #',
       sortable: true,
-      render: row => <span className="font-mono text-xs text-primary font-semibold whitespace-nowrap">{row.invoice_number}</span>
+      render: row => (
+        <button
+          type="button"
+          onClick={() => onShowInvoiceDetail(row.id)}
+          className="font-mono text-xs text-primary font-semibold whitespace-nowrap bg-transparent border-0 p-0 cursor-pointer hover:underline"
+        >
+          {row.invoice_number}
+        </button>
+      )
     },
     {
       key: 'status',
@@ -404,7 +424,18 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
       header: 'Total Value',
       align: 'right',
       sortable: true,
-      render: row => <span className="font-semibold text-foreground font-mono">{formatCurrency(row.total)}</span>
+      render: row => (
+        <div className="text-right">
+          <span className="font-semibold text-foreground font-mono tabular-amount">
+            {formatCurrency(row.total, row.currency || 'INR')}
+          </span>
+          {row.currency && row.currency !== 'INR' && row.inr_total != null && (
+            <span className="block text-[10px] text-muted-foreground font-mono tabular-amount">
+              ≈ {formatCurrency(Number(row.inr_total), 'INR')}
+            </span>
+          )}
+        </div>
+      ),
     },
     {
       key: 'actions',
@@ -415,8 +446,8 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
           { label: 'Copy UPI ID', icon: <Copy className="h-3.5 w-3.5" />, onClick: () => void handleCopyUpiId() },
           { label: 'Share payment link', icon: <Share2 className="h-3.5 w-3.5" />, disabled: settingsLoading, onClick: () => void handleShareUpi(row) },
           { label: 'Share on WhatsApp', icon: <MessageSquareShare className="h-3.5 w-3.5 text-success" />, onClick: () => void handleWhatsAppShare(row) },
-          { label: 'View details', icon: <Link className="h-3.5 w-3.5" />, onClick: () => onShowInvoiceDetail(row.id) },
-          { label: 'Print', icon: <Printer className="h-3.5 w-3.5" />, onClick: () => void handlePrintInvoice(row) },
+          { label: 'View invoice', icon: <FileText className="h-3.5 w-3.5" />, onClick: () => onShowInvoiceDetail(row.id) },
+          { label: 'Print / PDF', icon: <Printer className="h-3.5 w-3.5" />, onClick: () => handlePrintInvoice(row) },
         ];
         if (row.status !== 'draft') {
           secondary.push({
@@ -431,6 +462,16 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
             { label: 'Edit draft', icon: <Pencil className="h-3.5 w-3.5" />, onClick: () => void startEditInvoice(row) },
             { label: 'Delete draft', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToDelete(row) },
           );
+        } else if (['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'].includes(row.status)) {
+          secondary.push(
+            { label: 'Edit invoice', hint: 'Draft only — void & recreate', icon: <Pencil className="h-3.5 w-3.5" />, disabled: true, onClick: () => {} },
+            { label: 'Void / Cancel invoice', hint: 'Marks cancelled for GST', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToVoid(row) },
+          );
+        } else {
+          secondary.push(
+            { label: 'Edit invoice', hint: 'Locked after issue', icon: <Pencil className="h-3.5 w-3.5" />, disabled: true, onClick: () => {} },
+            { label: 'Delete invoice', hint: 'Kept for GST records', icon: <Trash2 className="h-3.5 w-3.5" />, disabled: true, onClick: () => {} },
+          );
         }
         if (row.status === 'pending_verification') {
           secondary.push(
@@ -440,9 +481,29 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         return (
           <div className="flex min-w-max gap-1 justify-end items-center">
             {row.status === 'draft' && (
-              <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => void handleIssueInvoice(row)} loading={issuingId === row.id} icon={<Check className="h-3 w-3" />} title="Issue to client (makes it visible and payable in the portal)">
-                Issue
-              </Button>
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-[44px] min-w-[44px] px-2 flex-none"
+                  onClick={() => void startEditInvoice(row)}
+                  icon={<Pencil className="h-3.5 w-3.5" />}
+                  title={`Edit draft ${row.invoice_number}`}
+                  aria-label={`Edit draft ${row.invoice_number}`}
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-[44px] min-w-[44px] px-2 text-destructive flex-none"
+                  onClick={() => setInvoiceToDelete(row)}
+                  icon={<Trash2 className="h-3.5 w-3.5" />}
+                  title={`Delete draft ${row.invoice_number}`}
+                  aria-label={`Delete draft ${row.invoice_number}`}
+                />
+                <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => void handleIssueInvoice(row)} loading={issuingId === row.id} icon={<Check className="h-3 w-3" />} title="Issue to client (makes it visible and payable in the portal)">
+                  Issue
+                </Button>
+              </>
             )}
             {row.status === 'pending_verification' && (
               <Button variant="primary" size="sm" className="min-h-[44px] min-w-[44px] whitespace-nowrap flex-none" onClick={() => void openVerify(row)} icon={<Check className="h-3 w-3" />}>
@@ -568,6 +629,13 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
         deleting={deleting}
         confirmDeleteInvoice={() => void confirmDeleteInvoice()}
         setInvoiceToDelete={setInvoiceToDelete}
+      />
+
+      <VoidInvoiceDialog
+        invoiceToVoid={invoiceToVoid}
+        voiding={voiding}
+        confirmVoidInvoice={() => void confirmVoidInvoice()}
+        setInvoiceToVoid={setInvoiceToVoid}
       />
 
       <EditInvoiceDialog

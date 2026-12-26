@@ -39,7 +39,7 @@ export function GstStorySection() {
                         type="button"
                         aria-pressed={supplyType === 'intra'}
                         onClick={() => setSupplyType('intra')}
-                        className={`rounded-[3px] px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                        className={`min-h-8 rounded-[3px] px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer ${
                           supplyType === 'intra'
                             ? 'bg-[#0B0E14] text-white'
                             : 'text-[#6B7280] hover:text-[#111827]'
@@ -51,7 +51,7 @@ export function GstStorySection() {
                         type="button"
                         aria-pressed={supplyType === 'inter'}
                         onClick={() => setSupplyType('inter')}
-                        className={`rounded-[3px] px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer ${
+                        className={`min-h-8 rounded-[3px] px-3 py-1.5 text-[11.5px] font-semibold transition-colors cursor-pointer ${
                           supplyType === 'inter'
                             ? 'bg-[#0B0E14] text-white'
                             : 'text-[#6B7280] hover:text-[#111827]'
@@ -62,7 +62,7 @@ export function GstStorySection() {
                     </div>
                   </div>
 
-                  <div className="rounded-[5px] border border-[#EAECEF] bg-[#FAFBFD] p-4 sm:p-5">
+                  <div className="rounded-[5px] border border-[#EAECEF] bg-[#FAFBFD] p-4 sm:p-5" aria-live="polite">
                     <div className="flex items-center justify-between border-b border-[#EAECEF] pb-3 text-[12px]">
                       <span className="text-[#6B7280]">Supply</span>
                       <span className="font-semibold text-[#111827]">

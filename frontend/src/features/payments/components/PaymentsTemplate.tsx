@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { PaymentRepository } from '@/features/payments/repositories/PaymentRepository';
 import { usePayments } from '@/features/payments';
@@ -25,6 +26,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
   profileId,
   addToast,
 }) => {
+  const navigate = useNavigate();
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed' | 'failed'>('all');
@@ -75,11 +77,21 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
       header: 'Invoice Code',
       render: row => (
         <div className="py-0.5">
-          <p className="text-xs font-mono text-primary font-semibold m-0">
-            {row.invoices?.invoice_number || '—'}
-          </p>
+          {row.invoice_id && row.invoices?.invoice_number ? (
+            <button
+              type="button"
+              onClick={() => void navigate(`/invoices/${row.invoice_id}`)}
+              className="text-xs font-mono text-primary font-semibold m-0 bg-transparent border-0 p-0 cursor-pointer hover:underline"
+            >
+              {row.invoices.invoice_number}
+            </button>
+          ) : (
+            <p className="text-xs font-mono text-primary font-semibold m-0">
+              {row.invoices?.invoice_number || '—'}
+            </p>
+          )}
           <p className="text-[11px] text-muted-foreground m-0 mt-0.5">
-            Invoice Total: {row.invoices?.total ? formatCurrency(row.invoices.total) : '0'}
+            Invoice Total: {row.invoices?.total ? formatCurrency(row.invoices.total, row.invoices.currency || 'INR') : '—'}
           </p>
         </div>
       ),
@@ -98,7 +110,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
       header: 'Payment Value',
       render: row => (
         <span className="font-semibold text-foreground font-mono">
-          {row.amount != null ? formatCurrency(row.amount) : '—'}
+          {row.amount != null ? formatCurrency(row.amount, row.invoices?.currency || 'INR') : '—'}
         </span>
       ),
     },
@@ -117,7 +129,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
       align: 'center',
       render: row => (
         <Badge variant={row.status === 'completed' ? 'success' : row.status === 'failed' ? 'destructive' : 'warning'} dot size="sm">
-          {row.status}
+          {String(row.status || 'pending').replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
         </Badge>
       ),
     },
@@ -243,7 +255,7 @@ export const PaymentsTemplate: React.FC<PaymentsTemplateProps> = ({
             </div>
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Amount:</span>
-              <span className="font-mono font-bold text-success">{paymentToConfirm?.amount != null ? formatCurrency(paymentToConfirm.amount) : '—'}</span>
+              <span className="font-mono font-bold text-success">{paymentToConfirm?.amount != null ? formatCurrency(paymentToConfirm.amount, paymentToConfirm.invoices?.currency || 'INR') : '—'}</span>
             </div>
           </div>
           <p className="text-small text-muted-foreground leading-relaxed">

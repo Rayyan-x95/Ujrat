@@ -83,6 +83,11 @@ export const ProjectStatusBadge: React.FC<{ status: string }> = ({ status }) => 
     proposal:        'primary',
     approved:        'primary',
     contract_signed: 'success',
+    advance_paid:    'primary',
+    delivered:       'primary',
+    invoice_sent:    'warning',
+    paid:            'success',
+    archived:        'neutral',
   };
   const labels: Record<string, string> = {
     draft:           'Draft',
@@ -96,6 +101,11 @@ export const ProjectStatusBadge: React.FC<{ status: string }> = ({ status }) => 
     proposal:        'Proposal Sent',
     approved:        'Approved',
     contract_signed: 'Contract Signed',
+    advance_paid:    'Advance Paid',
+    delivered:       'Delivered',
+    invoice_sent:    'Invoice Sent',
+    paid:            'Paid',
+    archived:        'Archived',
   };
   return (
     <Badge variant={map[status] ?? 'default'} dot size="sm">

@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import { getCurrencySymbol } from '@/shared/utils/currency';
 
 /* ── Shared tokens ─────────────────────────────────────────────────────────── */
 
@@ -182,11 +183,17 @@ Checkbox.displayName = 'Checkbox';
 
 /* ── CurrencyInput ─────────────────────────────────────────────────────────── */
 
-export const CurrencyInput = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, hint, className = '', id, min = '0', step = 'any', ...props }, ref) => {
+export interface CurrencyInputProps extends InputProps {
+  currency?: string;
+}
+
+export const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
+  ({ label, error, hint, className = '', id, min = '0', step = 'any', currency = 'INR', ...props }, ref) => {
     const defaultId = useId();
     const inputId = id || defaultId;
     const msgId = `${inputId}-msg`;
+    const symbol = getCurrencySymbol(currency || 'INR');
+    const padClass = symbol.length > 2 ? 'pl-11' : symbol.length > 1 ? 'pl-9' : 'pl-7.5';
 
     return (
       <div className="w-full">
@@ -197,7 +204,7 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, InputProps>(
         )}
         <div className="relative">
           <span className="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[13px] text-muted-foreground font-medium select-none pointer-events-none">
-            ₹
+            {symbol}
           </span>
           <input
             ref={ref}
@@ -208,7 +215,7 @@ export const CurrencyInput = React.forwardRef<HTMLInputElement, InputProps>(
             step={step}
             aria-invalid={error ? 'true' : undefined}
             aria-describedby={error || hint ? msgId : undefined}
-            className={`${fieldBase} font-mono tabular-amount h-10 pl-7.5 pr-3 py-2 ${error ? fieldError : ''} ${className}`}
+            className={`${fieldBase} font-mono tabular-amount h-10 ${padClass} pr-3 py-2 ${error ? fieldError : ''} ${className}`}
             {...props}
           />
         </div>

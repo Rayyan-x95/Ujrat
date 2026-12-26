@@ -1,4 +1,5 @@
 import React from 'react';
+import { ChevronRight } from 'lucide-react';
 import { InvoiceStatusBadge } from '@/shared/ui/Badge';
 import { formatCurrency } from '@/shared/utils/currency';
 import { formatIndianDate } from '@/shared/utils/date';
@@ -51,6 +52,13 @@ export const PortalInvoiceTable: React.FC<PortalInvoiceTableProps> = ({
   <div className="space-y-2">
     {invoices.map(inv => {
       const upiLink = buildFollowUpUpiLink(inv, upiId, payeeName);
+      const currency = inv.currency || 'INR';
+      const isPartial = inv.status === 'partially_paid' && inv.outstanding_balance != null;
+      const isOverdue = inv.status === 'overdue';
+      const firstSac =
+        Array.isArray((inv as any).invoice_items) && (inv as any).invoice_items[0]
+          ? String((inv as any).invoice_items[0].sac_code || (inv as any).invoice_items[0].hsn_code || '').trim()
+          : '';
       return (
         <div
           key={inv.id}
@@ -65,28 +73,52 @@ export const PortalInvoiceTable: React.FC<PortalInvoiceTableProps> = ({
               onSelect(inv);
             }
           }}
-          className={`flex w-full flex-wrap justify-between items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
+          className={`group flex w-full flex-wrap justify-between items-center gap-3 p-3.5 border rounded-xl cursor-pointer transition-colors ${
             selectedId === inv.id
               ? 'border-primary bg-primary-subtle/50 shadow-xs'
-              : 'border-border bg-card hover:bg-surface/60'
+              : 'border-border bg-card hover:border-primary/30 hover:bg-surface/60'
           }`}
         >
-          <div className="space-y-1">
-            <p className="text-[13px] font-semibold text-primary font-mono m-0">{inv.invoice_number}</p>
-            <p className="text-[11.5px] text-muted-foreground m-0 select-none">Due date: {formatIndianDate(inv.due_date)}</p>
+          <div className="space-y-0.5 min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-[13px] font-semibold text-primary font-mono m-0">{inv.invoice_number}</p>
+              {firstSac && (
+                <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground border border-border-subtle">
+                  SAC {firstSac}
+                </span>
+              )}
+            </div>
+            <p className={`text-[11.5px] m-0 ${isOverdue ? 'text-destructive font-medium' : 'text-muted-foreground'}`}>
+              Due date: {formatIndianDate(inv.due_date)}
+            </p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-[13.5px] font-semibold text-foreground font-mono tabular-amount">{formatCurrency(inv.total)}</span>
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="text-right">
+              <span className="block text-[13.5px] font-semibold text-foreground font-mono tabular-amount">
+                {formatCurrency(inv.total, currency)}
+              </span>
+              {isPartial && (
+                <span className="block text-[10.5px] text-warning font-medium tabular-amount">
+                  Due: {formatCurrency(inv.outstanding_balance ?? inv.total, currency)}
+                </span>
+              )}
+            </div>
             <InvoiceStatusBadge status={inv.status} />
             {upiLink && (
               <a
                 href={upiLink}
                 onClick={e => e.stopPropagation()}
-                className="text-[12px] font-semibold text-primary hover:underline"
+                className="text-[12px] font-semibold text-primary hover:underline whitespace-nowrap"
               >
                 Pay via UPI
               </a>
             )}
+            <ChevronRight
+              className={`h-4 w-4 shrink-0 transition-transform ${
+                selectedId === inv.id ? 'text-primary translate-x-0.5' : 'text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5'
+              }`}
+              aria-hidden="true"
+            />
           </div>
         </div>
       );

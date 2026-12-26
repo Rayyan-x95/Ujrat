@@ -69,7 +69,7 @@ export function useProjectDetails({
       const res = await InvoiceService.getInvoicesByProject(workspaceId, projectId);
       return unwrapResult(res);
     },
-    enabled: !!projectId && activeTab === 'invoices',
+    enabled: !!projectId && (activeTab === 'invoices' || project?.status === 'delivered' || project?.status === 'invoice_sent'),
     staleTime: 5 * 60_000,
   });
 
@@ -183,8 +183,11 @@ export function useProjectDetails({
 
   // Invoice mutations - matching template's expected interface
   const generateInvoice = useMutation({
-    mutationFn: async (args: [string, number, string, (string | undefined)?, (number | undefined)?]) =>
-      unwrapResult(await InvoiceService.createInvoice(workspaceId, profileId, projectId, {
+    mutationFn: async (args: [string, number, string, (string | undefined)?, (number | undefined)?, (string | undefined)?, (number | undefined)?, (string | undefined)?]) => {
+      const sac = args[5]?.trim() || '998314';
+      const gstRate = typeof args[6] === 'number' && Number.isFinite(args[6]) && args[6] >= 0 ? args[6] : 18;
+      const lineDescription = args[7]?.trim() || args[2]?.trim() || 'Project milestone';
+      return unwrapResult(await InvoiceService.createInvoice(workspaceId, profileId, projectId, {
         ...(args[3] ? { currency: args[3] } : {}),
         ...(args[4] != null ? { exchange_rate: args[4] } : {}),
         invoice_number: args[0],
@@ -192,13 +195,15 @@ export function useProjectDetails({
         due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0] || '',
         notes: args[2] || '',
         items: [{
-          description: args[2] || 'Project milestone',
+          description: lineDescription,
           quantity: 1,
           rate: args[1],
-          gst_rate: 18,
-          hsn_code: '998314',
+          gst_rate: gstRate,
+          hsn_code: sac,
+          sac_code: sac,
         }],
-      })),
+      }));
+    },
     // No auto-open here: opening the invoice in the portal mints a fresh
     // portal token (tokens are hashed at rest), which would silently kill the
     // client's live link every time an invoice is generated.
@@ -221,6 +226,69 @@ export function useProjectDetails({
     },
     onError: (e: any) => addToast('error', 'Issue Failed', e.message),
   });
+
+  const editInvoice = useMutation({
+    mutationFn: async ({
+      invoiceId,
+      invoice_date,
+      due_date,
+      notes,
+      items,
+    }: {
+      invoiceId: string;
+      invoice_date: string;
+      due_date: string;
+      notes?: string | null;
+      items: {
+        description: string;
+        quantity: number;
+        rate: number;
+        gst_rate: number;
+        hsn_code?: string | null;
+        sac_code?: string | null;
+        unit?: string | null;
+        cess_rate?: number | null;
+        discount_amount?: number | null;
+      }[];
+    }) =>
+      unwrapResult(
+        await InvoiceService.editInvoiceDraft(workspaceId, profileId, invoiceId, {
+          invoice_date,
+          due_date,
+          ...(notes !== undefined ? { notes } : {}),
+          items,
+        }),
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+    },
+    onError: (e: any) => addToast('error', 'Update Failed', e.message),
+  });
+
+  const removeInvoice = useMutation({
+    mutationFn: async (invoiceId: string) =>
+      unwrapResult(await InvoiceService.removeInvoice(workspaceId, profileId, invoiceId)),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['project', workspaceId, projectId] });
+      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
+    },
+    onError: (e: any) => addToast('error', 'Delete Failed', e.message),
+  });
+
+  const getInvoiceDetails = async (invoiceId: string) => {
+    const res = await InvoiceService.getInvoiceDetails(workspaceId, invoiceId);
+    if (res.success === false) throw res.error;
+    return res.data;
+  };
+
+  const getInvoiceVersions = async (invoiceId: string) => {
+    const res = await InvoiceService.getInvoiceVersions(workspaceId, invoiceId);
+    if (res.success === false) throw res.error;
+    return res.data;
+  };
 
   // Status change mutation
   const changeStatus = useMutation({
@@ -268,6 +336,10 @@ export function useProjectDetails({
     removeDeliverable: removeDeliverable.mutateAsync,
     generateInvoice: generateInvoice.mutateAsync,
     issueInvoice: issueInvoice.mutateAsync,
+    editInvoice: editInvoice.mutateAsync,
+    removeInvoice: removeInvoice.mutateAsync,
+    getInvoiceDetails,
+    getInvoiceVersions,
     regeneratePortalToken: regeneratePortalToken.mutateAsync,
     changeStatus: changeStatus.mutateAsync,
   };

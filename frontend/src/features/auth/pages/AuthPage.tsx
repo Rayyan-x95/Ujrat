@@ -155,16 +155,16 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-background">
+    <div className="w-full min-h-[100dvh] bg-background">
       <SEOMeta title={AUTH_SEO[mode].title} description={AUTH_SEO[mode].description} canonicalPath={AUTH_SEO[mode].path} />
       <AuthLayout>
-        <form onSubmit={handleAuth} className="auth-flow-form space-y-5" noValidate>
+        <form onSubmit={handleAuth} className="auth-flow-form space-y-3.5" noValidate>
           {(mode === 'signin' || mode === 'signup') && (
             <div className="grid grid-cols-2 gap-1 rounded-[6px] border border-[#E6E9EF] bg-[#F8FAFC] p-1">
               <button
                 type="button"
                 onClick={() => void navigate('/login')}
-                className={`rounded-[4px] py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                className={`rounded-[4px] py-1 text-[12.5px] font-medium transition-colors cursor-pointer ${
                   mode === 'signin'
                     ? 'bg-white text-[#111827] shadow-2xs font-semibold'
                     : 'text-[#6B7280] hover:text-[#111827]'
@@ -175,7 +175,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               <button
                 type="button"
                 onClick={() => void navigate('/signup')}
-                className={`rounded-[4px] py-1.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
+                className={`rounded-[4px] py-1 text-[12.5px] font-medium transition-colors cursor-pointer ${
                   mode === 'signup'
                     ? 'bg-white text-[#111827] shadow-2xs font-semibold'
                     : 'text-[#6B7280] hover:text-[#111827]'
@@ -186,14 +186,14 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             </div>
           )}
 
-          <div className="space-y-1.5">
+          <div className="space-y-1">
             <h1 className="font-display text-[22px] font-bold tracking-[-0.025em] text-foreground m-0 select-none">
               {mode === 'signin' && 'Sign in to your workspace'}
               {mode === 'signup' && 'Create your workspace'}
               {mode === 'forgot' && 'Reset Password'}
               {mode === 'reset' && 'Create New Password'}
             </h1>
-            <p className="text-[13px] text-muted-foreground m-0">
+            <p className="text-[12.5px] text-muted-foreground m-0">
               {mode === 'signin' && 'Enter your email and password to continue'}
               {mode === 'signup' && 'Start free GST invoicing and direct UPI payment tracking'}
               {mode === 'forgot' && 'Enter your email to receive recovery instructions'}
@@ -201,7 +201,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             </p>
           </div>
           
-          <div className="space-y-4">
+          <div className="space-y-3">
             {mode === 'signup' && (
               <Input
                 label="Full Name or Business Name"
@@ -223,69 +223,104 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
               />
             )}
 
-            {(mode === 'signin' || mode === 'signup' || mode === 'reset') && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label htmlFor="auth-password" className="text-[12px] font-semibold text-foreground select-none">Password</label>
-                </div>
-                <div className="relative">
+            {mode === 'signup' ? (
+              <div className="space-y-1">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="auth-password" className="mb-1.5 block text-[12px] font-semibold text-foreground select-none tracking-[-0.005em]">Password</label>
+                    <div className="relative">
+                      <Input
+                        id="auth-password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="••••••••••••"
+                        value={authPassword}
+                        onChange={e => setAuthPassword(e.target.value)}
+                        autoComplete="new-password"
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
                   <Input
-                    id="auth-password"
-                    type={showPassword ? 'text' : 'password'}
+                    label="Confirm Password"
+                    type="password"
                     placeholder="••••••••••••"
-                    value={authPassword}
-                    onChange={e => setAuthPassword(e.target.value)}
-                    autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-                    className="pr-10"
+                    value={authConfirmPassword}
+                    onChange={e => setAuthConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
                 </div>
-                {mode === 'signin' && (
-                  <div className="flex justify-end">
-                    <button
-                      type="button"
-                      className="text-[11px] text-primary hover:underline font-medium cursor-pointer"
-                      onClick={() => void navigate('/forgot')}
-                    >
-                      Forgot password?
-                    </button>
+                <p className="m-0 text-[11px] text-muted-foreground">
+                  Must be at least 12 characters.
+                </p>
+              </div>
+            ) : (
+              <>
+                {(mode === 'signin' || mode === 'reset') && (
+                  <div className="space-y-1">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="auth-password" className="text-[12px] font-semibold text-foreground select-none">Password</label>
+                      {mode === 'signin' && (
+                        <button
+                          type="button"
+                          className="text-[11px] text-primary hover:underline font-medium cursor-pointer"
+                          onClick={() => void navigate('/forgot')}
+                        >
+                          Forgot password?
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <Input
+                        id="auth-password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder="••••••••••••"
+                        value={authPassword}
+                        onChange={e => setAuthPassword(e.target.value)}
+                        autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+                        className="pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                      >
+                        {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
                 )}
-                {mode === 'signup' && (
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    Must be at least 12 characters.
-                  </p>
-                )}
-              </div>
-            )}
 
-            {(mode === 'signup' || mode === 'reset') && (
-              <Input
-                label="Confirm Password"
-                type="password"
-                placeholder="••••••••••••"
-                value={authConfirmPassword}
-                onChange={e => setAuthConfirmPassword(e.target.value)}
-                autoComplete="new-password"
-              />
+                {mode === 'reset' && (
+                  <Input
+                    label="Confirm Password"
+                    type="password"
+                    placeholder="••••••••••••"
+                    value={authConfirmPassword}
+                    onChange={e => setAuthConfirmPassword(e.target.value)}
+                    autoComplete="new-password"
+                  />
+                )}
+              </>
             )}
           </div>
 
-          <div className="space-y-3 pt-3">
+          <div className="space-y-2.5 pt-1">
             {mode === 'signup' && (
-              <label className="flex items-start gap-2.5 rounded-[6px] border border-[#E6E9EF] bg-[#F8FAFC] p-3 text-[11.5px] leading-relaxed text-muted-foreground cursor-pointer select-none">
+              <label className="flex items-start gap-2 rounded-[6px] border border-[#E6E9EF] bg-[#F8FAFC] p-2.5 text-[11px] leading-[1.4] text-muted-foreground cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={agreedToPolicies}
                   onChange={(e) => setAgreedToPolicies(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-border text-primary focus:ring-primary cursor-pointer"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
                 <span>
                   I agree to the{' '}
@@ -306,7 +341,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
                   >
                     Privacy Policy
                   </Link>
-                  , and consent to processing my personal data for workspace authentication, GST invoicing, and UPI payment tracking.
+                  , and consent to data processing for auth, GST invoicing, and UPI tracking.
                 </span>
               </label>
             )}
@@ -327,26 +362,28 @@ export const AuthPage: React.FC<AuthPageProps> = ({ mode }) => {
             </Button>
           </div>
           
-          <div className="text-center pt-2">
-            {mode === 'forgot' && (
-              <button
-                type="button"
-                className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
-                onClick={() => void navigate('/login')}
-              >
-                ← Back to sign in
-              </button>
-            )}
-            {mode === 'reset' && (
-              <button
-                type="button"
-                className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
-                onClick={() => void navigate('/login')}
-              >
-                Cancel
-              </button>
-            )}
-          </div>
+          {(mode === 'forgot' || mode === 'reset') && (
+            <div className="text-center pt-1">
+              {mode === 'forgot' && (
+                <button
+                  type="button"
+                  className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
+                  onClick={() => void navigate('/login')}
+                >
+                  ← Back to sign in
+                </button>
+              )}
+              {mode === 'reset' && (
+                <button
+                  type="button"
+                  className="text-[12px] text-primary hover:underline font-semibold cursor-pointer"
+                  onClick={() => void navigate('/login')}
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
+          )}
         </form>
       </AuthLayout>
     </div>

@@ -70,14 +70,21 @@ export class StorageService {
 
       if (error) return { success: false, error: new Error(error.message) };
 
-      const { data: signedUrlData, error: signedUrlError } = await supabase.storage
-        .from(bucket)
-        .createSignedUrl(securePath, 60 * 60);
+      let downloadUrl: string;
+      if (bucket === 'avatars' || bucket === 'branding') {
+        downloadUrl = this.publicUrl(bucket, data.path) ?? '';
+        if (!downloadUrl) return { success: false, error: new Error('Could not resolve public file URL') };
+      } else {
+        const { data: signedUrlData, error: signedUrlError } = await supabase.storage
+          .from(bucket)
+          .createSignedUrl(securePath, 60 * 60);
 
-      if (signedUrlError) return { success: false, error: new Error(signedUrlError.message) };
+        if (signedUrlError) return { success: false, error: new Error(signedUrlError.message) };
+        downloadUrl = signedUrlData.signedUrl;
+      }
 
-      // Track file uploads in metadata database table
-      await supabase.from('file_uploads').insert({
+      // Track file uploads in metadata database table (best-effort audit record)
+      const { error: metaError } = await supabase.from('file_uploads').insert({
         workspace_id: workspaceId,
         name: file.name,
         storage_path: securePath,
@@ -85,12 +92,15 @@ export class StorageService {
         size: file.size,
         mime_type: file.type,
       });
+      if (metaError) {
+        console.warn('[StorageService] file_uploads metadata insert failed:', metaError.message);
+      }
 
       return {
         success: true,
         data: {
           path: data.path,
-          downloadUrl: signedUrlData.signedUrl,
+          downloadUrl,
         },
       };
     } catch (e) {

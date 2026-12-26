@@ -45,7 +45,7 @@ interface MetricProps {
 }
 
 export const Metric: React.FC<MetricProps> = ({ label, value, hint }) => (
-  <div className="space-y-1.5 min-w-0">
+  <div className="flex flex-col gap-1.5 min-w-0">
     <p className="text-[12px] font-medium text-muted-foreground m-0 truncate">
       {label}
     </p>

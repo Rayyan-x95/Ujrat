@@ -53,6 +53,17 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
     let raf = 0;
     const update = () => {
       raf = 0;
+      const heroTrack = document.querySelector<HTMLElement>('.landing-home-hero-track');
+      const hero = heroTrack ?? document.querySelector<HTMLElement>('.landing-hero-cobalt');
+      if (hero) {
+        const innerHero = heroTrack?.querySelector<HTMLElement>('.landing-home-hero') ?? hero;
+        const isPinnedTrack = window.getComputedStyle(innerHero).position === 'sticky';
+        const rect = hero.getBoundingClientRect();
+        // Stay cobalt while the sticky hero track sits behind the navbar; on normal
+        // unpinned scrolls (mobile / reduced motion) switch once past the top copy.
+        setIsScrolled(isPinnedTrack ? rect.bottom <= 68 : window.scrollY > 40);
+        return;
+      }
       setIsScrolled(window.scrollY > 40);
     };
     update();
@@ -60,8 +71,10 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
       if (!raf) raf = requestAnimationFrame(update);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
   }, [cobaltHero]);
@@ -176,7 +189,7 @@ export const UniversalNavbar: React.FC<UniversalNavbarProps> = ({
             <>
               <Link
                 to="/login"
-                className={`text-[12.5px] font-medium transition-colors cursor-pointer ${
+                className={`inline-flex h-9 items-center rounded-[3px] px-2.5 text-[12.5px] font-medium transition-colors cursor-pointer ${
                   overHero
                     ? 'text-white/85 hover:text-white'
                     : 'text-[#4B5563] hover:text-[#111827]'

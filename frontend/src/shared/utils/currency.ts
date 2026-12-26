@@ -25,6 +25,21 @@ export function formatCurrency(amount: number, currency: string = 'INR'): string
 }
 
 /**
+ * Returns the narrow display symbol for a currency code (e.g., INR -> ₹, USD -> $, EUR -> €).
+ */
+export function getCurrencySymbol(currency: string = 'INR'): string {
+  const locale = CURRENCY_LOCALES[currency] || 'en-IN';
+  const part = new Intl.NumberFormat(locale, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+  })
+    .formatToParts(0)
+    .find((p) => p.type === 'currency');
+  return part?.value || currency;
+}
+
+/**
  * Formats a numeric amount to Indian Rupee (INR) representation with appropriate comma groups.
  * e.g., 150000 -> ₹1,50,000.00
  */

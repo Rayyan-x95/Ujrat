@@ -11,7 +11,7 @@ export interface InvoiceVersionDisplay {
   id: string;
   version: number;
   created_at: string;
-  invoice_data: { status?: string; total?: number; invoice_number?: string } | null;
+  invoice_data: { status?: string; total?: number; invoice_number?: string; currency?: string } | null;
 }
 
 export interface PendingAttempt {
@@ -100,13 +100,13 @@ export function VerifyPaymentDialog({
             </div>
             <div className="flex justify-between items-center">
               <span className="text-muted-foreground">Total Amount:</span>
-              <span className="font-mono font-bold text-foreground">{invoiceToVerify?.total != null ? formatCurrency(invoiceToVerify.total) : '—'}</span>
+              <span className="font-mono font-bold text-foreground">{invoiceToVerify?.total != null ? formatCurrency(invoiceToVerify.total, invoiceToVerify.currency || 'INR') : '—'}</span>
             </div>
             {pendingAttempt && (
               <>
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">Claim Amount:</span>
-                  <span className="font-mono font-bold text-success">{formatCurrency(pendingAttempt.amount)}</span>
+                  <span className="font-mono font-bold text-success">{formatCurrency(pendingAttempt.amount, invoiceToVerify?.currency || 'INR')}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-muted-foreground">UTR Number:</span>
@@ -223,6 +223,41 @@ export function DeleteInvoiceDialog({
   );
 }
 
+export function VoidInvoiceDialog({
+  invoiceToVoid,
+  voiding,
+  confirmVoidInvoice,
+  setInvoiceToVoid,
+}: {
+  invoiceToVoid: Invoice | null;
+  voiding: boolean;
+  confirmVoidInvoice: () => void;
+  setInvoiceToVoid: Dispatch<SetStateAction<Invoice | null>>;
+}) {
+  return (
+      <Dialog
+        open={!!invoiceToVoid}
+        onClose={() => setInvoiceToVoid(null)}
+        title="Void / Cancel Invoice"
+        size="sm"
+      >
+        <div className="space-y-4 pt-1">
+          <p className="text-small text-muted-foreground leading-relaxed">
+            Void invoice <strong className="text-foreground font-mono">{invoiceToVoid?.invoice_number}</strong>? Cancelled invoices stay in your records for GST compliance and cannot be reopened or paid.
+          </p>
+          <div className="flex justify-end gap-2 border-t border-border pt-4">
+            <Button variant="ghost" size="sm" onClick={() => setInvoiceToVoid(null)} type="button">
+              Cancel
+            </Button>
+            <Button variant="danger" size="sm" onClick={confirmVoidInvoice} loading={voiding}>
+              Void Invoice
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+  );
+}
+
 export function EditInvoiceDialog({
   invoiceToEdit,
   setInvoiceToEdit,
@@ -254,6 +289,7 @@ export function EditInvoiceDialog({
 }) {
   const [versions, setVersions] = useState<InvoiceVersionDisplay[]>([]);
   const editingId = invoiceToEdit?.id;
+  const editCurrency = invoiceToEdit?.currency || 'INR';
   useEffect(() => {
     if (!editingId || !onLoadVersions) { setVersions([]); return; }
     let cancelled = false;
@@ -288,7 +324,7 @@ export function EditInvoiceDialog({
                   <Input label={idx === 0 ? 'Qty' : ''} type="number" min="0" value={line.quantity} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, quantity: e.target.value } : l))} />
                 </div>
                 <div className="col-span-4 sm:col-span-3">
-                  <CurrencyInput label={idx === 0 ? 'Rate (INR)' : ''} value={line.rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, rate: e.target.value } : l))} />
+                  <CurrencyInput label={idx === 0 ? `Rate (${editCurrency})` : ''} currency={editCurrency} value={line.rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, rate: e.target.value } : l))} />
                 </div>
                 <div className="col-span-3 sm:col-span-2">
                   <Input label={idx === 0 ? 'GST %' : ''} type="number" min="0" value={line.gst_rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, gst_rate: e.target.value } : l))} />
@@ -308,7 +344,7 @@ export function EditInvoiceDialog({
                     <Input label={idx === 0 ? 'Cess %' : ''} type="number" min="0" value={line.cess_rate} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, cess_rate: e.target.value } : l))} />
                   </div>
                   <div className="col-span-2 sm:col-span-3">
-                    <Input label={idx === 0 ? 'Discount (INR)' : ''} type="number" min="0" value={line.discount_amount} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, discount_amount: e.target.value } : l))} />
+                    <Input label={idx === 0 ? `Discount (${editCurrency})` : ''} type="number" min="0" value={line.discount_amount} onChange={e => setEditItems(editItems.map((l, i) => i === idx ? { ...l, discount_amount: e.target.value } : l))} />
                   </div>
                 </div>
               </div>
@@ -328,7 +364,7 @@ export function EditInvoiceDialog({
                   <li key={v.id} className="text-xs text-muted-foreground">
                     v{v.version} · {new Date(v.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                     {v.invoice_data?.status && <> · {v.invoice_data.status}</>}
-                    {v.invoice_data?.total != null && <> · {formatCurrency(Number(v.invoice_data.total))}</>}
+                    {v.invoice_data?.total != null && <> · {formatCurrency(Number(v.invoice_data.total), v.invoice_data.currency || editCurrency)}</>}
                   </li>
                 ))}
               </ul>
@@ -374,7 +410,7 @@ export function ProjectPickerDialog({
         <div className="space-y-2 pt-1">
           <Input label="Search projects" placeholder="Type to filter projects" value={projectSearch} onChange={e => setProjectSearch(e.target.value)} />
           {projects.length === 0 ? (
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3 items-start">
               <p className="text-small text-muted-foreground m-0">No projects yet. Create a project first, then generate an invoice from it.</p>
               <Button variant="primary" size="sm" onClick={onViewProjects}>View Projects</Button>
             </div>

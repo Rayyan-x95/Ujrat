@@ -70,7 +70,7 @@ export function PortalStorySection() {
                       <p className="m-0 text-[12.5px] font-semibold text-[#111827]">Kaya Studio</p>
                       <p className="m-0 font-mono text-[10.5px] text-[#6B7280]">Example client portal</p>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#15803D]">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BBF7D0] bg-[#ECFDF5] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#15803D]">
                       <LockKeyhole className="h-3 w-3" aria-hidden="true" /> Private link
                     </span>
                   </div>

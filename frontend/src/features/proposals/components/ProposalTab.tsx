@@ -156,12 +156,12 @@ export const ProposalTab: React.FC<ProposalTabProps> = ({
             <div className="space-y-3.5">
               <div className="flex justify-between items-center text-small">
                 <span className="text-muted-foreground font-medium">Status:</span>
-                <Badge variant={proposal.status === 'approved' ? 'success' : proposal.status === 'revision_requested' ? 'warning' : 'primary'}>
-                  {proposal.status}
+                <Badge variant={proposal.status === 'approved' ? 'success' : proposal.status === 'revision_requested' ? 'warning' : 'primary'} size="sm" dot>
+                  {proposal.status.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
                 </Badge>
               </div>
               {proposal.client_feedback && (
-                <div className="border border-warning/20 bg-warning/5 p-3.5 rounded-xl space-y-1.5">
+                <div className="border border-warning/20 bg-warning/5 p-3.5 rounded-xl flex flex-col gap-1.5">
                   <span className="text-[11px] text-warning font-bold flex items-center gap-1">
                     <MessageSquare className="h-3.5 w-3.5" />
                     <span>Client Feedback:</span>

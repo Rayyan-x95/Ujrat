@@ -105,8 +105,8 @@ export function UseCasesSection() {
                         </span>
                         <MoreVertical className="h-3 w-3 text-white/50" aria-hidden="true" />
                       </div>
-                      <p className="m-0 mt-2 text-[10px] text-white/78 truncate">
-                        Project milestone approved
+                      <p className="m-0 mt-2 text-[10px] text-white/78">
+                        Milestone approved
                       </p>
                     </div>
 
@@ -187,7 +187,7 @@ export function UseCasesSection() {
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#092105]/75 to-transparent"
                   />
 
-                  <div className="relative z-10 mx-auto w-full max-w-[680px] pt-1">
+                  <div className="relative z-10 w-full max-w-[680px] pt-1">
                     <p className="m-0 text-[14.5px] font-semibold text-white">
                       Direct UPI Settlement Trend
                     </p>

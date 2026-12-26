@@ -73,9 +73,9 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
   return (
     <div className="space-y-6.5 animate-slide-up">
       {isLocked ? (
-        <Card className="p-8 text-center border-dashed border-border space-y-4 flex flex-col items-center justify-center">
-          <div className="max-w-md mx-auto space-y-3">
-            <div className="h-12 w-12 rounded-full bg-surface border border-border flex items-center justify-center text-muted-foreground mx-auto shadow-sm">
+        <Card className="p-8 text-center border-dashed border-border flex flex-col items-center justify-center">
+          <div className="max-w-md mx-auto flex flex-col items-center gap-3">
+            <div className="h-12 w-12 rounded-full bg-surface border border-border flex items-center justify-center text-muted-foreground shadow-sm">
               <Lock className="h-5 w-5 text-muted-foreground" />
             </div>
             <h3 className="text-small font-bold text-foreground m-0">Deliverables Workspace Locked</h3>
@@ -179,46 +179,53 @@ export const DeliverablesTab: React.FC<DeliverablesTabProps> = ({
               <p className="text-xs text-muted-foreground m-0 bg-surface/30 p-4 border border-dashed rounded-xl text-center">No files or cloud links attached yet.</p>
             ) : (
               <div className="border border-border rounded-xl bg-card divide-y divide-border-subtle overflow-hidden shadow-xs">
-                {deliverables.map((f: Deliverable) => (
-                                  <div key={f.id} className="p-3 flex justify-between items-center text-xs hover:bg-surface/30 transition-colors">
-                                    <div className="min-w-0 pr-2">
-                                      <p className="font-semibold text-foreground truncate m-0 flex items-center gap-1.5">
-                                        {f.file_type === 'link' && <Link className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
-                                        <span>{f.name}</span>
-                                      </p>
-                                      <span className="text-[11px] text-muted-foreground mt-0.5 block font-mono">
-                                        {f.file_type === 'link'
-                                          ? 'External Cloud Resource'
-                                          : `${((f.file_size || 0) / 1024 / 1024).toFixed(2)} MB • ${f.file_type}`}
-                                      </span>
-                                    </div>
-                                    <div className="flex items-center gap-2.5">
-                                      {f.file_type === 'link' && (
-                                        <Button
-                                          variant="ghost"
-                                          size="sm"
-                                          className="border border-border"
-                                          onClick={() => window.open(f.file_url, '_blank', 'noopener,noreferrer')}
-                                          icon={<ArrowUpRight className="h-3 w-3" />}
-                                        >
-                                          Open Link
-                                        </Button>
-                                      )}
-                                      {onDelete && (
-                                        <Button
-                                          variant="ghost"
-                                          size="sm"
-                                          className="border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/5"
-                                          onClick={() => setToDelete(f)}
-                                          icon={<Trash2 className="h-3 w-3" />}
-                                        >
-                                          Remove
-                                        </Button>
-                                      )}
-                                      <Badge variant="primary" size="sm">shared</Badge>
-                                    </div>
-                                  </div>
-                                ))}
+                {deliverables.map((f: Deliverable) => {
+                  const bytes = f.file_size || 0;
+                  const formattedSize = bytes < 1024 * 1024
+                    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+                    : `${(bytes / 1024 / 1024).toFixed(2)} MB`;
+                  return (
+                    <div key={f.id} className="p-3 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 text-xs hover:bg-surface/30 transition-colors">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-foreground truncate m-0 flex items-center gap-1.5">
+                          {f.file_type === 'link' && <Link className="h-3.5 w-3.5 text-muted-foreground shrink-0" />}
+                          <span className="truncate">{f.name}</span>
+                        </p>
+                        <span className="text-[11px] text-muted-foreground mt-0.5 block font-mono truncate">
+                          {f.file_type === 'link'
+                            ? 'External Cloud Resource'
+                            : `${formattedSize} • ${f.file_type}`}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
+                        {f.file_type === 'link' && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="border border-border"
+                            onClick={() => window.open(f.file_url, '_blank', 'noopener,noreferrer')}
+                            icon={<ArrowUpRight className="h-3 w-3" />}
+                          >
+                            Open Link
+                          </Button>
+                        )}
+                        {onDelete && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="border border-border text-muted-foreground hover:text-destructive hover:bg-destructive/5"
+                            onClick={() => setToDelete(f)}
+                            aria-label={`Remove ${f.name}`}
+                            icon={<Trash2 className="h-3 w-3" />}
+                          >
+                            Remove
+                          </Button>
+                        )}
+                        <Badge variant="primary" size="sm">Shared</Badge>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

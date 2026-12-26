@@ -13,7 +13,7 @@ import { PageHeader } from '@/shared/ui/PageHeader';
 import { useClients } from '@/features/clients';
 import { useDebouncedValue } from '@/shared/hooks/useDebouncedValue';
 import type { Client } from '@/shared/types';
-import { Plus, Mail, Building, Phone, Archive, Users, Pencil } from 'lucide-react';
+import { Plus, Mail, Building, Phone, Trash2, Users, Pencil } from 'lucide-react';
 
 interface ClientsTemplateProps {
   workspaceId: string;
@@ -170,10 +170,10 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
     try {
       setArchiving(true);
       await removeClient(clientToArchive.id);
-      addToast('info', 'Client Archived', `${clientToArchive.name} has been archived.`);
+      addToast('info', 'Client Deleted', `${clientToArchive.name} has been removed from your active list.`);
       setClientToArchive(null);
     } catch (e) {
-      addToast('error', 'Archive Failed', (e as Error).message);
+      addToast('error', 'Delete Failed', (e as Error).message);
     } finally {
       setArchiving(false);
     }
@@ -258,24 +258,27 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
       header: 'Actions', 
       align: 'right',
       render: row => (
-        <div className="flex gap-1.5 justify-end">
-          <Button 
-            variant="ghost" 
-            size="sm" 
+        <div className="flex gap-1.5 justify-end whitespace-nowrap">
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => startEditClient(row)}
             className="text-muted-foreground hover:text-foreground hover:bg-surface/50"
             icon={<Pencil className="h-3.5 w-3.5" />}
+            aria-label={`Edit ${row.name}`}
           >
             Edit
           </Button>
-          <Button 
-            variant="ghost" 
-            size="sm" 
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => setClientToArchive(row)}
             className="text-muted-foreground hover:text-destructive hover:bg-destructive/5"
-            icon={<Archive className="h-3.5 w-3.5" />}
+            icon={<Trash2 className="h-3.5 w-3.5" />}
+            aria-label={`Delete ${row.name}`}
+            title="Removes client from your active list (existing projects and invoices are kept)"
           >
-            Archive
+            Delete
           </Button>
         </div>
       ),
@@ -375,23 +378,23 @@ export const ClientsTemplate: React.FC<ClientsTemplateProps> = ({
 
       <PaginationFooter page={page} totalPages={clientsResult?.totalPages ?? 0} onPage={setPage} />
 
-      {/* Confirmation Dialog for Archiving Client */}
+      {/* Confirmation Dialog for Deleting/Archiving Client */}
       <Dialog 
         open={!!clientToArchive} 
         onClose={() => setClientToArchive(null)} 
-        title="Archive Client Account"
+        title="Delete Client"
         size="sm"
       >
         <div className="space-y-4 pt-1">
           <p className="text-small text-muted-foreground leading-relaxed">
-            Are you sure you want to archive <strong className="text-foreground">{clientToArchive?.name}</strong>? Existing projects and invoices will remain intact.
+            Remove <strong className="text-foreground">{clientToArchive?.name}</strong> from your active clients list? Existing projects and invoices will remain intact.
           </p>
           <div className="flex justify-end gap-2 border-t border-border pt-4">
             <Button variant="ghost" size="sm" onClick={() => setClientToArchive(null)} type="button">
               Cancel
             </Button>
             <Button variant="danger" size="sm" onClick={confirmArchive} loading={archiving}>
-              Archive Client
+              Delete Client
             </Button>
           </div>
         </div>

@@ -156,19 +156,19 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
   };
 
   return (
-    <div className="flex flex-col min-h-screen min-h-[100dvh] bg-background text-foreground select-none md:hidden">
+    <div className="flex flex-col min-h-screen min-h-[100dvh] bg-background text-foreground md:hidden print:block print:min-h-0 print:bg-white">
       {/* ─── Mobile Header ─────────────────────────────────────────────────── */}
-      <header className="sticky top-0 z-30 min-h-14 flex items-center justify-between px-4 bg-background/95 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top,0px)]">
+      <header className="sticky top-0 z-30 min-h-14 flex print:hidden items-center justify-between px-4 bg-background/95 backdrop-blur-md border-b border-border pt-[env(safe-area-inset-top,0px)] select-none">
         {/* Left: Brand & Current View */}
         <div className="flex items-center gap-2.5 min-w-0">
           <UjratLogo size={24} />
           <div className="min-w-0">
-            <h1 className="text-[14px] font-display font-semibold text-foreground m-0 truncate leading-tight">
+            <span className="block text-[14px] font-display font-semibold text-foreground truncate leading-tight">
               {pageTitle}
-            </h1>
-            {breadcrumbs.length > 0 && (
+            </span>
+            {breadcrumbs.length > 1 && (
               <p className="text-[10px] text-muted-foreground m-0 truncate font-medium">
-                {breadcrumbs.join(' / ')}
+                {breadcrumbs.slice(0, -1).join(' / ')}
               </p>
             )}
           </div>
@@ -180,7 +180,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
             className="flex h-11 w-11 items-center justify-center rounded-lg hover:bg-surface text-muted-foreground hover:text-foreground active:scale-95 transition-transform cursor-pointer"
-            aria-label="Search workspace (Ctrl+K)"
+            aria-label="Search workspace"
             title="Search"
           >
             <Search className="h-4.5 w-4.5" />
@@ -201,8 +201,8 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
       </header>
 
       {/* ─── Mobile Scrollable Body ─────────────────────────────────────────── */}
-      <main className="flex-1 min-w-0 px-4 py-4 pb-32">
-        <div className="w-full mx-auto animate-fade-in space-y-4">
+      <main className="flex-1 min-w-0 px-4 py-4 pb-32 print:p-0 print:bg-white">
+        <div className="w-full mx-auto animate-fade-in space-y-4 print:animate-none">
           {children}
         </div>
       </main>
@@ -211,13 +211,15 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
       <div
         ref={fabRef}
         data-testid="fab-container"
-        className={`fixed bottom-[72px] right-4 z-40 flex flex-col items-end gap-2.5 transition-all duration-200 ${
-          fabHidden ? 'translate-y-[calc(100%+72px)] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
+        className={`fixed bottom-[calc(72px+env(safe-area-inset-bottom,0px))] right-4 z-40 flex print:hidden flex-col items-end gap-2.5 transition-all duration-200 select-none ${
+          fabHidden ? 'translate-y-[calc(100%+72px+env(safe-area-inset-bottom,0px))] opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
         }`}
       >
         {fabOpen && (
-          <div className="flex flex-col items-end gap-2 animate-scale-in">
+          <div role="menu" aria-label="Quick actions" className="flex flex-col items-end gap-2 animate-scale-in">
             <button
+              type="button"
+              role="menuitem"
               onClick={() => handleQuickAction('client')}
               className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition cursor-pointer"
             >
@@ -225,6 +227,8 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
               <span>New Client</span>
             </button>
             <button
+              type="button"
+              role="menuitem"
               onClick={() => handleQuickAction('project')}
               className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition cursor-pointer"
             >
@@ -232,6 +236,8 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
               <span>New Project</span>
             </button>
             <button
+              type="button"
+              role="menuitem"
               onClick={() => handleQuickAction('invoice')}
               className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-surface-raised border border-border shadow-md text-[12px] font-semibold text-foreground hover:bg-surface active:scale-95 transition cursor-pointer"
             >
@@ -247,7 +253,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
           aria-expanded={fabOpen}
           aria-haspopup="menu"
           className={`h-12 w-12 rounded-full shadow-lg flex items-center justify-center transition-transform active:scale-90 cursor-pointer ${
-            fabOpen ? 'rotate-45 bg-destructive text-destructive-foreground' : 'bg-[#13161B] text-white'
+            fabOpen ? 'rotate-45 bg-destructive text-destructive-foreground' : 'bg-foreground text-background'
           }`}
           aria-label={fabOpen ? 'Close quick actions' : 'Quick action menu'}
         >
@@ -257,7 +263,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
 
       {/* ─── Mobile Navigation Bar (Bottom Dock) ────────────────────────────── */}
       <nav
-        className="fixed bottom-0 inset-x-0 min-h-16 bg-background/92 backdrop-blur-md border-t border-border z-30 flex items-center justify-around px-2 pb-[env(safe-area-inset-bottom,0px)]"
+        className="fixed bottom-0 inset-x-0 min-h-16 bg-background/92 backdrop-blur-md border-t border-border z-30 flex print:hidden items-center justify-around px-2 pb-[env(safe-area-inset-bottom,0px)] select-none"
         aria-label="Mobile Bottom Navigation"
       >
         {PRIMARY_MOBILE_NAV_ITEMS.map(item => {
@@ -266,6 +272,7 @@ export const MobileLayout: React.FC<MobileLayoutProps> = ({
           return (
             <button
               key={item.id}
+              type="button"
               onClick={() => handleNavClick(item.id)}
               aria-label={item.name}
               aria-current={isActive ? 'page' : undefined}

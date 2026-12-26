@@ -22,7 +22,7 @@ export const SettingsLayout: React.FC<SettingsLayoutProps> = ({
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
       {/* Sidebar nav */}
-      <aside className="w-full lg:w-52 shrink-0">
+      <aside className="w-full lg:w-52 shrink-0 lg:sticky lg:top-20 lg:self-start">
         <nav
           className="flex lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0 rounded-xl lg:bg-transparent"
           aria-label="Settings sections"

@@ -396,7 +396,7 @@ export const ProjectsTemplate: React.FC<ProjectsTemplateProps> = ({
           {!hasClients && !clientsLoading && (
             <div className="p-3.5 border border-warning/30 bg-warning/5 rounded-lg flex items-start gap-3 text-small">
               <AlertCircle className="h-4 w-4 text-warning shrink-0 mt-0.5" />
-              <div className="space-y-1">
+              <div className="flex flex-col gap-1 items-start">
                 <p className="font-semibold text-foreground m-0">No clients registered in workspace</p>
                 <p className="text-muted-foreground m-0 text-[12px]">Projects must be linked to a client contact. Add a client first before initializing a project pipeline.</p>
                 <Button

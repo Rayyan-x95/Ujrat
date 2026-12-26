@@ -107,7 +107,7 @@ describe('MobileLayout 320px + account menu', () => {
       </MobileLayout>
     );
     try {
-      expect(container.innerHTML).toContain('bottom-[72px]');
+      expect(container.innerHTML).toContain('bottom-[calc(72px+env(safe-area-inset-bottom,0px))]');
       expect(container.innerHTML).not.toContain('bottom-20');
       const main = container.querySelector('main');
       expect(main?.className).toContain('pb-32');
@@ -321,10 +321,10 @@ describe('Track E: FAB hide-on-scroll + 44px touch targets', () => {
       expect(fab).not.toBeNull();
       expect(fab?.className).toContain('translate-y-0');
       expect(fab?.className).not.toContain('pointer-events-none');
-      expect(fab?.className).toContain('bottom-[72px]');
+      expect(fab?.className).toContain('bottom-[calc(72px+env(safe-area-inset-bottom,0px))]');
       setScrollY(200);
       const hiddenFab = container.querySelector('[data-testid="fab-container"]')?.className;
-      expect(hiddenFab).toContain('translate-y-[calc(100%+72px)]');
+      expect(hiddenFab).toContain('translate-y-[calc(100%+72px+env(safe-area-inset-bottom,0px))]');
       expect(hiddenFab).toContain('pointer-events-none');
       setScrollY(40);
       const shownFab = container.querySelector('[data-testid="fab-container"]')?.className;

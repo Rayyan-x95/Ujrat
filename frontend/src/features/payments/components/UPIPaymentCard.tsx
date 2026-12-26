@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { Upload, Trash2, Paperclip } from 'lucide-react';
 import { Button } from '@/shared/ui/Button';
 import { Input } from '@/shared/ui/Input';
 import { SUPPORTED_UPI_APPS } from '../constants/PaymentConstants';
@@ -32,6 +33,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
 }) => {
   const [utrNumber, setUtrNumber] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
+  const proofInputRef = useRef<HTMLInputElement>(null);
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
@@ -162,7 +164,7 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
                   key={app.id}
                   type="button"
                   onClick={() => handleLaunchApp(app.schemePrefix)}
-                  className="px-2 py-2 text-[12px] font-medium rounded-lg border border-border bg-surface text-foreground hover:border-primary/40 hover:bg-surface-raised transition-colors text-center cursor-pointer"
+                  className="min-h-10 px-2 py-2 text-[12px] font-medium rounded-lg border border-border bg-surface text-foreground hover:border-primary/40 hover:bg-surface-raised transition-colors text-center cursor-pointer"
                 >
                   {app.name}
                 </button>
@@ -233,13 +235,55 @@ export const UPIPaymentCard: React.FC<UPIPaymentCardProps> = ({
             hint="Located in your UPI payment receipt (e.g. Google Pay / PhonePe / Paytm)"
           />
 
-          <Input
-            type="file"
-            accept="image/jpeg,image/png,application/pdf"
-            label="Payment Proof (Optional)"
-            onChange={handleProofChange}
-            hint="Screenshot or PDF receipt, up to 10 MB"
-          />
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] font-medium text-foreground">
+              Payment Proof (Optional)
+            </span>
+            <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-dashed border-border bg-surface/50 px-3.5 py-2.5">
+              <input
+                ref={proofInputRef}
+                type="file"
+                accept="image/jpeg,image/png,application/pdf"
+                className="sr-only"
+                aria-label="Upload payment proof"
+                onChange={handleProofChange}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                icon={<Upload className="h-3.5 w-3.5" />}
+                onClick={() => proofInputRef.current?.click()}
+              >
+                {proofFile ? 'Replace Proof' : 'Upload Proof'}
+              </Button>
+              {proofFile ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 text-[12px] text-foreground min-w-0 truncate max-w-[220px]">
+                    <Paperclip className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    <span className="truncate">{proofFile.name}</span>
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-destructive hover:bg-destructive/5 ml-auto"
+                    icon={<Trash2 className="h-3.5 w-3.5" />}
+                    onClick={() => {
+                      setProofFile(null);
+                      if (proofInputRef.current) proofInputRef.current.value = '';
+                    }}
+                  >
+                    Remove
+                  </Button>
+                </>
+              ) : (
+                <span className="text-[11.5px] text-muted-foreground">
+                  Screenshot or PDF receipt, up to 10 MB
+                </span>
+              )}
+            </div>
+          </div>
 
           <Input
             label="Additional Notes (Optional)"
