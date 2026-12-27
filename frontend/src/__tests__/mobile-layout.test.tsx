@@ -54,7 +54,7 @@ vi.mock('@/features/projects', () => ({
 }));
 
 vi.mock('@/features/invoices', () => ({
-  useInvoices: () => ({ invoices: testState.invoices, isLoading: false, error: testState.invoicesError, refetch: testState.invoicesRefetch, payInvoice: vi.fn() }),
+  useInvoices: () => ({ invoices: testState.invoices, isLoading: false, error: testState.invoicesError, refetch: testState.invoicesRefetch }),
 }));
 
 function render(layout: React.ReactElement) {

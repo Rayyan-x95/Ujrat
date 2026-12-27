@@ -24,9 +24,9 @@ function has(file, pattern) {
   }
 }
 
-const HARDENING = existsSync(join(projectRoot, 'supabase/migrations/20260824000000_security_hardening.sql'))
-  ? 'supabase/migrations/20260824000000_security_hardening.sql'
-  : 'supabase/migrations/000_baseline.sql';
+// The old 20260824000000_security_hardening.sql never existed; the baseline
+// is the authoritative file for the baseline-posture markers below.
+const HARDENING = 'supabase/migrations/000_baseline.sql';
 
 // --- Webhook settlement (F1/F2) ---
 check('webhook fail-closed guard present', has('supabase/functions/payment-webhook/index.ts', /if \(!webhookSecret\)[\s\S]{0,800}status: 503/));
@@ -79,10 +79,13 @@ check(
 );
 
 // --- Portal settings projection (F7, revised) ---
+// get_portal_settings was dropped from the live schema (20261212151310);
+// the portal reads settings through get_portal_bundle, so the projection
+// guard is pinned to the live definition.
 {
-  const sql = readFileSync(join(projectRoot, HARDENING), 'utf8');
-  const start = sql.indexOf('get_portal_settings(token_val text)');
-  const end = sql.indexOf('get_portal_proposal(token_val text)');
+  const sql = readFileSync(join(projectRoot, 'supabase/migrations/20261211031448_security_hardening_round2.sql'), 'utf8');
+  const start = sql.indexOf('SELECT to_jsonb(s) INTO v_settings');
+  const end = sql.indexOf('SELECT to_jsonb(prop) INTO v_proposal');
   const fn = start >= 0 && end > start ? sql.slice(start, end) : '';
   check(
     'portal settings exposes invoice-legal fields only',

@@ -99,12 +99,18 @@ export default defineConfig({
             if (normalized.includes('/node_modules/@sentry/')) {
               return undefined;
             }
+            // posthog-js is dynamically imported at runtime (shared/lib/posthog).
+            // vendor-utils below is statically imported by the entry chunk (via
+            // lucide-react), so anything left in it loads on every page — keeping
+            // posthog-js out means builds without a PostHog key never download it.
+            if (normalized.includes('/node_modules/posthog-js/')) {
+              return undefined;
+            }
             if (normalized.includes('/node_modules/qrcode.react/')) {
               return 'vendor-qr';
             }
-            // lucide-react is deliberately NOT chunked into a shared vendor
-            // chunk: every icon then splits with the route chunk that imports
-            // it, instead of the landing page preloading dashboard-only icons.
+            // lucide-react is NOT specially chunked: it falls through to the
+            // shared vendor-utils chunk (the entry imports it via shared/ui/Feedback).
             if (/\/node_modules\/(?:react|react-dom|react-router|react-router-dom|scheduler)\//.test(normalized)) {
               return 'vendor-react';
             }

@@ -30,6 +30,12 @@ const absent = [
   'WaitlistRow',
   // Dropped by 20261212151310_cleanup_dead_db_surface.sql (zero callers/writers).
   'create_invoice_transactional_service:',
+  // Dropped by 20261227000003_drop_dead_db_surface.sql (zero readers/writers).
+  'proposal_sections:',
+  'ProposalSectionsRow',
+  'tds_certificates:',
+  'TdsCertificatesRow',
+  'html_escape:',
   'sign_contract_transactional:',
   'get_portal_project:',
   'get_portal_client:',

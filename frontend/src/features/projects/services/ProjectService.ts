@@ -52,20 +52,6 @@ export class ProjectService {
    * never be read back. Each call issues a fresh link and rotates the old one
    * into a 30-day grace window (the token before that stops working).
    */
-  static async getProjectPortalToken(workspaceId: string, projectId: string, profileId?: string): Promise<Result<string | null>> {
-    try {
-      // Tokens are hashed at rest, so revealing one means rotating it.
-      // shortcut: only the immediately previous link survives (30-day grace);
-      // a second reveal retires the originally shared link. Per-link tokens
-      // would fix this properly - see the grace migration note.
-      const res = await this.regeneratePortalToken(workspaceId, projectId, false, profileId);
-      if (res.success === false) throw res.error;
-      return { success: true, data: res.data || null };
-    } catch (e) {
-      return { success: false, error: e as Error };
-    }
-  }
-
   static async regeneratePortalToken(workspaceId: string, projectId: string, revokePrevious = false, profileId?: string): Promise<Result<string>> {
     try {
       const project = await ProjectRepository.regeneratePortalToken(workspaceId, projectId, { revokePrevious });

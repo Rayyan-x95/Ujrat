@@ -2,26 +2,31 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { getCorsHeaders, isOriginAllowed } from '../_shared/cors.ts'
+import { readJsonBodyCapped, jsonResponse } from '../_shared/http.ts'
+
+const json = jsonResponse
 
 const EVENTS = new Set(['landing_view', 'signup_started', 'signup_completed', 'invoice_created', 'invoice_sent', 'payment_received', 'portal_link_shared', 'invoice_emailed'])
 const PORTAL_PATH = /\/portal\/[^/?#]+/g
-const json = (body: unknown, status: number, headers: Record<string, string>) =>
-  new Response(JSON.stringify(body), { status, headers: { ...headers, 'Content-Type': 'application/json' } })
 
 serve(async (req) => {
   const cors = { ...getCorsHeaders(req), 'Access-Control-Allow-Methods': 'POST, OPTIONS' }
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405, cors)
-  if (Number(req.headers.get('content-length') || 0) > 8192) return json({ error: 'Payload too large' }, 413, cors)
   const url = Deno.env.get('SUPABASE_URL')
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
   const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
   if (!url || !serviceKey || !anonKey) return json({ error: 'Server misconfigured' }, 500, cors)
 
   try {
-    const raw = await req.text()
-    if (raw.length > 8192) return json({ error: 'Payload too large' }, 413, cors)
-    const body = JSON.parse(raw) as Record<string, unknown>
+    // Stream-capped read: a chunked body carries no content-length, and the
+    // old req.text() buffered unbounded uploads before the 8 KB check.
+    const parsed = await readJsonBodyCapped<Record<string, unknown>>(req, 8192)
+    if (!parsed.ok) {
+      if (parsed.reason === 'too-large') return json({ error: 'Payload too large' }, 413, cors)
+      return json({ error: 'Invalid analytics request' }, 400, cors)
+    }
+    const body = parsed.value
     const event = typeof body.event === 'string' ? body.event : ''
     if (!EVENTS.has(event)) return json({ error: 'Unsupported event' }, 400, cors)
 

@@ -13,25 +13,9 @@ const requiredSchemaMarkers = [
   'CREATE TABLE public.invoices',
   'CREATE TABLE public.payments',
 ];
-const portalFunctions = [
-  'get_portal_project',
-  'get_portal_client',
-  'get_portal_settings',
-  'get_portal_proposal',
-  'get_portal_contract',
-];
-
 function fail(message) {
   process.stderr.write(`Migration validation failed: ${message}\n`);
   process.exitCode = 1;
-}
-
-function getFunctionBody(sql, functionName) {
-  const expression = new RegExp(
-    `CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+public\\.${functionName}\\s*\\([^)]*\\)[\\s\\S]*?AS\\s+\\$\\$([\\s\\S]*?)\\$\\$;`,
-    'i',
-  );
-  return sql.match(expression)?.[1];
 }
 
 const entries = await readdir(migrationsDirectory, { withFileTypes: true });
@@ -74,18 +58,6 @@ for (const marker of [
 ]) {
   if (!baseline.includes(marker)) {
     fail(`${baselineFilename} is missing required security marker: ${marker}`);
-  }
-}
-
-for (const functionName of portalFunctions) {
-  const body = getFunctionBody(baseline, functionName);
-  if (!body) {
-    fail(`${baselineFilename} is missing portal function ${functionName}`);
-    continue;
-  }
-
-  if (!body.includes('portal_token_expires_at')) {
-    fail(`${functionName} does not enforce portal token expiry`);
   }
 }
 

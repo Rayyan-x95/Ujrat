@@ -6,7 +6,6 @@ vi.mock('@/features/invoices/repositories/InvoiceRepository', () => ({
   InvoiceRepository: {
     getById: vi.fn(),
     update: vi.fn(),
-    markInvoicePaidTransactional: vi.fn(),
   },
 }));
 
@@ -32,14 +31,18 @@ describe('InvoiceService money guards', () => {
     expect(InvoiceRepository.update).not.toHaveBeenCalled();
   });
 
-  it('markInvoicePaid propagates RPC failure as {success:false}', async () => {
-    vi.mocked(InvoiceRepository.markInvoicePaidTransactional).mockResolvedValue({
-      success: false,
-      error: new Error('rpc settlement failed'),
+  it('refuses to void an invoice with a payment under verification', async () => {
+    vi.mocked(InvoiceRepository.getById).mockResolvedValue({
+      id: INV,
+      status: 'pending_verification',
+      total: 11800,
+      invoice_number: 'INV-001',
+      invoice_items: [{ id: 'item-1' }],
     } as never);
-    const res = await InvoiceService.markInvoicePaid(WS, PROFILE, INV);
+    const res = await InvoiceService.updateInvoiceStatus(WS, PROFILE, INV, 'cancelled');
     expect(res.success).toBe(false);
-    if (!res.success) expect(res.error.message).toContain('rpc settlement failed');
+    if (!res.success) expect(res.error.message).toContain('Reject the pending payment first');
+    expect(InvoiceRepository.update).not.toHaveBeenCalled();
   });
 
   it('refuses to issue a draft with no line items', async () => {

@@ -307,6 +307,11 @@ export class InvoiceService {
           tax_scheme: breakdown.tax_scheme,
           lut_number: workspaceSettings.lut_number ?? null,
           total: breakdown.grand_total,
+          // outstanding_balance is the PAYABLE: net_receivable equals the
+          // grand total when no TDS applies, and for TDS invoices the client
+          // owes grand total minus the TDS they deduct (settlement keys off
+          // this figure — see 20261227000002_tds_settlement_payable.sql).
+          outstanding_balance: breakdown.net_receivable,
           status: 'draft',
           gstin: null,
           freelancer_gstin: workspaceSettings?.gstin,
@@ -316,7 +321,6 @@ export class InvoiceService {
           is_interstate: breakdown.is_interstate,
           is_zero_rated: breakdown.is_zero_rated,
           is_reverse_charge: breakdown.is_reverse_charge,
-          outstanding_balance: breakdown.grand_total,
           prefix,
           year,
           serial_number,
@@ -433,7 +437,8 @@ export class InvoiceService {
           supply_type: breakdown.supply_type,
           tax_scheme: breakdown.tax_scheme,
           total: breakdown.grand_total,
-          outstanding_balance: breakdown.grand_total,
+          // Payable, same rule as create: net_receivable (grand total less TDS).
+          outstanding_balance: breakdown.net_receivable,
           is_interstate: breakdown.is_interstate,
           is_zero_rated: breakdown.is_zero_rated,
           is_reverse_charge: breakdown.is_reverse_charge,
@@ -511,11 +516,11 @@ export class InvoiceService {
   ): Promise<Result<Invoice>> {
     try {
       // 'paid' settles money — it may only be set by the verified-payment
-      // path (markInvoicePaid → the atomic settlement RPC, which requires
-      // completed payments covering the total). A direct UPDATE here would
-      // settle the invoice with zero proof of payment.
+      // path (verifyPendingPayment → the atomic settlement RPC, which
+      // requires completed payments covering the payable). A direct UPDATE
+      // here would settle the invoice with zero proof of payment.
       if (status === 'paid') {
-        throw new Error('Use markInvoicePaid (requires a verified payment) — direct status updates cannot settle invoices');
+        throw new Error('Settlement requires a verified payment — direct status updates cannot settle invoices');
       }
 
       const currentInvoice = await InvoiceRepository.getById(workspaceId, id);
@@ -536,6 +541,14 @@ export class InvoiceService {
           throw new Error('Cannot issue an invoice with a non-positive total');
         }
       }
+      // Voiding an invoice with a payment claim under review strands the
+      // claim: verify_payment_transactional refuses cancelled invoices, so
+      // neither party could ever approve or reject it. The client is left on
+      // "Payment under verification" while the freelancer has cancelled.
+      if (status === 'cancelled' && currentStatus === 'pending_verification') {
+        throw new Error('Reject the pending payment first — an invoice with a payment under verification cannot be voided');
+      }
+
       const transition = currentStatus !== status
         ? InvoiceStateMachine.transition(currentStatus as InvoiceStatus, status as InvoiceStatus, {
             invoiceId: id,
@@ -543,7 +556,11 @@ export class InvoiceService {
           })
         : null;
 
-      const invoice = await InvoiceRepository.update(workspaceId, id, { status });
+      // Optimistic concurrency: the row must still hold the status this
+      // transition was computed from. A client UPI claim landing in between
+      // (sent → pending_verification) makes the guarded update miss instead
+      // of silently overwriting the fresher server state.
+      const invoice = await InvoiceRepository.update(workspaceId, id, { status }, currentStatus);
 
       // Log only after the write succeeds, so a rejected transition never
       // leaves a false entry in the audit trail.
@@ -557,20 +574,6 @@ export class InvoiceService {
       }
 
       return { success: true, data: invoice };
-    } catch (e) {
-      return { success: false, error: e as Error };
-    }
-  }
-
-  static async markInvoicePaid(workspaceId: string, _profileId: string, id: string): Promise<Result<Invoice>> {
-    try {
-      // The RPC identifies the actor from auth.uid(); the parameter is kept in
-      // the signature only so existing hooks don't have to change.
-      const result = await InvoiceRepository.markInvoicePaidTransactional(workspaceId, id);
-      if (!result.success || !result.invoice) {
-        throw result.error || new Error('Failed to mark invoice as paid');
-      }
-      return { success: true, data: result.invoice };
     } catch (e) {
       return { success: false, error: e as Error };
     }

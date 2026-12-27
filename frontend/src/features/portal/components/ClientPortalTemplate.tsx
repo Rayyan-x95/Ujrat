@@ -228,11 +228,13 @@ export const ClientPortalTemplate: React.FC<ClientPortalProps> = ({ portalToken 
   const proposalNeedsAction = proposal?.status === 'sent';
   const contractNeedsAction = contract?.status === 'sent';
   const payableInvoices = invoices.filter(inv => PAYABLE_STATUSES.includes(inv.status));
-  const totalBalanceDue = payableInvoices.reduce(
-    (sum, inv) => sum + Number(inv.outstanding_balance ?? inv.total ?? 0),
-    0,
-  );
   const defaultCurrency = payableInvoices[0]?.currency || invoices[0]?.currency || 'INR';
+  // Only sum invoices in the displayed currency: adding a USD balance to an
+  // INR headline produces a nonsense total. Per-invoice cards below show
+  // their own currency.
+  const totalBalanceDue = payableInvoices
+    .filter(inv => (inv.currency || 'INR') === defaultCurrency)
+    .reduce((sum, inv) => sum + Number(inv.outstanding_balance ?? inv.total ?? 0), 0);
 
   const formatFileSize = (bytes: number): string => {
     if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;

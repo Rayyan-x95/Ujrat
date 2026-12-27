@@ -115,7 +115,7 @@ describe('🔥 BRUTAL FINANCIAL STRESS & PRECISION SUITE', () => {
         invoiceDiscount: { type: 'fixed', value: 2000, scope: 'before_tax' },
       });
 
-      expect(res.line_items.length).toBe(20);
+      expect(res.lineItems.length).toBe(20);
       expect(res.taxable_amount).toBeGreaterThan(0);
       expect(res.cgst).toBe(res.sgst);
       expect(res.grand_total_unrounded).toBe(fromPaise(toPaise(res.taxable_amount) + toPaise(res.total_gst)));

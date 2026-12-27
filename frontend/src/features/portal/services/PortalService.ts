@@ -17,7 +17,7 @@ export interface PortalData {
   viewCount?: number;
 }
 
-import { ContractStateMachine, InvoiceStateMachine } from '@/shared/utils/StateMachine';
+
 import { env } from '@/app/config/env';
 
 export class PortalService {
@@ -60,20 +60,6 @@ export class PortalService {
     }
   ): Promise<Result<void>> {
     try {
-      // Bundle-only reads: the bundle contract projection already excludes
-      // draft/void contracts, matching the signing guard below.
-      const bundle = await PortalRepository.getBundle(token);
-      const contract = bundle?.contract ?? null;
-      if (!contract) {
-        throw new Error('Contract details not found.');
-      }
-
-      // Enforce State Machine validation
-      const nextStatus = 'signed';
-      if (!ContractStateMachine.validate(contract.status as any, nextStatus as any)) {
-        throw new Error(`Invalid contract transition from '${contract.status}' to '${nextStatus}'`);
-      }
-
       if (signatureData.signatureImage && signatureData.signatureImage.length > 524288) {
         throw new Error('Signature image is too large. Please sign again.');
       }
@@ -83,8 +69,11 @@ export class PortalService {
         signature_name: signatureData.signatureName,
       });
 
-      // No emails are sent on sign. The RPC records the signature only; the
-      // IP evidence is derived server-side, never taken from the client.
+      // No bundle pre-fetch: submit_portal_signature is the authoritative
+      // guard (token, contract must be sent/signed, name/type/image bounds)
+      // and the old pre-check re-fetched the whole bundle just to mark
+      // invoices viewed as a side effect. No emails are sent on sign; the
+      // RPC records the signature only, IP evidence derived server-side.
       await PortalRepository.submitSignature(
         token,
         validated.signature_name,
@@ -111,24 +100,8 @@ export class PortalService {
     }
   ): Promise<Result<void>> {
     try {
-      // Bundle-only reads: invoices arrive with items joined, drafts excluded.
-      const bundle = await PortalRepository.getBundle(token);
-      const invoice = (bundle?.invoices ?? []).find(i => i.id === paymentData.invoiceId);
-      if (!invoice) {
-        throw new Error('Invoice not found');
-      }
-
-      if (invoice.status === 'pending_verification') {
-        throw new Error('A payment for this invoice is already awaiting verification');
-      }
-
-      // Enforce State Machine validation
-      const nextStatus = 'pending_verification';
-      if (!InvoiceStateMachine.validate(invoice.status as any, nextStatus)) {
-        throw new Error(`Invalid invoice transition from '${invoice.status}' to '${nextStatus}'`);
-      }
-
-      // Validate payment notification using Zod
+      // Validate payment notification using Zod (amount must be positive —
+      // the schema's .positive() enforces it, so no separate check needed).
       const validated = PaymentSchema.parse({
         invoice_id: paymentData.invoiceId,
         amount: paymentData.amount,
@@ -136,13 +109,11 @@ export class PortalService {
         transaction_reference: paymentData.transactionReference,
       });
 
-      if (validated.amount <= 0) {
-        throw new Error('Payment amount must be a positive number.');
-      }
-      const outstandingBalance = invoice.outstanding_balance ?? invoice.total ?? 0;
-      if (validated.amount > outstandingBalance) {
-        throw new Error(`Submitted payment amount (${validated.amount}) exceeds outstanding invoice balance (${outstandingBalance}).`);
-      }
+      // No bundle pre-fetch: submit_portal_payment is the authoritative
+      // guard (invoice exists + payable status, amount ≤ outstanding
+      // balance, UTR rule, method allow-list, duplicate reference). The old
+      // pre-check re-fetched the whole bundle just to mark invoices viewed
+      // as a side effect; its messages mirrored what the RPC returns.
 
       // Upload the proof directly to Storage via a signed slot; the RPC
       // accepts the resulting project-folder path as p_screenshot_url.

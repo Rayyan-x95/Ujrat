@@ -1,9 +1,10 @@
-/**
+﻿/**
  * Ujrat Tax Engine 2.0 - Unified Invoice & Tax Calculator
- * Integer Paise Precision Math • GST Determination • TDS Breakdown • Statutory Validations • GSTR-1 Aggregation
+ * Integer Paise Precision Math â€¢ GST Determination â€¢ TDS Breakdown â€¢ Statutory Validations
+ *
+ * Pure calculation only â€” table reads live in ../repositories/TaxRepository.
  */
 
-import { supabase } from '@/shared/lib/supabaseClient';
 import {
   GST_STATE_CODES,
   STATE_NAME_TO_CODE,
@@ -17,7 +18,6 @@ import {
   type PlaceOfSupplyType,
   type SupplyType,
   type TaxScheme,
-  type GSTR1Summary,
 } from './TaxTypes';
 
 // ==========================================
@@ -491,7 +491,6 @@ export function calculateTDSBreakdown(
 export type InvoiceTaxResult = TaxBreakdownResult & {
   breakdown: TaxBreakdownResult;
   lineItems: CalculatedLineItem[];
-  line_items: CalculatedLineItem[];
   rules?: any;
 };
 
@@ -548,8 +547,8 @@ export function calculateInvoiceTax(input: InvoiceTaxCalculationInput): InvoiceT
 
   const rawGrandTotalPaise = taxablePaise + totalGstPaise - postTaxDiscountPaise;
   const grandTotalUnrounded = fromPaise(Math.max(0, rawGrandTotalPaise));
-  // Paise-exact totals: a gateway charge of ₹499.50 must reconcile against a
-  // ₹499.50 invoice — rounding to whole rupees silently diverged the stored
+  // Paise-exact totals: a gateway charge of â‚¹499.50 must reconcile against a
+  // â‚¹499.50 invoice â€” rounding to whole rupees silently diverged the stored
   // total from what the PSP actually settled.
   const grandTotal = grandTotalUnrounded;
   const roundOff = 0;
@@ -615,143 +614,7 @@ export function calculateInvoiceTax(input: InvoiceTaxCalculationInput): InvoiceT
     ...breakdown,
     breakdown,
     lineItems: gstRes.lineItems,
-    line_items: gstRes.lineItems,
     rules,
   };
-}
-
-// ==========================================
-// 7. GSTR-1 Aggregation Repository (Inlined)
-// ==========================================
-
-function computeFinancialYearLabel(startDate: string): string {
-  const startYear = Number.parseInt(startDate.substring(0, 4), 10) || 2026;
-  const startMonth = Number.parseInt(startDate.substring(5, 7), 10) || 4;
-  const fyStart = startMonth >= 4 ? startYear : startYear - 1;
-  const fyEnd = (fyStart + 1).toString().slice(-2);
-  return `FY ${fyStart}-${fyEnd}`;
-}
-
-export class TaxRepository {
-  static async getGSTR1Summary(
-    workspaceId: string,
-    startDate: string,
-    endDate: string
-  ): Promise<GSTR1Summary> {
-    const fyLabel = computeFinancialYearLabel(startDate);
-
-    const pageSize = 1000;
-    const fetchPage = (page: number) => (supabase.from('invoices') as any)
-      .select('id, taxable_amount, subtotal, cgst, sgst, igst, cess_amount, tds_amount, supply_type, client_state, client_gstin', { count: 'exact' })
-      .eq('workspace_id', workspaceId)
-      .is('deleted_at', null)
-      .gte('invoice_date', startDate)
-      .lte('invoice_date', endDate)
-      // Drafts were never issued and cancelled invoices are void; counting
-      // them inflates the filed GSTR-1 numbers.
-      .in('status', ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'])
-      .order('id', { ascending: true })
-      .range(page * pageSize, page * pageSize + pageSize - 1);
-
-    let totalOutwardPaise = 0;
-    let totalTaxablePaise = 0;
-    let totalCGSTPaise = 0;
-    let totalSGSTPaise = 0;
-    let totalIGSTPaise = 0;
-    let totalCessPaise = 0;
-    let totalTdsPaise = 0;
-    let b2bCount = 0;
-    let b2cCount = 0;
-    let exportCount = 0;
-    let nilCount = 0;
-
-    // Aggregate page by page and discard rows: memory stays at one page
-    // even for a quarter with very many invoices.
-    const absorb = (rows: any[]) => {
-    for (const inv of rows) {
-      const taxable = toPaise(Number(inv.taxable_amount ?? inv.subtotal ?? 0));
-      const cgst = toPaise(Number(inv.cgst ?? 0));
-      const sgst = toPaise(Number(inv.sgst ?? 0));
-      const igst = toPaise(Number(inv.igst ?? 0));
-      const cess = toPaise(Number(inv.cess_amount ?? 0));
-      const tds = toPaise(Number(inv.tds_amount ?? 0));
-      const invoiceVal = taxable + cgst + sgst + igst + cess;
-
-      totalOutwardPaise += invoiceVal;
-      totalTaxablePaise += taxable;
-      totalCGSTPaise += cgst;
-      totalSGSTPaise += sgst;
-      totalIGSTPaise += igst;
-      totalCessPaise += cess;
-      totalTdsPaise += tds;
-
-      const hasGstin = Boolean(inv.client_gstin && inv.client_gstin.trim().length >= 15);
-      // SEZ supplies without payment of IGST are zero-rated exports; SEZ with
-      // tax is a normal B2B supply, so it falls through to the GSTIN bucket.
-      const isExp = inv.supply_type?.includes('zero_rated') || inv.supply_type === 'export' || inv.supply_type === 'sez_without_tax';
-      const isNil = inv.supply_type === 'nil_rated' || inv.supply_type === 'exempt';
-
-      if (isExp) exportCount++;
-      else if (isNil) nilCount++;
-      else if (hasGstin) b2bCount++;
-      else b2cCount++;
-    }
-    };
-
-    const first = await fetchPage(0);
-    if (first.error) {
-      throw new Error(`Database error aggregating GSTR-1 summary: ${first.error.message}`);
-    }
-    absorb(first.data ?? []);
-
-    if (first.count != null) {
-      const totalPages = Math.ceil(first.count / pageSize);
-      for (let start = 1; start < totalPages; start += 5) {
-        const batch = await Promise.all(
-          Array.from({ length: Math.min(5, totalPages - start) }, (_, i) => fetchPage(start + i))
-        );
-        for (const r of batch) {
-          if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
-          absorb(r.data ?? []);
-        }
-      }
-    } else {
-      let page = 1;
-      let lastLen = (first.data ?? []).length;
-      while (lastLen === pageSize) {
-        const r = await fetchPage(page);
-        if (r.error) throw new Error(`Database error aggregating GSTR-1 summary: ${r.error.message}`);
-        absorb(r.data ?? []);
-        lastLen = (r.data ?? []).length;
-        page++;
-      }
-    }
-
-    const totalTaxPaise = totalCGSTPaise + totalSGSTPaise + totalIGSTPaise + totalCessPaise;
-
-    const outVal = fromPaise(totalOutwardPaise);
-    const taxVal = fromPaise(totalTaxablePaise);
-    const cgstVal = fromPaise(totalCGSTPaise);
-    const sgstVal = fromPaise(totalSGSTPaise);
-    const igstVal = fromPaise(totalIGSTPaise);
-    const cessVal = fromPaise(totalCessPaise);
-    const totalTaxVal = fromPaise(totalTaxPaise);
-
-    return {
-      period: fyLabel,
-      totalOutwardSupplies: outVal,
-      totalTaxableValue: taxVal,
-      totalCGST: cgstVal,
-      totalSGST: sgstVal,
-      totalIGST: igstVal,
-      totalCess: cessVal,
-      totalTax: totalTaxVal,
-      totalTdsAmount: fromPaise(totalTdsPaise),
-      b2bInvoicesCount: b2bCount,
-      b2cInvoicesCount: b2cCount,
-      exportInvoicesCount: exportCount,
-      nilExemptCount: nilCount,
-    };
-  }
 }
 

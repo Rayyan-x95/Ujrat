@@ -5,8 +5,8 @@ import { PortalRepository } from '@/features/portal/repositories/PortalRepositor
 describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007)', () => {
   const validToken = 'valid-token-32-chars-long-secure';
   const invalidToken = 'invalid-token';
-  const validInvoiceId = 'inv-11111111-1111-4111-a111-111111111111';
-  const foreignInvoiceId = 'inv-99999999-9999-4999-a999-999999999999';
+  const validInvoiceId = '11111111-1111-4111-a111-111111111111';
+  const foreignInvoiceId = '99999999-9999-4999-a999-999999999999';
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -34,28 +34,17 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
     });
   });
 
+  // Payment/signing authorization lives in the SECURITY DEFINER RPCs
+  // (submit_portal_payment / submit_portal_signature): the service no longer
+  // pre-fetches the bundle, so these tests pin that the RPC's verdict is
+  // propagated to the client untouched — the client can neither bypass nor
+  // paper over it.
+
   describe('Cross-Project Payment Submission Isolation', () => {
-    it('rejects payment submission for an invoice not associated with the verified portal project', async () => {
-      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue({
-        invoices: [{
-          id: validInvoiceId,
-          project_id: 'proj-1',
-          workspace_id: 'ws-1',
-          invoice_number: 'INV-001',
-          invoice_date: '2026-01-01',
-          due_date: '2026-01-31',
-          subtotal: 10000,
-          cgst: 900,
-          sgst: 900,
-          igst: 0,
-          total: 11800,
-          status: 'sent',
-          notes: '',
-          items: [],
-          created_at: '',
-          updated_at: '',
-        }],
-      } as any);
+    it('surfaces the RPC rejection for an invoice not on the verified project', async () => {
+      vi.spyOn(PortalRepository, 'submitPayment').mockRejectedValue(
+        new Error('Invoice does not belong to the verified project'),
+      );
 
       const result = await PortalService.submitPayment(validToken, {
         invoiceId: foreignInvoiceId,
@@ -66,45 +55,34 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toContain('Invoice not found');
+        expect(result.error.message).toContain('Invoice does not belong to the verified project');
       }
     });
 
-    it('rejects payment when invoice is already settled and paid', async () => {
-      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue({
-        invoices: [{
-          id: validInvoiceId,
-          project_id: 'proj-1',
-          workspace_id: 'ws-1',
-          invoice_number: 'INV-001',
-          status: 'paid',
-          total: 10000,
-        }],
-      } as any);
+    it('surfaces the RPC rejection when the invoice is already paid', async () => {
+      vi.spyOn(PortalRepository, 'submitPayment').mockRejectedValue(
+        new Error('Invoice is already paid'),
+      );
 
       const result = await PortalService.submitPayment(validToken, {
         invoiceId: validInvoiceId,
         amount: 10000,
+        paymentMethod: 'UPI',
         transactionReference: '123456789012',
       });
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toContain('Invalid invoice transition');
+        expect(result.error.message).toContain('Invoice is already paid');
       }
     });
   });
 
   describe('Digital Contract Signature Verification Gate', () => {
-    it('blocks signature submission when contract is in draft state (state machine guard)', async () => {
-      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue({
-        contract: {
-          id: 'c-1',
-          project_id: 'p-1',
-          status: 'draft',
-          contract_data: {},
-        },
-      } as any);
+    it('surfaces the RPC rejection when the contract is not signable (draft/void)', async () => {
+      vi.spyOn(PortalRepository, 'submitSignature').mockRejectedValue(
+        new Error('Contract is not available for signing'),
+      );
 
       const result = await PortalService.signContract(validToken, {
         signatureName: 'John Doe',
@@ -112,12 +90,14 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toContain('Invalid contract transition');
+        expect(result.error.message).toContain('Contract is not available for signing');
       }
     });
 
-    it('blocks signature when contract is not found for the project', async () => {
-      vi.spyOn(PortalRepository, 'getBundle').mockResolvedValue(null);
+    it('surfaces the RPC rejection when no contract exists for the project', async () => {
+      vi.spyOn(PortalRepository, 'submitSignature').mockRejectedValue(
+        new Error('Contract is not available for signing'),
+      );
 
       const result = await PortalService.signContract(validToken, {
         signatureName: 'John Doe',
@@ -125,7 +105,7 @@ describe('SECURITY DEFINER Portal RPC Authorization Suite (F-001 / F-002 / F-007
 
       expect(result.success).toBe(false);
       if (!result.success) {
-        expect(result.error.message).toContain('Contract details not found');
+        expect(result.error.message).toContain('Contract is not available for signing');
       }
     });
   });

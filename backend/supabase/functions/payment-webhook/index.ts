@@ -5,6 +5,7 @@ import { getCorsHeaders } from '../_shared/cors.ts'
 import { verifyHmacSha256Hex } from '../_shared/crypto.ts'
 import { readRawBodyCapped, WEBHOOK_BODY_CAP_BYTES } from '../_shared/http.ts'
 import { normalizeWebhookAmountPaise } from '../_shared/payment-amount.ts'
+import { NON_RETRYABLE_SETTLEMENT_ERRORS } from '../_shared/settlement.ts'
 
 const ALLOWED_METHODS = 'POST, OPTIONS';
 const EXTRA_HEADERS = 'x-webhook-signature';
@@ -116,13 +117,18 @@ serve(async (req: Request) => {
     let transactionId: string | undefined
     let gateway = 'upi'
 
-    if (payload.invoice_id && payload.amount && payload.transaction_id) {
+    // The normalizer treats amount_in_rupees as primary, so the gate must
+    // accept either amount field — requiring payload.amount here silently
+    // dropped valid signed PSP payloads that report rupees.
+    if (payload.invoice_id && (payload.amount != null || payload.amount_in_rupees != null) && payload.transaction_id) {
       invoiceId = payload.invoice_id
       // Normalize to paise integer (see _shared/payment-amount.ts): explicit
       // rupees ×100, bare integers are paise, bare decimals rejected.
       amountPaise = normalizeWebhookAmountPaise(payload)
       transactionId = payload.transaction_id
-      gateway = payload.gateway || 'upi'
+      // Bounded: a signed-but-buggy PSP payload must not park a 256 KB
+      // method string in payments.payment_method and the audit trail.
+      gateway = String(payload.gateway || 'upi').slice(0, 32)
     }
 
     if (!invoiceId || !amountPaise || amountPaise <= 0 || !transactionId) {
@@ -177,15 +183,7 @@ serve(async (req: Request) => {
       // a pending UPI claim) between the payload and the RPC. Retrying would
       // storm forever; log and acknowledge.
       const msg = rpcError.message || ''
-      const nonRetryable = [
-        'already fully settled',
-        'awaiting verification',
-        'Cancelled invoices cannot be reconciled',
-        'Draft invoices cannot be reconciled',
-        'already reconciled against a different invoice',
-        'exceeds outstanding balance',
-      ]
-      if (nonRetryable.some((s) => msg.includes(s))) {
+      if (NON_RETRYABLE_SETTLEMENT_ERRORS.some((s) => msg.includes(s))) {
         console.error('[payment-webhook] Non-retryable settlement conflict:', msg)
         // A second real transfer must not vanish: leave an in-app alert the
         // owner sees on the dashboard (workspace_id comes from the invoice).

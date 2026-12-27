@@ -1228,58 +1228,6 @@ export type Database = {
           },
         ]
       }
-      proposal_sections: {
-        Row: {
-          content: string | null
-          created_at: string
-          deleted_at: string | null
-          id: string
-          proposal_id: string
-          sort_order: number | null
-          title: string
-          updated_at: string
-          workspace_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          content?: string | null
-          created_at?: string
-          deleted_at?: string | null
-          id?: string
-          proposal_id: string
-          sort_order?: number | null
-          title: string
-          updated_at?: string
-          workspace_id: string
-        }
-        Update: {
-          content?: string | null
-          created_at?: string
-          deleted_at?: string | null
-          id?: string
-          proposal_id?: string
-          sort_order?: number | null
-          title?: string
-          updated_at?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "proposal_sections_proposal_id_fkey"
-            columns: ["proposal_id"]
-            isOneToOne: false
-            referencedRelation: "proposals"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "proposal_sections_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       proposals: {
         Row: {
           client_feedback: string | null
@@ -1340,61 +1288,6 @@ export type Database = {
           },
           {
             foreignKeyName: "proposals_workspace_id_fkey"
-            columns: ["workspace_id"]
-            isOneToOne: false
-            referencedRelation: "workspaces"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      tds_certificates: {
-        Row: {
-          amount: number
-          certificate_number: string | null
-          created_at: string
-          filing_date: string | null
-          financial_year: string
-          id: string
-          invoice_id: string
-          quarter: string
-          updated_at: string
-          workspace_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount?: number
-          certificate_number?: string | null
-          created_at?: string
-          filing_date?: string | null
-          financial_year: string
-          id?: string
-          invoice_id: string
-          quarter: string
-          updated_at?: string
-          workspace_id: string
-        }
-        Update: {
-          amount?: number
-          certificate_number?: string | null
-          created_at?: string
-          filing_date?: string | null
-          financial_year?: string
-          id?: string
-          invoice_id?: string
-          quarter?: string
-          updated_at?: string
-          workspace_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "tds_certificates_invoice_id_fkey"
-            columns: ["invoice_id"]
-            isOneToOne: false
-            referencedRelation: "invoices"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tds_certificates_workspace_id_fkey"
             columns: ["workspace_id"]
             isOneToOne: false
             referencedRelation: "workspaces"
@@ -1635,7 +1528,6 @@ export type Database = {
       }
       get_payment_counts: { Args: { p_workspace_id: string }; Returns: Json }
       get_portal_bundle: { Args: { token_val: string }; Returns: Json }
-      html_escape: { Args: { p_value: string }; Returns: string }
       mark_portal_invoices_viewed: {
         Args: { token_val: string }
         Returns: undefined

@@ -2,7 +2,7 @@ import { supabase } from '@/shared/lib/supabaseClient';
 import { sanitizeSearchTerm } from '@/shared/lib/sanitizer';
 import { getPaginationBounds, toPaginatedResult } from '@/shared/utils/repository';
 import { COLUMNS } from '@/shared/utils/columns';
-import type { Payment, PaymentInsert, Invoice, QueryOptions, PaginatedResult } from '@/shared/types';
+import type { Payment, Invoice, QueryOptions, PaginatedResult } from '@/shared/types';
 
 export class PaymentRepository {
   private static readonly sortableColumns = new Set(['created_at', 'payment_date', 'amount', 'status']);
@@ -120,31 +120,6 @@ export class PaymentRepository {
       return { ...attempt, screenshot_url: signed?.signedUrl ?? null };
     }
     return attempt;
-  }
-
-  static async create(workspaceId: string, paymentData: PaymentInsert): Promise<Payment> {
-    // Whitelist mutable fields — callers must not smuggle privileged columns
-    // (e.g. status: 'completed') through the insert payload.
-    const insertPayload = {
-      workspace_id: workspaceId,
-      invoice_id: paymentData.invoice_id,
-      amount: paymentData.amount,
-      payment_method: paymentData.payment_method || 'UPI',
-      transaction_reference: paymentData.transaction_reference ?? null,
-      ...(paymentData.payment_date ? { payment_date: paymentData.payment_date } : {}),
-      status: 'pending' as const,
-      notes: paymentData.notes || null,
-      verifier_id: null,
-      verified_at: null,
-    };
-    const { data, error } = await supabase
-      .from('payments')
-      .insert(insertPayload)
-      .select()
-      .single();
-
-    if (error) throw new Error(error.message);
-    return data as Payment;
   }
 
   // Approve/reject one payment atomically: the RPC locks the invoice, moves

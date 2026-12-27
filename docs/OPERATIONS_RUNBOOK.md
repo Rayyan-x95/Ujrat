@@ -88,6 +88,22 @@ To verify that all public client access goes strictly through `SECURITY DEFINER`
    ```
 3. For managed PITR restores, initiate Point-in-Time Recovery directly from the Supabase Project Dashboard.
 
+### Rebuilding from drifted data — migration-chain landmines
+- `20261208120100_invoice_snapshots` backfills party/bank snapshot columns
+  (`freelancer_gstin`, `client_gstin`, states) from *current*
+  `workspace_settings`/`clients` into every pre-existing invoice, while
+  `enforce_invoice_immutability` rejects changes to those columns on issued
+  invoices. If any issued invoice's stored GSTIN/state differs from today's
+  settings, the backfill raises and the **whole migration chain aborts**
+  (every later-timestamped migration stays unapplied). Production applied
+  cleanly on 2026-12-09 (74/74 snapshotted — every row happened to match) and
+  fresh databases have no pre-existing rows, so this is latent. Before
+  rebuilding from a drifted dataset, align invoice snapshots with settings,
+  or run the backfill statement with the immutability trigger disabled.
+- The portal RPCs call bare `sha256()` under `search_path = public`, so
+  pgcrypto must live in the `public` schema. A rebuild that installs pgcrypto
+  into `extensions` breaks every portal RPC at once.
+
 ---
 
 ## 4. Email Pipeline & SMTP Troubleshooting

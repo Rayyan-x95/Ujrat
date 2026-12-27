@@ -1,7 +1,7 @@
 import type { Invoice } from '@/shared/types';
 import { formatIndianDate } from '@/shared/utils/date';
 
-function escapeCsvCell(val: unknown): string {
+export function escapeCsvCell(val: unknown): string {
   if (val === null || val === undefined) return '""';
   let str = String(val).replace(/"/g, '""');
   // Spreadsheet formula injection: a leading = + - @ executes when the CSV

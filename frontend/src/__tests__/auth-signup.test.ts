@@ -56,6 +56,21 @@ describe('Auth Signup Verification', () => {
     expect(wsSrc).toContain(".select('id,name,profile_id,created_at')");
   });
 
+  it('account switch clears the persisted and in-memory query caches', () => {
+    // The one place a stale workspace id could leak into another user's
+    // session view: the auth-state callback must wipe both caches when the
+    // incoming user differs from the previous one. (Backend-bound invariant;
+    // pinned at the source like the workspace-cache test above.)
+    const ROOT = process.cwd();
+    const useAuthFile = existsSync(path.join(ROOT, 'frontend/src/features/auth/hooks/useAuth.ts'))
+      ? path.join(ROOT, 'frontend/src/features/auth/hooks/useAuth.ts')
+      : path.join(ROOT, 'src/features/auth/hooks/useAuth.ts');
+    const src = readFileSync(useAuthFile, 'utf8');
+    expect(src).toMatch(/prevUserIdRef\.current && prevUserIdRef\.current !== typedSession\.user\.id/);
+    expect(src).toContain('clearPersistedQueryCache();');
+    expect(src).toContain('queryClient.clear();');
+  });
+
   it('getCurrentUser reads the local session for bootstrap (getSession, no network call)', async () => {
     const mockUser = { id: 'user-123', email: 'test@example.com' };
     const getSessionSpy = vi.spyOn(supabase.auth, 'getSession').mockResolvedValue({

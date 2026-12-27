@@ -241,7 +241,14 @@ export class InvoiceRepository {
 
     const { data, error } = await query.select().single();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      // Optimistic-concurrency miss: the row's status changed between the
+      // read and this write. A readable message beats the raw PGRST116.
+      if (expectedStatus !== undefined && error.code === 'PGRST116') {
+        throw new Error('Invoice changed since you loaded it — reload the page and try again');
+      }
+      throw new Error(error.message);
+    }
     return data;
   }
 
@@ -249,23 +256,4 @@ export class InvoiceRepository {
     return softDeleteRecord('invoices', workspaceId, id);
   }
 
-  static async markInvoicePaidTransactional(workspaceId: string, id: string): Promise<{ success: boolean; invoice?: Invoice; error?: Error }> {
-    try {
-      const { data, error } = await (supabase.rpc as any)('verify_payment_transactional', {
-        p_workspace_id: workspaceId,
-        p_invoice_id: id,
-      });
-
-      if (error) {
-        throw new Error(error.message || 'Failed to mark invoice as paid');
-      }
-
-      return {
-        success: true,
-        invoice: data?.invoice,
-      };
-    } catch (e: unknown) {
-      return { success: false, error: e as Error };
-    }
-  }
 }

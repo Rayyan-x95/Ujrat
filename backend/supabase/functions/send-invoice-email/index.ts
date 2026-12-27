@@ -1,21 +1,16 @@
 import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
-import { getCorsHeaders } from '../_shared/cors.ts'
-import { readJsonBodyCapped, JSON_BODY_CAP_BYTES } from '../_shared/http.ts'
+import { getCorsHeaders, normalizeOrigin } from '../_shared/cors.ts'
+import { readJsonBodyCapped, jsonResponse, JSON_BODY_CAP_BYTES } from '../_shared/http.ts'
 import { sha256Hex, timingSafeEqualHex } from '../_shared/crypto.ts'
+
+const json = jsonResponse
 
 // Drafts and cancelled invoices are not a payment demand; never email them.
 const SENDABLE_STATUSES = new Set(['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue', 'paid'])
 const EMAIL_RATE_LIMIT_MAX_REQUESTS = 10
 const EMAIL_RATE_LIMIT_WINDOW_SECONDS = 10 * 60
-
-function json(body: unknown, status: number, headers: Record<string, string>): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...headers, 'Content-Type': 'application/json' },
-  })
-}
 
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => {
@@ -27,12 +22,6 @@ function escapeHtml(value: string): string {
       default: return '&#39;'
     }
   })
-}
-
-function stripTrailingSlashes(value: string): string {
-  let end = value.length;
-  while (end > 0 && value[end - 1] === '/') end -= 1;
-  return value.slice(0, end);
 }
 
 function isValidEmail(value: string): boolean {
@@ -62,7 +51,7 @@ serve(async (req: Request) => {
     const anonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? ''
     const resendApiKey = Deno.env.get('RESEND_API_KEY') ?? ''
     const fromAddress = Deno.env.get('RESEND_FROM') ?? ''
-    const appUrl = stripTrailingSlashes(Deno.env.get('APP_URL') ?? '')
+    const appUrl = normalizeOrigin(Deno.env.get('APP_URL') ?? '')
 
     if (!supabaseUrl || !serviceKey || !anonKey) {
       return json({ error: 'Server misconfigured: missing Supabase credentials' }, 500, corsHeaders)

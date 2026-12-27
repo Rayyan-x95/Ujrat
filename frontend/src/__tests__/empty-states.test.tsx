@@ -21,7 +21,7 @@ vi.mock('@/features/projects', () => ({
   useProjects: () => ({ projects: [], isLoading: false, addProject: vi.fn() }),
 }));
 vi.mock('@/features/invoices', () => ({
-  useInvoices: () => ({ invoices: [], isLoading: false, payInvoice: vi.fn() }),
+  useInvoices: () => ({ invoices: [], isLoading: false }),
 }));
 
 // Feedback.tsx fallback icon path (the old gray box).

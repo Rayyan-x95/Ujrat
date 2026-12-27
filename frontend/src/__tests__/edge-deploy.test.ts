@@ -12,6 +12,7 @@ const SIGNED_URL_SRC = readFileSync(path.join(FUNCTIONS_DIR, 'create-signed-url/
 const STRIPE_CHECKOUT_SRC = readFileSync(path.join(FUNCTIONS_DIR, 'stripe-checkout/index.ts'), 'utf8');
 const STRIPE_WEBHOOK_SRC = readFileSync(path.join(FUNCTIONS_DIR, 'stripe-webhook/index.ts'), 'utf8');
 const STRIPE_SHARED_SRC = readFileSync(path.join(FUNCTIONS_DIR, '_shared/stripe.ts'), 'utf8');
+const SETTLEMENT_SHARED_SRC = readFileSync(path.join(FUNCTIONS_DIR, '_shared/settlement.ts'), 'utf8');
 
 describe('edge deploy config', () => {
   it('has no stale send-email/health function folders', () => {
@@ -29,9 +30,16 @@ describe('edge deploy config', () => {
     expect(PAYMENT_WEBHOOK_SRC).toContain('verifyHmacSha256Hex');
     // reconcile_gateway_payment() stores rupees — paise must be converted.
     expect(PAYMENT_WEBHOOK_SRC).toContain('amountPaise / 100');
-    // Settled / pending-claim conflicts are acknowledged, not retried forever.
-    expect(PAYMENT_WEBHOOK_SRC).toContain('already fully settled');
-    expect(PAYMENT_WEBHOOK_SRC).toContain('awaiting verification');
+    // Settled / pending-claim conflicts are acknowledged, not retried
+    // forever. The list is shared so both webhooks cannot drift, and it
+    // must also ack soft-deleted/malformed invoice ids ('not found',
+    // 'invalid input syntax') instead of storming the PSP retry window.
+    expect(PAYMENT_WEBHOOK_SRC).toContain('NON_RETRYABLE_SETTLEMENT_ERRORS');
+    expect(PAYMENT_WEBHOOK_SRC).toContain("from '../_shared/settlement.ts'");
+    expect(SETTLEMENT_SHARED_SRC).toContain('already fully settled');
+    expect(SETTLEMENT_SHARED_SRC).toContain('awaiting verification');
+    expect(SETTLEMENT_SHARED_SRC).toContain('not found');
+    expect(SETTLEMENT_SHARED_SRC).toContain('invalid input syntax');
   });
 
   it('create-signed-url sets Cache-Control on its response', () => {

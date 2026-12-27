@@ -3,6 +3,10 @@ import { SUPPORTED_CURRENCIES, TDS_SECTIONS } from '@/features/invoices/tax/TaxT
 
 const tdsSectionKeys = Object.keys(TDS_SECTIONS) as [string, ...string[]];
 
+// Single source for the 12-digit UPI UTR rule; the DB RPCs enforce the same
+// shape server-side. PaymentConstants re-exports it for payment-feature callers.
+export const UTR_REGEX = /^\d{12}$/;
+
 export const CurrencyEnum = z.enum(SUPPORTED_CURRENCIES as [string, ...string[]]);
 export const TDSSectionEnum = z.enum(tdsSectionKeys);
 
@@ -153,29 +157,18 @@ export const InvoiceBaseSchema = z.object({
   client_gstin: z.string().optional().nullable(),
   freelancer_state: z.string().optional().nullable(),
   client_state: z.string().optional().nullable(),
-  tds_section: TDSSectionEnum.optional().nullable(),
-  tds_rate: z.coerce.number().nonnegative().max(30, 'TDS rate cannot exceed 30%').optional().nullable(),
   currency: CurrencyEnum.default('INR'),
   exchange_rate: z.coerce.number().positive().default(1.0),
   supply_type: SupplyTypeEnum.optional().nullable(),
   tax_scheme: TaxSchemeEnum.optional().nullable(),
   lut_number: z.string().optional().nullable(),
-  discount_type: z.enum(['percentage', 'fixed']).default('fixed'),
-  discount_scope: z.enum(['before_tax', 'after_tax']).default('before_tax'),
-  discount_value: z.coerce.number().nonnegative().optional().nullable(),
-  discount_amount: z.coerce.number().nonnegative().default(0),
+  // Invoice-level TDS/discount inputs were accepted here but never forwarded
+  // to the tax engine (it computes discounts from line items and takes the
+  // TDS section from workspace settings). They were silently dropped —
+  // removed so no future form can wire them up and produce wrong GST docs.
 });
 
-export const InvoiceSchema = InvoiceBaseSchema.superRefine((data, ctx) => {
-  const val = data.discount_value ?? data.discount_amount;
-  if (data.discount_type === 'percentage' && val > 100) {
-    ctx.addIssue({
-      code: z.ZodIssueCode.custom,
-      message: 'Percentage discount cannot exceed 100%',
-      path: ['discount_value'],
-    });
-  }
-});
+export const InvoiceSchema = InvoiceBaseSchema;
 
 // Payment/UTR verification schema — one shared rule with the DB RPCs:
 // UPI references are exactly 12 digits, amounts are paise-precise.
@@ -186,7 +179,7 @@ export const PaymentSchema = z.object({
   payment_method: z.string().default('UPI'),
   transaction_reference: z.string().min(4, 'Enter a valid payment transaction ID or UTR number'),
 }).superRefine((data, ctx) => {
-  if (data.payment_method === 'UPI' && !/^\d{12}$/.test(data.transaction_reference.trim())) {
+  if (data.payment_method === 'UPI' && !UTR_REGEX.test(data.transaction_reference.trim())) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       message: 'UPI payments require a 12-digit UTR number',

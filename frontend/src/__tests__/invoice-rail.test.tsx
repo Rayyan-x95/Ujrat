@@ -2,7 +2,6 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const payInvoiceMock = vi.fn();
 const rejectPaymentMock = vi.fn();
 const addToastMock = vi.fn();
 const { navigateMock } = vi.hoisted(() => ({ navigateMock: vi.fn() }));
@@ -120,7 +119,6 @@ vi.mock('@/features/invoices', () => ({
   useInvoices: () => ({
     invoices: testInvoices,
     isLoading: false,
-    payInvoice: payInvoiceMock,
     rejectPayment: rejectPaymentMock,
     verifyPayment: vi.fn(),
     regeneratePortalToken: (projectId: string) => regenerateTokenMock('ws-1', projectId),
@@ -183,7 +181,6 @@ vi.mock('@/features/deliverables/components/DeliverablesTab', () => ({ Deliverab
 let InvoicesTemplate: any;
 beforeEach(async () => {
   vi.clearAllMocks();
-  payInvoiceMock.mockResolvedValue({ id: 'inv-2' });
   const mod = await import('@/features/invoices/components/InvoicesTemplate');
   InvoicesTemplate = mod.InvoicesTemplate;
 });

@@ -36,31 +36,6 @@ export function useClientPortal(portalToken: string) {
     },
   });
 
-  const submitPaymentMutation = useMutation({
-    mutationFn: async ({
-      invoiceId,
-      amount,
-      method,
-      reference,
-    }: {
-      invoiceId: string;
-      amount: number;
-      method: string;
-      reference: string;
-    }) => {
-      const res = await PortalService.submitPayment(portalToken, {
-        invoiceId,
-        amount,
-        paymentMethod: method,
-        transactionReference: reference,
-      });
-      if (res.success === false) throw res.error;
-    },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ['portalData', portalToken] });
-    },
-  });
-
   const submitFeedbackMutation = useMutation({
     mutationFn: async (feedback: string) => {
       const res = await PortalService.submitFeedback(portalToken, feedback);
@@ -97,7 +72,6 @@ export function useClientPortal(portalToken: string) {
     error: portalQuery.error,
     refetch: portalQuery.refetch,
     signContract: signContractMutation.mutateAsync,
-    submitPayment: submitPaymentMutation.mutateAsync,
     submitFeedback: submitFeedbackMutation.mutateAsync,
     approveProposal: approveProposalMutation.mutateAsync,
     downloadDeliverable,

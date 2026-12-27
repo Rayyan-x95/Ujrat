@@ -1,6 +1,7 @@
 import { COMMON_FREELANCE_SAC_CODES } from '@/features/invoices/constants/sacCodes';
 import { UTR_REGEX } from '@/features/payments/constants/PaymentConstants';
 import { formatCurrency, fromPaise, toPaise } from '@/shared/utils/currency';
+import { escapeCsvCell } from '@/shared/utils/csvExport';
 
 export type DemoStage = 0 | 1 | 2;
 export type DemoView = DemoStage | 'clients';
@@ -245,12 +246,6 @@ export function isValidDemoUtr(utr: string): boolean {
   return UTR_REGEX.test(utr.trim());
 }
 
-function csvCell(value: string | number): string {
-  const str = String(value);
-  const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
-
 export function buildDemoGstr1Csv(
   scenario: DemoScenario,
   state: DemoState,
@@ -291,5 +286,5 @@ export function buildDemoGstr1Csv(
     calc.tdsAmount.toFixed(2),
     calc.netReceivable.toFixed(2),
   ];
-  return `${headers.map(csvCell).join(',')}\n${row.map(csvCell).join(',')}`;
+  return `${headers.map(escapeCsvCell).join(',')}\n${row.map(escapeCsvCell).join(',')}`;
 }

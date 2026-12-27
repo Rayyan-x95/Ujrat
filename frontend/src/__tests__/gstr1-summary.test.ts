@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { TaxRepository } from '@/features/invoices/tax/InvoiceCalculator';
+import { TaxRepository } from '@/features/invoices/repositories/TaxRepository';
 
 // Chain stub for the Supabase query builder: records .in() and .range() and
 // resolves the canned rows at the end of the chain.
@@ -38,6 +38,11 @@ describe('TaxRepository.getGSTR1Summary', () => {
       'status',
       ['sent', 'viewed', 'pending_verification', 'partially_paid', 'paid', 'overdue'],
     ]);
+  });
+
+  it('rejects a malformed period start instead of labelling the export with a wrong FY', async () => {
+    await expect(TaxRepository.getGSTR1Summary('ws-1', 'not-a-date', '2027-03-31'))
+      .rejects.toThrow('Invalid start date for GSTR-1 period');
   });
 
   it('buckets SEZ without tax as zero-rated export and SEZ with tax as B2B', async () => {

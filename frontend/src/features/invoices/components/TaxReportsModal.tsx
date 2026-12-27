@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { lockBodyScroll } from '@/shared/lib/scrollLock';
 import { Button } from '@/shared/ui/Button';
-import { TaxRepository } from '../tax/InvoiceCalculator';
+import { TaxRepository } from '../repositories/TaxRepository';
 import type { GSTR1Summary } from '../tax/TaxTypes';
 import { formatINR } from '@/shared/utils/currency';
 

@@ -2,7 +2,9 @@
  * Ujrat Payment System - Constants & UPI App Launcher Schemes
  */
 
-export const UTR_REGEX = /^\d{12}$/;
+// The UTR rule lives in shared validation (one source, mirrored by the DB
+// RPCs); re-exported here so payment-feature callers keep one import path.
+export { UTR_REGEX } from '@/shared/validation/schemas';
 
 export interface UPIAppConfig {
   id: string;

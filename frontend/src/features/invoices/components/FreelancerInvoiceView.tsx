@@ -485,7 +485,10 @@ export const FreelancerInvoiceView: React.FC<FreelancerInvoiceViewProps> = ({
                 </Button>
               </>
             )}
-            {['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'].includes(invoice.status) && (
+            {/* pending_verification excluded: voiding strands the pending
+                claim (verify_payment_transactional refuses cancelled
+                invoices). Reject the payment first. */}
+            {['sent', 'viewed', 'partially_paid', 'overdue'].includes(invoice.status) && (
               <Button
                 variant="outline"
                 size="sm"

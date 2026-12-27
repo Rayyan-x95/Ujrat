@@ -2,7 +2,8 @@
 // <div id="root">, then sets per-route title/description/canonical/OG tags.
 // Without this, crawlers that skip JavaScript see an empty #root.
 // Usage: node scripts/prerender.mjs [distDir]   (default: frontend/dist)
-// Warns and exits 0 without dist/index.html so a partial build never hard-fails.
+// Errors (exit 1) without dist/index.html; pass --allow-missing to warn and
+// exit 0 instead, for intentional partial builds.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

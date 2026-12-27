@@ -462,7 +462,8 @@ export const InvoicesTemplate: React.FC<InvoicesTemplateProps> = ({
             { label: 'Edit draft', icon: <Pencil className="h-3.5 w-3.5" />, onClick: () => void startEditInvoice(row) },
             { label: 'Delete draft', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToDelete(row) },
           );
-        } else if (['sent', 'viewed', 'pending_verification', 'partially_paid', 'overdue'].includes(row.status)) {
+        } else if (['sent', 'viewed', 'partially_paid', 'overdue'].includes(row.status)) {
+          // pending_verification excluded: voiding strands the pending claim.
           secondary.push(
             { label: 'Edit invoice', hint: 'Draft only — void & recreate', icon: <Pencil className="h-3.5 w-3.5" />, disabled: true, onClick: () => {} },
             { label: 'Void / Cancel invoice', hint: 'Marks cancelled for GST', icon: <Trash2 className="h-3.5 w-3.5" />, danger: true, onClick: () => setInvoiceToVoid(row) },

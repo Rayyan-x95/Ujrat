@@ -3,19 +3,14 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { getCorsHeaders, normalizeOrigin } from '../_shared/cors.ts'
 import { invoiceAmountPaise } from '../_shared/stripe.ts'
-import { readJsonBodyCapped, JSON_BODY_CAP_BYTES } from '../_shared/http.ts'
+import { readJsonBodyCapped, jsonResponse, JSON_BODY_CAP_BYTES } from '../_shared/http.ts'
+
+const json = jsonResponse
 
 const ALLOWED_METHODS = 'POST, OPTIONS';
 // pending_verification is excluded: a UPI claim is already awaiting review.
 const PAYABLE_STATUSES = new Set(['sent', 'viewed', 'partially_paid', 'overdue'])
 const STRIPE_MIN_PAISE = 5000 // Stripe INR minimum charge is ₹50.
-
-function json(body: unknown, status: number, headers: Record<string, string>): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { ...headers, 'Content-Type': 'application/json' },
-  })
-}
 
 serve(async (req: Request) => {
   const corsHeaders = {
@@ -111,7 +106,9 @@ serve(async (req: Request) => {
       return json({ error: 'Invoice amount is below the ₹50 card payment minimum' }, 409, corsHeaders)
     }
 
-    const portalBaseUrl = normalizeOrigin(Deno.env.get('PORTAL_BASE_URL') || 'https://ujrat.ninety5.in')
+    // Fall back to APP_URL before the hardcoded prod domain so preview/branch
+    // deploys redirect test payments to their own host, not production.
+    const portalBaseUrl = normalizeOrigin(Deno.env.get('PORTAL_BASE_URL') || Deno.env.get('APP_URL') || 'https://ujrat.ninety5.in')
     const portalUrl = `${portalBaseUrl}/portal/${encodeURIComponent(token)}`
 
     const params = new URLSearchParams()

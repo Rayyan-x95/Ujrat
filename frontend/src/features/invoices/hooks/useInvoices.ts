@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { InvoiceService } from '@/features/invoices';
 import { PaymentService } from '@/features/payments/services/PaymentService';
@@ -97,20 +98,6 @@ export function useInvoices(
     },
   });
 
-  const payInvoiceMutation = useMutation({
-    mutationFn: async (invoiceId: string) => {
-      const res = await InvoiceService.markInvoicePaid(workspaceId, profileId, invoiceId);
-      return unwrapResult(res);
-    },
-    onSuccess: () => {
-      track('payment_received', profileId);
-      void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
-      void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
-      void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
-      void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
-    },
-  });
-
   const editInvoiceMutation = useMutation({
     mutationFn: async ({ invoiceId, ...invoiceData }: {
       invoiceId: string;
@@ -147,13 +134,16 @@ export function useInvoices(
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
+      // The Payments ledger tab counts live under their own key; without
+      // this they stay stale until remount after a verify/reject here.
+      void queryClient.invalidateQueries({ queryKey: ['payment-counts', workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
   // Approve exactly the pending claim (partial or full) through the atomic
-  // RPC — unlike markInvoicePaid, which asserts full settlement only.
+  // settlement RPC.
   const verifyPaymentMutation = useMutation({
     mutationFn: async (invoiceId: string) =>
       unwrapResult(await PaymentService.verifyPendingPayment(workspaceId, profileId, invoiceId, 'completed')),
@@ -161,20 +151,23 @@ export function useInvoices(
       track('payment_received', profileId);
       void queryClient.invalidateQueries({ queryKey: ['invoices', workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ['payments', workspaceId] });
+      void queryClient.invalidateQueries({ queryKey: ['payment-counts', workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ['projects', workspaceId] });
       void queryClient.invalidateQueries({ queryKey: ['dashboard', workspaceId, profileId] });
     },
   });
 
-  const getInvoiceDetails = async (invoiceId: string) => {
+  // Stable identities: templates pass these into dialog effects, and a new
+  // function every render would refetch invoice versions on every keystroke.
+  const getInvoiceDetails = useCallback(async (invoiceId: string) => {
     const res = await InvoiceService.getInvoiceDetails(workspaceId, invoiceId);
     return unwrapResult(res);
-  };
+  }, [workspaceId]);
 
-  const getInvoiceVersions = async (invoiceId: string) => {
+  const getInvoiceVersions = useCallback(async (invoiceId: string) => {
     const res = await InvoiceService.getInvoiceVersions(workspaceId, invoiceId);
     return unwrapResult(res);
-  };
+  }, [workspaceId]);
 
   // Templates go through the hook, not services directly (layering).
   const regeneratePortalToken = (projectId: string) =>
@@ -195,7 +188,6 @@ export function useInvoices(
     cancelInvoice: cancelInvoiceMutation.mutateAsync,
     editInvoice: editInvoiceMutation.mutateAsync,
     removeInvoice: removeInvoiceMutation.mutateAsync,
-    payInvoice: payInvoiceMutation.mutateAsync,
     rejectPayment: rejectPaymentMutation.mutateAsync,
     verifyPayment: verifyPaymentMutation.mutateAsync,
     getInvoiceDetails,

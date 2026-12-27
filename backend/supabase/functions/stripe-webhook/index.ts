@@ -2,19 +2,15 @@ import { serve } from 'https://deno.land/std@0.168.0/http/server.ts'
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.108.2'
 import { consumeRateLimit } from '../_shared/rate-limit.ts'
 import { verifyStripeSignature } from '../_shared/stripe.ts'
-import { readRawBodyCapped, WEBHOOK_BODY_CAP_BYTES } from '../_shared/http.ts'
+import { readRawBodyCapped, jsonResponse, WEBHOOK_BODY_CAP_BYTES } from '../_shared/http.ts'
+import { NON_RETRYABLE_SETTLEMENT_ERRORS } from '../_shared/settlement.ts'
+
+const json = jsonResponse
 
 const HANDLED_EVENTS = new Set([
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
 ])
-
-function json(body: unknown, status: number): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'Content-Type': 'application/json' },
-  })
-}
 
 // Money was captured but the invoice cannot take it: refund it at Stripe so
 // no human has to notice a log line, record the conflict in the workspace's
@@ -23,13 +19,11 @@ function json(body: unknown, status: number): Response {
 // (and recorded as such) when STRIPE_SECRET_KEY is not configured.
 async function refundStripePayment(
   paymentIntentId: string | null,
-  amountPaise?: number,
 ): Promise<Record<string, unknown>> {
   const secret = Deno.env.get('STRIPE_SECRET_KEY') || ''
   if (!secret) return { refund_skipped: 'STRIPE_SECRET_KEY not configured' }
   if (!paymentIntentId) return { refund_error: 'session has no payment_intent' }
   const form = new URLSearchParams({ payment_intent: paymentIntentId, reason: 'duplicate' })
-  if (amountPaise && amountPaise > 0) form.set('amount', String(Math.round(amountPaise)))
   try {
     const res = await fetch('https://api.stripe.com/v1/refunds', {
       method: 'POST',
@@ -50,12 +44,13 @@ async function recordConflict(
   invoiceId: string,
   session: any,
   reason: string,
-  refundAmountPaise?: number,
 ): Promise<void> {
   console.error('[stripe-webhook] Paid session conflict:', invoiceId, reason, session.id)
+  // Full refund: a conflict means the invoice cannot take this payment at
+  // all, so half-refunding would strand the payable part at Stripe while
+  // the client believes they paid in full.
   const refund = await refundStripePayment(
     typeof session.payment_intent === 'string' ? session.payment_intent : null,
-    refundAmountPaise,
   )
   if (!invoice?.workspace_id) return
   const { error } = await adminClient.from('activity_logs').insert({
@@ -176,8 +171,10 @@ serve(async (req: Request) => {
     }
     const outstanding = Number(invoice.outstanding_balance ?? invoice.total)
     if (Number.isFinite(outstanding) && amountPaise / 100 > outstanding) {
-      const excessPaise = amountPaise - Math.round(outstanding * 100)
-      await recordConflict(adminClient, invoice, invoiceId, session, 'overpayment', excessPaise > 0 ? excessPaise : undefined)
+      // Refund the FULL payment and let the client pay the correct amount
+      // fresh: booking part and refunding the excess stranded the payable
+      // part with nothing recorded against the invoice.
+      await recordConflict(adminClient, invoice, invoiceId, session, 'overpayment')
       return json({ received: true, message: 'Payment exceeds outstanding balance' }, 200)
     }
 
@@ -201,15 +198,7 @@ serve(async (req: Request) => {
       // drift, cross-invoice replay, or amount now exceeds the balance).
       // Refund + record, then 200 so Stripe stops retrying.
       const msg = rpcError.message || ''
-      const nonRetryable = [
-        'already fully settled',
-        'awaiting verification',
-        'Cancelled invoices cannot be reconciled',
-        'Draft invoices cannot be reconciled',
-        'already reconciled against a different invoice',
-        'exceeds outstanding balance',
-      ]
-      if (nonRetryable.some((s) => msg.includes(s))) {
+      if (NON_RETRYABLE_SETTLEMENT_ERRORS.some((s) => msg.includes(s))) {
         const reason = msg.includes('already fully settled')
           ? 'already_settled'
           : msg.includes('awaiting verification')
