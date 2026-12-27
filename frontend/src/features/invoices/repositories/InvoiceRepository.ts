@@ -38,7 +38,41 @@ export interface InvoiceVersionSnapshot {
   id: string;
   version: number;
   created_at: string;
-  invoice_data: { status?: string; total?: number; invoice_number?: string } | null;
+  invoice_data: { status?: string; total?: number; invoice_number?: string; currency?: string } | null;
+}
+
+interface StoredInvoiceSummary {
+  status?: string;
+  total?: number | string;
+  invoice_number?: string;
+  currency?: string;
+}
+
+interface StoredVersionSnapshot {
+  id: string;
+  version: number;
+  created_at: string;
+  invoice_data: (StoredInvoiceSummary & { invoice?: StoredInvoiceSummary }) | null;
+}
+
+// Storage snapshots are nested ({ invoice, items, archived_at }); older rows may be flat.
+function normalizeVersionSnapshot(row: StoredVersionSnapshot): InvoiceVersionSnapshot {
+  const data = row.invoice_data;
+  const invoice = data?.invoice ?? data;
+  if (!invoice) {
+    return { id: row.id, version: row.version, created_at: row.created_at, invoice_data: null };
+  }
+  return {
+    id: row.id,
+    version: row.version,
+    created_at: row.created_at,
+    invoice_data: {
+      ...(invoice.status !== undefined ? { status: invoice.status } : {}),
+      ...(invoice.total !== undefined && invoice.total !== null ? { total: Number(invoice.total) } : {}),
+      ...(invoice.invoice_number !== undefined ? { invoice_number: invoice.invoice_number } : {}),
+      ...(invoice.currency !== undefined ? { currency: invoice.currency } : {}),
+    },
+  };
 }
 
 export class InvoiceRepository {
@@ -105,7 +139,7 @@ export class InvoiceRepository {
       .eq('invoice_id', invoiceId)
       .order('version', { ascending: false });
     if (error) throw new Error(error.message);
-    return (data ?? []) as InvoiceVersionSnapshot[];
+    return ((data ?? []) as StoredVersionSnapshot[]).map(normalizeVersionSnapshot);
   }
 
   static async getMetrics(
