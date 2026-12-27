@@ -37,7 +37,7 @@ export const ContactPage: React.FC = () => (
   >
     <SEOMeta
       title="Contact & Community Support | Ujrat"
-      description="Connect with the Ujrat team for assistance, developer feedback, and product support."
+      description="Contact the Ujrat team for product support, registered business address, phone number, and card payment questions."
       canonicalPath="/contact"
     />
     <JSONLD schema={[getOrganizationSchema()]} />
@@ -58,6 +58,35 @@ export const ContactPage: React.FC = () => (
         >
           contact@ninety5.in <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
         </a>
+      </div>
+      <div className="mt-4 p-6 border border-[#E6E9EF] bg-white rounded-[6px] shadow-[0_1px_2px_rgba(15,23,42,0.03)] space-y-3 text-[13px] text-[#4B5563] leading-relaxed">
+        <p className="text-[13.5px] font-semibold text-[#111827] m-0">Registered business details</p>
+        <p className="m-0">
+          <strong className="text-[#111827]">Ujrat</strong> (operated by Mohammed Rayyan M)
+          <br />
+          No 7, Jameelabad 2nd Street
+          <br />
+          Melvisharam 632509, Tamil Nadu, India
+        </p>
+        <p className="m-0">
+          Phone:{' '}
+          <a
+            href="tel:+916369612671"
+            className="font-semibold text-primary hover:underline underline-offset-4"
+          >
+            +91 63696 12671
+          </a>
+        </p>
+        <p className="m-0">
+          For card payment and refund questions, see our{' '}
+          <Link
+            to="/terms/#cancellation-refund-policy"
+            className="font-semibold text-primary hover:underline underline-offset-4"
+          >
+            Cancellation &amp; Refund Policy
+          </Link>
+          .
+        </p>
       </div>
     </article>
   </PublicLayout>

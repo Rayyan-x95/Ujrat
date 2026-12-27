@@ -30,12 +30,18 @@ export const getOrganizationSchema = () => ({
   'description': 'Ujrat is the free freelance workflow and GST invoicing portal for Indian freelancers, offering dynamic UPI payouts and secure digital contracts.',
   'address': {
     '@type': 'PostalAddress',
+    'streetAddress': 'No 7, Jameelabad 2nd Street',
+    'addressLocality': 'Melvisharam',
+    'postalCode': '632509',
+    'addressRegion': 'Tamil Nadu',
     'addressCountry': 'IN'
   },
+  'telephone': '+91 63696 12671',
   'contactPoint': {
     '@type': 'ContactPoint',
     'contactType': 'customer support',
     'email': 'contact@ninety5.in',
+    'telephone': '+91 63696 12671',
     'availableLanguage': ['English', 'Hindi']
   }
 });

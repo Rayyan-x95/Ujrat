@@ -26,7 +26,7 @@ export const PrivacyPage: React.FC = () => (
       <PublicHeader
         eyebrow="Legal"
         title="Privacy Policy"
-        description="Last updated: December 10, 2026"
+        description="Last updated: December 27, 2026"
       />
     }
   >
@@ -71,6 +71,9 @@ export const PrivacyPage: React.FC = () => (
             <strong className="text-[#111827]">Client, Project &amp; Transaction Data:</strong> Client names, emails, phone/WhatsApp numbers, addresses, GSTINs, PANs (if entered), SEZ/country status, project briefs, proposals, contracts, deliverables, invoice line items, 12-digit UPI UTR references, optional payment screenshot URLs, and payment remarks.
           </li>
           <li>
+            <strong className="text-[#111827]">Stripe Connect &amp; Card Payment Metadata:</strong> If you connect a Stripe account to accept card payments, Ujrat stores your Stripe connected account identifier, onboarding status (details submitted, charges enabled, payouts enabled), account country, default currency, and invoice payment or refund status received through Stripe webhooks. Card numbers, CVV, bank account credentials, and identity/KYC documents are collected and stored directly by Stripe and are never received or stored by Ujrat.
+          </li>
+          <li>
             <strong className="text-[#111827]">Contract Electronic Acceptance Evidence:</strong> When a client or user accepts an agreement, Ujrat records the signer&apos;s legal name, signature image (drawn or rendered), signature type, UTC timestamp, and server-derived IP address in an append-only audit table.
           </li>
           <li>
@@ -97,7 +100,7 @@ export const PrivacyPage: React.FC = () => (
           4. Infrastructure Sub-Processors &amp; Cross-Border Transfers
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
-          To operate the hosted platform, Ujrat relies on vetted infrastructure sub-processors: <strong>Cloudflare</strong> (frontend hosting, TLS/CDN edge delivery, and optional Turnstile bot verification on authentication forms), <strong>Supabase</strong> (PostgreSQL database, user authentication, edge functions, and private file storage), <strong>Resend</strong> (transactional authentication and invoice delivery emails), <strong>Sentry</strong> (optional runtime error diagnostics when enabled, with private portal tokens scrubbed prior to transmission), and <strong>Stripe</strong> (optional card checkout only if enabled for a workspace). Depending on cloud region availability, data may be processed in India or other jurisdictions not restricted by the Government of India under Section 16 of the DPDP Act, 2023, subject to contractual security safeguards.
+          To operate the hosted platform, Ujrat relies on vetted infrastructure sub-processors and payment partners: <strong>Cloudflare</strong> (frontend hosting, TLS/CDN edge delivery, and optional Turnstile bot verification on authentication forms), <strong>Supabase</strong> (PostgreSQL database, user authentication, edge functions, and private file storage), <strong>Resend</strong> (transactional authentication and invoice delivery emails), <strong>Sentry</strong> (optional runtime error diagnostics when enabled, with private portal tokens scrubbed prior to transmission), and <strong>Stripe</strong> (card payment processing and freelancer onboarding). When a freelancer enables card payments, Stripe processes those payments directly on the freelancer&apos;s own Stripe Connect account: the freelancer is the merchant of record, card and bank details are collected and stored directly by Stripe under Stripe&apos;s own privacy policy, and Ujrat does not receive, hold, or settle card funds. Stripe also collects identity verification data directly from the freelancer during onboarding. Depending on cloud region availability, data may be processed in India or other jurisdictions not restricted by the Government of India under Section 16 of the DPDP Act, 2023, subject to contractual security safeguards.
         </p>
       </section>
 
@@ -165,7 +168,7 @@ export const TermsPage: React.FC = () => (
       <PublicHeader
         eyebrow="Legal"
         title="Terms of Service"
-        description="Last updated: December 10, 2026"
+        description="Last updated: December 27, 2026"
       />
     }
   >
@@ -236,16 +239,34 @@ export const TermsPage: React.FC = () => (
 
       <section className="space-y-3 border-b border-[#EAECEF] pb-6">
         <h2 className="text-[17px] font-semibold text-[#111827] m-0">
-          6. Direct UPI Payments, Deliverable Gating &amp; No Financial Intermediation
+          6. Direct UPI Payments, Stripe Connect Card Payments &amp; No Financial Intermediation
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
-          Ujrat is not a bank, NBFC, payment aggregator, payment gateway, or regulated escrow agent under the Payment and Settlement Systems Act, 2007. Dynamic UPI QR codes and deep links initiate direct peer-to-peer or merchant transfers via NPCI UPI rails strictly between your client&apos;s UPI app and your designated bank account/VPA; Ujrat never receives, holds, intermediates, or settles funds. Settlement timing, bank failures, incorrect VPA entries, chargebacks, or payment disputes are solely between you, your client, and the respective banks or UPI providers. UTR references submitted on the portal are self-attested and verified at your own discretion. Where optional Stripe card checkout is enabled, card processing is governed by Stripe&apos;s terms and fees. References to &ldquo;deliverable escrow&rdquo; or &ldquo;invoice-gated downloads&rdquo; describe technical access control over uploaded digital files in cloud storage—not holding money in financial escrow.
+          Ujrat is not a bank, NBFC, payment aggregator, payment gateway, or regulated escrow agent under the Payment and Settlement Systems Act, 2007. Dynamic UPI QR codes and deep links initiate direct peer-to-peer or merchant transfers via NPCI UPI rails strictly between your client&apos;s UPI app and your designated bank account/VPA; Ujrat never receives, holds, intermediates, or settles funds. Settlement timing, bank failures, incorrect VPA entries, chargebacks, or payment disputes are solely between you, your client, and the respective banks or UPI providers. UTR references submitted on the portal are self-attested and verified at your own discretion. Where you enable card payments through Stripe Connect, card payments are processed directly by Stripe on your own connected Stripe account: you are the sole merchant of record and seller of the underlying services, and Ujrat is not a party to the card transaction. Stripe&apos;s processing fees and applicable taxes are deducted by Stripe from your Stripe balance or payouts; Ujrat charges 0% commission on card payments and never receives, holds, or settles card funds. Card payments are available only when your Stripe account is charges-enabled, the invoice currency is supported by Stripe, and the amount meets the applicable minimum. You are solely responsible for refunds, chargebacks, disputes, receipts, customer service, and taxes on your card sales. References to &ldquo;deliverable escrow&rdquo; or &ldquo;invoice-gated downloads&rdquo; describe technical access control over uploaded digital files in cloud storage—not holding money in financial escrow.
         </p>
+      </section>
+
+      <section id="cancellation-refund-policy" className="space-y-3 border-b border-[#EAECEF] pb-6 scroll-mt-24">
+        <h2 className="text-[17px] font-semibold text-[#111827] m-0">
+          7. Cancellation &amp; Refund Policy
+        </h2>
+        <div className="space-y-3 text-[14px] text-[#4B5563] leading-[1.7]">
+          <p className="m-0">
+            <strong className="text-[#111827]">Ujrat platform:</strong> Ujrat is free to use and charges no subscription fees or commission, so there is nothing to cancel or refund on Ujrat. You may stop using the service at any time and export your workspace data from Settings.
+          </p>
+          <p className="m-0">
+            <strong className="text-[#111827]">Freelancer services and card payments:</strong> Cancellations, refunds, and disputes for services or deliverables purchased by a client are governed by the separate agreement between the freelancer and the client. The freelancer is the merchant of record and may issue a full or partial refund only through their own Stripe Dashboard. Approved refunds are sent by Stripe to the client&apos;s original payment method and typically take 5&ndash;10 business days to appear after Stripe processes the refund, depending on the issuing bank. Stripe&apos;s processing fees (and applicable taxes) may not be returned by Stripe and are borne by the freelancer. Ujrat cannot initiate, approve, or reverse card payments or refunds because it never receives or holds funds and does not control the freelancer&apos;s Stripe account.
+          </p>
+          <p className="m-0">
+            <strong className="text-[#111827]">Client requests and billing errors:</strong> Clients seeking a cancellation, refund, receipt, or clarification about a card charge should contact the freelancer directly first. Unauthorized or unrecognized card charges may also be raised with the card-issuing bank or through Stripe&apos;s dispute process. Ujrat does not receive or store card details and cannot reverse a card charge. Questions about Ujrat&apos;s free workspace or these Terms can be sent to{' '}
+            <code className="text-primary text-[12.5px] bg-primary-subtle px-1.5 py-0.5 rounded">contact@ninety5.in</code>.
+          </p>
+        </div>
       </section>
 
       <section className="space-y-3 border-b border-[#EAECEF] pb-6">
         <h2 className="text-[17px] font-semibold text-[#111827] m-0">
-          7. Digital Acceptance, Evidentiary Boundaries &amp; Stamp Duty
+          8. Digital Acceptance, Evidentiary Boundaries &amp; Stamp Duty
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
           Contracts and project proposals executed via Ujrat log electronic acceptance metadata, signer names, IP addresses, and UTC timestamps in an append-only record to assist in establishing an evidentiary trail under Section 10A of the Information Technology Act, 2000 and Sections 61 and 63 of the Bharatiya Sakshya Adhiniyam, 2023. Ujrat is not a Certifying Authority and does not issue Aadhaar eSign or Digital Signature Certificates (DSC). The validity and enforceability of any agreement remain subject to mutual assent, lawful consideration, signatory authority, and payment of any applicable stamp duty under the Indian Stamp Act, 1899 or relevant state stamp laws.
@@ -254,7 +275,7 @@ export const TermsPage: React.FC = () => (
 
       <section className="space-y-3 border-b border-[#EAECEF] pb-6">
         <h2 className="text-[17px] font-semibold text-[#111827] m-0">
-          8. Free Service, Availability, Modifications &amp; Termination
+          9. Free Service, Availability, Modifications &amp; Termination
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
           The core Ujrat workspace is currently offered free of charge on an &ldquo;AS IS&rdquo; and &ldquo;AS AVAILABLE&rdquo; basis without any uptime or service-level guarantee. Ujrat reserves the right to modify, suspend, or discontinue any feature, limit abusive usage, or terminate accounts that violate these Terms or applicable law. You are encouraged to periodically export your workspace JSON backup and GSTR-1 CSV records from Settings.
@@ -263,7 +284,7 @@ export const TermsPage: React.FC = () => (
 
       <section className="space-y-3 border-b border-[#EAECEF] pb-6">
         <h2 className="text-[17px] font-semibold text-[#111827] m-0">
-          9. Limitation of Liability &amp; Indemnification
+          10. Limitation of Liability &amp; Indemnification
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
           To the maximum extent permitted under Indian law, Ujrat and its operators shall not be liable for any indirect, incidental, special, consequential, or punitive damages, loss of revenue, tax penalties, interest, client non-payment, or data loss arising from your use of the platform. In no event shall Ujrat&apos;s aggregate liability exceed the fees paid by you to Ujrat during the twelve (12) months preceding the claim (or INR 1,000 for free-tier accounts). You agree to indemnify and hold harmless Ujrat and its operators from any third-party claims, tax demands, regulatory penalties, or disputes arising out of your Workspace Content, invoices, agreements, deliverables, or violation of these Terms or applicable law.
@@ -272,14 +293,14 @@ export const TermsPage: React.FC = () => (
 
       <section className="space-y-3">
         <h2 className="text-[17px] font-semibold text-[#111827] m-0">
-          10. Governing Law, Jurisdiction &amp; Grievance Contact
+          11. Governing Law, Jurisdiction &amp; Grievance Contact
         </h2>
         <p className="text-[14px] text-[#4B5563] leading-[1.7] m-0">
           These Terms are governed by and construed in accordance with the laws of India, without regard to conflict-of-law principles, and subject to the exclusive jurisdiction of the competent courts in India. Legal notices and user grievances may be addressed to our Grievance Officer at{' '}
           <code className="text-primary text-[12.5px] bg-primary-subtle px-1.5 py-0.5 rounded">
             contact@ninety5.in
           </code>
-          .
+          , +91 63696 12671, or No 7, Jameelabad 2nd Street, Melvisharam 632509, Tamil Nadu, India.
         </p>
       </section>
     </article>
