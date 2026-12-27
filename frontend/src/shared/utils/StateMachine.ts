@@ -56,6 +56,10 @@ export const ProjectStateMachine = createStateMachine<ProjectStatus>(
   'project state'
 );
 
+// Asymmetry note: unlike invoices, projects and payments, contracts and
+// proposals have NO database status-transition triggers — these two are
+// client-only guards. A direct API write can set any status; the portal
+// RPCs (approve/sign) re-check server-side. Don't assume DB enforcement.
 export const ProposalStateMachine = createStateMachine<ProposalStatus>(
   {
     draft: ['sent'],

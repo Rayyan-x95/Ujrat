@@ -58,6 +58,18 @@ describe('InvoiceService.createInvoice invoice numbering', () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it('surfaces the friendly duplicate message when a user-entered number collides at the DB (e.g. soft-deleted row the pre-check cannot see)', async () => {
+    existingInvoice.mockResolvedValue({ data: null, error: null });
+    vi.spyOn(InvoiceRepository, 'create').mockRejectedValue(
+      new Error('duplicate key value violates unique constraint "invoices_workspace_id_invoice_number_key" (23505)'),
+    );
+
+    const res = await InvoiceService.createInvoice('ws-1', 'prof-1', 'proj-1', input);
+
+    expect(res.success).toBe(false);
+    if (!res.success) expect(res.error.message).toMatch(/INV-2026-007 is already used in this workspace/);
+  });
+
   it('auto-numbers consecutive invoices 001, 002 from the latest serial', async () => {
     const autoInput = { ...input, invoice_number: '' };
     const create = vi.spyOn(InvoiceRepository, 'create').mockResolvedValue({ id: 'inv-1' } as never);

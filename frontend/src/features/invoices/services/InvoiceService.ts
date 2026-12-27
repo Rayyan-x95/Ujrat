@@ -332,8 +332,15 @@ export class InvoiceService {
         } catch (e: any) {
           const msg = String(e?.message || e).toLowerCase();
           const isDup = msg.includes('duplicate') || msg.includes('unique') || msg.includes('23505');
-          // Never renumber a number the user chose: surface the collision.
-          if (!isDup || attempt === 2 || userInvoiceNumber) throw e;
+          if (!isDup || attempt === 2) throw e;
+          // A user-entered number that collides at the DB level (the pre-check
+          // can miss soft-deleted rows hidden by RLS) gets the same friendly
+          // message as the pre-check, not the raw constraint error.
+          if (userInvoiceNumber) {
+            throw new Error(
+              `Invoice number ${finalInvoiceNumber} is already used in this workspace. Pick another number or leave it blank to auto-generate.`
+            );
+          }
           const { data: latest } = await supabase
             .from('invoices')
             .select('serial_number')
